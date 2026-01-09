@@ -124,11 +124,11 @@ const Editor = () => {
     // Store component type for drop
   };
 
-  const handleDropElement = (type: string, position: { x: number; y: number }) => {
+  const handleDropElement = (type: string, position: { x: number; y: number }, content?: string) => {
     const newElement: CanvasElement = {
       id: `element-${Date.now()}`,
       type,
-      content: defaultContent[type] || type,
+      content: content || defaultContent[type] || type,
       styles: {},
       position,
     };

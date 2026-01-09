@@ -187,16 +187,22 @@ export function AssetUploader({ projectId, onSelectAsset }: AssetUploaderProps) 
                   "hover:border-primary/50 transition-colors"
                 )}
               >
-                {/* Thumbnail */}
+                {/* Thumbnail - Draggable */}
                 {asset.url.match(/\.(jpg|jpeg|png|gif|webp|svg)$/i) ? (
                   <div
-                    className="aspect-video bg-muted cursor-pointer"
+                    className="aspect-video bg-muted cursor-grab active:cursor-grabbing"
+                    draggable
+                    onDragStart={(e) => {
+                      e.dataTransfer.setData("application/asset-url", asset.url);
+                      e.dataTransfer.setData("text/plain", "image");
+                      e.dataTransfer.effectAllowed = "copy";
+                    }}
                     onClick={() => onSelectAsset?.(asset.url)}
                   >
                     <img
                       src={asset.url}
                       alt={asset.name}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-cover pointer-events-none"
                     />
                   </div>
                 ) : (
