@@ -15,7 +15,7 @@ interface EditorCanvasProps {
   elements: CanvasElement[];
   selectedElement: string | null;
   onSelectElement: (id: string | null) => void;
-  onDropElement: (type: string, position: { x: number; y: number }) => void;
+  onDropElement: (type: string, position: { x: number; y: number }, content?: string) => void;
   onDeleteElement: (id: string) => void;
   onUpdateElement: (id: string, updates: Partial<CanvasElement>) => void;
 }
@@ -61,6 +61,13 @@ export function EditorCanvas({
     const rect = e.currentTarget.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
+    
+    // Check if it's an asset drop (image from assets panel)
+    const assetUrl = e.dataTransfer.getData("application/asset-url");
+    if (assetUrl) {
+      onDropElement("image", { x, y }, assetUrl);
+      return;
+    }
     
     // Get the component type from dataTransfer or use a default
     const componentType = e.dataTransfer.getData("text/plain") || "paragraph";
