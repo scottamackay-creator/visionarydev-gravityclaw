@@ -252,7 +252,10 @@ const Dashboard = () => {
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
-                          <DropdownMenuItem className="gap-2">
+                          <DropdownMenuItem
+                            className="gap-2"
+                            onClick={() => navigate(`/editor/${project.id}`)}
+                          >
                             <Eye className="w-4 h-4" />
                             Open
                           </DropdownMenuItem>
