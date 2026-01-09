@@ -1,7 +1,9 @@
 import { useState, useEffect } from "react";
 import { Menu, X, Sun, Moon, Monitor } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "@/contexts/ThemeContext";
+import { useAuth } from "@/contexts/AuthContext";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,13 +16,14 @@ const navLinks = [
   { name: "Features", href: "#features" },
   { name: "Templates", href: "#templates" },
   { name: "Pricing", href: "#pricing" },
-  { name: "Dashboard", href: "#dashboard" },
 ];
 
 export function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { theme, setTheme, resolvedTheme } = useTheme();
+  const { user, loading } = useAuth();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -114,12 +117,30 @@ export function Navbar() {
 
             {/* Auth Buttons - Desktop */}
             <div className="hidden lg:flex items-center space-x-3">
-              <Button variant="ghost" className="text-sm">
-                Log in
-              </Button>
-              <Button className="text-sm bg-primary hover:bg-primary/90 glow-primary">
-                Sign Up Free
-              </Button>
+              {!loading && (
+                <>
+                  {user ? (
+                    <Button
+                      onClick={() => navigate("/dashboard")}
+                      className="text-sm bg-primary hover:bg-primary/90 glow-primary"
+                    >
+                      Dashboard
+                    </Button>
+                  ) : (
+                    <>
+                      <Button variant="ghost" className="text-sm" onClick={() => navigate("/auth")}>
+                        Log in
+                      </Button>
+                      <Button
+                        className="text-sm bg-primary hover:bg-primary/90 glow-primary"
+                        onClick={() => navigate("/auth")}
+                      >
+                        Sign Up Free
+                      </Button>
+                    </>
+                  )}
+                </>
+              )}
             </div>
 
             {/* Mobile Menu Button */}
@@ -156,12 +177,43 @@ export function Navbar() {
                 </a>
               ))}
               <div className="pt-4 flex flex-col space-y-2">
-                <Button variant="outline" className="w-full">
-                  Log in
-                </Button>
-                <Button className="w-full bg-primary hover:bg-primary/90">
-                  Sign Up Free
-                </Button>
+                {!loading && (
+                  <>
+                    {user ? (
+                      <Button
+                        className="w-full bg-primary hover:bg-primary/90"
+                        onClick={() => {
+                          navigate("/dashboard");
+                          setIsMobileMenuOpen(false);
+                        }}
+                      >
+                        Dashboard
+                      </Button>
+                    ) : (
+                      <>
+                        <Button
+                          variant="outline"
+                          className="w-full"
+                          onClick={() => {
+                            navigate("/auth");
+                            setIsMobileMenuOpen(false);
+                          }}
+                        >
+                          Log in
+                        </Button>
+                        <Button
+                          className="w-full bg-primary hover:bg-primary/90"
+                          onClick={() => {
+                            navigate("/auth");
+                            setIsMobileMenuOpen(false);
+                          }}
+                        >
+                          Sign Up Free
+                        </Button>
+                      </>
+                    )}
+                  </>
+                )}
               </div>
             </div>
           </div>
