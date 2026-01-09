@@ -28,6 +28,18 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Link } from "react-router-dom";
+import { TemplateSelector } from "@/components/dashboard/TemplateSelector";
+import { CanvasElement } from "@/components/editor/EditorCanvas";
+
+interface Template {
+  id: string;
+  name: string;
+  description: string | null;
+  category: string;
+  difficulty: string | null;
+  is_featured: boolean | null;
+  content: unknown;
+}
 
 interface Project {
   id: string;
@@ -44,6 +56,7 @@ const Dashboard = () => {
   const { user, profile, loading, signOut, updateProfile } = useAuth();
   const [projects, setProjects] = useState<Project[]>([]);
   const [loadingProjects, setLoadingProjects] = useState(true);
+  const [templateSelectorOpen, setTemplateSelectorOpen] = useState(false);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -69,14 +82,22 @@ const Dashboard = () => {
     setLoadingProjects(false);
   };
 
-  const createProject = async () => {
+  const createProjectFromTemplate = async (template: Template | null) => {
+    setTemplateSelectorOpen(false);
+
+    const templateContent = template?.content as { elements?: CanvasElement[] } | null;
+
+    const insertData = {
+      user_id: user!.id,
+      title: template ? template.name : "Untitled Project",
+      description: template?.description || "A new project",
+      template_id: template?.id || null,
+      content: JSON.parse(JSON.stringify(templateContent || { elements: [] })),
+    };
+
     const { data, error } = await supabase
       .from("projects")
-      .insert({
-        user_id: user!.id,
-        title: "Untitled Project",
-        description: "A new project",
-      })
+      .insert(insertData)
       .select()
       .single();
 
@@ -85,6 +106,7 @@ const Dashboard = () => {
     } else {
       setProjects([data, ...projects]);
       toast({ title: "Project created!" });
+      navigate(`/editor/${data.id}`);
     }
   };
 
@@ -198,7 +220,7 @@ const Dashboard = () => {
                 <h1 className="text-3xl font-bold text-foreground">Your Projects</h1>
                 <p className="text-muted-foreground">Manage and organize your creations</p>
               </div>
-              <Button onClick={createProject} className="gap-2 bg-primary hover:bg-primary/90">
+              <Button onClick={() => setTemplateSelectorOpen(true)} className="gap-2 bg-primary hover:bg-primary/90">
                 <Plus className="w-4 h-4" />
                 New Project
               </Button>
@@ -223,7 +245,7 @@ const Dashboard = () => {
                   <p className="text-sm text-muted-foreground mb-4">
                     Create your first project to get started
                   </p>
-                  <Button onClick={createProject} className="gap-2">
+                  <Button onClick={() => setTemplateSelectorOpen(true)} className="gap-2">
                     <Plus className="w-4 h-4" />
                     Create Project
                   </Button>
@@ -283,6 +305,12 @@ const Dashboard = () => {
           </div>
         </div>
       </main>
+
+      <TemplateSelector
+        open={templateSelectorOpen}
+        onOpenChange={setTemplateSelectorOpen}
+        onSelectTemplate={createProjectFromTemplate}
+      />
     </div>
   );
 };

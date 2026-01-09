@@ -21,6 +21,7 @@ import { ComponentLibrary } from "@/components/editor/ComponentLibrary";
 import { EditorCanvas, CanvasElement, defaultContent } from "@/components/editor/EditorCanvas";
 import { AIAssistant } from "@/components/editor/AIAssistant";
 import { PropertiesPanel } from "@/components/editor/PropertiesPanel";
+import { AssetUploader } from "@/components/editor/AssetUploader";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 
@@ -37,7 +38,7 @@ const Editor = () => {
   const [viewMode, setViewMode] = useState<ViewMode>("desktop");
   const [leftPanelOpen, setLeftPanelOpen] = useState(true);
   const [rightPanelOpen, setRightPanelOpen] = useState(true);
-  const [activeLeftTab, setActiveLeftTab] = useState<"components" | "ai">("components");
+  const [activeLeftTab, setActiveLeftTab] = useState<"components" | "ai" | "assets">("components");
   const [isSaving, setIsSaving] = useState(false);
   const [history, setHistory] = useState<CanvasElement[][]>([[]]);
   const [historyIndex, setHistoryIndex] = useState(0);
@@ -274,23 +275,39 @@ const Editor = () => {
             <>
               <Tabs
                 value={activeLeftTab}
-                onValueChange={(v) => setActiveLeftTab(v as "components" | "ai")}
+                onValueChange={(v) => setActiveLeftTab(v as "components" | "ai" | "assets")}
                 className="flex-1 flex flex-col"
               >
-                <TabsList className="m-2 mb-0">
-                  <TabsTrigger value="components" className="flex-1">
+                <TabsList className="m-2 mb-0 grid grid-cols-3">
+                  <TabsTrigger value="components">
                     Components
                   </TabsTrigger>
-                  <TabsTrigger value="ai" className="flex-1">
+                  <TabsTrigger value="ai">
                     AI
+                  </TabsTrigger>
+                  <TabsTrigger value="assets">
+                    Assets
                   </TabsTrigger>
                 </TabsList>
                 
                 <div className="flex-1 overflow-hidden">
-                  {activeLeftTab === "components" ? (
+                  {activeLeftTab === "components" && (
                     <ComponentLibrary onDragStart={handleDragStart} />
-                  ) : (
+                  )}
+                  {activeLeftTab === "ai" && (
                     <AIAssistant onGenerateComponents={handleGenerateComponents} />
+                  )}
+                  {activeLeftTab === "assets" && id && (
+                    <AssetUploader 
+                      projectId={id} 
+                      onSelectAsset={(url) => {
+                        handleDropElement("image", { x: 0, y: elements.length * 80 });
+                        const newElement = elements[elements.length - 1];
+                        if (newElement) {
+                          handleUpdateElement(newElement.id, { content: url });
+                        }
+                      }}
+                    />
                   )}
                 </div>
               </Tabs>

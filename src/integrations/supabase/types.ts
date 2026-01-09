@@ -86,6 +86,42 @@ export type Database = {
         }
         Relationships: []
       }
+      templates: {
+        Row: {
+          category: string
+          content: Json | null
+          created_at: string
+          description: string | null
+          difficulty: string | null
+          id: string
+          is_featured: boolean | null
+          name: string
+          thumbnail_url: string | null
+        }
+        Insert: {
+          category: string
+          content?: Json | null
+          created_at?: string
+          description?: string | null
+          difficulty?: string | null
+          id?: string
+          is_featured?: boolean | null
+          name: string
+          thumbnail_url?: string | null
+        }
+        Update: {
+          category?: string
+          content?: Json | null
+          created_at?: string
+          description?: string | null
+          difficulty?: string | null
+          id?: string
+          is_featured?: boolean | null
+          name?: string
+          thumbnail_url?: string | null
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string
