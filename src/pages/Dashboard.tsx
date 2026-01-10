@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -38,6 +38,8 @@ import { DashboardChat } from "@/components/dashboard/DashboardChat";
 import { CreateProjectModal } from "@/components/dashboard/CreateProjectModal";
 import { SkillBasedDashboard } from "@/components/dashboard/SkillBasedDashboard";
 import { SkillModeSelector } from "@/components/chat/SkillModeSelector";
+import { GrowthSuggestions } from "@/components/dashboard/GrowthSuggestions";
+import { LevelTransition } from "@/components/dashboard/LevelTransition";
 import type { SkillMode } from "@/data/tutorialContent";
 
 interface Project {
@@ -59,15 +61,28 @@ const Dashboard = () => {
   const [loadingProjects, setLoadingProjects] = useState(true);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [currentSkillMode, setCurrentSkillMode] = useState<SkillMode>(skillLevel);
+  const [previousSkillMode, setPreviousSkillMode] = useState<SkillMode | undefined>(undefined);
+  const isFirstLoad = useRef(true);
 
   // Sync skill mode with loaded skill level
   useEffect(() => {
-    setCurrentSkillMode(skillLevel);
+    if (isFirstLoad.current) {
+      setCurrentSkillMode(skillLevel);
+      isFirstLoad.current = false;
+    } else if (skillLevel !== currentSkillMode) {
+      setCurrentSkillMode(skillLevel);
+    }
   }, [skillLevel]);
 
   const handleSkillModeChange = async (mode: SkillMode) => {
+    setPreviousSkillMode(currentSkillMode);
     setCurrentSkillMode(mode);
     await setSkillLevel(mode);
+    
+    // Clear previous after animation completes
+    setTimeout(() => {
+      setPreviousSkillMode(undefined);
+    }, 1500);
   };
 
   useEffect(() => {
@@ -181,6 +196,14 @@ const Dashboard = () => {
         <div className="grid lg:grid-cols-4 gap-8">
           {/* Sidebar */}
           <aside className="lg:col-span-1 space-y-4">
+            {/* Level Transition Display */}
+            <div className="flex justify-center mb-2">
+              <LevelTransition 
+                currentLevel={currentSkillMode}
+                previousLevel={previousSkillMode}
+              />
+            </div>
+
             {/* Skill Level Selector */}
             <Card className="border-border/50">
               <CardHeader className="pb-3">
@@ -198,6 +221,9 @@ const Dashboard = () => {
                 />
               </CardContent>
             </Card>
+
+            {/* Growth Suggestions */}
+            <GrowthSuggestions compact maxItems={4} />
 
             {/* Skill-Based Dashboard */}
             <SkillBasedDashboard

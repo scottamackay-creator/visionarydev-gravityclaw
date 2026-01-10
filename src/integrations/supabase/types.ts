@@ -624,6 +624,78 @@ export type Database = {
           },
         ]
       }
+      user_grok_profiles: {
+        Row: {
+          avg_session_length: number | null
+          coding_patterns: Json | null
+          common_project_types: Json | null
+          communication_style: string | null
+          created_at: string
+          current_skill_score: number | null
+          design_preferences: Json | null
+          growth_velocity: number | null
+          id: string
+          improvement_areas: Json | null
+          interaction_count: number | null
+          last_topics: Json | null
+          preferred_frameworks: Json | null
+          preferred_tone: string | null
+          preferred_ui_libraries: Json | null
+          response_length_preference: string | null
+          strengths: Json | null
+          successful_completions: number | null
+          suggested_challenges: Json | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          avg_session_length?: number | null
+          coding_patterns?: Json | null
+          common_project_types?: Json | null
+          communication_style?: string | null
+          created_at?: string
+          current_skill_score?: number | null
+          design_preferences?: Json | null
+          growth_velocity?: number | null
+          id?: string
+          improvement_areas?: Json | null
+          interaction_count?: number | null
+          last_topics?: Json | null
+          preferred_frameworks?: Json | null
+          preferred_tone?: string | null
+          preferred_ui_libraries?: Json | null
+          response_length_preference?: string | null
+          strengths?: Json | null
+          successful_completions?: number | null
+          suggested_challenges?: Json | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          avg_session_length?: number | null
+          coding_patterns?: Json | null
+          common_project_types?: Json | null
+          communication_style?: string | null
+          created_at?: string
+          current_skill_score?: number | null
+          design_preferences?: Json | null
+          growth_velocity?: number | null
+          id?: string
+          improvement_areas?: Json | null
+          interaction_count?: number | null
+          last_topics?: Json | null
+          preferred_frameworks?: Json | null
+          preferred_tone?: string | null
+          preferred_ui_libraries?: Json | null
+          response_length_preference?: string | null
+          strengths?: Json | null
+          successful_completions?: number | null
+          suggested_challenges?: Json | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string
