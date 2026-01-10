@@ -454,7 +454,39 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
             {/* Messages Area */}
             <ScrollArea className="flex-1">
               <div className="p-4 space-y-4">
-                {messages.length === 0 ? (
+                {/* Initial Context from Dashboard Chat */}
+                {project?.initial_context && project.initial_context.length > 0 && (
+                  <div className="mb-4 pb-4 border-b border-border/50">
+                    <p className="text-xs text-muted-foreground mb-2 font-medium flex items-center gap-1">
+                      <MessageSquare className="w-3 h-3" />
+                      How this project started
+                    </p>
+                    <div className="space-y-2 opacity-70">
+                      {project.initial_context.map((msg, idx) => (
+                        <div
+                          key={idx}
+                          className={cn(
+                            "flex gap-2",
+                            msg.role === "user" ? "justify-end" : "justify-start"
+                          )}
+                        >
+                          <div
+                            className={cn(
+                              "rounded-lg px-3 py-2 max-w-[85%] text-xs",
+                              msg.role === "user"
+                                ? "bg-primary/50 text-primary-foreground"
+                                : "bg-muted/50"
+                            )}
+                          >
+                            {msg.content}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {messages.length === 0 && !project?.initial_context?.length ? (
                   /* Empty State */
                   <div className="flex flex-col items-center justify-center py-8 text-center">
                     <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center mb-4">

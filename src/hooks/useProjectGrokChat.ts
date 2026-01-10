@@ -4,6 +4,12 @@ import { toast } from "sonner";
 import { useGrokChat } from "./useGrokChat";
 import type { Persona } from "@/components/chat/PersonaSelector";
 
+export interface InitialContextMessage {
+  role: "user" | "assistant";
+  content: string;
+  createdAt: string;
+}
+
 export interface Project {
   id: string;
   title: string;
@@ -15,6 +21,7 @@ export interface Project {
   published_url: string | null;
   published_at: string | null;
   chat_session_id: string | null;
+  initial_context: InitialContextMessage[] | null;
 }
 
 interface UseProjectGrokChatOptions {
@@ -58,6 +65,7 @@ export function useProjectGrokChat(options: UseProjectGrokChatOptions = {}) {
         published_url: data.published_url,
         published_at: data.published_at,
         chat_session_id: data.chat_session_id,
+        initial_context: (data.initial_context as unknown) as InitialContextMessage[] | null,
       });
 
       // Load linked chat session if exists
@@ -105,6 +113,7 @@ export function useProjectGrokChat(options: UseProjectGrokChatOptions = {}) {
         published_url: null,
         published_at: null,
         chat_session_id: null,
+        initial_context: null,
       });
 
       return data.id;
