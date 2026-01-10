@@ -51,6 +51,7 @@ export type Database = {
           created_at: string
           id: string
           persona: string
+          session_type: string | null
           title: string | null
           updated_at: string
           user_id: string
@@ -59,6 +60,7 @@ export type Database = {
           created_at?: string
           id?: string
           persona?: string
+          session_type?: string | null
           title?: string | null
           updated_at?: string
           user_id: string
@@ -67,6 +69,7 @@ export type Database = {
           created_at?: string
           id?: string
           persona?: string
+          session_type?: string | null
           title?: string | null
           updated_at?: string
           user_id?: string
@@ -133,15 +136,18 @@ export type Database = {
           description: string | null
           html_content: string | null
           id: string
+          initial_context: Json | null
           is_public: boolean | null
           is_published: boolean | null
           js_content: string | null
+          last_ai_summary: string | null
           published_at: string | null
           published_url: string | null
           template_id: string | null
           title: string
           updated_at: string
           user_id: string
+          version_count: number | null
         }
         Insert: {
           chat_session_id?: string | null
@@ -151,15 +157,18 @@ export type Database = {
           description?: string | null
           html_content?: string | null
           id?: string
+          initial_context?: Json | null
           is_public?: boolean | null
           is_published?: boolean | null
           js_content?: string | null
+          last_ai_summary?: string | null
           published_at?: string | null
           published_url?: string | null
           template_id?: string | null
           title: string
           updated_at?: string
           user_id: string
+          version_count?: number | null
         }
         Update: {
           chat_session_id?: string | null
@@ -169,15 +178,18 @@ export type Database = {
           description?: string | null
           html_content?: string | null
           id?: string
+          initial_context?: Json | null
           is_public?: boolean | null
           is_published?: boolean | null
           js_content?: string | null
+          last_ai_summary?: string | null
           published_at?: string | null
           published_url?: string | null
           template_id?: string | null
           title?: string
           updated_at?: string
           user_id?: string
+          version_count?: number | null
         }
         Relationships: [
           {

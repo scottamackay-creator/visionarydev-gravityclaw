@@ -7,7 +7,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Input } from "@/components/ui/input";
 import { toast } from "@/hooks/use-toast";
 import {
   LogOut,
@@ -20,7 +19,6 @@ import {
   Volume2,
   Sparkles,
   Shield,
-  Brain,
   Globe,
   ExternalLink,
   Pencil,
@@ -34,6 +32,7 @@ import {
 import { Link } from "react-router-dom";
 import { SubscriptionCard } from "@/components/dashboard/SubscriptionCard";
 import { SubscriptionBadge } from "@/components/ui/subscription-badge";
+import { DashboardChat } from "@/components/dashboard/DashboardChat";
 
 interface Project {
   id: string;
@@ -51,7 +50,6 @@ const Dashboard = () => {
   const { user, profile, loading, signOut, updateProfile, isAdmin, subscriptionTier, isLifetime } = useAuth();
   const [projects, setProjects] = useState<Project[]>([]);
   const [loadingProjects, setLoadingProjects] = useState(true);
-  const [createInput, setCreateInput] = useState("");
 
   useEffect(() => {
     if (!loading && !user) {
@@ -75,29 +73,6 @@ const Dashboard = () => {
       setProjects(data);
     }
     setLoadingProjects(false);
-  };
-
-  const createProjectWithAI = async () => {
-    if (!createInput.trim()) {
-      toast({ title: "Please describe what you want to build" });
-      return;
-    }
-
-    const { data, error } = await supabase
-      .from("projects")
-      .insert({
-        user_id: user!.id,
-        title: createInput.slice(0, 50) + (createInput.length > 50 ? "..." : ""),
-        description: createInput,
-      })
-      .select()
-      .single();
-
-    if (error) {
-      toast({ title: "Error creating project", description: error.message, variant: "destructive" });
-    } else {
-      navigate(`/chat/${data.id}`);
-    }
   };
 
   const deleteProject = async (id: string) => {
@@ -167,36 +142,22 @@ const Dashboard = () => {
       </header>
 
       <main className="container mx-auto px-4 py-8">
-        {/* Hero Create Section */}
-        <Card className="mb-8 border-primary/20 bg-gradient-to-br from-primary/5 via-secondary/5 to-background overflow-hidden">
-          <CardContent className="p-8">
-            <div className="flex flex-col items-center text-center max-w-2xl mx-auto">
-              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center mb-4">
-                <Sparkles className="w-8 h-8 text-primary-foreground" />
-              </div>
-              <h1 className="text-2xl md:text-3xl font-bold mb-2">Create Something Amazing</h1>
-              <p className="text-muted-foreground mb-6">
-                Describe what you want to build and watch Grok AI bring it to life
-              </p>
-              <div className="flex w-full max-w-lg gap-2">
-                <Input
-                  value={createInput}
-                  onChange={(e) => setCreateInput(e.target.value)}
-                  placeholder="A modern portfolio website with animations..."
-                  className="flex-1"
-                  onKeyDown={(e) => e.key === "Enter" && createProjectWithAI()}
-                />
-                <Button onClick={createProjectWithAI} className="gap-2 bg-gradient-to-r from-primary to-secondary">
-                  <Brain className="w-4 h-4" />
-                  Create
-                </Button>
-              </div>
-              <p className="text-xs text-muted-foreground mt-3">
-                Examples: Landing page, Dashboard, E-commerce site, Portfolio, Blog
-              </p>
-            </div>
-          </CardContent>
-        </Card>
+        {/* AI Assistant Chat Section */}
+        <div className="mb-8">
+          <div className="text-center mb-4">
+            <h1 className="text-2xl md:text-3xl font-bold mb-2">
+              <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+                What do you want to build?
+              </span>
+            </h1>
+            <p className="text-muted-foreground">
+              Chat with our AI assistant to get started or ask questions about VisionaryDev
+            </p>
+          </div>
+          <div className="max-w-2xl mx-auto">
+            <DashboardChat />
+          </div>
+        </div>
 
         <div className="grid lg:grid-cols-4 gap-8">
           {/* Sidebar */}
