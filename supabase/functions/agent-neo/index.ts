@@ -11,7 +11,7 @@ interface ScanRequest {
   data?: Record<string, unknown>;
 }
 
-interface SecurityEvent {
+interface SecurityEventInput {
   event_type: string;
   severity: string;
   source_ip?: string;
@@ -19,6 +19,18 @@ interface SecurityEvent {
   details: Record<string, unknown>;
   grok_analysis?: string;
   recommended_action?: string;
+}
+
+interface ProfileWithLoginAttempts {
+  user_id: string;
+  login_attempts: number;
+  last_failed_login: string | null;
+  display_name: string | null;
+}
+
+interface ProjectChange {
+  user_id: string;
+  updated_at: string;
 }
 
 const NEO_SYSTEM_PROMPT = `You are Agent Neo, an elite AI security sentinel for VisionaryDev. 
@@ -69,8 +81,8 @@ Deno.serve(async (req) => {
       global: { headers: { Authorization: authHeader } },
     });
 
-    // Service client for admin operations
-    const adminClient = createClient(supabaseUrl, supabaseServiceKey);
+    // Service client for admin operations - cast to any to avoid type issues
+    const adminClient: any = createClient(supabaseUrl, supabaseServiceKey);
 
     // Verify JWT and check admin role
     const token = authHeader.replace("Bearer ", "");
@@ -107,13 +119,13 @@ Deno.serve(async (req) => {
         return await performSecurityScan(adminClient, userId);
       
       case "analyze_event":
-        return await analyzeSecurityEvent(adminClient, data as SecurityEvent);
+        return await analyzeSecurityEvent(adminClient, data as unknown as SecurityEventInput);
       
       case "block_entity":
-        return await blockEntity(adminClient, data as { type: string; value: string; reason: string; duration?: number });
+        return await blockEntity(adminClient, data as unknown as { type: string; value: string; reason: string; duration?: number });
       
       case "unblock_entity":
-        return await unblockEntity(adminClient, data as { id: string });
+        return await unblockEntity(adminClient, data as unknown as { id: string });
       
       case "get_stats":
         return await getSecurityStats(adminClient);
@@ -133,7 +145,7 @@ Deno.serve(async (req) => {
   }
 });
 
-async function performSecurityScan(supabase: ReturnType<typeof createClient>, triggeredBy: string) {
+async function performSecurityScan(supabase: any, triggeredBy: string) {
   const scanId = crypto.randomUUID();
   
   // Create scan record
@@ -145,7 +157,7 @@ async function performSecurityScan(supabase: ReturnType<typeof createClient>, tr
   });
 
   try {
-    const findings: SecurityEvent[] = [];
+    const findings: SecurityEventInput[] = [];
     const now = new Date();
     const oneHourAgo = new Date(now.getTime() - 60 * 60 * 1000);
     const oneDayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
@@ -157,19 +169,19 @@ async function performSecurityScan(supabase: ReturnType<typeof createClient>, tr
       .gte("login_attempts", 3)
       .gte("last_failed_login", oneHourAgo.toISOString());
 
-    if (failedLogins && failedLogins.length > 0) {
-      for (const user of failedLogins) {
-        findings.push({
-          event_type: "brute_force",
-          severity: user.login_attempts >= 5 ? "high" : "medium",
-          user_id: user.user_id,
-          details: {
-            attempts: user.login_attempts,
-            last_attempt: user.last_failed_login,
-            display_name: user.display_name,
-          },
-        });
-      }
+    const typedFailedLogins = (failedLogins || []) as ProfileWithLoginAttempts[];
+    
+    for (const user of typedFailedLogins) {
+      findings.push({
+        event_type: "brute_force",
+        severity: user.login_attempts >= 5 ? "high" : "medium",
+        user_id: user.user_id,
+        details: {
+          attempts: user.login_attempts,
+          last_attempt: user.last_failed_login,
+          display_name: user.display_name,
+        },
+      });
     }
 
     // 2. Check for mass project changes
@@ -178,9 +190,11 @@ async function performSecurityScan(supabase: ReturnType<typeof createClient>, tr
       .select("user_id, updated_at")
       .gte("updated_at", oneHourAgo.toISOString());
 
+    const typedProjectChanges = (projectChanges || []) as ProjectChange[];
+
     // Group by user and check for anomalies
     const userChanges: Record<string, number> = {};
-    projectChanges?.forEach(p => {
+    typedProjectChanges.forEach((p) => {
       userChanges[p.user_id] = (userChanges[p.user_id] || 0) + 1;
     });
 
@@ -307,7 +321,7 @@ async function analyzeWithGrok(data: Record<string, unknown>): Promise<string> {
   }
 }
 
-async function analyzeSecurityEvent(supabase: ReturnType<typeof createClient>, event: SecurityEvent) {
+async function analyzeSecurityEvent(supabase: any, event: SecurityEventInput) {
   const analysis = await analyzeWithGrok({ event });
   
   event.grok_analysis = analysis;
@@ -327,7 +341,7 @@ async function analyzeSecurityEvent(supabase: ReturnType<typeof createClient>, e
 }
 
 async function blockEntity(
-  supabase: ReturnType<typeof createClient>, 
+  supabase: any, 
   data: { type: string; value: string; reason: string; duration?: number }
 ) {
   const expiresAt = data.duration 
@@ -368,7 +382,7 @@ async function blockEntity(
   );
 }
 
-async function unblockEntity(supabase: ReturnType<typeof createClient>, data: { id: string }) {
+async function unblockEntity(supabase: any, data: { id: string }) {
   const { error } = await supabase
     .from("blocked_entities")
     .delete()
@@ -382,7 +396,7 @@ async function unblockEntity(supabase: ReturnType<typeof createClient>, data: { 
   );
 }
 
-async function getSecurityStats(supabase: ReturnType<typeof createClient>) {
+async function getSecurityStats(supabase: any) {
   const now = new Date();
   const oneDayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
   const oneWeekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
@@ -393,14 +407,19 @@ async function getSecurityStats(supabase: ReturnType<typeof createClient>) {
     .select("severity")
     .gte("created_at", oneDayAgo.toISOString());
 
+  const typedEvents24h = (events24h || []) as Array<{ severity: string }>;
+
   const severityCounts = {
     critical: 0,
     high: 0,
     medium: 0,
     low: 0,
   };
-  events24h?.forEach(e => {
-    severityCounts[e.severity as keyof typeof severityCounts]++;
+  typedEvents24h.forEach((e) => {
+    const key = e.severity as keyof typeof severityCounts;
+    if (key in severityCounts) {
+      severityCounts[key]++;
+    }
   });
 
   // Get blocked entities count
@@ -432,7 +451,7 @@ async function getSecurityStats(supabase: ReturnType<typeof createClient>) {
 
   return new Response(
     JSON.stringify({
-      events24h: events24h?.length || 0,
+      events24h: typedEvents24h.length,
       severityCounts,
       blockedEntities: blockedCount || 0,
       unresolvedEvents: unresolvedCount || 0,
@@ -443,7 +462,7 @@ async function getSecurityStats(supabase: ReturnType<typeof createClient>) {
   );
 }
 
-async function sendSecurityAlert(findings: SecurityEvent[], analysis: string) {
+async function sendSecurityAlert(findings: SecurityEventInput[], analysis: string) {
   const resendApiKey = Deno.env.get("RESEND_API_KEY");
   if (!resendApiKey) {
     console.log("RESEND_API_KEY not configured - skipping email alert");
@@ -452,7 +471,7 @@ async function sendSecurityAlert(findings: SecurityEvent[], analysis: string) {
 
   const resend = new Resend(resendApiKey);
 
-  const severityEmoji = {
+  const severityEmoji: Record<string, string> = {
     critical: "🔴",
     high: "🟠",
     medium: "🟡",
@@ -462,7 +481,7 @@ async function sendSecurityAlert(findings: SecurityEvent[], analysis: string) {
   const findingsHtml = findings.map(f => `
     <tr>
       <td style="padding: 8px; border-bottom: 1px solid #333;">
-        ${severityEmoji[f.severity as keyof typeof severityEmoji]} ${f.severity.toUpperCase()}
+        ${severityEmoji[f.severity] || "⚪"} ${f.severity.toUpperCase()}
       </td>
       <td style="padding: 8px; border-bottom: 1px solid #333;">${f.event_type}</td>
       <td style="padding: 8px; border-bottom: 1px solid #333;">${f.user_id || f.source_ip || 'N/A'}</td>

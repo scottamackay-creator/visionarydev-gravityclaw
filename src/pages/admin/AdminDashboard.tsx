@@ -152,7 +152,7 @@ export default function AdminDashboard() {
         </div>
 
         {/* Quick Actions */}
-        <div className="grid md:grid-cols-2 gap-6">
+        <div className="grid md:grid-cols-3 gap-6">
           <Card className="border-border/50 hover:border-primary/50 transition-colors">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -167,6 +167,26 @@ export default function AdminDashboard() {
               <Button asChild className="gap-2">
                 <Link to="/admin/users">
                   Manage Users
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
+
+          <Card className="border-border/50 hover:border-primary/50 transition-colors">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Shield className="w-5 h-5 text-green-500" />
+                Security Center
+              </CardTitle>
+              <CardDescription>
+                Agent Neo - AI security monitoring
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button asChild variant="outline" className="gap-2 border-green-500/50 text-green-500 hover:bg-green-500/10">
+                <Link to="/admin/security">
+                  Open Security
                   <ArrowRight className="w-4 h-4" />
                 </Link>
               </Button>
