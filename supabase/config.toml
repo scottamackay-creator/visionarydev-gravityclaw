@@ -1,1 +1,4 @@
 project_id = "didqlskmpdqtjhlghwir"
+
+[functions.grok-chat]
+verify_jwt = false

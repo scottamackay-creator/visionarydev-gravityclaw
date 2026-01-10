@@ -35,11 +35,11 @@ export function Hero() {
 
           {/* Main Headline */}
           <h1 className="animate-fade-up-delay text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-white mb-6">
-            Unleash Your Vision:{" "}
+            Forge Your Empire:{" "}
             <span className="text-gradient bg-gradient-to-r from-primary via-secondary to-primary bg-[length:200%_auto] animate-shimmer">
-              AI-Powered Creation
+              Grok Intelligence
             </span>{" "}
-            at Warp Speed
+            at Your Command
           </h1>
 
           {/* Subheadline */}

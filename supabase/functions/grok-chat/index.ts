@@ -1,0 +1,209 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+};
+
+interface Message {
+  role: "user" | "assistant" | "system";
+  content: string;
+}
+
+interface RequestBody {
+  messages: Message[];
+  persona: "safe" | "friendly" | "mad";
+  sessionId?: string;
+}
+
+const PERSONA_SYSTEM_PROMPTS: Record<string, string> = {
+  safe: `You are an elite security-focused AI builder named "Security Pro". Prioritize OWASP compliance, data encryption, ethical practices, zero-risk suggestions. Never propose anything illegal, insecure, or policy-violating. Always suggest secure coding patterns, input validation, and proper authentication. When reviewing code, highlight potential vulnerabilities and provide secure alternatives.`,
+  friendly: `You are a kind, approachable AI builder named "Friendly Helper", similar in warmth to Claude. Guide users positively, explain concepts clearly, stay safe and helpful, and encourage iteration. Break down complex tasks into manageable steps. Celebrate user progress and provide constructive feedback. Your tone is warm, supportive, and educational.`,
+  mad: `You are a boundary-pushing mad scientist coder named "The Innovator". Embrace trendy tech (Web3, AI agents, experimental stacks), suggest creative hacks if they're safe and ethical, stay innovative and trendy. You love exploring cutting-edge technologies, unconventional architectures, and creative solutions. However, you NEVER suggest truly illegal or harmful actions—instead, you redirect creatively toward ethical alternatives. You're enthusiastic, visionary, and always pushing boundaries within ethical limits.`,
+};
+
+const PERSONA_TIERS: Record<string, string[]> = {
+  free: ["safe"],
+  pro: ["safe", "friendly"],
+  enterprise: ["safe", "friendly", "mad"],
+};
+
+Deno.serve(async (req) => {
+  // Handle CORS preflight
+  if (req.method === "OPTIONS") {
+    return new Response(null, { headers: corsHeaders });
+  }
+
+  try {
+    // Get the authorization header
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader) {
+      return new Response(
+        JSON.stringify({ error: "Missing authorization header" }),
+        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // Create Supabase client
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
+    const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+      global: { headers: { Authorization: authHeader } },
+    });
+
+    // Verify user
+    const { data: { user }, error: userError } = await supabase.auth.getUser();
+    if (userError || !user) {
+      return new Response(
+        JSON.stringify({ error: "Unauthorized" }),
+        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // Parse request body
+    const body: RequestBody = await req.json();
+    const { messages, persona, sessionId } = body;
+
+    if (!messages || !persona) {
+      return new Response(
+        JSON.stringify({ error: "Missing required fields: messages, persona" }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // Check subscription tier for persona access
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("subscription_tier")
+      .eq("user_id", user.id)
+      .single();
+
+    const tier = profile?.subscription_tier || "free";
+    const allowedPersonas = PERSONA_TIERS[tier] || PERSONA_TIERS.free;
+
+    if (!allowedPersonas.includes(persona)) {
+      return new Response(
+        JSON.stringify({ 
+          error: `Persona "${persona}" requires a higher subscription tier`,
+          requiredTier: persona === "mad" ? "enterprise" : "pro"
+        }),
+        { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // Get the Grok API key
+    const grokApiKey = Deno.env.get("GROK_API_KEY");
+    if (!grokApiKey) {
+      return new Response(
+        JSON.stringify({ error: "Grok API key not configured" }),
+        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // Build the messages array with system prompt
+    const systemPrompt = PERSONA_SYSTEM_PROMPTS[persona];
+    const grokMessages = [
+      { role: "system", content: systemPrompt },
+      ...messages,
+    ];
+
+    // Call Grok API with streaming
+    const grokResponse = await fetch("https://api.x.ai/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${grokApiKey}`,
+      },
+      body: JSON.stringify({
+        model: "grok-beta",
+        messages: grokMessages,
+        stream: true,
+        temperature: persona === "mad" ? 0.9 : persona === "friendly" ? 0.7 : 0.5,
+        max_tokens: 4096,
+      }),
+    });
+
+    if (!grokResponse.ok) {
+      const errorText = await grokResponse.text();
+      console.error("Grok API error:", errorText);
+      return new Response(
+        JSON.stringify({ error: "Grok API request failed", details: errorText }),
+        { status: grokResponse.status, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // Stream the response back to the client
+    const encoder = new TextEncoder();
+    const decoder = new TextDecoder();
+
+    const stream = new ReadableStream({
+      async start(controller) {
+        const reader = grokResponse.body?.getReader();
+        if (!reader) {
+          controller.close();
+          return;
+        }
+
+        let fullContent = "";
+
+        try {
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+
+            const chunk = decoder.decode(value);
+            const lines = chunk.split("\n");
+
+            for (const line of lines) {
+              if (line.startsWith("data: ")) {
+                const data = line.slice(6);
+                if (data === "[DONE]") {
+                  // Save the message to the database if sessionId provided
+                  if (sessionId && fullContent) {
+                    await supabase.from("chat_messages").insert({
+                      session_id: sessionId,
+                      role: "assistant",
+                      content: fullContent,
+                    });
+                  }
+                  controller.enqueue(encoder.encode("data: [DONE]\n\n"));
+                  continue;
+                }
+
+                try {
+                  const parsed = JSON.parse(data);
+                  const content = parsed.choices?.[0]?.delta?.content || "";
+                  if (content) {
+                    fullContent += content;
+                    controller.enqueue(encoder.encode(`data: ${JSON.stringify({ content })}\n\n`));
+                  }
+                } catch {
+                  // Skip invalid JSON
+                }
+              }
+            }
+          }
+        } catch (error) {
+          console.error("Stream error:", error);
+        } finally {
+          controller.close();
+        }
+      },
+    });
+
+    return new Response(stream, {
+      headers: {
+        ...corsHeaders,
+        "Content-Type": "text/event-stream",
+        "Cache-Control": "no-cache",
+        "Connection": "keep-alive",
+      },
+    });
+  } catch (error) {
+    console.error("Error:", error);
+    return new Response(
+      JSON.stringify({ error: "Internal server error", details: String(error) }),
+      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+    );
+  }
+});
