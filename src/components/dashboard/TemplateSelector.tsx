@@ -168,7 +168,11 @@ export function TemplateSelector({ open, onOpenChange, onSelectTemplate }: Templ
               <div className="p-6 space-y-4">
                 {elements.length === 0 ? (
                   <div className="text-center py-12 text-muted-foreground">
-                    <p>No preview available for this template</p>
+                    <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-muted flex items-center justify-center">
+                      {categoryIcons[previewTemplate.category] || <Sparkles className="w-8 h-8" />}
+                    </div>
+                    <p className="font-medium">Template Preview</p>
+                    <p className="text-sm mt-1">This template will be customized when you start building</p>
                   </div>
                 ) : (
                   elements.map((element) => {
@@ -176,31 +180,50 @@ export function TemplateSelector({ open, onOpenChange, onSelectTemplate }: Templ
                       case "heading":
                         return (
                           <h2 key={element.id} className="text-2xl font-bold text-foreground">
-                            {element.content}
+                            {element.content || "Heading"}
                           </h2>
                         );
                       case "paragraph":
                         return (
                           <p key={element.id} className="text-muted-foreground">
-                            {element.content}
+                            {element.content || "Paragraph text goes here"}
                           </p>
                         );
                       case "button":
                         return (
-                          <button key={element.id} className="px-4 py-2 bg-primary text-primary-foreground rounded-md">
-                            {element.content}
+                          <button 
+                            key={element.id} 
+                            className="px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 transition-colors"
+                          >
+                            {element.content || "Button"}
                           </button>
                         );
                       case "image":
                         return (
-                          <div key={element.id} className="w-full h-48 bg-muted rounded-lg flex items-center justify-center">
-                            <span className="text-muted-foreground">Image Placeholder</span>
+                          <div 
+                            key={element.id} 
+                            className="w-full h-48 bg-gradient-to-br from-muted to-muted/50 rounded-lg flex items-center justify-center overflow-hidden"
+                          >
+                            {element.content && element.content.startsWith("http") ? (
+                              <img 
+                                src={element.content} 
+                                alt="Preview" 
+                                className="w-full h-full object-cover"
+                                onError={(e) => {
+                                  e.currentTarget.style.display = 'none';
+                                  e.currentTarget.nextElementSibling?.classList.remove('hidden');
+                                }}
+                              />
+                            ) : null}
+                            <span className={`text-muted-foreground ${element.content?.startsWith("http") ? 'hidden' : ''}`}>
+                              Image Placeholder
+                            </span>
                           </div>
                         );
                       case "container":
                         return (
-                          <div key={element.id} className="border-2 border-dashed border-border rounded-lg p-4 min-h-[100px]">
-                            <p className="text-muted-foreground text-sm text-center">Container</p>
+                          <div key={element.id} className="border-2 border-dashed border-border rounded-lg p-4 min-h-[100px] bg-muted/20">
+                            <p className="text-muted-foreground text-sm text-center">Container Element</p>
                           </div>
                         );
                       case "input":
@@ -208,15 +231,34 @@ export function TemplateSelector({ open, onOpenChange, onSelectTemplate }: Templ
                           <input
                             key={element.id}
                             type="text"
-                            placeholder={element.content}
-                            className="w-full px-3 py-2 border border-border rounded-md bg-background"
+                            placeholder={element.content || "Enter text..."}
+                            className="w-full px-3 py-2 border border-border rounded-md bg-background focus:outline-none focus:ring-2 focus:ring-primary/20"
                             readOnly
                           />
+                        );
+                      case "textarea":
+                        return (
+                          <textarea
+                            key={element.id}
+                            placeholder={element.content || "Enter text..."}
+                            className="w-full px-3 py-2 border border-border rounded-md bg-background min-h-[100px] focus:outline-none focus:ring-2 focus:ring-primary/20"
+                            readOnly
+                          />
+                        );
+                      case "grid":
+                        return (
+                          <div key={element.id} className="grid grid-cols-3 gap-4">
+                            {[1, 2, 3].map(i => (
+                              <div key={i} className="h-20 bg-muted rounded-md flex items-center justify-center text-muted-foreground text-sm">
+                                Grid Item {i}
+                              </div>
+                            ))}
+                          </div>
                         );
                       default:
                         return (
                           <div key={element.id} className="p-4 bg-muted rounded-md">
-                            <p className="text-muted-foreground text-sm">{element.type}</p>
+                            <p className="text-muted-foreground text-sm capitalize">{element.type}</p>
                           </div>
                         );
                     }
