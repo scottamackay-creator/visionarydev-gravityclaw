@@ -48,6 +48,8 @@ interface PreviewPanelProps {
   isPublished?: boolean;
   publishedUrl?: string | null;
   publishing?: boolean;
+  isStreaming?: boolean;
+  onGeneratePreview?: () => void;
 }
 
 export function PreviewPanel({ 
@@ -57,7 +59,9 @@ export function PreviewPanel({
   onPublish,
   isPublished,
   publishedUrl,
-  publishing 
+  publishing,
+  isStreaming,
+  onGeneratePreview 
 }: PreviewPanelProps) {
   const [activeTab, setActiveTab] = useState<"preview" | "code">("preview");
   const [copied, setCopied] = useState(false);
@@ -337,7 +341,15 @@ export function PreviewPanel({
         {/* Tab Content */}
         <TabsContent value="preview" className="flex-1 m-0 overflow-hidden relative">
           {hasContent ? (
-            <div className="w-full h-full p-4">
+            <div className="w-full h-full p-4 relative">
+              {/* Streaming Indicator */}
+              {isStreaming && (
+                <div className="absolute top-6 right-6 z-10 flex items-center gap-2 bg-primary/90 text-primary-foreground px-3 py-1.5 rounded-full text-xs shadow-lg">
+                  <div className="w-2 h-2 bg-white rounded-full animate-pulse" />
+                  Updating live...
+                </div>
+              )}
+
               {/* Feedback Panel */}
               {(showBugReport || showUpgradeRequest) && (
                 <div className={cn(
@@ -414,7 +426,8 @@ export function PreviewPanel({
               <div 
                 className={cn(
                   "h-full rounded-lg border border-border bg-white overflow-hidden mx-auto transition-all duration-300",
-                  deviceSize !== "desktop" && "shadow-lg"
+                  deviceSize !== "desktop" && "shadow-lg",
+                  isStreaming && "ring-2 ring-primary/30 ring-offset-2"
                 )}
                 style={{ 
                   width: DEVICE_SIZES[deviceSize].width,
@@ -433,7 +446,7 @@ export function PreviewPanel({
               </div>
             </div>
           ) : (
-            <EmptyState />
+            <EmptyState onGeneratePreview={onGeneratePreview} />
           )}
         </TabsContent>
 
@@ -453,7 +466,7 @@ export function PreviewPanel({
   );
 }
 
-function EmptyState() {
+function EmptyState({ onGeneratePreview }: { onGeneratePreview?: () => void }) {
   return (
     <div className="flex flex-col items-center justify-center h-full text-center p-8">
       <div className="w-24 h-24 rounded-3xl bg-gradient-to-br from-primary/10 via-secondary/10 to-accent/10 flex items-center justify-center mb-6 animate-pulse">
@@ -466,6 +479,18 @@ function EmptyState() {
         Start a conversation with the AI to generate code. 
         Your preview will appear here in real-time.
       </p>
+
+      {/* Generate Preview Button */}
+      {onGeneratePreview && (
+        <Button 
+          onClick={onGeneratePreview}
+          className="mb-6 gap-2"
+          variant="default"
+        >
+          <Sparkles className="w-4 h-4" />
+          Generate Preview
+        </Button>
+      )}
       
       {/* Helpful prompts */}
       <div className="bg-muted/30 rounded-lg p-4 max-w-md text-left">

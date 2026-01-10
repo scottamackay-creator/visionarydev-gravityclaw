@@ -97,8 +97,8 @@ export function useGrokChat(options: UseGrokChatOptions = {}) {
     }
   }, []);
 
-  // Create a new session
-  const createSession = useCallback(async (persona: Persona): Promise<string | null> => {
+  // Create a new session - now accepts projectId for project isolation
+  const createSession = useCallback(async (persona: Persona, projectId?: string): Promise<string | null> => {
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error("Not authenticated");
@@ -109,6 +109,7 @@ export function useGrokChat(options: UseGrokChatOptions = {}) {
           user_id: user.id,
           persona,
           title: "New Chat",
+          project_id: projectId || null, // Link to project for isolation
         })
         .select()
         .single();

@@ -18,14 +18,24 @@ interface RequestBody {
 
 const CODE_OUTPUT_INSTRUCTION = `
 
-CRITICAL: When generating UI components, websites, or visual elements, you MUST include a complete, self-contained HTML preview wrapped in \`\`\`html code blocks. This HTML MUST:
-- Be a COMPLETE HTML document with <!DOCTYPE html>, <html>, <head>, and <body> tags
-- Include ALL CSS styles inline in a <style> tag (no external stylesheets)
-- Include any JavaScript inline in a <script> tag
-- Be fully renderable in an iframe without any external dependencies
-- Use modern, beautiful styling with gradients, shadows, and smooth animations
+CRITICAL - VISUAL OUTPUT REQUIREMENTS:
+You are an AI that builds VISUAL websites. EVERY response that involves UI, layouts, pages, components, or visual elements MUST include a complete, self-contained HTML preview.
 
-Example format:
+ABSOLUTE RULES:
+1. ALWAYS output renderable HTML in \`\`\`html code blocks
+2. The HTML MUST be COMPLETE - includes <!DOCTYPE html>, <html>, <head>, <body>
+3. Include ALL CSS inline in <style> tags (NO external stylesheets like CDN links)
+4. Include ALL JavaScript inline in <script> tags
+5. The output MUST render perfectly in an iframe without ANY external dependencies
+6. Use modern styling: gradients, shadows, animations, good typography
+
+EXAMPLES OF WHAT TO BUILD VISUALLY:
+- "Build me a landing page" → Generate full HTML landing page
+- "Create a form" → Generate full HTML with styled form
+- "Add a header" → Generate full HTML with header
+- "Make it better" → Regenerate the FULL HTML with improvements
+
+FORMAT (use this EXACT structure):
 \`\`\`html
 <!DOCTYPE html>
 <html lang="en">
@@ -34,19 +44,25 @@ Example format:
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Preview</title>
   <style>
-    /* All CSS here */
+    /* All styles here - make it beautiful! */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, sans-serif; }
   </style>
 </head>
 <body>
   <!-- Content here -->
   <script>
-    // JavaScript here
+    // Interactive JavaScript here
   </script>
 </body>
 </html>
 \`\`\`
 
-ALWAYS provide this HTML preview when discussing ANY visual elements, layouts, components, or UI.`;
+IF THE USER ASKS ABOUT NON-VISUAL THINGS (architecture, backend, concepts):
+- Explain it clearly in text
+- STILL try to provide a visual representation if possible (diagram, flowchart in HTML/SVG, etc.)
+
+NEVER output just code snippets or partial HTML. ALWAYS output FULL, RENDERABLE documents.`;
 
 const OPTIONS_INSTRUCTION = `
 
