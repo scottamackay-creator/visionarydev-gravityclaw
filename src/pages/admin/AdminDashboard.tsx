@@ -1,0 +1,198 @@
+import { Link } from "react-router-dom";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { useAuth } from "@/contexts/AuthContext";
+import { 
+  Users, 
+  Settings, 
+  LayoutDashboard, 
+  TrendingUp,
+  Folder,
+  Crown,
+  ArrowRight
+} from "lucide-react";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+
+interface Stats {
+  totalUsers: number;
+  totalProjects: number;
+  enterpriseUsers: number;
+  proUsers: number;
+}
+
+export default function AdminDashboard() {
+  const { profile } = useAuth();
+  const [stats, setStats] = useState<Stats>({
+    totalUsers: 0,
+    totalProjects: 0,
+    enterpriseUsers: 0,
+    proUsers: 0,
+  });
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        // Fetch all profiles for stats
+        const { data: profiles, error: profilesError } = await supabase
+          .from("profiles")
+          .select("subscription_tier");
+
+        if (!profilesError && profiles) {
+          setStats(prev => ({
+            ...prev,
+            totalUsers: profiles.length,
+            enterpriseUsers: profiles.filter(p => p.subscription_tier === 'enterprise').length,
+            proUsers: profiles.filter(p => p.subscription_tier === 'pro').length,
+          }));
+        }
+
+        // Fetch project count (admin can see all via RLS policy)
+        const { count, error: projectsError } = await supabase
+          .from("projects")
+          .select("*", { count: 'exact', head: true });
+
+        if (!projectsError && count !== null) {
+          setStats(prev => ({ ...prev, totalProjects: count }));
+        }
+      } catch (error) {
+        console.error("Error fetching stats:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchStats();
+  }, []);
+
+  const statCards = [
+    { 
+      title: "Total Users", 
+      value: stats.totalUsers, 
+      icon: Users, 
+      color: "text-primary",
+      bgColor: "bg-primary/10" 
+    },
+    { 
+      title: "Total Projects", 
+      value: stats.totalProjects, 
+      icon: Folder, 
+      color: "text-secondary",
+      bgColor: "bg-secondary/10" 
+    },
+    { 
+      title: "Enterprise Users", 
+      value: stats.enterpriseUsers, 
+      icon: Crown, 
+      color: "text-amber-500",
+      bgColor: "bg-amber-500/10" 
+    },
+    { 
+      title: "Pro Users", 
+      value: stats.proUsers, 
+      icon: TrendingUp, 
+      color: "text-green-500",
+      bgColor: "bg-green-500/10" 
+    },
+  ];
+
+  return (
+    <div className="min-h-screen bg-background">
+      {/* Header */}
+      <header className="sticky top-0 z-50 bg-background/80 backdrop-blur-md border-b border-border">
+        <div className="container mx-auto px-4 h-16 flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <Link to="/" className="flex items-center gap-2">
+              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-secondary flex items-center justify-center">
+                <span className="text-primary-foreground font-bold text-sm">V</span>
+              </div>
+              <span className="font-bold text-lg text-foreground">VisionaryDev</span>
+            </Link>
+            <span className="text-muted-foreground">/</span>
+            <span className="font-medium text-foreground">Admin</span>
+          </div>
+          
+          <div className="flex items-center gap-4">
+            <Button variant="ghost" asChild>
+              <Link to="/dashboard">← Back to Dashboard</Link>
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      <main className="container mx-auto px-4 py-8">
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-foreground">Admin Dashboard</h1>
+          <p className="text-muted-foreground">
+            Welcome back, {profile?.display_name || 'Admin'}
+          </p>
+        </div>
+
+        {/* Stats Grid */}
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+          {statCards.map((stat) => (
+            <Card key={stat.title} className="border-border/50">
+              <CardContent className="pt-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm text-muted-foreground">{stat.title}</p>
+                    <p className="text-3xl font-bold text-foreground">
+                      {loading ? "..." : stat.value}
+                    </p>
+                  </div>
+                  <div className={`p-3 rounded-full ${stat.bgColor}`}>
+                    <stat.icon className={`w-6 h-6 ${stat.color}`} />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+
+        {/* Quick Actions */}
+        <div className="grid md:grid-cols-2 gap-6">
+          <Card className="border-border/50 hover:border-primary/50 transition-colors">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Users className="w-5 h-5 text-primary" />
+                User Management
+              </CardTitle>
+              <CardDescription>
+                Manage users, roles, and subscription tiers
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button asChild className="gap-2">
+                <Link to="/admin/users">
+                  Manage Users
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
+
+          <Card className="border-border/50 hover:border-primary/50 transition-colors">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Settings className="w-5 h-5 text-primary" />
+                System Settings
+              </CardTitle>
+              <CardDescription>
+                Configure application settings and templates
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button asChild variant="outline" className="gap-2">
+                <Link to="/admin/settings">
+                  Open Settings
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      </main>
+    </div>
+  );
+}

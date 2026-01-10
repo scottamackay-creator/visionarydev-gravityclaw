@@ -2,6 +2,9 @@ import { createContext, useContext, useEffect, useState, ReactNode } from "react
 import { User, Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 
+type SubscriptionTier = 'free' | 'pro' | 'enterprise';
+type AppRole = 'admin' | 'moderator' | 'user';
+
 interface Profile {
   id: string;
   user_id: string;
@@ -10,17 +13,29 @@ interface Profile {
   theme: string;
   animations_enabled: boolean;
   sounds_enabled: boolean;
+  subscription_tier: SubscriptionTier;
+  subscription_expires_at: string | null;
+  is_lifetime_subscription: boolean;
 }
 
 interface AuthContextType {
   user: User | null;
   session: Session | null;
   profile: Profile | null;
+  role: AppRole | null;
   loading: boolean;
+  // Helper booleans
+  isAdmin: boolean;
+  hasProAccess: boolean;
+  hasEnterpriseAccess: boolean;
+  isLifetime: boolean;
+  subscriptionTier: SubscriptionTier;
+  // Methods
   signUp: (email: string, password: string, displayName?: string) => Promise<{ error: Error | null }>;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
   updateProfile: (updates: Partial<Profile>) => Promise<{ error: Error | null }>;
+  refreshAuth: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -37,6 +52,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [role, setRole] = useState<AppRole | null>(null);
   const [loading, setLoading] = useState(true);
 
   const fetchProfile = async (userId: string) => {
@@ -51,6 +67,24 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
+  const fetchRole = async (userId: string) => {
+    const { data, error } = await supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", userId)
+      .maybeSingle();
+
+    if (!error && data) {
+      setRole(data.role as AppRole);
+    }
+  };
+
+  const refreshAuth = async () => {
+    if (user) {
+      await Promise.all([fetchProfile(user.id), fetchRole(user.id)]);
+    }
+  };
+
   useEffect(() => {
     // Set up auth state listener FIRST
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
@@ -60,9 +94,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
         if (session?.user) {
           // Use setTimeout to avoid blocking the auth state change
-          setTimeout(() => fetchProfile(session.user.id), 0);
+          setTimeout(() => {
+            fetchProfile(session.user.id);
+            fetchRole(session.user.id);
+          }, 0);
         } else {
           setProfile(null);
+          setRole(null);
         }
 
         setLoading(false);
@@ -76,6 +114,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       
       if (session?.user) {
         fetchProfile(session.user.id);
+        fetchRole(session.user.id);
       }
       
       setLoading(false);
@@ -109,6 +148,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const signOut = async () => {
     await supabase.auth.signOut();
     setProfile(null);
+    setRole(null);
   };
 
   const updateProfile = async (updates: Partial<Profile>) => {
@@ -126,17 +166,39 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return { error };
   };
 
+  // Compute derived values
+  const isAdmin = role === 'admin';
+  const subscriptionTier: SubscriptionTier = profile?.subscription_tier || 'free';
+  const isLifetime = profile?.is_lifetime_subscription || false;
+  
+  // Check if subscription is active (not expired or lifetime)
+  const isSubscriptionActive = () => {
+    if (isLifetime) return true;
+    if (!profile?.subscription_expires_at) return subscriptionTier === 'free';
+    return new Date(profile.subscription_expires_at) > new Date();
+  };
+
+  const hasProAccess = isSubscriptionActive() && (subscriptionTier === 'pro' || subscriptionTier === 'enterprise');
+  const hasEnterpriseAccess = isSubscriptionActive() && subscriptionTier === 'enterprise';
+
   return (
     <AuthContext.Provider
       value={{
         user,
         session,
         profile,
+        role,
         loading,
+        isAdmin,
+        hasProAccess,
+        hasEnterpriseAccess,
+        isLifetime,
+        subscriptionTier,
         signUp,
         signIn,
         signOut,
         updateProfile,
+        refreshAuth,
       }}
     >
       {children}

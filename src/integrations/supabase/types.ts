@@ -21,7 +21,12 @@ export type Database = {
           created_at: string
           display_name: string | null
           id: string
+          is_lifetime_subscription: boolean | null
           sounds_enabled: boolean | null
+          subscription_expires_at: string | null
+          subscription_tier:
+            | Database["public"]["Enums"]["subscription_tier"]
+            | null
           theme: string | null
           updated_at: string
           user_id: string
@@ -32,7 +37,12 @@ export type Database = {
           created_at?: string
           display_name?: string | null
           id?: string
+          is_lifetime_subscription?: boolean | null
           sounds_enabled?: boolean | null
+          subscription_expires_at?: string | null
+          subscription_tier?:
+            | Database["public"]["Enums"]["subscription_tier"]
+            | null
           theme?: string | null
           updated_at?: string
           user_id: string
@@ -43,7 +53,12 @@ export type Database = {
           created_at?: string
           display_name?: string | null
           id?: string
+          is_lifetime_subscription?: boolean | null
           sounds_enabled?: boolean | null
+          subscription_expires_at?: string | null
+          subscription_tier?:
+            | Database["public"]["Enums"]["subscription_tier"]
+            | null
           theme?: string | null
           updated_at?: string
           user_id?: string
@@ -155,6 +170,7 @@ export type Database = {
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"
+      subscription_tier: "free" | "pro" | "enterprise"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -283,6 +299,7 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "moderator", "user"],
+      subscription_tier: ["free", "pro", "enterprise"],
     },
   },
 } as const
