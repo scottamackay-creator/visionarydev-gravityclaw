@@ -9,7 +9,8 @@ import {
   TrendingUp,
   Folder,
   Crown,
-  ArrowRight
+  ArrowRight,
+  Shield
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";

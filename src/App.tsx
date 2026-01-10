@@ -16,6 +16,7 @@ import AdminDashboard from "./pages/admin/AdminDashboard";
 import UserManagement from "./pages/admin/UserManagement";
 import SystemSettings from "./pages/admin/SystemSettings";
 import ChatLogs from "./pages/admin/ChatLogs";
+import SecurityDashboard from "./pages/admin/SecurityDashboard";
 
 const queryClient = new QueryClient();
 
@@ -43,6 +44,7 @@ const App = () => (
               <Route path="/admin/users" element={<AdminRoute><UserManagement /></AdminRoute>} />
               <Route path="/admin/settings" element={<AdminRoute><SystemSettings /></AdminRoute>} />
               <Route path="/admin/chat-logs" element={<AdminRoute><ChatLogs /></AdminRoute>} />
+              <Route path="/admin/security" element={<AdminRoute><SecurityDashboard /></AdminRoute>} />
               
               {/* Catch-all */}
               <Route path="*" element={<NotFound />} />
