@@ -124,6 +124,7 @@ export type Database = {
         Row: {
           animations_enabled: boolean | null
           avatar_url: string | null
+          badges: string[] | null
           created_at: string
           display_name: string | null
           id: string
@@ -131,18 +132,22 @@ export type Database = {
           last_failed_login: string | null
           locked_until: string | null
           login_attempts: number | null
+          projects_completed: number | null
+          skill_level: string | null
           sounds_enabled: boolean | null
           subscription_expires_at: string | null
           subscription_tier:
             | Database["public"]["Enums"]["subscription_tier"]
             | null
           theme: string | null
+          tutorials_completed: string[] | null
           updated_at: string
           user_id: string
         }
         Insert: {
           animations_enabled?: boolean | null
           avatar_url?: string | null
+          badges?: string[] | null
           created_at?: string
           display_name?: string | null
           id?: string
@@ -150,18 +155,22 @@ export type Database = {
           last_failed_login?: string | null
           locked_until?: string | null
           login_attempts?: number | null
+          projects_completed?: number | null
+          skill_level?: string | null
           sounds_enabled?: boolean | null
           subscription_expires_at?: string | null
           subscription_tier?:
             | Database["public"]["Enums"]["subscription_tier"]
             | null
           theme?: string | null
+          tutorials_completed?: string[] | null
           updated_at?: string
           user_id: string
         }
         Update: {
           animations_enabled?: boolean | null
           avatar_url?: string | null
+          badges?: string[] | null
           created_at?: string
           display_name?: string | null
           id?: string
@@ -169,12 +178,15 @@ export type Database = {
           last_failed_login?: string | null
           locked_until?: string | null
           login_attempts?: number | null
+          projects_completed?: number | null
+          skill_level?: string | null
           sounds_enabled?: boolean | null
           subscription_expires_at?: string | null
           subscription_tier?:
             | Database["public"]["Enums"]["subscription_tier"]
             | null
           theme?: string | null
+          tutorials_completed?: string[] | null
           updated_at?: string
           user_id?: string
         }
@@ -411,6 +423,56 @@ export type Database = {
           thumbnail_url?: string | null
         }
         Relationships: []
+      }
+      tutorial_progress: {
+        Row: {
+          completed: boolean
+          completed_at: string | null
+          created_at: string
+          current_step: number
+          id: string
+          project_id: string | null
+          started_at: string
+          total_steps: number
+          tutorial_type: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          completed?: boolean
+          completed_at?: string | null
+          created_at?: string
+          current_step?: number
+          id?: string
+          project_id?: string | null
+          started_at?: string
+          total_steps: number
+          tutorial_type: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          completed?: boolean
+          completed_at?: string | null
+          created_at?: string
+          current_step?: number
+          id?: string
+          project_id?: string | null
+          started_at?: string
+          total_steps?: number
+          tutorial_type?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tutorial_progress_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_roles: {
         Row: {

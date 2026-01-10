@@ -64,7 +64,7 @@ interface GrokChatBuilderProps {
 export function GrokChatBuilder({ className, fullScreen = true, projectId }: GrokChatBuilderProps) {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [persona, setPersona] = useState<Persona>("friendly");
+  const [skillMode, setSkillMode] = useState<SkillMode>("tutorial");
   const [historyOpen, setHistoryOpen] = useState(false);
   const [previewCode, setPreviewCode] = useState<string | undefined>();
   const [projectTitle, setProjectTitle] = useState("");
@@ -148,12 +148,12 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
         setGreetingSent(true);
         // Send an initial greeting request based on project context
         const greetingPrompt = `[NEW PROJECT CONTEXT]\nProject Name: ${project.title}\nUser's Vision: ${projectContext}\n\n[INSTRUCTIONS]\nGreet me warmly, acknowledge my project vision, and ask what I'd like to build first. Provide 3-4 specific suggestions based on my context. Be enthusiastic!`;
-        sendMessageRef.current(greetingPrompt, persona);
+        sendMessageRef.current(greetingPrompt, skillMode);
       }
     };
     
     triggerGreeting();
-  }, [project, greetingSent, loadingProject, isLoading, messages.length, persona]);
+  }, [project, greetingSent, loadingProject, isLoading, messages.length, skillMode]);
 
   // Track streaming code for real-time preview updates
   const [streamingCode, setStreamingCode] = useState<string | undefined>();
@@ -247,7 +247,7 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
         navigate(`/chat/${newProjectId}`, { replace: true });
       }
     }
-    sendMessage(content, persona);
+    sendMessage(content, skillMode);
   };
 
   const handleNewChat = () => {
@@ -259,8 +259,8 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
   const handleSelectSession = (sessionId: string) => {
     loadSession(sessionId);
     const session = sessions.find((s) => s.id === sessionId);
-    if (session) {
-      setPersona(session.persona);
+    if (session && session.persona) {
+      setSkillMode(session.persona as SkillMode);
     }
     setHistoryOpen(false);
   };
@@ -408,9 +408,9 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
 
           <div className="h-6 w-px bg-border" />
 
-          <PersonaSelector
-            selected={persona}
-            onSelect={setPersona}
+          <SkillModeSelector
+            selected={skillMode}
+            onSelect={setSkillMode}
           />
         </div>
       </header>
@@ -638,10 +638,10 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
                   /* Messages */
                   messages.map((message, index) => (
                     <GrokChatMessage
-                      key={message.id}
+                      key={message.id || index}
                       role={message.role}
                       content={message.content}
-                      persona={persona}
+                      persona={skillMode}
                       isStreaming={isStreaming && index === messages.length - 1 && message.role === "assistant"}
                       onActionSelect={(action) => handleSend(action)}
                     />
@@ -655,7 +655,7 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
             <GrokChatInput
               onSend={handleSend}
               isLoading={isLoading}
-              placeholder={`Ask ${persona === "safe" ? "Security Pro" : persona === "friendly" ? "Friendly Helper" : "Mad Scientist"} to help you build...`}
+              placeholder={`Ask ${skillMode === "tutorial" ? "Grok Guide" : skillMode === "beginner" ? "Creative Mentor" : skillMode === "pro" ? "Pro Builder" : "Mad Scientist"} to help you build...`}
             />
           </div>
         </ResizablePanel>
