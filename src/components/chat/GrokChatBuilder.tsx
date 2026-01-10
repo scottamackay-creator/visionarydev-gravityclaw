@@ -4,10 +4,12 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useProjectGrokChat } from "@/hooks/useProjectGrokChat";
 import { useProjectHealth } from "@/hooks/useProjectHealth";
 import { useBackgroundHealthScan } from "@/hooks/useBackgroundHealthScan";
+import { useGrokProfile } from "@/hooks/useGrokProfile";
 import { SkillModeSelector, type SkillMode } from "./SkillModeSelector";
 import { GrokChatMessage } from "./GrokChatMessage";
 import { GrokChatInput } from "./GrokChatInput";
 import { PreviewPanel } from "./PreviewPanel";
+import { UserPreferencesPanel } from "./UserPreferencesPanel";
 import { StatusOrb } from "@/components/dashboard/StatusOrb";
 import { VersionHistoryPanel } from "@/components/dashboard/VersionHistoryPanel";
 import { Button } from "@/components/ui/button";
@@ -109,6 +111,9 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
   
   // Background health scanning
   const { health, debouncedScan } = useBackgroundHealthScan(project?.id);
+  
+  // Grok profile for auto-learning
+  const { learnFromMessages } = useGrokProfile();
 
   // Use refs to avoid infinite loops
   const loadSessionsRef = useRef(loadSessions);
@@ -231,6 +236,10 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
   // Use ref for saveProject to avoid infinite loops
   const saveProjectRef = useRef(saveProject);
   saveProjectRef.current = saveProject;
+  
+  // Use ref for learnFromMessages
+  const learnFromMessagesRef = useRef(learnFromMessages);
+  learnFromMessagesRef.current = learnFromMessages;
 
   // Auto-save when preview code changes
   useEffect(() => {
@@ -243,6 +252,17 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
       return () => clearTimeout(timeoutId);
     }
   }, [previewCode, project?.id, debouncedScan]);
+  
+  // Auto-learn from messages when conversation ends (streaming stops)
+  useEffect(() => {
+    if (!isStreaming && messages.length >= 2) {
+      // Learn from the conversation after AI finishes responding
+      const timer = setTimeout(() => {
+        learnFromMessagesRef.current(messages);
+      }, 1000);
+      return () => clearTimeout(timer);
+    }
+  }, [isStreaming, messages]);
   
   // Handle version restore
   const handleVersionRestore = (html: string) => {
@@ -441,6 +461,9 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
           )}
 
           <div className="h-6 w-px bg-border" />
+          
+          {/* User Preferences Panel */}
+          <UserPreferencesPanel />
 
           <SkillModeSelector
             selected={skillMode}
