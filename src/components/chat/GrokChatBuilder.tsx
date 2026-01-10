@@ -166,7 +166,10 @@ export function GrokChatBuilder({ className, fullScreen = true }: GrokChatBuilde
       >
         {/* Preview Panel - Left Side (Large) */}
         <ResizablePanel defaultSize={60} minSize={30}>
-          <PreviewPanel code={previewCode} />
+          <PreviewPanel 
+            code={previewCode} 
+            onFeedback={(message) => sendMessage(message, persona)}
+          />
         </ResizablePanel>
 
         <ResizableHandle withHandle />

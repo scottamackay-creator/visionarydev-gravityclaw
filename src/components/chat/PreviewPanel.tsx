@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { 
   Eye, 
   Code, 
@@ -9,25 +10,73 @@ import {
   Copy, 
   Check,
   Maximize2,
-  Minimize2
+  Minimize2,
+  Bug,
+  ArrowUp,
+  RefreshCw,
+  X,
+  Smartphone,
+  Tablet,
+  Monitor
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+
+type DeviceSize = "mobile" | "tablet" | "desktop";
+
+const DEVICE_SIZES: Record<DeviceSize, { width: string; icon: typeof Smartphone }> = {
+  mobile: { width: "375px", icon: Smartphone },
+  tablet: { width: "768px", icon: Tablet },
+  desktop: { width: "100%", icon: Monitor },
+};
+
+const QUICK_FIXES = [
+  "Fix this button",
+  "Add more spacing",
+  "Change colors",
+  "Make it responsive",
+];
 
 interface PreviewPanelProps {
   code?: string;
   className?: string;
+  onFeedback?: (message: string) => void;
 }
 
-export function PreviewPanel({ code, className }: PreviewPanelProps) {
+export function PreviewPanel({ code, className, onFeedback }: PreviewPanelProps) {
   const [activeTab, setActiveTab] = useState<"preview" | "code">("preview");
   const [copied, setCopied] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [showBugReport, setShowBugReport] = useState(false);
+  const [showUpgradeRequest, setShowUpgradeRequest] = useState(false);
+  const [feedbackText, setFeedbackText] = useState("");
+  const [deviceSize, setDeviceSize] = useState<DeviceSize>("desktop");
+  const [refreshKey, setRefreshKey] = useState(0);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
 
   const handleCopy = async () => {
     if (code) {
       await navigator.clipboard.writeText(code);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
+    }
+  };
+
+  const handleRefresh = () => {
+    setRefreshKey(prev => prev + 1);
+  };
+
+  const handleSendFeedback = (prefix: string) => {
+    if (feedbackText.trim() && onFeedback) {
+      onFeedback(`${prefix}: ${feedbackText.trim()}`);
+      setFeedbackText("");
+      setShowBugReport(false);
+      setShowUpgradeRequest(false);
+    }
+  };
+
+  const handleQuickFix = (fix: string) => {
+    if (onFeedback) {
+      onFeedback(`Quick fix: ${fix}`);
     }
   };
 
@@ -53,7 +102,64 @@ export function PreviewPanel({ code, className }: PreviewPanelProps) {
             </TabsTrigger>
           </TabsList>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1">
+            {/* Device Size Toggles */}
+            {hasContent && activeTab === "preview" && (
+              <div className="flex items-center gap-1 mr-2 border-r border-border pr-2">
+                {(Object.entries(DEVICE_SIZES) as [DeviceSize, typeof DEVICE_SIZES.mobile][]).map(([size, config]) => (
+                  <Button
+                    key={size}
+                    variant={deviceSize === size ? "secondary" : "ghost"}
+                    size="sm"
+                    onClick={() => setDeviceSize(size)}
+                    className="h-8 w-8 p-0"
+                    title={size.charAt(0).toUpperCase() + size.slice(1)}
+                  >
+                    <config.icon className="w-4 h-4" />
+                  </Button>
+                ))}
+              </div>
+            )}
+
+            {/* Action Buttons */}
+            {hasContent && activeTab === "preview" && (
+              <>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleRefresh}
+                  className="h-8 w-8 p-0"
+                  title="Refresh Preview"
+                >
+                  <RefreshCw className="w-4 h-4" />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    setShowBugReport(!showBugReport);
+                    setShowUpgradeRequest(false);
+                  }}
+                  className={cn("h-8 w-8 p-0", showBugReport && "bg-destructive/10 text-destructive")}
+                  title="Report Bug"
+                >
+                  <Bug className="w-4 h-4" />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    setShowUpgradeRequest(!showUpgradeRequest);
+                    setShowBugReport(false);
+                  }}
+                  className={cn("h-8 w-8 p-0", showUpgradeRequest && "bg-primary/10 text-primary")}
+                  title="Request Upgrade"
+                >
+                  <ArrowUp className="w-4 h-4" />
+                </Button>
+              </>
+            )}
+
             {hasContent && activeTab === "code" && (
               <Button
                 variant="ghost"
@@ -90,15 +196,99 @@ export function PreviewPanel({ code, className }: PreviewPanelProps) {
         </div>
 
         {/* Tab Content */}
-        <TabsContent value="preview" className="flex-1 m-0 overflow-hidden">
+        <TabsContent value="preview" className="flex-1 m-0 overflow-hidden relative">
           {hasContent ? (
             <div className="w-full h-full p-4">
-              <div className="w-full h-full rounded-lg border border-border bg-card overflow-hidden">
+              {/* Feedback Panel */}
+              {(showBugReport || showUpgradeRequest) && (
+                <div className={cn(
+                  "absolute top-4 left-4 right-4 z-10 rounded-lg border p-4 shadow-lg",
+                  showBugReport ? "bg-destructive/5 border-destructive/20" : "bg-primary/5 border-primary/20"
+                )}>
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="flex items-center gap-2">
+                      {showBugReport ? (
+                        <>
+                          <Bug className="w-4 h-4 text-destructive" />
+                          <span className="font-medium text-sm">Report a Bug</span>
+                        </>
+                      ) : (
+                        <>
+                          <ArrowUp className="w-4 h-4 text-primary" />
+                          <span className="font-medium text-sm">Request an Upgrade</span>
+                        </>
+                      )}
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-6 w-6 p-0"
+                      onClick={() => {
+                        setShowBugReport(false);
+                        setShowUpgradeRequest(false);
+                      }}
+                    >
+                      <X className="w-4 h-4" />
+                    </Button>
+                  </div>
+                  
+                  <div className="flex gap-2 mb-3">
+                    <Input
+                      value={feedbackText}
+                      onChange={(e) => setFeedbackText(e.target.value)}
+                      placeholder={showBugReport ? "Describe what's not working..." : "What would you like to improve?"}
+                      className="flex-1 h-9 text-sm"
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          handleSendFeedback(showBugReport ? "🐛 Bug Report" : "⬆️ Upgrade Request");
+                        }
+                      }}
+                    />
+                    <Button
+                      size="sm"
+                      onClick={() => handleSendFeedback(showBugReport ? "🐛 Bug Report" : "⬆️ Upgrade Request")}
+                      disabled={!feedbackText.trim()}
+                      className="h-9"
+                    >
+                      Send
+                    </Button>
+                  </div>
+
+                  {/* Quick Fixes */}
+                  <div className="flex flex-wrap gap-2">
+                    {QUICK_FIXES.map((fix) => (
+                      <Button
+                        key={fix}
+                        variant="outline"
+                        size="sm"
+                        className="h-7 text-xs"
+                        onClick={() => handleQuickFix(fix)}
+                      >
+                        {fix}
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Preview Frame */}
+              <div 
+                className={cn(
+                  "h-full rounded-lg border border-border bg-white overflow-hidden mx-auto transition-all duration-300",
+                  deviceSize !== "desktop" && "shadow-lg"
+                )}
+                style={{ 
+                  width: DEVICE_SIZES[deviceSize].width,
+                  maxWidth: "100%"
+                }}
+              >
                 <iframe
+                  key={refreshKey}
+                  ref={iframeRef}
                   srcDoc={code}
                   className="w-full h-full"
                   title="Preview"
-                  sandbox="allow-scripts"
+                  sandbox="allow-scripts allow-forms allow-modals allow-popups allow-same-origin"
                 />
               </div>
             </div>
