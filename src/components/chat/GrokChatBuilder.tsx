@@ -5,8 +5,14 @@ import { useGrokChat } from "@/hooks/useGrokChat";
 import { PersonaSelector, type Persona } from "./PersonaSelector";
 import { GrokChatMessage } from "./GrokChatMessage";
 import { GrokChatInput } from "./GrokChatInput";
+import { PreviewPanel } from "./PreviewPanel";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import {
+  ResizableHandle,
+  ResizablePanel,
+  ResizablePanelGroup,
+} from "@/components/ui/resizable";
 import { 
   Plus, 
   MessageSquare, 
@@ -15,13 +21,18 @@ import {
   Lightbulb,
   Search,
   Globe,
-  ChevronLeft,
-  ChevronRight,
   ArrowLeft,
-  PanelLeftClose,
-  PanelLeft
+  PanelRightClose,
+  PanelRight,
+  ChevronDown,
+  ChevronUp
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
 
 const TOOL_HINTS = [
   { icon: Search, text: "Ask me to search the web for trends" },
@@ -44,7 +55,8 @@ interface GrokChatBuilderProps {
 export function GrokChatBuilder({ className, fullScreen = true }: GrokChatBuilderProps) {
   const { user } = useAuth();
   const [persona, setPersona] = useState<Persona>("friendly");
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [previewCode, setPreviewCode] = useState<string | undefined>();
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const {
@@ -72,12 +84,25 @@ export function GrokChatBuilder({ className, fullScreen = true }: GrokChatBuilde
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
+  // Extract code blocks from messages for preview
+  useEffect(() => {
+    const lastAssistantMessage = [...messages].reverse().find(m => m.role === "assistant");
+    if (lastAssistantMessage) {
+      // Look for HTML code blocks
+      const htmlMatch = lastAssistantMessage.content.match(/```(?:html)?\s*([\s\S]*?)```/);
+      if (htmlMatch) {
+        setPreviewCode(htmlMatch[1].trim());
+      }
+    }
+  }, [messages]);
+
   const handleSend = (content: string) => {
     sendMessage(content, persona);
   };
 
   const handleNewChat = () => {
     clearChat();
+    setPreviewCode(undefined);
   };
 
   const handleSelectSession = (sessionId: string) => {
@@ -86,6 +111,7 @@ export function GrokChatBuilder({ className, fullScreen = true }: GrokChatBuilde
     if (session) {
       setPersona(session.persona);
     }
+    setHistoryOpen(false);
   };
 
   return (
@@ -94,7 +120,7 @@ export function GrokChatBuilder({ className, fullScreen = true }: GrokChatBuilde
       fullScreen ? "h-screen" : "h-[600px]",
       className
     )}>
-      {/* Top Header with Back Navigation */}
+      {/* Top Header */}
       <header className="flex items-center justify-between h-14 px-4 border-b border-border bg-card/50 backdrop-blur-sm shrink-0">
         <div className="flex items-center gap-3">
           <Button variant="ghost" size="sm" asChild className="gap-2">
@@ -110,178 +136,178 @@ export function GrokChatBuilder({ className, fullScreen = true }: GrokChatBuilde
           </div>
         </div>
 
-        {/* Persona Selector - Compact on mobile */}
-        <div className="hidden md:block">
-          <PersonaSelector
-            selected={persona}
-            onSelect={setPersona}
-          />
-        </div>
+        <PersonaSelector
+          selected={persona}
+          onSelect={setPersona}
+        />
       </header>
 
-      <div className="flex flex-1 overflow-hidden">
-        {/* Sidebar */}
-        <aside className={cn(
-          "flex flex-col border-r border-border bg-card/50 transition-all duration-300 shrink-0",
-          sidebarOpen ? "w-72" : "w-0"
-        )}>
-          <div className={cn(
-            "flex flex-col h-full transition-opacity duration-200",
-            sidebarOpen ? "opacity-100" : "opacity-0 pointer-events-none"
-          )}>
-            {/* New Chat Button */}
-            <div className="p-4 border-b border-border">
-              <Button
-                onClick={handleNewChat}
-                className="w-full justify-start gap-2"
-                variant="outline"
-              >
-                <Plus className="w-4 h-4" />
-                New Chat
-              </Button>
+      {/* Main Content - Resizable Panels */}
+      <ResizablePanelGroup
+        direction="horizontal"
+        className="flex-1"
+      >
+        {/* Preview Panel - Left Side (Large) */}
+        <ResizablePanel defaultSize={60} minSize={30}>
+          <PreviewPanel code={previewCode} />
+        </ResizablePanel>
+
+        <ResizableHandle withHandle />
+
+        {/* Chat Panel - Right Side */}
+        <ResizablePanel defaultSize={40} minSize={25}>
+          <div className="flex flex-col h-full border-l border-border">
+            {/* Chat Header with History Toggle */}
+            <div className="shrink-0 border-b border-border bg-card/50">
+              <div className="flex items-center justify-between px-4 py-2">
+                <div className="flex items-center gap-2">
+                  <Button
+                    onClick={handleNewChat}
+                    size="sm"
+                    variant="outline"
+                    className="gap-2"
+                  >
+                    <Plus className="w-4 h-4" />
+                    New Chat
+                  </Button>
+                </div>
+
+                <Collapsible open={historyOpen} onOpenChange={setHistoryOpen}>
+                  <CollapsibleTrigger asChild>
+                    <Button variant="ghost" size="sm" className="gap-2">
+                      <MessageSquare className="w-4 h-4" />
+                      History
+                      {historyOpen ? (
+                        <ChevronUp className="w-4 h-4" />
+                      ) : (
+                        <ChevronDown className="w-4 h-4" />
+                      )}
+                    </Button>
+                  </CollapsibleTrigger>
+                </Collapsible>
+              </div>
+
+              {/* Collapsible History */}
+              <Collapsible open={historyOpen} onOpenChange={setHistoryOpen}>
+                <CollapsibleContent>
+                  <div className="border-t border-border bg-muted/30 max-h-48 overflow-auto">
+                    <div className="p-2 space-y-1">
+                      {sessions.length === 0 ? (
+                        <p className="text-sm text-muted-foreground text-center py-3">
+                          No chat history yet
+                        </p>
+                      ) : (
+                        sessions.map((session) => (
+                          <div
+                            key={session.id}
+                            className={cn(
+                              "group flex items-center gap-2 p-2 rounded-lg cursor-pointer transition-colors",
+                              currentSession?.id === session.id
+                                ? "bg-primary/10 border border-primary/20"
+                                : "hover:bg-muted/50"
+                            )}
+                            onClick={() => handleSelectSession(session.id)}
+                          >
+                            <MessageSquare className="w-4 h-4 text-muted-foreground shrink-0" />
+                            <span className="flex-1 text-sm truncate">{session.title}</span>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="opacity-0 group-hover:opacity-100 h-6 w-6 p-0"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                deleteSession(session.id);
+                              }}
+                            >
+                              <Trash2 className="w-3 h-3 text-muted-foreground" />
+                            </Button>
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                </CollapsibleContent>
+              </Collapsible>
             </div>
 
-            {/* Chat History */}
+            {/* Session Title */}
+            {currentSession && (
+              <div className="px-4 py-2 border-b border-border/50 bg-muted/20 shrink-0">
+                <p className="text-sm text-muted-foreground truncate">
+                  {currentSession.title}
+                </p>
+              </div>
+            )}
+
+            {/* Messages Area */}
             <ScrollArea className="flex-1">
-              <div className="p-2 space-y-1">
-                {sessions.length === 0 ? (
-                  <p className="text-sm text-muted-foreground text-center py-4">
-                    No chat history yet
-                  </p>
-                ) : (
-                  sessions.map((session) => (
-                    <div
-                      key={session.id}
-                      className={cn(
-                        "group flex items-center gap-2 p-3 rounded-lg cursor-pointer transition-colors",
-                        currentSession?.id === session.id
-                          ? "bg-primary/10 border border-primary/20"
-                          : "hover:bg-muted/50"
-                      )}
-                      onClick={() => handleSelectSession(session.id)}
-                    >
-                      <MessageSquare className="w-4 h-4 text-muted-foreground shrink-0" />
-                      <span className="flex-1 text-sm truncate">{session.title}</span>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="opacity-0 group-hover:opacity-100 h-6 w-6 p-0"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          deleteSession(session.id);
-                        }}
-                      >
-                        <Trash2 className="w-3 h-3 text-muted-foreground" />
-                      </Button>
+              <div className="p-4 space-y-4">
+                {messages.length === 0 ? (
+                  /* Empty State */
+                  <div className="flex flex-col items-center justify-center py-8 text-center">
+                    <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center mb-4">
+                      <Sparkles className="w-8 h-8 text-primary" />
                     </div>
+                    <h2 className="text-lg font-bold mb-2">
+                      Start Building
+                    </h2>
+                    <p className="text-sm text-muted-foreground max-w-xs mb-6">
+                      Describe what you want to build and watch it come to life in the preview.
+                    </p>
+
+                    {/* Quick Prompts */}
+                    <div className="grid grid-cols-1 gap-2 w-full max-w-xs">
+                      {QUICK_PROMPTS.map((prompt, index) => (
+                        <Button
+                          key={index}
+                          variant="outline"
+                          size="sm"
+                          className="h-auto py-2 px-3 text-left justify-start text-xs"
+                          onClick={() => handleSend(prompt)}
+                        >
+                          {prompt}
+                        </Button>
+                      ))}
+                    </div>
+
+                    {/* Tool Hints */}
+                    <div className="mt-6 pt-4 border-t border-border w-full max-w-xs">
+                      <p className="text-xs text-muted-foreground mb-2 font-medium">Pro Tips</p>
+                      <div className="space-y-2">
+                        {TOOL_HINTS.map((hint, index) => (
+                          <div key={index} className="flex items-center gap-2 text-xs text-muted-foreground">
+                            <hint.icon className="w-3 h-3 shrink-0" />
+                            <span>{hint.text}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  /* Messages */
+                  messages.map((message, index) => (
+                    <GrokChatMessage
+                      key={message.id}
+                      role={message.role}
+                      content={message.content}
+                      persona={persona}
+                      isStreaming={isStreaming && index === messages.length - 1 && message.role === "assistant"}
+                    />
                   ))
                 )}
+                <div ref={messagesEndRef} />
               </div>
             </ScrollArea>
 
-            {/* Tool Hints */}
-            <div className="p-4 border-t border-border bg-muted/30">
-              <p className="text-xs text-muted-foreground mb-2 font-medium">Pro Tips</p>
-              <div className="space-y-2">
-                {TOOL_HINTS.map((hint, index) => (
-                  <div key={index} className="flex items-center gap-2 text-xs text-muted-foreground">
-                    <hint.icon className="w-3 h-3 shrink-0" />
-                    <span>{hint.text}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </aside>
-
-        {/* Sidebar Toggle - Positioned within flow */}
-        <button
-          onClick={() => setSidebarOpen(!sidebarOpen)}
-          className="flex items-center justify-center w-6 h-12 my-auto -ml-px bg-card border border-l-0 border-border rounded-r-lg hover:bg-muted transition-colors shrink-0"
-          aria-label={sidebarOpen ? "Close sidebar" : "Open sidebar"}
-        >
-          {sidebarOpen ? (
-            <PanelLeftClose className="w-4 h-4 text-muted-foreground" />
-          ) : (
-            <PanelLeft className="w-4 h-4 text-muted-foreground" />
-          )}
-        </button>
-
-        {/* Main Chat Area */}
-        <main className="flex-1 flex flex-col min-w-0 overflow-hidden">
-
-          {/* Mobile Persona Selector */}
-          <div className="md:hidden p-3 border-b border-border bg-muted/30">
-            <PersonaSelector
-              selected={persona}
-              onSelect={setPersona}
+            {/* Input Area */}
+            <GrokChatInput
+              onSend={handleSend}
+              isLoading={isLoading}
+              placeholder={`Ask ${persona === "safe" ? "Security Pro" : persona === "friendly" ? "Friendly Helper" : "Mad Scientist"} to help you build...`}
             />
           </div>
-
-          {/* Session Title */}
-          {currentSession && (
-            <div className="px-4 py-2 border-b border-border/50 bg-muted/20">
-              <p className="text-sm text-muted-foreground truncate">
-                {currentSession.title}
-              </p>
-            </div>
-          )}
-
-          {/* Messages Area */}
-          <ScrollArea className="flex-1">
-            <div className="max-w-4xl mx-auto p-6 space-y-4">
-              {messages.length === 0 ? (
-                /* Empty State */
-                <div className="flex flex-col items-center justify-center py-16 text-center">
-                  <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center mb-6">
-                    <Sparkles className="w-10 h-10 text-primary" />
-                  </div>
-                  <h2 className="text-2xl font-bold mb-2">
-                    Forge Your Empire with Grok Intelligence
-                  </h2>
-                  <p className="text-muted-foreground max-w-md mb-8">
-                    Describe what you want to build and I'll help you create it. 
-                    Choose your persona above for different building styles.
-                  </p>
-
-                  {/* Quick Prompts */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-lg w-full">
-                    {QUICK_PROMPTS.map((prompt, index) => (
-                      <Button
-                        key={index}
-                        variant="outline"
-                        className="h-auto py-3 px-4 text-left justify-start text-sm"
-                        onClick={() => handleSend(prompt)}
-                      >
-                        {prompt}
-                      </Button>
-                    ))}
-                  </div>
-                </div>
-              ) : (
-                /* Messages */
-                messages.map((message, index) => (
-                  <GrokChatMessage
-                    key={message.id}
-                    role={message.role}
-                    content={message.content}
-                    persona={persona}
-                    isStreaming={isStreaming && index === messages.length - 1 && message.role === "assistant"}
-                  />
-                ))
-              )}
-              <div ref={messagesEndRef} />
-            </div>
-          </ScrollArea>
-
-          {/* Input Area */}
-          <GrokChatInput
-            onSend={handleSend}
-            isLoading={isLoading}
-            placeholder={`Ask ${persona === "safe" ? "Security Pro" : persona === "friendly" ? "Friendly Helper" : "Mad Scientist"} to help you build...`}
-          />
-        </main>
-      </div>
+        </ResizablePanel>
+      </ResizablePanelGroup>
     </div>
   );
 }
