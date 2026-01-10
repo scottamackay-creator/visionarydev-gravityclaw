@@ -21,6 +21,8 @@ import {
   Volume2,
   Sparkles,
   Shield,
+  Brain,
+  MessageSquare,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -228,6 +230,27 @@ const Dashboard = () => {
 
             {/* Subscription Card */}
             <SubscriptionCard />
+
+            {/* AI Builder Quick Access */}
+            <Card className="mt-4 border-border/50 bg-gradient-to-br from-primary/10 to-secondary/10">
+              <CardHeader className="pb-2">
+                <CardTitle className="flex items-center gap-2 text-lg">
+                  <Brain className="w-5 h-5 text-primary" />
+                  Grok AI Builder
+                </CardTitle>
+                <CardDescription>
+                  Build with AI-powered assistance
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Button asChild className="w-full gap-2">
+                  <Link to="/chat">
+                    <MessageSquare className="w-4 h-4" />
+                    Open AI Builder
+                  </Link>
+                </Button>
+              </CardContent>
+            </Card>
           </aside>
 
           {/* Main Content - Projects */}
@@ -237,10 +260,18 @@ const Dashboard = () => {
                 <h1 className="text-3xl font-bold text-foreground">Your Projects</h1>
                 <p className="text-muted-foreground">Manage and organize your creations</p>
               </div>
-              <Button onClick={() => setTemplateSelectorOpen(true)} className="gap-2 bg-primary hover:bg-primary/90">
-                <Plus className="w-4 h-4" />
-                New Project
-              </Button>
+              <div className="flex items-center gap-2">
+                <Button asChild variant="outline" className="gap-2 border-primary/50 hover:bg-primary/10">
+                  <Link to="/chat">
+                    <Brain className="w-4 h-4 text-primary" />
+                    Build with AI
+                  </Link>
+                </Button>
+                <Button onClick={() => setTemplateSelectorOpen(true)} className="gap-2 bg-primary hover:bg-primary/90">
+                  <Plus className="w-4 h-4" />
+                  New Project
+                </Button>
+              </div>
             </div>
 
             {loadingProjects ? (
