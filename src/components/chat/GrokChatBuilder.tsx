@@ -3,10 +3,13 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useProjectGrokChat } from "@/hooks/useProjectGrokChat";
 import { useProjectHealth } from "@/hooks/useProjectHealth";
+import { useBackgroundHealthScan } from "@/hooks/useBackgroundHealthScan";
 import { SkillModeSelector, type SkillMode } from "./SkillModeSelector";
 import { GrokChatMessage } from "./GrokChatMessage";
 import { GrokChatInput } from "./GrokChatInput";
 import { PreviewPanel } from "./PreviewPanel";
+import { StatusOrb } from "@/components/dashboard/StatusOrb";
+import { VersionHistoryPanel } from "@/components/dashboard/VersionHistoryPanel";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Input } from "@/components/ui/input";
@@ -26,7 +29,6 @@ import {
   ArrowLeft,
   ChevronDown,
   ChevronUp,
-  Save,
   Cloud,
   CloudOff,
   Loader2,
@@ -104,6 +106,9 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
 
   // Project health monitoring
   const healthAnalysis = useProjectHealth(messages);
+  
+  // Background health scanning
+  const { health, debouncedScan } = useBackgroundHealthScan(project?.id);
 
   // Use refs to avoid infinite loops
   const loadSessionsRef = useRef(loadSessions);
@@ -233,9 +238,17 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
       const timeoutId = setTimeout(() => {
         saveProjectRef.current(previewCode);
       }, 2000);
+      // Trigger health scan when code changes
+      debouncedScan(previewCode);
       return () => clearTimeout(timeoutId);
     }
-  }, [previewCode, project?.id]);
+  }, [previewCode, project?.id, debouncedScan]);
+  
+  // Handle version restore
+  const handleVersionRestore = (html: string) => {
+    setPreviewCode(html);
+    toast.success("Version restored successfully");
+  };
 
   const handleSend = async (content: string) => {
     // If no project exists yet, create one first
@@ -345,6 +358,18 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
         </div>
 
         <div className="flex items-center gap-2">
+          {/* Health Status Orb */}
+          {project && (
+            <StatusOrb
+              status={health.status}
+              performanceScore={health.performanceScore}
+              securityScore={health.securityScore}
+              accessibilityScore={health.accessibilityScore}
+              seoScore={health.seoScore}
+              size="md"
+            />
+          )}
+
           {/* Save Status */}
           {project && (
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -360,6 +385,15 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
                 </span>
               ) : null}
             </div>
+          )}
+          
+          {/* Version History */}
+          {project && (
+            <VersionHistoryPanel
+              projectId={project.id}
+              currentHtml={previewCode}
+              onRestore={handleVersionRestore}
+            />
           )}
 
           {/* Publish Button */}

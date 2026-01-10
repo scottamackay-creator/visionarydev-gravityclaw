@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
+import { useSkillLevel } from "@/hooks/useSkillLevel";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
@@ -35,6 +36,9 @@ import { SubscriptionCard } from "@/components/dashboard/SubscriptionCard";
 import { SubscriptionBadge } from "@/components/ui/subscription-badge";
 import { DashboardChat } from "@/components/dashboard/DashboardChat";
 import { CreateProjectModal } from "@/components/dashboard/CreateProjectModal";
+import { SkillBasedDashboard } from "@/components/dashboard/SkillBasedDashboard";
+import { SkillModeSelector } from "@/components/chat/SkillModeSelector";
+import type { SkillMode } from "@/data/tutorialContent";
 
 interface Project {
   id: string;
@@ -50,9 +54,21 @@ interface Project {
 const Dashboard = () => {
   const navigate = useNavigate();
   const { user, profile, loading, signOut, updateProfile, isAdmin, subscriptionTier, isLifetime } = useAuth();
+  const { skillLevel, tutorialsCompleted, setSkillLevel } = useSkillLevel();
   const [projects, setProjects] = useState<Project[]>([]);
   const [loadingProjects, setLoadingProjects] = useState(true);
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [currentSkillMode, setCurrentSkillMode] = useState<SkillMode>(skillLevel);
+
+  // Sync skill mode with loaded skill level
+  useEffect(() => {
+    setCurrentSkillMode(skillLevel);
+  }, [skillLevel]);
+
+  const handleSkillModeChange = async (mode: SkillMode) => {
+    setCurrentSkillMode(mode);
+    await setSkillLevel(mode);
+  };
 
   useEffect(() => {
     if (!loading && !user) {
@@ -165,6 +181,32 @@ const Dashboard = () => {
         <div className="grid lg:grid-cols-4 gap-8">
           {/* Sidebar */}
           <aside className="lg:col-span-1 space-y-4">
+            {/* Skill Level Selector */}
+            <Card className="border-border/50">
+              <CardHeader className="pb-3">
+                <CardTitle className="flex items-center gap-2 text-lg">
+                  <Sparkles className="w-5 h-5 text-primary" />
+                  Experience Level
+                </CardTitle>
+                <CardDescription>Choose how you want to work</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <SkillModeSelector 
+                  selected={currentSkillMode}
+                  onSelect={handleSkillModeChange}
+                  className="flex-wrap justify-start"
+                />
+              </CardContent>
+            </Card>
+
+            {/* Skill-Based Dashboard */}
+            <SkillBasedDashboard
+              skillMode={currentSkillMode}
+              projectCount={projects.length}
+              tutorialsCompleted={tutorialsCompleted.length}
+            />
+
+            {/* Preferences */}
             <Card className="border-border/50">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-lg">

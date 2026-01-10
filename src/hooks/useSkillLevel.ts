@@ -51,36 +51,31 @@ export function useSkillLevel() {
     loadSkillLevel();
   }, [user]);
 
-  // Check which modes are unlocked
+  // All modes are now unlocked - free selection
   const getUnlockedModes = useCallback((): SkillMode[] => {
-    const unlocked: SkillMode[] = ['tutorial']; // Always available
+    return ['tutorial', 'beginner', 'pro', 'mad'];
+  }, []);
 
-    // Beginner: Complete 1 tutorial
-    if (state.tutorialsCompleted.length >= 1) {
-      unlocked.push('beginner');
-    }
+  // All modes are always unlocked
+  const isModeUnlocked = useCallback((_mode: SkillMode): boolean => {
+    return true;
+  }, []);
 
-    // Pro: Complete 3 projects
-    if (state.projectsCompleted >= 3) {
-      unlocked.push('pro');
-    }
-
-    // Mad Scientist: Complete 5 projects
-    if (state.projectsCompleted >= 5) {
-      unlocked.push('mad');
-    }
-
-    return unlocked;
+  // Get recommended mode based on experience
+  const getRecommendedMode = useCallback((): SkillMode => {
+    // Mad Scientist: 5+ projects
+    if (state.projectsCompleted >= 5) return 'mad';
+    // Pro: 3+ projects
+    if (state.projectsCompleted >= 3) return 'pro';
+    // Beginner: Completed at least 1 tutorial
+    if (state.tutorialsCompleted.length >= 1) return 'beginner';
+    // Default: Tutorial mode for new users
+    return 'tutorial';
   }, [state.tutorialsCompleted, state.projectsCompleted]);
 
-  // Check if a specific mode is unlocked
-  const isModeUnlocked = useCallback((mode: SkillMode): boolean => {
-    return getUnlockedModes().includes(mode);
-  }, [getUnlockedModes]);
-
-  // Update skill level
+  // Update skill level - now allows any level
   const setSkillLevel = useCallback(async (level: SkillMode) => {
-    if (!user || !isModeUnlocked(level)) return false;
+    if (!user) return false;
 
     const { error } = await supabase
       .from('profiles')
@@ -92,7 +87,7 @@ export function useSkillLevel() {
       return true;
     }
     return false;
-  }, [user, isModeUnlocked]);
+  }, [user]);
 
   // Mark tutorial as completed
   const completeTutorial = useCallback(async (tutorialType: string) => {
@@ -200,6 +195,7 @@ export function useSkillLevel() {
     ...state,
     unlockedModes: getUnlockedModes(),
     isModeUnlocked,
+    recommendedMode: getRecommendedMode(),
     setSkillLevel,
     completeTutorial,
     incrementProjectsCompleted,
