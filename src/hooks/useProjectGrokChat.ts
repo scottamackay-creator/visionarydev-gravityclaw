@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useGrokChat } from "./useGrokChat";
@@ -31,6 +31,9 @@ export function useProjectGrokChat(options: UseProjectGrokChatOptions = {}) {
   const [lastSaved, setLastSaved] = useState<Date | null>(null);
 
   const grokChat = useGrokChat({ onError });
+  
+  // Extract the specific function to avoid dependency on entire grokChat object
+  const { loadSession: loadChatSession } = grokChat;
 
   // Load project and its linked chat session
   const loadProject = useCallback(async (id: string) => {
@@ -59,7 +62,7 @@ export function useProjectGrokChat(options: UseProjectGrokChatOptions = {}) {
 
       // Load linked chat session if exists
       if (data.chat_session_id) {
-        await grokChat.loadSession(data.chat_session_id);
+        await loadChatSession(data.chat_session_id);
       }
 
       return data;
@@ -71,7 +74,7 @@ export function useProjectGrokChat(options: UseProjectGrokChatOptions = {}) {
     } finally {
       setLoadingProject(false);
     }
-  }, [grokChat, onError]);
+  }, [loadChatSession, onError]);
 
   // Create a new project
   const createProject = useCallback(async (title: string, description?: string): Promise<string | null> => {
@@ -279,12 +282,16 @@ export function useProjectGrokChat(options: UseProjectGrokChatOptions = {}) {
     }
   }, [project]);
 
+  // Use ref to avoid infinite loops with loadProject dependency
+  const loadProjectRef = useRef(loadProject);
+  loadProjectRef.current = loadProject;
+
   // Load project on mount if projectId provided
   useEffect(() => {
     if (projectId) {
-      loadProject(projectId);
+      loadProjectRef.current(projectId);
     }
-  }, [projectId, loadProject]);
+  }, [projectId]);
 
   return {
     // Project state

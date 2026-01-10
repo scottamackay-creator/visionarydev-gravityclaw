@@ -99,12 +99,16 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
     deleteSession,
   } = useProjectGrokChat({ projectId });
 
+  // Use refs to avoid infinite loops
+  const loadSessionsRef = useRef(loadSessions);
+  loadSessionsRef.current = loadSessions;
+
   // Load sessions on mount
   useEffect(() => {
     if (user) {
-      loadSessions();
+      loadSessionsRef.current();
     }
-  }, [user, loadSessions]);
+  }, [user]);
 
   // Auto-scroll to bottom
   useEffect(() => {
@@ -151,15 +155,19 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
     }
   }, [messages]);
 
+  // Use ref for saveProject to avoid infinite loops
+  const saveProjectRef = useRef(saveProject);
+  saveProjectRef.current = saveProject;
+
   // Auto-save when preview code changes
   useEffect(() => {
-    if (previewCode && project) {
+    if (previewCode && project?.id) {
       const timeoutId = setTimeout(() => {
-        saveProject(previewCode);
+        saveProjectRef.current(previewCode);
       }, 2000);
       return () => clearTimeout(timeoutId);
     }
-  }, [previewCode, project, saveProject]);
+  }, [previewCode, project?.id]);
 
   const handleSend = async (content: string) => {
     // If no project exists yet, create one first
