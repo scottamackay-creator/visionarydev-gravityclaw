@@ -22,6 +22,7 @@ export interface Project {
   published_at: string | null;
   chat_session_id: string | null;
   initial_context: InitialContextMessage[] | null;
+  project_context: string | null;
 }
 
 interface UseProjectGrokChatOptions {
@@ -66,6 +67,7 @@ export function useProjectGrokChat(options: UseProjectGrokChatOptions = {}) {
         published_at: data.published_at,
         chat_session_id: data.chat_session_id,
         initial_context: (data.initial_context as unknown) as InitialContextMessage[] | null,
+        project_context: data.project_context,
       });
 
       // Load linked chat session if exists
@@ -114,6 +116,7 @@ export function useProjectGrokChat(options: UseProjectGrokChatOptions = {}) {
         published_at: null,
         chat_session_id: null,
         initial_context: null,
+        project_context: null,
       });
 
       return data.id;
