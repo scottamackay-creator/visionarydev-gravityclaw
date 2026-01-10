@@ -7,8 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "@/hooks/use-toast";
-import { Loader2, Mail, Lock, User, ArrowLeft } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Loader2, Mail, Lock, User } from "lucide-react";
 
 const Auth = () => {
   const navigate = useNavigate();
@@ -32,7 +31,7 @@ const Auth = () => {
       });
     } else {
       toast({ title: "Welcome back!" });
-      navigate("/dashboard");
+      navigate("/");
     }
 
     setIsLoading(false);
@@ -52,7 +51,7 @@ const Auth = () => {
       });
     } else {
       toast({ title: "Account created!", description: "You can now access your dashboard." });
-      navigate("/dashboard");
+      navigate("/");
     }
 
     setIsLoading(false);
@@ -67,14 +66,6 @@ const Auth = () => {
       </div>
 
       <div className="relative z-10 w-full max-w-md">
-        <Link
-          to="/"
-          className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground mb-6 transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Back to home
-        </Link>
-
         <Card className="border-border/50 bg-card/80 backdrop-blur-sm">
           <CardHeader className="text-center">
             <div className="flex items-center justify-center gap-2 mb-2">

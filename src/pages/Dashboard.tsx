@@ -113,7 +113,7 @@ const Dashboard = () => {
 
   const handleSignOut = async () => {
     await signOut();
-    navigate("/");
+    navigate("/auth");
   };
 
   const handlePreferenceChange = async (key: string, value: boolean) => {
