@@ -110,6 +110,59 @@ export function PreviewPanel({
     URL.revokeObjectURL(url);
   };
 
+  // Ensure the HTML is complete for proper iframe rendering
+  const ensureCompleteHtml = (html: string): string => {
+    if (!html.trim()) return "";
+    
+    // Check if it's already a complete HTML document
+    const lowerHtml = html.toLowerCase();
+    if (lowerHtml.includes("<!doctype") || lowerHtml.includes("<html")) {
+      return html;
+    }
+    
+    // Check if it looks like a snippet (has tags)
+    if (html.includes("<")) {
+      // Wrap in a basic HTML structure
+      return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Preview</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { 
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      line-height: 1.6;
+      padding: 20px;
+    }
+  </style>
+</head>
+<body>
+  ${html}
+</body>
+</html>`;
+    }
+    
+    // Plain text - wrap it
+    return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Preview</title>
+  <style>
+    body { 
+      font-family: system-ui, -apple-system, sans-serif;
+      padding: 20px;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>${html}</body>
+</html>`;
+  };
+
   const hasContent = !!code;
 
   return (
@@ -371,10 +424,11 @@ export function PreviewPanel({
                 <iframe
                   key={refreshKey}
                   ref={iframeRef}
-                  srcDoc={code}
+                  srcDoc={ensureCompleteHtml(code || "")}
                   className="w-full h-full"
                   title="Preview"
                   sandbox="allow-scripts allow-forms allow-modals allow-popups allow-same-origin"
+                  style={{ backgroundColor: 'white' }}
                 />
               </div>
             </div>

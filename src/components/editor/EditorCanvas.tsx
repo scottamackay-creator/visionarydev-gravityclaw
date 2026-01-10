@@ -97,9 +97,10 @@ export function EditorCanvas({
             contentEditable={isSelected}
             suppressContentEditableWarning
             onBlur={handleContentChange}
-            className="text-2xl font-bold text-foreground outline-none"
+            className="text-2xl font-bold text-foreground outline-none focus:bg-primary/5 rounded px-1 -mx-1 transition-colors"
+            style={element.styles}
           >
-            {element.content}
+            {element.content || "New Heading"}
           </h2>
         );
         break;
@@ -109,32 +110,46 @@ export function EditorCanvas({
             contentEditable={isSelected}
             suppressContentEditableWarning
             onBlur={handleContentChange}
-            className="text-muted-foreground outline-none"
+            className="text-muted-foreground outline-none focus:bg-primary/5 rounded px-1 -mx-1 transition-colors"
+            style={element.styles}
           >
-            {element.content}
+            {element.content || "Paragraph text goes here. Click to edit."}
           </p>
         );
         break;
       case "button":
         elementContent = (
-          <button className="px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90">
-            {element.content}
+          <button 
+            className="px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 transition-colors shadow-sm"
+            style={element.styles}
+          >
+            {element.content || "Click Me"}
           </button>
         );
         break;
       case "image":
+        const imgSrc = element.content || "https://via.placeholder.com/300x200";
         elementContent = (
-          <img
-            src={element.content}
-            alt="Element"
-            className="max-w-full h-auto rounded-md"
-          />
+          <div className="relative group/img">
+            <img
+              src={imgSrc}
+              alt="Element"
+              className="max-w-full h-auto rounded-md shadow-sm"
+              style={element.styles}
+              onError={(e) => {
+                e.currentTarget.src = "https://via.placeholder.com/300x200?text=Image+Not+Found";
+              }}
+            />
+          </div>
         );
         break;
       case "container":
         elementContent = (
-          <div className="min-h-[100px] border-2 border-dashed border-border rounded-lg p-4">
-            <p className="text-muted-foreground text-sm text-center">Container</p>
+          <div 
+            className="min-h-[100px] border-2 border-dashed border-border rounded-lg p-4 bg-muted/20 hover:bg-muted/30 transition-colors"
+            style={element.styles}
+          >
+            <p className="text-muted-foreground text-sm text-center">Drop elements here</p>
           </div>
         );
         break;
@@ -142,15 +157,60 @@ export function EditorCanvas({
         elementContent = (
           <input
             type="text"
-            placeholder={element.content}
-            className="w-full px-3 py-2 border border-border rounded-md bg-background"
+            placeholder={element.content || "Enter text..."}
+            className="w-full px-3 py-2 border border-border rounded-md bg-background focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
+            style={element.styles}
           />
+        );
+        break;
+      case "textarea":
+        elementContent = (
+          <textarea
+            placeholder={element.content || "Enter text..."}
+            className="w-full px-3 py-2 border border-border rounded-md bg-background min-h-[100px] focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all resize-y"
+            style={element.styles}
+          />
+        );
+        break;
+      case "grid":
+        elementContent = (
+          <div className="grid grid-cols-3 gap-4 p-2 border border-dashed border-border rounded-lg" style={element.styles}>
+            {[1, 2, 3].map(i => (
+              <div key={i} className="h-20 bg-muted rounded-md flex items-center justify-center text-muted-foreground text-sm border border-border">
+                Column {i}
+              </div>
+            ))}
+          </div>
+        );
+        break;
+      case "section":
+        elementContent = (
+          <section className="py-8 px-4 border border-dashed border-border rounded-lg bg-muted/10" style={element.styles}>
+            <p className="text-muted-foreground text-center">Section - Drop content here</p>
+          </section>
+        );
+        break;
+      case "list":
+        elementContent = (
+          <ul className="list-disc list-inside space-y-1 text-foreground" style={element.styles}>
+            <li>{element.content || "List item 1"}</li>
+            <li>List item 2</li>
+            <li>List item 3</li>
+          </ul>
+        );
+        break;
+      case "checkbox":
+        elementContent = (
+          <label className="flex items-center gap-2 cursor-pointer" style={element.styles}>
+            <input type="checkbox" className="w-4 h-4 rounded border-border" />
+            <span className="text-foreground">{element.content || "Checkbox label"}</span>
+          </label>
         );
         break;
       default:
         elementContent = (
-          <div className="p-4 bg-muted rounded-md">
-            <p className="text-muted-foreground text-sm">{element.type}</p>
+          <div className="p-4 bg-muted rounded-md border border-border" style={element.styles}>
+            <p className="text-muted-foreground text-sm capitalize">{element.type}</p>
           </div>
         );
     }
