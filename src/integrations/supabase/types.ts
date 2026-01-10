@@ -14,6 +14,36 @@ export type Database = {
   }
   public: {
     Tables: {
+      blocked_entities: {
+        Row: {
+          blocked_by: string
+          created_at: string
+          entity_type: Database["public"]["Enums"]["blocked_entity_type"]
+          entity_value: string
+          expires_at: string | null
+          id: string
+          reason: string
+        }
+        Insert: {
+          blocked_by?: string
+          created_at?: string
+          entity_type: Database["public"]["Enums"]["blocked_entity_type"]
+          entity_value: string
+          expires_at?: string | null
+          id?: string
+          reason: string
+        }
+        Update: {
+          blocked_by?: string
+          created_at?: string
+          entity_type?: Database["public"]["Enums"]["blocked_entity_type"]
+          entity_value?: string
+          expires_at?: string | null
+          id?: string
+          reason?: string
+        }
+        Relationships: []
+      }
       chat_messages: {
         Row: {
           content: string
@@ -84,6 +114,9 @@ export type Database = {
           display_name: string | null
           id: string
           is_lifetime_subscription: boolean | null
+          last_failed_login: string | null
+          locked_until: string | null
+          login_attempts: number | null
           sounds_enabled: boolean | null
           subscription_expires_at: string | null
           subscription_tier:
@@ -100,6 +133,9 @@ export type Database = {
           display_name?: string | null
           id?: string
           is_lifetime_subscription?: boolean | null
+          last_failed_login?: string | null
+          locked_until?: string | null
+          login_attempts?: number | null
           sounds_enabled?: boolean | null
           subscription_expires_at?: string | null
           subscription_tier?:
@@ -116,6 +152,9 @@ export type Database = {
           display_name?: string | null
           id?: string
           is_lifetime_subscription?: boolean | null
+          last_failed_login?: string | null
+          locked_until?: string | null
+          login_attempts?: number | null
           sounds_enabled?: boolean | null
           subscription_expires_at?: string | null
           subscription_tier?:
@@ -201,6 +240,84 @@ export type Database = {
           },
         ]
       }
+      security_events: {
+        Row: {
+          created_at: string
+          details: Json | null
+          event_type: Database["public"]["Enums"]["security_event_type"]
+          grok_analysis: string | null
+          id: string
+          recommended_action: string | null
+          resolved: boolean | null
+          resolved_at: string | null
+          resolved_by: string | null
+          severity: Database["public"]["Enums"]["security_severity"]
+          source_ip: string | null
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          details?: Json | null
+          event_type: Database["public"]["Enums"]["security_event_type"]
+          grok_analysis?: string | null
+          id?: string
+          recommended_action?: string | null
+          resolved?: boolean | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          severity?: Database["public"]["Enums"]["security_severity"]
+          source_ip?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          details?: Json | null
+          event_type?: Database["public"]["Enums"]["security_event_type"]
+          grok_analysis?: string | null
+          id?: string
+          recommended_action?: string | null
+          resolved?: boolean | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          severity?: Database["public"]["Enums"]["security_severity"]
+          source_ip?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      security_scans: {
+        Row: {
+          completed_at: string | null
+          findings_count: number | null
+          id: string
+          scan_type: string
+          started_at: string
+          status: Database["public"]["Enums"]["scan_status"]
+          summary: string | null
+          triggered_by: string | null
+        }
+        Insert: {
+          completed_at?: string | null
+          findings_count?: number | null
+          id?: string
+          scan_type?: string
+          started_at?: string
+          status?: Database["public"]["Enums"]["scan_status"]
+          summary?: string | null
+          triggered_by?: string | null
+        }
+        Update: {
+          completed_at?: string | null
+          findings_count?: number | null
+          id?: string
+          scan_type?: string
+          started_at?: string
+          status?: Database["public"]["Enums"]["scan_status"]
+          summary?: string | null
+          triggered_by?: string | null
+        }
+        Relationships: []
+      }
       templates: {
         Row: {
           category: string
@@ -267,9 +384,32 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_entity_blocked: {
+        Args: {
+          p_entity_type: Database["public"]["Enums"]["blocked_entity_type"]
+          p_entity_value: string
+        }
+        Returns: boolean
+      }
+      reset_login_attempts: { Args: { p_user_id: string }; Returns: undefined }
+      track_failed_login: {
+        Args: { p_ip: string; p_user_id: string }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"
+      blocked_entity_type: "ip" | "user"
+      scan_status: "running" | "completed" | "failed"
+      security_event_type:
+        | "brute_force"
+        | "mass_change"
+        | "access_violation"
+        | "suspicious_pattern"
+        | "scan_result"
+        | "auth_anomaly"
+        | "rls_violation"
+      security_severity: "low" | "medium" | "high" | "critical"
       subscription_tier: "free" | "pro" | "enterprise"
     }
     CompositeTypes: {
@@ -399,6 +539,18 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "moderator", "user"],
+      blocked_entity_type: ["ip", "user"],
+      scan_status: ["running", "completed", "failed"],
+      security_event_type: [
+        "brute_force",
+        "mass_change",
+        "access_violation",
+        "suspicious_pattern",
+        "scan_result",
+        "auth_anomaly",
+        "rls_violation",
+      ],
+      security_severity: ["low", "medium", "high", "critical"],
       subscription_tier: ["free", "pro", "enterprise"],
     },
   },
