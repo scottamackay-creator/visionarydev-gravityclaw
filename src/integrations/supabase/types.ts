@@ -166,6 +166,47 @@ export type Database = {
         }
         Relationships: []
       }
+      project_assets: {
+        Row: {
+          created_at: string | null
+          description: string | null
+          file_name: string
+          file_size: number | null
+          file_type: string
+          file_url: string
+          id: string
+          project_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          description?: string | null
+          file_name: string
+          file_size?: number | null
+          file_type: string
+          file_url: string
+          id?: string
+          project_id: string
+        }
+        Update: {
+          created_at?: string | null
+          description?: string | null
+          file_name?: string
+          file_size?: number | null
+          file_type?: string
+          file_url?: string
+          id?: string
+          project_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_assets_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       projects: {
         Row: {
           chat_session_id: string | null
@@ -180,6 +221,7 @@ export type Database = {
           is_published: boolean | null
           js_content: string | null
           last_ai_summary: string | null
+          project_context: string | null
           published_at: string | null
           published_url: string | null
           template_id: string | null
@@ -201,6 +243,7 @@ export type Database = {
           is_published?: boolean | null
           js_content?: string | null
           last_ai_summary?: string | null
+          project_context?: string | null
           published_at?: string | null
           published_url?: string | null
           template_id?: string | null
@@ -222,6 +265,7 @@ export type Database = {
           is_published?: boolean | null
           js_content?: string | null
           last_ai_summary?: string | null
+          project_context?: string | null
           published_at?: string | null
           published_url?: string | null
           template_id?: string | null

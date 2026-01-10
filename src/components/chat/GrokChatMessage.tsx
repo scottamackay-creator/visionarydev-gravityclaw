@@ -2,6 +2,7 @@ import { cn } from "@/lib/utils";
 import { Bot, User, Copy, Check } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { ActionOptions, parseActionOptions } from "./ActionOptions";
 import type { Persona } from "./PersonaSelector";
 
 interface GrokChatMessageProps {
@@ -9,6 +10,7 @@ interface GrokChatMessageProps {
   content: string;
   persona?: Persona;
   isStreaming?: boolean;
+  onActionSelect?: (action: string) => void;
 }
 
 const PERSONA_COLORS = {
@@ -23,7 +25,13 @@ const PERSONA_ICON_COLORS = {
   mad: "bg-purple-500/20 text-purple-400",
 };
 
-export function GrokChatMessage({ role, content, persona = "friendly", isStreaming }: GrokChatMessageProps) {
+export function GrokChatMessage({ 
+  role, 
+  content, 
+  persona = "friendly", 
+  isStreaming,
+  onActionSelect 
+}: GrokChatMessageProps) {
   const [copied, setCopied] = useState(false);
   const isUser = role === "user";
 
@@ -32,6 +40,11 @@ export function GrokChatMessage({ role, content, persona = "friendly", isStreami
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
+
+  // Parse action options from assistant messages
+  const { cleanContent, options } = isUser || isStreaming 
+    ? { cleanContent: content, options: [] }
+    : parseActionOptions(content);
 
   // Simple markdown-like rendering for code blocks
   const renderContent = (text: string) => {
@@ -82,13 +95,24 @@ export function GrokChatMessage({ role, content, persona = "friendly", isStreami
                 </code>
               );
             }
-            // Handle line breaks and basic formatting
-            return inlinePart.split("\n").map((line, lineIndex, arr) => (
-              <span key={`${inlineIndex}-${lineIndex}`}>
-                {line}
-                {lineIndex < arr.length - 1 && <br />}
-              </span>
-            ));
+            // Handle bold text
+            const boldParts = inlinePart.split(/(\*\*[^*]+\*\*)/g);
+            return boldParts.map((boldPart, boldIndex) => {
+              if (boldPart.startsWith("**") && boldPart.endsWith("**")) {
+                return (
+                  <strong key={`${inlineIndex}-${boldIndex}`} className="font-semibold">
+                    {boldPart.slice(2, -2)}
+                  </strong>
+                );
+              }
+              // Handle line breaks
+              return boldPart.split("\n").map((line, lineIndex, arr) => (
+                <span key={`${inlineIndex}-${boldIndex}-${lineIndex}`}>
+                  {line}
+                  {lineIndex < arr.length - 1 && <br />}
+                </span>
+              ));
+            });
           })}
         </span>
       );
@@ -129,11 +153,19 @@ export function GrokChatMessage({ role, content, persona = "friendly", isStreami
           )}
         </div>
         <div className="text-foreground/90 leading-relaxed whitespace-pre-wrap break-words">
-          {renderContent(content)}
+          {renderContent(cleanContent)}
           {isStreaming && content && (
             <span className="inline-block w-2 h-4 ml-0.5 bg-primary/80 animate-pulse" />
           )}
         </div>
+
+        {/* Action Options */}
+        {!isUser && !isStreaming && options.length > 0 && onActionSelect && (
+          <ActionOptions 
+            options={options} 
+            onSelect={onActionSelect} 
+          />
+        )}
       </div>
 
       {/* Copy button */}

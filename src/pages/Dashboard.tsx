@@ -22,6 +22,7 @@ import {
   Globe,
   ExternalLink,
   Pencil,
+  Plus,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -33,6 +34,7 @@ import { Link } from "react-router-dom";
 import { SubscriptionCard } from "@/components/dashboard/SubscriptionCard";
 import { SubscriptionBadge } from "@/components/ui/subscription-badge";
 import { DashboardChat } from "@/components/dashboard/DashboardChat";
+import { CreateProjectModal } from "@/components/dashboard/CreateProjectModal";
 
 interface Project {
   id: string;
@@ -50,6 +52,7 @@ const Dashboard = () => {
   const { user, profile, loading, signOut, updateProfile, isAdmin, subscriptionTier, isLifetime } = useAuth();
   const [projects, setProjects] = useState<Project[]>([]);
   const [loadingProjects, setLoadingProjects] = useState(true);
+  const [showCreateModal, setShowCreateModal] = useState(false);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -214,6 +217,13 @@ const Dashboard = () => {
                 <h2 className="text-2xl font-bold text-foreground">Your Projects</h2>
                 <p className="text-muted-foreground">Click any project to continue building with AI</p>
               </div>
+              <Button 
+                onClick={() => setShowCreateModal(true)}
+                className="gap-2 bg-gradient-to-r from-primary to-secondary"
+              >
+                <Plus className="w-4 h-4" />
+                Start New Project
+              </Button>
             </div>
 
             {loadingProjects ? (
@@ -308,6 +318,13 @@ const Dashboard = () => {
           </div>
         </div>
       </main>
+
+      {/* Create Project Modal */}
+      <CreateProjectModal
+        open={showCreateModal}
+        onOpenChange={setShowCreateModal}
+        onProjectCreated={fetchProjects}
+      />
     </div>
   );
 };
