@@ -46,6 +46,11 @@
     --glow-primary: 199 89% 48%;
     --glow-secondary: 168 76% 42%;
 
+    /* Persona colors - Light mode */
+    --persona-safe: 199 89% 48%;
+    --persona-friendly: 168 76% 42%;
+    --persona-mad: 280 80% 55%;
+
     --sidebar-background: 40 25% 96%;
     --sidebar-foreground: 220 25% 10%;
     --sidebar-primary: 199 89% 48%;
