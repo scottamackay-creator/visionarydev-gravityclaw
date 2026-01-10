@@ -132,10 +132,21 @@ function EmptyState() {
       <h3 className="text-xl font-semibold mb-2 text-foreground/80">
         Your Creation Awaits
       </h3>
-      <p className="text-muted-foreground max-w-sm">
+      <p className="text-muted-foreground max-w-sm mb-6">
         Start a conversation with the AI to generate code. 
         Your preview will appear here in real-time.
       </p>
+      
+      {/* Helpful prompts */}
+      <div className="bg-muted/30 rounded-lg p-4 max-w-md text-left">
+        <p className="text-sm font-medium text-foreground/80 mb-2">💡 Try asking:</p>
+        <ul className="text-sm text-muted-foreground space-y-1">
+          <li>"Build a modern landing page with a hero section"</li>
+          <li>"Create a pricing card with 3 tiers"</li>
+          <li>"Design a login form with dark mode"</li>
+        </ul>
+      </div>
+
       <div className="mt-8 grid grid-cols-3 gap-4 text-xs text-muted-foreground">
         <div className="flex flex-col items-center gap-2">
           <div className="w-10 h-10 rounded-lg bg-muted/50 flex items-center justify-center">

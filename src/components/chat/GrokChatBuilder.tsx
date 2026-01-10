@@ -84,14 +84,31 @@ export function GrokChatBuilder({ className, fullScreen = true }: GrokChatBuilde
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  // Extract code blocks from messages for preview
+  // Extract code blocks from messages for preview - search all messages for latest HTML
   useEffect(() => {
-    const lastAssistantMessage = [...messages].reverse().find(m => m.role === "assistant");
-    if (lastAssistantMessage) {
-      // Look for HTML code blocks
-      const htmlMatch = lastAssistantMessage.content.match(/```(?:html)?\s*([\s\S]*?)```/);
-      if (htmlMatch) {
-        setPreviewCode(htmlMatch[1].trim());
+    // Iterate backwards through all messages to find the latest HTML block
+    for (let i = messages.length - 1; i >= 0; i--) {
+      const message = messages[i];
+      if (message.role === "assistant") {
+        // First try to match explicit html code blocks
+        const htmlMatch = message.content.match(/```html\s*([\s\S]*?)```/);
+        if (htmlMatch) {
+          const code = htmlMatch[1].trim();
+          // Only set if it looks like a complete HTML document or has content
+          if (code.includes('<!DOCTYPE') || code.includes('<html') || code.includes('<body') || code.length > 50) {
+            setPreviewCode(code);
+            return;
+          }
+        }
+        // Fallback: try any code block that looks like HTML
+        const genericMatch = message.content.match(/```\s*([\s\S]*?)```/);
+        if (genericMatch) {
+          const code = genericMatch[1].trim();
+          if (code.includes('<!DOCTYPE') || code.includes('<html') || (code.includes('<') && code.includes('>'))) {
+            setPreviewCode(code);
+            return;
+          }
+        }
       }
     }
   }, [messages]);
