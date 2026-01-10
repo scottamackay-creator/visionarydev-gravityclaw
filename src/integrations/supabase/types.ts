@@ -192,6 +192,53 @@ export type Database = {
         }
         Relationships: []
       }
+      project_analytics: {
+        Row: {
+          asset_size_bytes: number | null
+          avg_time_on_page: number | null
+          bounce_rate: number | null
+          created_at: string
+          date: string
+          id: string
+          page_load_time: number | null
+          project_id: string
+          unique_visitors: number | null
+          views: number | null
+        }
+        Insert: {
+          asset_size_bytes?: number | null
+          avg_time_on_page?: number | null
+          bounce_rate?: number | null
+          created_at?: string
+          date?: string
+          id?: string
+          page_load_time?: number | null
+          project_id: string
+          unique_visitors?: number | null
+          views?: number | null
+        }
+        Update: {
+          asset_size_bytes?: number | null
+          avg_time_on_page?: number | null
+          bounce_rate?: number | null
+          created_at?: string
+          date?: string
+          id?: string
+          page_load_time?: number | null
+          project_id?: string
+          unique_visitors?: number | null
+          views?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_analytics_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       project_assets: {
         Row: {
           created_at: string | null
@@ -226,6 +273,109 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "project_assets_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      project_health_status: {
+        Row: {
+          accessibility_score: number | null
+          created_at: string
+          id: string
+          issues: Json | null
+          last_scan_at: string | null
+          performance_score: number | null
+          project_id: string
+          security_score: number | null
+          seo_score: number | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          accessibility_score?: number | null
+          created_at?: string
+          id?: string
+          issues?: Json | null
+          last_scan_at?: string | null
+          performance_score?: number | null
+          project_id: string
+          security_score?: number | null
+          seo_score?: number | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          accessibility_score?: number | null
+          created_at?: string
+          id?: string
+          issues?: Json | null
+          last_scan_at?: string | null
+          performance_score?: number | null
+          project_id?: string
+          security_score?: number | null
+          seo_score?: number | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_health_status_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: true
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      project_versions: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          css_content: string | null
+          description: string | null
+          html_content: string | null
+          id: string
+          is_auto_save: boolean | null
+          js_content: string | null
+          project_id: string
+          trigger_action: string | null
+          version_name: string
+          version_number: number
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          css_content?: string | null
+          description?: string | null
+          html_content?: string | null
+          id?: string
+          is_auto_save?: boolean | null
+          js_content?: string | null
+          project_id: string
+          trigger_action?: string | null
+          version_name: string
+          version_number?: number
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          css_content?: string | null
+          description?: string | null
+          html_content?: string | null
+          id?: string
+          is_auto_save?: boolean | null
+          js_content?: string | null
+          project_id?: string
+          trigger_action?: string | null
+          version_name?: string
+          version_number?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_versions_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
             referencedRelation: "projects"
