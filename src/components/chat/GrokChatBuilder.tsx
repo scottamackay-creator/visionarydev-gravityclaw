@@ -30,10 +30,10 @@ const TOOL_HINTS = [
 ];
 
 const QUICK_PROMPTS = [
-  "Build a modern dashboard with charts",
-  "Create a landing page with animations",
-  "Design a user authentication flow",
-  "Generate a REST API structure",
+  "Build a dashboard",
+  "Create a landing page",
+  "Design auth flow",
+  "Generate API structure",
 ];
 
 interface GrokChatBuilderProps {
