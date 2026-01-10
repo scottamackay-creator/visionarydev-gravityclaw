@@ -17,7 +17,11 @@ import {
   X,
   Smartphone,
   Tablet,
-  Monitor
+  Monitor,
+  Cloud,
+  Download,
+  ExternalLink,
+  Loader2
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -40,9 +44,21 @@ interface PreviewPanelProps {
   code?: string;
   className?: string;
   onFeedback?: (message: string) => void;
+  onPublish?: () => void;
+  isPublished?: boolean;
+  publishedUrl?: string | null;
+  publishing?: boolean;
 }
 
-export function PreviewPanel({ code, className, onFeedback }: PreviewPanelProps) {
+export function PreviewPanel({ 
+  code, 
+  className, 
+  onFeedback,
+  onPublish,
+  isPublished,
+  publishedUrl,
+  publishing 
+}: PreviewPanelProps) {
   const [activeTab, setActiveTab] = useState<"preview" | "code">("preview");
   const [copied, setCopied] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -78,6 +94,20 @@ export function PreviewPanel({ code, className, onFeedback }: PreviewPanelProps)
     if (onFeedback) {
       onFeedback(`Quick fix: ${fix}`);
     }
+  };
+
+  const handleDownload = () => {
+    if (!code) return;
+    
+    const blob = new Blob([code], { type: "text/html" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "project.html";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
   };
 
   const hasContent = !!code;
@@ -157,28 +187,84 @@ export function PreviewPanel({ code, className, onFeedback }: PreviewPanelProps)
                 >
                   <ArrowUp className="w-4 h-4" />
                 </Button>
+                
+                {/* Download Button */}
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleDownload}
+                  className="h-8 w-8 p-0"
+                  title="Download HTML"
+                >
+                  <Download className="w-4 h-4" />
+                </Button>
+
+                {/* Publish Button (if callback provided) */}
+                {onPublish && (
+                  <>
+                    {isPublished ? (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => publishedUrl && window.open(publishedUrl, "_blank")}
+                        className="h-8 gap-2 text-green-600"
+                        title="View Published Site"
+                      >
+                        <ExternalLink className="w-4 h-4" />
+                        <span className="hidden md:inline">Live</span>
+                      </Button>
+                    ) : (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={onPublish}
+                        disabled={publishing}
+                        className="h-8 gap-2"
+                        title="Publish to Web"
+                      >
+                        {publishing ? (
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                        ) : (
+                          <Cloud className="w-4 h-4" />
+                        )}
+                        <span className="hidden md:inline">Publish</span>
+                      </Button>
+                    )}
+                  </>
+                )}
               </>
             )}
 
             {hasContent && activeTab === "code" && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={handleCopy}
-                className="h-8 gap-2"
-              >
-                {copied ? (
-                  <>
-                    <Check className="w-4 h-4 text-green-500" />
-                    Copied
-                  </>
-                ) : (
-                  <>
-                    <Copy className="w-4 h-4" />
-                    Copy
-                  </>
-                )}
-              </Button>
+              <>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleDownload}
+                  className="h-8 gap-2"
+                >
+                  <Download className="w-4 h-4" />
+                  Download
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleCopy}
+                  className="h-8 gap-2"
+                >
+                  {copied ? (
+                    <>
+                      <Check className="w-4 h-4 text-green-500" />
+                      Copied
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-4 h-4" />
+                      Copy
+                    </>
+                  )}
+                </Button>
+              </>
             )}
             <Button
               variant="ghost"

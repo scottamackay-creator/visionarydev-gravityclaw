@@ -2,3 +2,6 @@ project_id = "didqlskmpdqtjhlghwir"
 
 [functions.grok-chat]
 verify_jwt = false
+
+[functions.publish-project]
+verify_jwt = false

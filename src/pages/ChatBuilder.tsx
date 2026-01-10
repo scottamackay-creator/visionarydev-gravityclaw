@@ -1,10 +1,11 @@
-import { useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { GrokChatBuilder } from "@/components/chat/GrokChatBuilder";
 import { Loader2 } from "lucide-react";
 
 export default function ChatBuilder() {
+  const { projectId } = useParams<{ projectId?: string }>();
   const { user, loading } = useAuth();
   const navigate = useNavigate();
 
@@ -26,5 +27,5 @@ export default function ChatBuilder() {
     return null;
   }
 
-  return <GrokChatBuilder fullScreen />;
+  return <GrokChatBuilder fullScreen projectId={projectId} />;
 }

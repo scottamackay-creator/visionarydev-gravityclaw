@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-import { useGrokChat } from "@/hooks/useGrokChat";
+import { useProjectGrokChat } from "@/hooks/useProjectGrokChat";
 import { PersonaSelector, type Persona } from "./PersonaSelector";
 import { GrokChatMessage } from "./GrokChatMessage";
 import { GrokChatInput } from "./GrokChatInput";
 import { PreviewPanel } from "./PreviewPanel";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Input } from "@/components/ui/input";
 import {
   ResizableHandle,
   ResizablePanel,
@@ -22,10 +23,14 @@ import {
   Search,
   Globe,
   ArrowLeft,
-  PanelRightClose,
-  PanelRight,
   ChevronDown,
-  ChevronUp
+  ChevronUp,
+  Save,
+  Cloud,
+  CloudOff,
+  Loader2,
+  Check,
+  ExternalLink
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -33,6 +38,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
+import { toast } from "sonner";
 
 const TOOL_HINTS = [
   { icon: Search, text: "Ask me to search the web for trends" },
@@ -50,27 +56,48 @@ const QUICK_PROMPTS = [
 interface GrokChatBuilderProps {
   className?: string;
   fullScreen?: boolean;
+  projectId?: string;
 }
 
-export function GrokChatBuilder({ className, fullScreen = true }: GrokChatBuilderProps) {
+export function GrokChatBuilder({ className, fullScreen = true, projectId }: GrokChatBuilderProps) {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [persona, setPersona] = useState<Persona>("friendly");
   const [historyOpen, setHistoryOpen] = useState(false);
   const [previewCode, setPreviewCode] = useState<string | undefined>();
+  const [projectTitle, setProjectTitle] = useState("");
+  const [editingTitle, setEditingTitle] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const {
+    // Project state
+    project,
+    loadingProject,
+    saving,
+    publishing,
+    lastSaved,
+    
+    // Project actions
+    createProject,
+    saveProject,
+    updateProjectTitle,
+    publishProject,
+    unpublishProject,
+    
+    // Chat state
     messages,
     isLoading,
     isStreaming,
     currentSession,
     sessions,
+    
+    // Chat actions
     sendMessage,
     loadSessions,
     loadSession,
     clearChat,
     deleteSession,
-  } = useGrokChat();
+  } = useProjectGrokChat({ projectId });
 
   // Load sessions on mount
   useEffect(() => {
@@ -83,6 +110,17 @@ export function GrokChatBuilder({ className, fullScreen = true }: GrokChatBuilde
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
+
+  // Set project title when loaded
+  useEffect(() => {
+    if (project) {
+      setProjectTitle(project.title);
+      // Load existing HTML content into preview
+      if (project.html_content) {
+        setPreviewCode(project.html_content);
+      }
+    }
+  }, [project]);
 
   // Extract code blocks from messages for preview - search all messages for latest HTML
   useEffect(() => {
@@ -113,13 +151,33 @@ export function GrokChatBuilder({ className, fullScreen = true }: GrokChatBuilde
     }
   }, [messages]);
 
-  const handleSend = (content: string) => {
+  // Auto-save when preview code changes
+  useEffect(() => {
+    if (previewCode && project) {
+      const timeoutId = setTimeout(() => {
+        saveProject(previewCode);
+      }, 2000);
+      return () => clearTimeout(timeoutId);
+    }
+  }, [previewCode, project, saveProject]);
+
+  const handleSend = async (content: string) => {
+    // If no project exists yet, create one first
+    if (!project) {
+      const title = content.slice(0, 50) + (content.length > 50 ? "..." : "");
+      const newProjectId = await createProject(title, content);
+      if (newProjectId) {
+        // Navigate to the project URL
+        navigate(`/chat/${newProjectId}`, { replace: true });
+      }
+    }
     sendMessage(content, persona);
   };
 
   const handleNewChat = () => {
     clearChat();
     setPreviewCode(undefined);
+    navigate("/chat");
   };
 
   const handleSelectSession = (sessionId: string) => {
@@ -130,6 +188,38 @@ export function GrokChatBuilder({ className, fullScreen = true }: GrokChatBuilde
     }
     setHistoryOpen(false);
   };
+
+  const handleSaveTitle = async () => {
+    if (projectTitle.trim() && project) {
+      await updateProjectTitle(projectTitle.trim());
+      setEditingTitle(false);
+    }
+  };
+
+  const handlePublish = async () => {
+    if (!previewCode) {
+      toast.error("Nothing to publish - generate some code first!");
+      return;
+    }
+    const url = await publishProject(previewCode);
+    if (url) {
+      // Copy to clipboard
+      navigator.clipboard.writeText(url);
+      toast.success("Published! URL copied to clipboard");
+    }
+  };
+
+  const handleUnpublish = async () => {
+    await unpublishProject();
+  };
+
+  if (loadingProject) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <div className={cn(
@@ -147,16 +237,106 @@ export function GrokChatBuilder({ className, fullScreen = true }: GrokChatBuilde
             </Link>
           </Button>
           <div className="h-6 w-px bg-border" />
-          <div className="flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-primary" />
-            <span className="font-semibold text-foreground">Grok AI Builder</span>
-          </div>
+          
+          {/* Project Title */}
+          {project ? (
+            editingTitle ? (
+              <div className="flex items-center gap-2">
+                <Input
+                  value={projectTitle}
+                  onChange={(e) => setProjectTitle(e.target.value)}
+                  className="h-8 w-48"
+                  onBlur={handleSaveTitle}
+                  onKeyDown={(e) => e.key === "Enter" && handleSaveTitle()}
+                  autoFocus
+                />
+              </div>
+            ) : (
+              <button
+                onClick={() => setEditingTitle(true)}
+                className="flex items-center gap-2 hover:bg-muted/50 px-2 py-1 rounded transition-colors"
+              >
+                <Sparkles className="w-5 h-5 text-primary" />
+                <span className="font-semibold text-foreground">{project.title}</span>
+              </button>
+            )
+          ) : (
+            <div className="flex items-center gap-2">
+              <Sparkles className="w-5 h-5 text-primary" />
+              <span className="font-semibold text-foreground">Grok AI Builder</span>
+            </div>
+          )}
         </div>
 
-        <PersonaSelector
-          selected={persona}
-          onSelect={setPersona}
-        />
+        <div className="flex items-center gap-2">
+          {/* Save Status */}
+          {project && (
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              {saving ? (
+                <span className="flex items-center gap-1">
+                  <Loader2 className="w-3 h-3 animate-spin" />
+                  Saving...
+                </span>
+              ) : lastSaved ? (
+                <span className="flex items-center gap-1">
+                  <Check className="w-3 h-3 text-green-500" />
+                  Saved
+                </span>
+              ) : null}
+            </div>
+          )}
+
+          {/* Publish Button */}
+          {project && (
+            <>
+              {project.is_published ? (
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="gap-2"
+                    onClick={() => window.open(project.published_url!, "_blank")}
+                  >
+                    <ExternalLink className="w-4 h-4" />
+                    <span className="hidden sm:inline">View Live</span>
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="gap-2 text-muted-foreground"
+                    onClick={handleUnpublish}
+                    disabled={publishing}
+                  >
+                    <CloudOff className="w-4 h-4" />
+                    <span className="hidden sm:inline">Unpublish</span>
+                  </Button>
+                </div>
+              ) : (
+                <Button
+                  variant="default"
+                  size="sm"
+                  className="gap-2 bg-gradient-to-r from-primary to-secondary"
+                  onClick={handlePublish}
+                  disabled={publishing || !previewCode}
+                >
+                  {publishing ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Cloud className="w-4 h-4" />
+                  )}
+                  <span className="hidden sm:inline">Publish</span>
+                </Button>
+              )}
+            </>
+          )}
+
+          <div className="h-6 w-px bg-border" />
+
+          <PersonaSelector
+            selected={persona}
+            onSelect={setPersona}
+          />
+        </div>
       </header>
 
       {/* Main Content - Resizable Panels */}
@@ -168,7 +348,11 @@ export function GrokChatBuilder({ className, fullScreen = true }: GrokChatBuilde
         <ResizablePanel defaultSize={60} minSize={30}>
           <PreviewPanel 
             code={previewCode} 
-            onFeedback={(message) => sendMessage(message, persona)}
+            onFeedback={(message) => handleSend(message)}
+            onPublish={handlePublish}
+            isPublished={project?.is_published}
+            publishedUrl={project?.published_url}
+            publishing={publishing}
           />
         </ResizablePanel>
 
