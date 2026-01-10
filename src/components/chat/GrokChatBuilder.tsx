@@ -162,8 +162,10 @@ export function GrokChatBuilder({ className, fullScreen = true }: GrokChatBuilde
       {/* Sidebar Toggle */}
       <button
         onClick={() => setSidebarOpen(!sidebarOpen)}
-        className="absolute left-0 top-1/2 -translate-y-1/2 z-10 p-1 bg-card border border-border rounded-r-lg hover:bg-muted transition-colors"
-        style={{ left: sidebarOpen ? "288px" : "0" }}
+        className={cn(
+          "fixed top-1/2 -translate-y-1/2 z-20 p-1 bg-card border border-border rounded-r-lg hover:bg-muted transition-all duration-300",
+          sidebarOpen ? "left-72" : "left-0"
+        )}
       >
         {sidebarOpen ? (
           <ChevronLeft className="w-4 h-4" />

@@ -1,4 +1,5 @@
 import { useAuth } from "@/contexts/AuthContext";
+import type { Persona } from "@/components/chat/PersonaSelector";
 
 interface SubscriptionLimits {
   maxProjects: number;
@@ -8,6 +9,7 @@ interface SubscriptionLimits {
   customBranding: boolean;
   apiAccess: boolean;
   teamMembers: number;
+  allowedPersonas: Persona[];
 }
 
 const SUBSCRIPTION_LIMITS: Record<string, SubscriptionLimits> = {
@@ -19,6 +21,7 @@ const SUBSCRIPTION_LIMITS: Record<string, SubscriptionLimits> = {
     customBranding: false,
     apiAccess: false,
     teamMembers: 1,
+    allowedPersonas: ["safe"],
   },
   pro: {
     maxProjects: 25,
@@ -28,6 +31,7 @@ const SUBSCRIPTION_LIMITS: Record<string, SubscriptionLimits> = {
     customBranding: true,
     apiAccess: false,
     teamMembers: 5,
+    allowedPersonas: ["safe", "friendly"],
   },
   enterprise: {
     maxProjects: Infinity,
@@ -37,6 +41,7 @@ const SUBSCRIPTION_LIMITS: Record<string, SubscriptionLimits> = {
     customBranding: true,
     apiAccess: true,
     teamMembers: Infinity,
+    allowedPersonas: ["safe", "friendly", "mad"],
   },
 };
 
@@ -48,4 +53,9 @@ export function useSubscriptionLimits(): SubscriptionLimits {
 export function useCanCreateProject(currentProjectCount: number): boolean {
   const limits = useSubscriptionLimits();
   return currentProjectCount < limits.maxProjects;
+}
+
+export function useCanAccessPersona(persona: Persona): boolean {
+  const limits = useSubscriptionLimits();
+  return limits.allowedPersonas.includes(persona);
 }
