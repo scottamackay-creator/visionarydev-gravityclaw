@@ -5,11 +5,16 @@ import { useProjectGrokChat } from "@/hooks/useProjectGrokChat";
 import { useProjectHealth } from "@/hooks/useProjectHealth";
 import { useBackgroundHealthScan } from "@/hooks/useBackgroundHealthScan";
 import { useGrokProfile } from "@/hooks/useGrokProfile";
+import { useTutorialProgress } from "@/hooks/useTutorialProgress";
 import { SkillModeSelector, type SkillMode } from "./SkillModeSelector";
 import { GrokChatMessage } from "./GrokChatMessage";
 import { GrokChatInput } from "./GrokChatInput";
 import { PreviewPanel } from "./PreviewPanel";
 import { UserPreferencesPanel } from "./UserPreferencesPanel";
+import { TutorialTrackSelector } from "./TutorialTrackSelector";
+import { TutorialOverlay } from "./TutorialOverlay";
+import { TutorialAvatar } from "./TutorialAvatar";
+import { TutorialCelebration } from "./TutorialCelebration";
 import { StatusOrb } from "@/components/dashboard/StatusOrb";
 import { VersionHistoryPanel } from "@/components/dashboard/VersionHistoryPanel";
 import { Button } from "@/components/ui/button";
@@ -45,6 +50,7 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import { toast } from "sonner";
+import { type TutorialType, TUTORIAL_TRACKS } from "@/data/tutorialContent";
 
 const TOOL_HINTS = [
   { icon: Search, text: "Ask me to search the web for trends" },
@@ -75,6 +81,12 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
   const [editingTitle, setEditingTitle] = useState(false);
   const [greetingSent, setGreetingSent] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  
+  // Tutorial state
+  const [showTutorialSelector, setShowTutorialSelector] = useState(false);
+  const [showCelebration, setShowCelebration] = useState(false);
+  const [celebrationMessage, setCelebrationMessage] = useState("");
+  const [tutorialSkipped, setTutorialSkipped] = useState(false);
 
   const {
     // Project state
@@ -114,10 +126,28 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
   
   // Grok profile for auto-learning
   const { learnFromMessages } = useGrokProfile();
+  
+  // Tutorial progress
+  const { 
+    progress: tutorialProgress, 
+    startTutorial, 
+    nextStep, 
+    goToStep,
+    getCurrentStep, 
+    getTrack,
+    isInTutorial 
+  } = useTutorialProgress(project?.id);
 
   // Use refs to avoid infinite loops
   const loadSessionsRef = useRef(loadSessions);
   loadSessionsRef.current = loadSessions;
+  
+  // Show tutorial selector for new users in tutorial mode
+  useEffect(() => {
+    if (skillMode === 'tutorial' && !projectId && !tutorialProgress && !tutorialSkipped && user) {
+      setShowTutorialSelector(true);
+    }
+  }, [skillMode, projectId, tutorialProgress, tutorialSkipped, user]);
 
   // Load sessions on mount
   useEffect(() => {
@@ -269,6 +299,50 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
     setPreviewCode(html);
     toast.success("Version restored successfully");
   };
+  
+  // Tutorial handlers
+  const handleSelectTutorialTrack = async (track: TutorialType) => {
+    setShowTutorialSelector(false);
+    const trackData = TUTORIAL_TRACKS[track];
+    // Create a project for the tutorial
+    const newProjectId = await createProject(`${trackData.name} Tutorial`, `Building a ${trackData.name.toLowerCase()} with Grok Guide`);
+    if (newProjectId) {
+      await startTutorial(track, newProjectId);
+      navigate(`/chat/${newProjectId}`, { replace: true });
+    }
+  };
+  
+  const handleSkipTutorial = () => {
+    setShowTutorialSelector(false);
+    setTutorialSkipped(true);
+  };
+  
+  const handleTutorialNextStep = async () => {
+    const step = getCurrentStep();
+    if (step?.celebration) {
+      setCelebrationMessage(step.celebration);
+      setShowCelebration(true);
+    }
+    await nextStep();
+  };
+  
+  const handleTutorialPrevStep = async () => {
+    if (tutorialProgress && tutorialProgress.currentStep > 1) {
+      await goToStep(tutorialProgress.currentStep - 1);
+    }
+  };
+  
+  const handleCelebrationContinue = () => {
+    setShowCelebration(false);
+    if (tutorialProgress?.completed) {
+      navigate('/dashboard');
+    }
+  };
+  
+  const handleCelebrationClose = () => {
+    setShowCelebration(false);
+    navigate('/dashboard');
+  };
 
   const handleSend = async (content: string) => {
     // If no project exists yet, create one first
@@ -330,12 +404,33 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
     );
   }
 
+  const currentTutorialStep = getCurrentStep();
+  const currentTrack = getTrack();
+
   return (
     <div className={cn(
       "flex flex-col bg-background",
       fullScreen ? "h-screen" : "h-[600px]",
       className
     )}>
+      {/* Tutorial Track Selector Modal */}
+      {showTutorialSelector && (
+        <TutorialTrackSelector
+          onSelectTrack={handleSelectTutorialTrack}
+          onSkip={handleSkipTutorial}
+        />
+      )}
+      
+      {/* Tutorial Celebration Modal */}
+      {showCelebration && (
+        <TutorialCelebration
+          message={celebrationMessage}
+          badgeName={tutorialProgress?.completed ? currentTrack?.badge : undefined}
+          isComplete={tutorialProgress?.completed}
+          onContinue={handleCelebrationContinue}
+          onClose={handleCelebrationClose}
+        />
+      )}
       {/* Top Header */}
       <header className="flex items-center justify-between h-14 px-4 border-b border-border bg-card/50 backdrop-blur-sm shrink-0">
         <div className="flex items-center gap-3">
@@ -568,9 +663,22 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
                 </CollapsibleContent>
               </Collapsible>
             </div>
+            
+            {/* Tutorial Overlay - shows progress bar when in tutorial */}
+            {isInTutorial && currentTrack && currentTutorialStep && tutorialProgress && (
+              <TutorialOverlay
+                track={currentTrack}
+                currentStep={tutorialProgress.currentStep}
+                totalSteps={tutorialProgress.totalSteps}
+                stepData={currentTutorialStep}
+                onNextStep={handleTutorialNextStep}
+                onPrevStep={handleTutorialPrevStep}
+                onExit={() => navigate('/dashboard')}
+              />
+            )}
 
             {/* Session Title */}
-            {currentSession && (
+            {currentSession && !isInTutorial && (
               <div className="px-4 py-2 border-b border-border/50 bg-muted/20 shrink-0">
                 <p className="text-sm text-muted-foreground truncate">
                   {currentSession.title}
@@ -717,6 +825,14 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
           </div>
         </ResizablePanel>
       </ResizablePanelGroup>
+      
+      {/* Tutorial Avatar - floating helper */}
+      {isInTutorial && currentTutorialStep && (
+        <TutorialAvatar
+          step={currentTutorialStep}
+          onSendPrompt={handleSend}
+        />
+      )}
     </div>
   );
 }
