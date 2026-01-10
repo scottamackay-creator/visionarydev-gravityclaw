@@ -608,6 +608,92 @@ Deno.serve(async (req) => {
       );
     }
 
+    // Fetch user's Grok profile for personalization
+    const { data: grokProfile } = await supabase
+      .from("user_grok_profiles")
+      .select("*")
+      .eq("user_id", userId)
+      .maybeSingle();
+
+    // Build personalization instructions based on user profile
+    let personalizationInstructions = "";
+    if (grokProfile) {
+      const parts: string[] = [];
+      
+      // Communication style adaptation
+      if (grokProfile.communication_style) {
+        parts.push(`User prefers ${grokProfile.communication_style} communication style.`);
+      }
+      if (grokProfile.preferred_tone) {
+        parts.push(`Preferred tone: ${grokProfile.preferred_tone}.`);
+      }
+      if (grokProfile.response_length_preference) {
+        parts.push(`Response length preference: ${grokProfile.response_length_preference}.`);
+      }
+      
+      // Tech stack preferences
+      if (grokProfile.preferred_frameworks && Array.isArray(grokProfile.preferred_frameworks) && grokProfile.preferred_frameworks.length > 0) {
+        parts.push(`Preferred frameworks: ${grokProfile.preferred_frameworks.join(", ")}.`);
+      }
+      if (grokProfile.preferred_ui_libraries && Array.isArray(grokProfile.preferred_ui_libraries) && grokProfile.preferred_ui_libraries.length > 0) {
+        parts.push(`Preferred UI libraries: ${grokProfile.preferred_ui_libraries.join(", ")}.`);
+      }
+      
+      // Design preferences
+      if (grokProfile.design_preferences && typeof grokProfile.design_preferences === 'object') {
+        const designPrefs = grokProfile.design_preferences as Record<string, unknown>;
+        if (designPrefs.colorScheme) parts.push(`Preferred color scheme: ${designPrefs.colorScheme}.`);
+        if (designPrefs.style) parts.push(`Design style: ${designPrefs.style}.`);
+        if (designPrefs.darkMode !== undefined) parts.push(`Dark mode preference: ${designPrefs.darkMode ? 'yes' : 'no'}.`);
+      }
+      
+      // Skill level and learning
+      if (grokProfile.current_skill_score) {
+        const skillLevel = grokProfile.current_skill_score < 30 ? 'beginner' : 
+                          grokProfile.current_skill_score < 60 ? 'intermediate' : 'advanced';
+        parts.push(`User skill level: ${skillLevel} (score: ${grokProfile.current_skill_score}/100).`);
+      }
+      
+      // Strengths to leverage
+      if (grokProfile.strengths && Array.isArray(grokProfile.strengths) && grokProfile.strengths.length > 0) {
+        parts.push(`User strengths: ${grokProfile.strengths.join(", ")}.`);
+      }
+      
+      // Areas to help improve
+      if (grokProfile.improvement_areas && Array.isArray(grokProfile.improvement_areas) && grokProfile.improvement_areas.length > 0) {
+        parts.push(`Areas for growth: ${grokProfile.improvement_areas.join(", ")}. Offer tips when relevant.`);
+      }
+      
+      // Common project types
+      if (grokProfile.common_project_types && Array.isArray(grokProfile.common_project_types) && grokProfile.common_project_types.length > 0) {
+        parts.push(`User commonly builds: ${grokProfile.common_project_types.join(", ")}.`);
+      }
+      
+      // Recent topics for context continuity
+      if (grokProfile.last_topics && Array.isArray(grokProfile.last_topics) && grokProfile.last_topics.length > 0) {
+        parts.push(`Recent topics discussed: ${grokProfile.last_topics.slice(0, 5).join(", ")}.`);
+      }
+      
+      if (parts.length > 0) {
+        personalizationInstructions = `
+
+═══════════════════════════════════════════════════════════════════════════════
+USER PROFILE & PERSONALIZATION
+═══════════════════════════════════════════════════════════════════════════════
+
+Adapt your responses based on this user's profile:
+${parts.join("\n")}
+
+Use this information to:
+- Match their preferred communication style and tone
+- Prioritize their preferred technologies when suggesting solutions
+- Adjust complexity based on their skill level
+- Reference their common project types for relevant examples
+- Help them improve in their growth areas when opportunities arise
+`;
+      }
+    }
+
     // Get the Grok API key
     const grokApiKey = Deno.env.get("GROK_API_KEY");
     if (!grokApiKey) {
@@ -617,8 +703,8 @@ Deno.serve(async (req) => {
       );
     }
 
-    // Build the messages array with system prompt
-    const systemPrompt = PERSONA_SYSTEM_PROMPTS[persona];
+    // Build the messages array with system prompt + personalization
+    const systemPrompt = PERSONA_SYSTEM_PROMPTS[persona] + personalizationInstructions;
     const grokMessages = [
       { role: "system", content: systemPrompt },
       ...messages,
