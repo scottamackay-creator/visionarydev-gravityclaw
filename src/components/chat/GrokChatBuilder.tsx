@@ -536,6 +536,7 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
                       content={message.content}
                       persona={persona}
                       isStreaming={isStreaming && index === messages.length - 1 && message.role === "assistant"}
+                      onActionSelect={(action) => handleSend(action)}
                     />
                   ))
                 )}
