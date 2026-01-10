@@ -145,6 +145,12 @@ export function useProjectGrokChat(options: UseProjectGrokChatOptions = {}) {
       // Link chat session if we have one
       if (grokChat.currentSession?.id && !project.chat_session_id) {
         updateData.chat_session_id = grokChat.currentSession.id;
+        
+        // Also update the chat session to link back to the project
+        await supabase
+          .from("chat_sessions")
+          .update({ project_id: project.id })
+          .eq("id", grokChat.currentSession.id);
       }
 
       const { error } = await supabase

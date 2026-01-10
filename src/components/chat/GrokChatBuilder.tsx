@@ -155,14 +155,43 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
     triggerGreeting();
   }, [project, greetingSent, loadingProject, isLoading, messages.length, persona]);
 
+  // Track streaming code for real-time preview updates
+  const [streamingCode, setStreamingCode] = useState<string | undefined>();
+
+  // Extract HTML from streaming message for real-time preview
+  useEffect(() => {
+    if (isStreaming && messages.length > 0) {
+      const lastMessage = messages[messages.length - 1];
+      if (lastMessage.role === "assistant") {
+        // Try to extract partial HTML during streaming
+        const htmlMatch = lastMessage.content.match(/```html\s*([\s\S]*)/);
+        if (htmlMatch) {
+          let code = htmlMatch[1];
+          // Check if closing ``` exists
+          const endMatch = code.indexOf('```');
+          if (endMatch !== -1) {
+            code = code.substring(0, endMatch);
+          }
+          if (code.trim()) {
+            setStreamingCode(code.trim());
+          }
+        }
+      }
+    } else {
+      setStreamingCode(undefined);
+    }
+  }, [isStreaming, messages]);
+
   // Extract code blocks from messages for preview - search all messages for latest HTML
   useEffect(() => {
+    if (isStreaming) return; // Don't update during streaming - use streamingCode instead
+    
     // Iterate backwards through all messages to find the latest HTML block
     for (let i = messages.length - 1; i >= 0; i--) {
       const message = messages[i];
       if (message.role === "assistant") {
-        // First try to match explicit html code blocks
-        const htmlMatch = message.content.match(/```html\s*([\s\S]*?)```/);
+        // First try to match explicit html/htm code blocks
+        const htmlMatch = message.content.match(/```(?:html?|htm)\s*([\s\S]*?)```/i);
         if (htmlMatch) {
           const code = htmlMatch[1].trim();
           // Only set if it looks like a complete HTML document or has content
@@ -171,18 +200,28 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
             return;
           }
         }
-        // Fallback: try any code block that looks like HTML
-        const genericMatch = message.content.match(/```\s*([\s\S]*?)```/);
+        // Try any code block that contains HTML-like content
+        const genericMatch = message.content.match(/```(?:\w*)\s*([\s\S]*?)```/);
         if (genericMatch) {
           const code = genericMatch[1].trim();
-          if (code.includes('<!DOCTYPE') || code.includes('<html') || (code.includes('<') && code.includes('>'))) {
+          if (code.includes('<!DOCTYPE') || code.includes('<html') || 
+              (code.startsWith('<') && code.includes('</'))) {
             setPreviewCode(code);
             return;
           }
         }
+        // Try inline HTML (not in code blocks)
+        const inlineHtmlMatch = message.content.match(/<!DOCTYPE[\s\S]*?<\/html>/i);
+        if (inlineHtmlMatch) {
+          setPreviewCode(inlineHtmlMatch[0]);
+          return;
+        }
       }
     }
-  }, [messages]);
+  }, [messages, isStreaming]);
+
+  // Compute display code - use streaming code during streaming, otherwise final preview
+  const displayCode = isStreaming && streamingCode ? streamingCode : previewCode;
 
   // Use ref for saveProject to avoid infinite loops
   const saveProjectRef = useRef(saveProject);
@@ -384,12 +423,14 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
         {/* Preview Panel - Left Side (Large) */}
         <ResizablePanel defaultSize={60} minSize={30}>
           <PreviewPanel 
-            code={previewCode} 
+            code={displayCode} 
             onFeedback={(message) => handleSend(message)}
             onPublish={handlePublish}
             isPublished={project?.is_published}
             publishedUrl={project?.published_url}
             publishing={publishing}
+            isStreaming={isStreaming}
+            onGeneratePreview={() => handleSend("Generate a complete visual HTML preview of everything we've discussed. Include all elements in a single, beautiful, self-contained HTML document.")}
           />
         </ResizablePanel>
 
