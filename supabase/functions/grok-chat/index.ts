@@ -118,7 +118,7 @@ Deno.serve(async (req) => {
         "Authorization": `Bearer ${grokApiKey}`,
       },
       body: JSON.stringify({
-        model: "grok-3",
+        model: "grok-4-fast",
         messages: grokMessages,
         stream: true,
         temperature: persona === "mad" ? 0.9 : persona === "friendly" ? 0.7 : 0.5,
