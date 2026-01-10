@@ -7,22 +7,23 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Input } from "@/components/ui/input";
 import { toast } from "@/hooks/use-toast";
 import {
   LogOut,
-  Plus,
   Settings,
   Folder,
   MoreHorizontal,
   Trash2,
-  Eye,
   Moon,
   Sun,
   Volume2,
   Sparkles,
   Shield,
   Brain,
-  MessageSquare,
+  Globe,
+  ExternalLink,
+  Pencil,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -31,27 +32,16 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Link } from "react-router-dom";
-import { TemplateSelector } from "@/components/dashboard/TemplateSelector";
 import { SubscriptionCard } from "@/components/dashboard/SubscriptionCard";
 import { SubscriptionBadge } from "@/components/ui/subscription-badge";
-import { CanvasElement } from "@/components/editor/EditorCanvas";
-
-interface Template {
-  id: string;
-  name: string;
-  description: string | null;
-  category: string;
-  difficulty: string | null;
-  is_featured: boolean | null;
-  content: unknown;
-}
 
 interface Project {
   id: string;
   title: string;
   description: string | null;
-  template_id: string | null;
-  is_public: boolean;
+  html_content: string | null;
+  is_published: boolean;
+  published_url: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -61,7 +51,7 @@ const Dashboard = () => {
   const { user, profile, loading, signOut, updateProfile, isAdmin, subscriptionTier, isLifetime } = useAuth();
   const [projects, setProjects] = useState<Project[]>([]);
   const [loadingProjects, setLoadingProjects] = useState(true);
-  const [templateSelectorOpen, setTemplateSelectorOpen] = useState(false);
+  const [createInput, setCreateInput] = useState("");
 
   useEffect(() => {
     if (!loading && !user) {
@@ -78,7 +68,7 @@ const Dashboard = () => {
   const fetchProjects = async () => {
     const { data, error } = await supabase
       .from("projects")
-      .select("*")
+      .select("id, title, description, html_content, is_published, published_url, created_at, updated_at")
       .order("updated_at", { ascending: false });
 
     if (!error && data) {
@@ -87,31 +77,26 @@ const Dashboard = () => {
     setLoadingProjects(false);
   };
 
-  const createProjectFromTemplate = async (template: Template | null) => {
-    setTemplateSelectorOpen(false);
-
-    const templateContent = template?.content as { elements?: CanvasElement[] } | null;
-
-    const insertData = {
-      user_id: user!.id,
-      title: template ? template.name : "Untitled Project",
-      description: template?.description || "A new project",
-      template_id: template?.id || null,
-      content: JSON.parse(JSON.stringify(templateContent || { elements: [] })),
-    };
+  const createProjectWithAI = async () => {
+    if (!createInput.trim()) {
+      toast({ title: "Please describe what you want to build" });
+      return;
+    }
 
     const { data, error } = await supabase
       .from("projects")
-      .insert(insertData)
+      .insert({
+        user_id: user!.id,
+        title: createInput.slice(0, 50) + (createInput.length > 50 ? "..." : ""),
+        description: createInput,
+      })
       .select()
       .single();
 
     if (error) {
       toast({ title: "Error creating project", description: error.message, variant: "destructive" });
     } else {
-      setProjects([data, ...projects]);
-      toast({ title: "Project created!" });
-      navigate(`/editor/${data.id}`);
+      navigate(`/chat/${data.id}`);
     }
   };
 
@@ -182,10 +167,41 @@ const Dashboard = () => {
       </header>
 
       <main className="container mx-auto px-4 py-8">
+        {/* Hero Create Section */}
+        <Card className="mb-8 border-primary/20 bg-gradient-to-br from-primary/5 via-secondary/5 to-background overflow-hidden">
+          <CardContent className="p-8">
+            <div className="flex flex-col items-center text-center max-w-2xl mx-auto">
+              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center mb-4">
+                <Sparkles className="w-8 h-8 text-primary-foreground" />
+              </div>
+              <h1 className="text-2xl md:text-3xl font-bold mb-2">Create Something Amazing</h1>
+              <p className="text-muted-foreground mb-6">
+                Describe what you want to build and watch Grok AI bring it to life
+              </p>
+              <div className="flex w-full max-w-lg gap-2">
+                <Input
+                  value={createInput}
+                  onChange={(e) => setCreateInput(e.target.value)}
+                  placeholder="A modern portfolio website with animations..."
+                  className="flex-1"
+                  onKeyDown={(e) => e.key === "Enter" && createProjectWithAI()}
+                />
+                <Button onClick={createProjectWithAI} className="gap-2 bg-gradient-to-r from-primary to-secondary">
+                  <Brain className="w-4 h-4" />
+                  Create
+                </Button>
+              </div>
+              <p className="text-xs text-muted-foreground mt-3">
+                Examples: Landing page, Dashboard, E-commerce site, Portfolio, Blog
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+
         <div className="grid lg:grid-cols-4 gap-8">
-          {/* Sidebar - Settings */}
-          <aside className="lg:col-span-1">
-            <Card className="sticky top-24 border-border/50">
+          {/* Sidebar */}
+          <aside className="lg:col-span-1 space-y-4">
+            <Card className="border-border/50">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-lg">
                   <Settings className="w-5 h-5" />
@@ -227,50 +243,15 @@ const Dashboard = () => {
                 </div>
               </CardContent>
             </Card>
-
-            {/* Subscription Card */}
             <SubscriptionCard />
-
-            {/* AI Builder Quick Access */}
-            <Card className="mt-4 border-border/50 bg-gradient-to-br from-primary/10 to-secondary/10">
-              <CardHeader className="pb-2">
-                <CardTitle className="flex items-center gap-2 text-lg">
-                  <Brain className="w-5 h-5 text-primary" />
-                  Grok AI Builder
-                </CardTitle>
-                <CardDescription>
-                  Build with AI-powered assistance
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <Button asChild className="w-full gap-2">
-                  <Link to="/chat">
-                    <MessageSquare className="w-4 h-4" />
-                    Open AI Builder
-                  </Link>
-                </Button>
-              </CardContent>
-            </Card>
           </aside>
 
-          {/* Main Content - Projects */}
+          {/* Projects Grid */}
           <div className="lg:col-span-3">
             <div className="flex items-center justify-between mb-6">
               <div>
-                <h1 className="text-3xl font-bold text-foreground">Your Projects</h1>
-                <p className="text-muted-foreground">Manage and organize your creations</p>
-              </div>
-              <div className="flex items-center gap-2">
-                <Button asChild variant="outline" className="gap-2 border-primary/50 hover:bg-primary/10">
-                  <Link to="/chat">
-                    <Brain className="w-4 h-4 text-primary" />
-                    Build with AI
-                  </Link>
-                </Button>
-                <Button onClick={() => setTemplateSelectorOpen(true)} className="gap-2 bg-primary hover:bg-primary/90">
-                  <Plus className="w-4 h-4" />
-                  New Project
-                </Button>
+                <h2 className="text-2xl font-bold text-foreground">Your Projects</h2>
+                <p className="text-muted-foreground">Click any project to continue building with AI</p>
               </div>
             </div>
 
@@ -278,6 +259,7 @@ const Dashboard = () => {
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {[1, 2, 3].map((i) => (
                   <Card key={i} className="border-border/50">
+                    <div className="aspect-video bg-muted animate-pulse" />
                     <CardHeader>
                       <Skeleton className="h-5 w-3/4" />
                       <Skeleton className="h-4 w-1/2" />
@@ -291,12 +273,8 @@ const Dashboard = () => {
                   <Folder className="w-12 h-12 text-muted-foreground/50 mb-4" />
                   <h3 className="text-lg font-medium text-foreground mb-1">No projects yet</h3>
                   <p className="text-sm text-muted-foreground mb-4">
-                    Create your first project to get started
+                    Use the form above to create your first AI-powered project
                   </p>
-                  <Button onClick={() => setTemplateSelectorOpen(true)} className="gap-2">
-                    <Plus className="w-4 h-4" />
-                    Create Project
-                  </Button>
                 </CardContent>
               </Card>
             ) : (
@@ -304,11 +282,34 @@ const Dashboard = () => {
                 {projects.map((project) => (
                   <Card
                     key={project.id}
-                    className="border-border/50 hover:border-primary/50 transition-colors group"
+                    className="border-border/50 hover:border-primary/50 transition-colors group overflow-hidden cursor-pointer"
+                    onClick={() => navigate(`/chat/${project.id}`)}
                   >
-                    <CardHeader className="flex flex-row items-start justify-between space-y-0">
-                      <div className="space-y-1">
-                        <CardTitle className="text-base group-hover:text-primary transition-colors">
+                    {/* Preview Thumbnail */}
+                    <div className="aspect-video bg-muted relative overflow-hidden">
+                      {project.html_content ? (
+                        <iframe
+                          srcDoc={project.html_content}
+                          className="w-full h-full pointer-events-none scale-[0.5] origin-top-left"
+                          style={{ width: "200%", height: "200%" }}
+                          title={project.title}
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center">
+                          <Sparkles className="w-8 h-8 text-muted-foreground/30" />
+                        </div>
+                      )}
+                      {project.is_published && (
+                        <div className="absolute top-2 right-2 bg-green-500/90 text-white text-xs px-2 py-0.5 rounded-full flex items-center gap-1">
+                          <Globe className="w-3 h-3" />
+                          Live
+                        </div>
+                      )}
+                    </div>
+                    
+                    <CardHeader className="flex flex-row items-start justify-between space-y-0 pb-2">
+                      <div className="space-y-1 flex-1 min-w-0">
+                        <CardTitle className="text-base group-hover:text-primary transition-colors truncate">
                           {project.title}
                         </CardTitle>
                         <CardDescription className="text-xs">
@@ -316,36 +317,29 @@ const Dashboard = () => {
                         </CardDescription>
                       </div>
                       <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" className="h-8 w-8">
+                        <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
+                          <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0">
                             <MoreHorizontal className="w-4 h-4" />
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
-                          <DropdownMenuItem
-                            className="gap-2"
-                            onClick={() => navigate(`/editor/${project.id}`)}
-                          >
-                            <Eye className="w-4 h-4" />
-                            Open
+                          <DropdownMenuItem className="gap-2" onClick={(e) => { e.stopPropagation(); navigate(`/chat/${project.id}`); }}>
+                            <Pencil className="w-4 h-4" />
+                            Edit with AI
                           </DropdownMenuItem>
-                          <DropdownMenuItem
-                            className="gap-2 text-destructive"
-                            onClick={() => deleteProject(project.id)}
-                          >
+                          {project.is_published && project.published_url && (
+                            <DropdownMenuItem className="gap-2" onClick={(e) => { e.stopPropagation(); window.open(project.published_url!, "_blank"); }}>
+                              <ExternalLink className="w-4 h-4" />
+                              View Live
+                            </DropdownMenuItem>
+                          )}
+                          <DropdownMenuItem className="gap-2 text-destructive" onClick={(e) => { e.stopPropagation(); deleteProject(project.id); }}>
                             <Trash2 className="w-4 h-4" />
                             Delete
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </CardHeader>
-                    {project.description && (
-                      <CardContent>
-                        <p className="text-sm text-muted-foreground line-clamp-2">
-                          {project.description}
-                        </p>
-                      </CardContent>
-                    )}
                   </Card>
                 ))}
               </div>
@@ -353,12 +347,6 @@ const Dashboard = () => {
           </div>
         </div>
       </main>
-
-      <TemplateSelector
-        open={templateSelectorOpen}
-        onOpenChange={setTemplateSelectorOpen}
-        onSelectTemplate={createProjectFromTemplate}
-      />
     </div>
   );
 };

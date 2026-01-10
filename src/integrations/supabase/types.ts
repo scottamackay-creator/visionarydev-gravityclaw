@@ -126,39 +126,68 @@ export type Database = {
       }
       projects: {
         Row: {
+          chat_session_id: string | null
           content: Json | null
           created_at: string
+          css_content: string | null
           description: string | null
+          html_content: string | null
           id: string
           is_public: boolean | null
+          is_published: boolean | null
+          js_content: string | null
+          published_at: string | null
+          published_url: string | null
           template_id: string | null
           title: string
           updated_at: string
           user_id: string
         }
         Insert: {
+          chat_session_id?: string | null
           content?: Json | null
           created_at?: string
+          css_content?: string | null
           description?: string | null
+          html_content?: string | null
           id?: string
           is_public?: boolean | null
+          is_published?: boolean | null
+          js_content?: string | null
+          published_at?: string | null
+          published_url?: string | null
           template_id?: string | null
           title: string
           updated_at?: string
           user_id: string
         }
         Update: {
+          chat_session_id?: string | null
           content?: Json | null
           created_at?: string
+          css_content?: string | null
           description?: string | null
+          html_content?: string | null
           id?: string
           is_public?: boolean | null
+          is_published?: boolean | null
+          js_content?: string | null
+          published_at?: string | null
+          published_url?: string | null
           template_id?: string | null
           title?: string
           updated_at?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "projects_chat_session_id_fkey"
+            columns: ["chat_session_id"]
+            isOneToOne: false
+            referencedRelation: "chat_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       templates: {
         Row: {
