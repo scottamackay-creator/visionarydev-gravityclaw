@@ -1,4 +1,4 @@
-import { GraduationCap, Sprout, Zap, Atom, Lock, Sparkles, Check } from "lucide-react";
+import { GraduationCap, Sprout, Zap, Atom, Sparkles, Check, Star } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useSkillLevel } from "@/hooks/useSkillLevel";
@@ -45,13 +45,7 @@ const COLOR_MAP = {
 };
 
 export function SkillModeSelector({ selected, onSelect, className }: SkillModeSelectorProps) {
-  const { isModeUnlocked, loading } = useSkillLevel();
-
-  const handleSelect = (mode: SkillMode) => {
-    if (isModeUnlocked(mode)) {
-      onSelect(mode);
-    }
-  };
+  const { recommendedMode, loading } = useSkillLevel();
 
   if (loading) {
     return (
@@ -69,28 +63,24 @@ export function SkillModeSelector({ selected, onSelect, className }: SkillModeSe
         const Icon = ICON_MAP[mode.icon as keyof typeof ICON_MAP];
         const colors = COLOR_MAP[mode.color as keyof typeof COLOR_MAP];
         const isSelected = selected === key;
-        const isLocked = !isModeUnlocked(key as SkillMode);
+        const isRecommended = recommendedMode === key;
 
         return (
           <Tooltip key={key}>
             <TooltipTrigger asChild>
               <button
-                onClick={() => handleSelect(key as SkillMode)}
-                disabled={isLocked}
+                onClick={() => onSelect(key as SkillMode)}
                 className={cn(
                   "relative flex items-center gap-2 px-3 py-2 rounded-lg border transition-all duration-300",
-                  "text-sm font-medium",
-                  isLocked
-                    ? "opacity-50 cursor-not-allowed bg-muted/20 border-border"
-                    : isSelected
+                  "text-sm font-medium cursor-pointer",
+                  isSelected
                     ? cn(colors.activeClass, colors.glowClass, "scale-[1.02]")
-                    : cn(colors.bgClass, "hover:scale-[1.02]"),
-                  !isLocked && "cursor-pointer"
+                    : cn(colors.bgClass, "hover:scale-[1.02]")
                 )}
               >
-                {/* Lock indicator for locked modes */}
-                {isLocked && (
-                  <Lock className="w-3.5 h-3.5 text-muted-foreground absolute -top-1 -right-1 bg-background rounded-full p-0.5" />
+                {/* Recommended indicator */}
+                {isRecommended && !isSelected && (
+                  <Star className="w-3 h-3 text-yellow-400 absolute -top-1 -right-1 fill-yellow-400" />
                 )}
 
                 <Icon className={cn("w-4 h-4", colors.iconClass)} />
@@ -101,7 +91,7 @@ export function SkillModeSelector({ selected, onSelect, className }: SkillModeSe
                   <Check className="w-3 h-3 text-current" />
                 )}
 
-                {/* Tutorial badge for tutorial mode */}
+                {/* Tutorial sparkle for tutorial mode */}
                 {key === 'tutorial' && isSelected && (
                   <Sparkles className="w-3 h-3 text-emerald-300 absolute -top-1 -left-1 animate-pulse" />
                 )}
@@ -111,14 +101,14 @@ export function SkillModeSelector({ selected, onSelect, className }: SkillModeSe
               <p className="font-medium flex items-center gap-2">
                 <Icon className={cn("w-4 h-4", colors.iconClass)} />
                 {mode.name}
+                {isRecommended && (
+                  <span className="text-xs text-yellow-400 flex items-center gap-0.5">
+                    <Star className="w-3 h-3 fill-yellow-400" />
+                    Recommended
+                  </span>
+                )}
               </p>
               <p className="text-xs text-muted-foreground mt-1">{mode.description}</p>
-              {isLocked && mode.unlockLabel && (
-                <p className="text-xs text-amber-400 mt-2 flex items-center gap-1">
-                  <Lock className="w-3 h-3" />
-                  {mode.unlockLabel}
-                </p>
-              )}
             </TooltipContent>
           </Tooltip>
         );
