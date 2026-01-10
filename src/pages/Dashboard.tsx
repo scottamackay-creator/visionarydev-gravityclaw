@@ -20,6 +20,7 @@ import {
   Sun,
   Volume2,
   Sparkles,
+  Shield,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -29,6 +30,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Link } from "react-router-dom";
 import { TemplateSelector } from "@/components/dashboard/TemplateSelector";
+import { SubscriptionCard } from "@/components/dashboard/SubscriptionCard";
+import { SubscriptionBadge } from "@/components/ui/subscription-badge";
 import { CanvasElement } from "@/components/editor/EditorCanvas";
 
 interface Template {
@@ -53,7 +56,7 @@ interface Project {
 
 const Dashboard = () => {
   const navigate = useNavigate();
-  const { user, profile, loading, signOut, updateProfile } = useAuth();
+  const { user, profile, loading, signOut, updateProfile, isAdmin, subscriptionTier, isLifetime } = useAuth();
   const [projects, setProjects] = useState<Project[]>([]);
   const [loadingProjects, setLoadingProjects] = useState(true);
   const [templateSelectorOpen, setTemplateSelectorOpen] = useState(false);
@@ -154,9 +157,20 @@ const Dashboard = () => {
           </Link>
 
           <div className="flex items-center gap-4">
-            <span className="text-sm text-muted-foreground hidden sm:block">
-              {profile?.display_name || user?.email}
-            </span>
+            {isAdmin && (
+              <Button variant="outline" size="sm" asChild className="gap-2">
+                <Link to="/admin">
+                  <Shield className="w-4 h-4" />
+                  <span className="hidden sm:inline">Admin</span>
+                </Link>
+              </Button>
+            )}
+            <div className="flex items-center gap-2">
+              <SubscriptionBadge tier={subscriptionTier} isLifetime={isLifetime} size="sm" />
+              <span className="text-sm text-muted-foreground hidden sm:block">
+                {profile?.display_name || user?.email}
+              </span>
+            </div>
             <Button variant="outline" size="sm" onClick={handleSignOut} className="gap-2">
               <LogOut className="w-4 h-4" />
               <span className="hidden sm:inline">Sign Out</span>
@@ -211,6 +225,9 @@ const Dashboard = () => {
                 </div>
               </CardContent>
             </Card>
+
+            {/* Subscription Card */}
+            <SubscriptionCard />
           </aside>
 
           {/* Main Content - Projects */}
