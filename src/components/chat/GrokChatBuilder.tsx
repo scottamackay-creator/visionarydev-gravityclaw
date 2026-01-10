@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useProjectGrokChat } from "@/hooks/useProjectGrokChat";
 import { useProjectHealth } from "@/hooks/useProjectHealth";
-import { PersonaSelector, type Persona } from "./PersonaSelector";
+import { SkillModeSelector, type SkillMode } from "./SkillModeSelector";
 import { GrokChatMessage } from "./GrokChatMessage";
 import { GrokChatInput } from "./GrokChatInput";
 import { PreviewPanel } from "./PreviewPanel";

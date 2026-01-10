@@ -2,7 +2,7 @@ import { useState, useCallback, useEffect, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useGrokChat } from "./useGrokChat";
-import type { Persona } from "@/components/chat/PersonaSelector";
+import type { SkillMode } from "@/components/chat/SkillModeSelector";
 
 export interface InitialContextMessage {
   role: "user" | "assistant";

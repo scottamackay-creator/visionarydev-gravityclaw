@@ -1,7 +1,7 @@
 import { useState, useCallback, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import type { Persona } from "@/components/chat/PersonaSelector";
+import type { SkillMode } from "@/components/chat/SkillModeSelector";
 
 export interface ChatMessage {
   id: string;
@@ -13,7 +13,7 @@ export interface ChatMessage {
 export interface ChatSession {
   id: string;
   title: string;
-  persona: Persona;
+  persona: SkillMode;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -44,7 +44,7 @@ export function useGrokChat(options: UseGrokChatOptions = {}) {
         (data || []).map((s) => ({
           id: s.id,
           title: s.title || "New Chat",
-          persona: s.persona as Persona,
+          persona: s.persona as SkillMode,
           createdAt: new Date(s.created_at),
           updatedAt: new Date(s.updated_at),
         }))
@@ -76,7 +76,7 @@ export function useGrokChat(options: UseGrokChatOptions = {}) {
       setCurrentSession({
         id: sessionData.id,
         title: sessionData.title || "New Chat",
-        persona: sessionData.persona as Persona,
+        persona: sessionData.persona as SkillMode,
         createdAt: new Date(sessionData.created_at),
         updatedAt: new Date(sessionData.updated_at),
       });
@@ -98,7 +98,7 @@ export function useGrokChat(options: UseGrokChatOptions = {}) {
   }, []);
 
   // Create a new session - now accepts projectId for project isolation
-  const createSession = useCallback(async (persona: Persona, projectId?: string): Promise<string | null> => {
+  const createSession = useCallback(async (persona: SkillMode, projectId?: string): Promise<string | null> => {
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error("Not authenticated");
@@ -119,7 +119,7 @@ export function useGrokChat(options: UseGrokChatOptions = {}) {
       const newSession: ChatSession = {
         id: data.id,
         title: data.title || "New Chat",
-        persona: data.persona as Persona,
+        persona: data.persona as SkillMode,
         createdAt: new Date(data.created_at),
         updatedAt: new Date(data.updated_at),
       };
@@ -137,7 +137,7 @@ export function useGrokChat(options: UseGrokChatOptions = {}) {
   }, []);
 
   // Send a message to Grok
-  const sendMessage = useCallback(async (content: string, persona: Persona) => {
+  const sendMessage = useCallback(async (content: string, persona: SkillMode) => {
     if (!content.trim()) return;
 
     // Ensure we have a session

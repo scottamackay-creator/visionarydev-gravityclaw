@@ -3,32 +3,34 @@ import { Bot, User, Copy, Check } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ActionOptions, parseActionOptions } from "./ActionOptions";
-import type { Persona } from "./PersonaSelector";
+import type { SkillMode } from "./SkillModeSelector";
 
 interface GrokChatMessageProps {
   role: "user" | "assistant";
   content: string;
-  persona?: Persona;
+  persona?: SkillMode;
   isStreaming?: boolean;
   onActionSelect?: (action: string) => void;
 }
 
-const PERSONA_COLORS = {
-  safe: "border-ocean-500/30 bg-ocean-500/5",
-  friendly: "border-teal-500/30 bg-teal-500/5",
+const PERSONA_COLORS: Record<SkillMode, string> = {
+  tutorial: "border-emerald-500/30 bg-emerald-500/5",
+  beginner: "border-blue-500/30 bg-blue-500/5",
+  pro: "border-orange-500/30 bg-orange-500/5",
   mad: "border-purple-500/30 bg-purple-500/5",
 };
 
-const PERSONA_ICON_COLORS = {
-  safe: "bg-ocean-500/20 text-ocean-400",
-  friendly: "bg-teal-500/20 text-teal-400",
+const PERSONA_ICON_COLORS: Record<SkillMode, string> = {
+  tutorial: "bg-emerald-500/20 text-emerald-400",
+  beginner: "bg-blue-500/20 text-blue-400",
+  pro: "bg-orange-500/20 text-orange-400",
   mad: "bg-purple-500/20 text-purple-400",
 };
 
 export function GrokChatMessage({ 
   role, 
   content, 
-  persona = "friendly", 
+  persona = "tutorial", 
   isStreaming,
   onActionSelect 
 }: GrokChatMessageProps) {
@@ -142,7 +144,7 @@ export function GrokChatMessage({
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 mb-1">
           <span className="text-sm font-medium text-foreground">
-            {isUser ? "You" : `Grok ${persona === "safe" ? "Security Pro" : persona === "friendly" ? "Friendly Helper" : "Mad Scientist"}`}
+            {isUser ? "You" : `Grok ${persona === "tutorial" ? "Guide" : persona === "beginner" ? "Mentor" : persona === "pro" ? "Pro" : "Mad Scientist"}`}
           </span>
           {isStreaming && (
             <span className="flex gap-1">
