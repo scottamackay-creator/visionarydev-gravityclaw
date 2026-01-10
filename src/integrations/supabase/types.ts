@@ -51,6 +51,7 @@ export type Database = {
           id: string
           role: string
           session_id: string
+          web_citations: Json | null
         }
         Insert: {
           content: string
@@ -58,6 +59,7 @@ export type Database = {
           id?: string
           role: string
           session_id: string
+          web_citations?: Json | null
         }
         Update: {
           content?: string
@@ -65,6 +67,7 @@ export type Database = {
           id?: string
           role?: string
           session_id?: string
+          web_citations?: Json | null
         }
         Relationships: [
           {
@@ -81,6 +84,7 @@ export type Database = {
           created_at: string
           id: string
           persona: string
+          project_id: string | null
           session_type: string | null
           title: string | null
           updated_at: string
@@ -90,6 +94,7 @@ export type Database = {
           created_at?: string
           id?: string
           persona?: string
+          project_id?: string | null
           session_type?: string | null
           title?: string | null
           updated_at?: string
@@ -99,12 +104,21 @@ export type Database = {
           created_at?: string
           id?: string
           persona?: string
+          project_id?: string | null
           session_type?: string | null
           title?: string | null
           updated_at?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "chat_sessions_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       profiles: {
         Row: {
