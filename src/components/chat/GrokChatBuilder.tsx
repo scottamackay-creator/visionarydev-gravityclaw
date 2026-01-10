@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useProjectGrokChat } from "@/hooks/useProjectGrokChat";
+import { useProjectHealth } from "@/hooks/useProjectHealth";
 import { PersonaSelector, type Persona } from "./PersonaSelector";
 import { GrokChatMessage } from "./GrokChatMessage";
 import { GrokChatInput } from "./GrokChatInput";
@@ -30,7 +31,8 @@ import {
   CloudOff,
   Loader2,
   Check,
-  ExternalLink
+  ExternalLink,
+  AlertTriangle
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -67,6 +69,7 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
   const [previewCode, setPreviewCode] = useState<string | undefined>();
   const [projectTitle, setProjectTitle] = useState("");
   const [editingTitle, setEditingTitle] = useState(false);
+  const [greetingSent, setGreetingSent] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const {
@@ -99,6 +102,9 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
     deleteSession,
   } = useProjectGrokChat({ projectId });
 
+  // Project health monitoring
+  const healthAnalysis = useProjectHealth(messages);
+
   // Use refs to avoid infinite loops
   const loadSessionsRef = useRef(loadSessions);
   loadSessionsRef.current = loadSessions;
@@ -125,6 +131,29 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
       }
     }
   }, [project]);
+
+  // Auto-greeting for new projects with context
+  const sendMessageRef = useRef(sendMessage);
+  sendMessageRef.current = sendMessage;
+  
+  useEffect(() => {
+    const triggerGreeting = async () => {
+      if (!project || greetingSent || loadingProject || isLoading) return;
+      if (messages.length > 0) return; // Already has messages
+      
+      // Check if this project has context that should trigger a greeting
+      const projectContext = (project as any).project_context;
+      
+      if (projectContext) {
+        setGreetingSent(true);
+        // Send an initial greeting request based on project context
+        const greetingPrompt = `[NEW PROJECT CONTEXT]\nProject Name: ${project.title}\nUser's Vision: ${projectContext}\n\n[INSTRUCTIONS]\nGreet me warmly, acknowledge my project vision, and ask what I'd like to build first. Provide 3-4 specific suggestions based on my context. Be enthusiastic!`;
+        sendMessageRef.current(greetingPrompt, persona);
+      }
+    };
+    
+    triggerGreeting();
+  }, [project, greetingSent, loadingProject, isLoading, messages.length, persona]);
 
   // Extract code blocks from messages for preview - search all messages for latest HTML
   useEffect(() => {
@@ -451,9 +480,40 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
               </div>
             )}
 
+            {/* Project Health Warning */}
+            {healthAnalysis.shouldOfferRecovery && (
+              <div className="px-4 py-2 bg-amber-500/10 border-b border-amber-500/30 shrink-0">
+                <div className="flex items-center gap-2 text-sm text-amber-600 dark:text-amber-400">
+                  <AlertTriangle className="w-4 h-4 shrink-0" />
+                  <span>Looks like we might be going in circles. Try one of Grok's recovery suggestions, or</span>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-auto p-0 text-amber-600 dark:text-amber-400 hover:text-amber-700 underline"
+                    onClick={() => handleSend("Let's start fresh with a simpler approach")}
+                  >
+                    start fresh
+                  </Button>
+                </div>
+              </div>
+            )}
+
             {/* Messages Area */}
             <ScrollArea className="flex-1">
               <div className="p-4 space-y-4">
+                {/* Project Context Info */}
+                {project?.project_context && messages.length === 0 && (
+                  <div className="mb-4 pb-4 border-b border-border/50">
+                    <p className="text-xs text-muted-foreground mb-2 font-medium flex items-center gap-1">
+                      <Sparkles className="w-3 h-3" />
+                      Your project vision
+                    </p>
+                    <div className="p-3 bg-muted/30 rounded-lg text-sm text-muted-foreground">
+                      {project.project_context}
+                    </div>
+                  </div>
+                )}
+
                 {/* Initial Context from Dashboard Chat */}
                 {project?.initial_context && project.initial_context.length > 0 && (
                   <div className="mb-4 pb-4 border-b border-border/50">
@@ -486,7 +546,7 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
                   </div>
                 )}
 
-                {messages.length === 0 && !project?.initial_context?.length ? (
+                {messages.length === 0 && !project?.initial_context?.length && !project?.project_context ? (
                   /* Empty State */
                   <div className="flex flex-col items-center justify-center py-8 text-center">
                     <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center mb-4">
@@ -526,6 +586,12 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
                         ))}
                       </div>
                     </div>
+                  </div>
+                ) : messages.length === 0 && project?.project_context && !greetingSent ? (
+                  /* Loading greeting state */
+                  <div className="flex flex-col items-center justify-center py-8 text-center">
+                    <Loader2 className="w-8 h-8 animate-spin text-primary mb-4" />
+                    <p className="text-sm text-muted-foreground">Grok is reading your project vision...</p>
                   </div>
                 ) : (
                   /* Messages */
