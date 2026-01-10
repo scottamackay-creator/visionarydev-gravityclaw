@@ -1,0 +1,252 @@
+import { useEffect, useRef, useState } from "react";
+import { useAuth } from "@/contexts/AuthContext";
+import { useGrokChat } from "@/hooks/useGrokChat";
+import { PersonaSelector, type Persona } from "./PersonaSelector";
+import { GrokChatMessage } from "./GrokChatMessage";
+import { GrokChatInput } from "./GrokChatInput";
+import { Button } from "@/components/ui/button";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { 
+  Plus, 
+  MessageSquare, 
+  Trash2, 
+  Sparkles,
+  Lightbulb,
+  Search,
+  Globe,
+  ChevronLeft,
+  ChevronRight
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+
+const TOOL_HINTS = [
+  { icon: Search, text: "Ask me to search the web for trends" },
+  { icon: Globe, text: "I can help with any web technology" },
+  { icon: Lightbulb, text: "Describe your idea and I'll help build it" },
+];
+
+const QUICK_PROMPTS = [
+  "Build a modern dashboard with charts",
+  "Create a landing page with animations",
+  "Design a user authentication flow",
+  "Generate a REST API structure",
+];
+
+interface GrokChatBuilderProps {
+  className?: string;
+  fullScreen?: boolean;
+}
+
+export function GrokChatBuilder({ className, fullScreen = true }: GrokChatBuilderProps) {
+  const { user } = useAuth();
+  const [persona, setPersona] = useState<Persona>("friendly");
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  const {
+    messages,
+    isLoading,
+    isStreaming,
+    currentSession,
+    sessions,
+    sendMessage,
+    loadSessions,
+    loadSession,
+    clearChat,
+    deleteSession,
+  } = useGrokChat();
+
+  // Load sessions on mount
+  useEffect(() => {
+    if (user) {
+      loadSessions();
+    }
+  }, [user, loadSessions]);
+
+  // Auto-scroll to bottom
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages]);
+
+  const handleSend = (content: string) => {
+    sendMessage(content, persona);
+  };
+
+  const handleNewChat = () => {
+    clearChat();
+  };
+
+  const handleSelectSession = (sessionId: string) => {
+    loadSession(sessionId);
+    const session = sessions.find((s) => s.id === sessionId);
+    if (session) {
+      setPersona(session.persona);
+    }
+  };
+
+  return (
+    <div className={cn(
+      "flex bg-background",
+      fullScreen ? "h-screen" : "h-[600px]",
+      className
+    )}>
+      {/* Sidebar */}
+      <div className={cn(
+        "flex flex-col border-r border-border bg-card/50 transition-all duration-300",
+        sidebarOpen ? "w-72" : "w-0 overflow-hidden"
+      )}>
+        {/* New Chat Button */}
+        <div className="p-4 border-b border-border">
+          <Button
+            onClick={handleNewChat}
+            className="w-full justify-start gap-2"
+            variant="outline"
+          >
+            <Plus className="w-4 h-4" />
+            New Chat
+          </Button>
+        </div>
+
+        {/* Chat History */}
+        <ScrollArea className="flex-1">
+          <div className="p-2 space-y-1">
+            {sessions.length === 0 ? (
+              <p className="text-sm text-muted-foreground text-center py-4">
+                No chat history yet
+              </p>
+            ) : (
+              sessions.map((session) => (
+                <div
+                  key={session.id}
+                  className={cn(
+                    "group flex items-center gap-2 p-3 rounded-lg cursor-pointer transition-colors",
+                    currentSession?.id === session.id
+                      ? "bg-primary/10 border border-primary/20"
+                      : "hover:bg-muted/50"
+                  )}
+                  onClick={() => handleSelectSession(session.id)}
+                >
+                  <MessageSquare className="w-4 h-4 text-muted-foreground shrink-0" />
+                  <span className="flex-1 text-sm truncate">{session.title}</span>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="opacity-0 group-hover:opacity-100 h-6 w-6 p-0"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      deleteSession(session.id);
+                    }}
+                  >
+                    <Trash2 className="w-3 h-3 text-muted-foreground" />
+                  </Button>
+                </div>
+              ))
+            )}
+          </div>
+        </ScrollArea>
+
+        {/* Tool Hints */}
+        <div className="p-4 border-t border-border bg-muted/30">
+          <p className="text-xs text-muted-foreground mb-2 font-medium">Pro Tips</p>
+          <div className="space-y-2">
+            {TOOL_HINTS.map((hint, index) => (
+              <div key={index} className="flex items-center gap-2 text-xs text-muted-foreground">
+                <hint.icon className="w-3 h-3" />
+                <span>{hint.text}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Sidebar Toggle */}
+      <button
+        onClick={() => setSidebarOpen(!sidebarOpen)}
+        className="absolute left-0 top-1/2 -translate-y-1/2 z-10 p-1 bg-card border border-border rounded-r-lg hover:bg-muted transition-colors"
+        style={{ left: sidebarOpen ? "288px" : "0" }}
+      >
+        {sidebarOpen ? (
+          <ChevronLeft className="w-4 h-4" />
+        ) : (
+          <ChevronRight className="w-4 h-4" />
+        )}
+      </button>
+
+      {/* Main Chat Area */}
+      <div className="flex-1 flex flex-col min-w-0">
+        {/* Header */}
+        <div className="flex items-center justify-between p-4 border-b border-border bg-card/30 backdrop-blur-sm">
+          <div className="flex items-center gap-3">
+            <Sparkles className="w-6 h-6 text-primary" />
+            <div>
+              <h1 className="font-semibold text-lg">Grok AI Builder</h1>
+              <p className="text-xs text-muted-foreground">
+                {currentSession?.title || "Start a new conversation"}
+              </p>
+            </div>
+          </div>
+
+          {/* Persona Selector */}
+          <PersonaSelector
+            selected={persona}
+            onSelect={setPersona}
+          />
+        </div>
+
+        {/* Messages Area */}
+        <ScrollArea className="flex-1">
+          <div className="max-w-4xl mx-auto p-6 space-y-4">
+            {messages.length === 0 ? (
+              /* Empty State */
+              <div className="flex flex-col items-center justify-center py-16 text-center">
+                <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center mb-6">
+                  <Sparkles className="w-10 h-10 text-primary" />
+                </div>
+                <h2 className="text-2xl font-bold mb-2">
+                  Forge Your Empire with Grok Intelligence
+                </h2>
+                <p className="text-muted-foreground max-w-md mb-8">
+                  Describe what you want to build and I'll help you create it. 
+                  Choose your persona above for different building styles.
+                </p>
+
+                {/* Quick Prompts */}
+                <div className="grid grid-cols-2 gap-3 max-w-lg">
+                  {QUICK_PROMPTS.map((prompt, index) => (
+                    <Button
+                      key={index}
+                      variant="outline"
+                      className="h-auto py-3 px-4 text-left justify-start text-sm"
+                      onClick={() => handleSend(prompt)}
+                    >
+                      {prompt}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              /* Messages */
+              messages.map((message, index) => (
+                <GrokChatMessage
+                  key={message.id}
+                  role={message.role}
+                  content={message.content}
+                  persona={persona}
+                  isStreaming={isStreaming && index === messages.length - 1 && message.role === "assistant"}
+                />
+              ))
+            )}
+            <div ref={messagesEndRef} />
+          </div>
+        </ScrollArea>
+
+        {/* Input Area */}
+        <GrokChatInput
+          onSend={handleSend}
+          isLoading={isLoading}
+          placeholder={`Ask ${persona === "safe" ? "Security Pro" : persona === "friendly" ? "Friendly Helper" : "Mad Scientist"} to help you build...`}
+        />
+      </div>
+    </div>
+  );
+}

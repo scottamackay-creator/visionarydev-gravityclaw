@@ -9,11 +9,13 @@ import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import Dashboard from "./pages/Dashboard";
 import Editor from "./pages/Editor";
+import ChatBuilder from "./pages/ChatBuilder";
 import NotFound from "./pages/NotFound";
 import { AdminRoute } from "@/components/auth/AdminRoute";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import UserManagement from "./pages/admin/UserManagement";
 import SystemSettings from "./pages/admin/SystemSettings";
+import ChatLogs from "./pages/admin/ChatLogs";
 
 const queryClient = new QueryClient();
 
@@ -30,9 +32,11 @@ const App = () => (
               <Route path="/auth" element={<Auth />} />
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/editor/:id" element={<Editor />} />
+              <Route path="/chat" element={<ChatBuilder />} />
               <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
               <Route path="/admin/users" element={<AdminRoute><UserManagement /></AdminRoute>} />
               <Route path="/admin/settings" element={<AdminRoute><SystemSettings /></AdminRoute>} />
+              <Route path="/admin/chat-logs" element={<AdminRoute><ChatLogs /></AdminRoute>} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>
