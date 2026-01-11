@@ -53,3 +53,9 @@ verify_jwt = false
 
 [functions.grok-tools]
 verify_jwt = false
+
+[functions.figma-analyze]
+verify_jwt = false
+
+[functions.legal-generator]
+verify_jwt = false

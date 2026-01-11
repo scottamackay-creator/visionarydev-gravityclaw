@@ -126,6 +126,21 @@ export const ADVANCED_COMMANDS: SlashCommand[] = [
     ],
   },
   
+  // Figma Design Import
+  {
+    name: 'figma',
+    category: 'design',
+    description: 'Import and recreate design from Figma URL',
+    syntax: '/figma [figma-url]',
+    examples: [
+      '/figma https://www.figma.com/file/...',
+      '/figma https://www.figma.com/design/...'
+    ],
+    parameters: [
+      { name: 'url', type: 'string', required: true },
+    ],
+  },
+  
   // Screenshot to Code
   {
     name: 'screenshot',
