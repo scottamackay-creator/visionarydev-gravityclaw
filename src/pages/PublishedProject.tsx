@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { Loader2, AlertCircle, ExternalLink } from "lucide-react";
+import { Loader2, AlertCircle, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { buildSafeHtml } from "@/utils/jsSanitizer";
 
 export default function PublishedProject() {
   const { projectId } = useParams<{ projectId: string }>();
@@ -11,6 +12,7 @@ export default function PublishedProject() {
   const [error, setError] = useState<string | null>(null);
   const [projectTitle, setProjectTitle] = useState<string>("Published Project");
   const [storageUrl, setStorageUrl] = useState<string | null>(null);
+  const [securityWarning, setSecurityWarning] = useState<string | null>(null);
 
   useEffect(() => {
     async function loadProject() {
@@ -42,19 +44,31 @@ export default function PublishedProject() {
         setProjectTitle(data.title || "Published Project");
 
         // If there's a storage URL, use it directly via iframe src
+        // Storage files are pre-sanitized during publish
         if (data.published_url) {
           setStorageUrl(data.published_url);
           setLoading(false);
           return;
         }
 
-        // Fallback: Build HTML from database content
-        const fullHtml = buildFullHtml(
+        // Fallback: Build HTML from database content with sanitization
+        const { html: fullHtml, sanitizeResult } = buildSafeHtml(
           data.html_content || "",
           data.css_content || "",
           data.js_content || "",
-          data.title
+          data.title,
+          { allowExternalImages: true }
         );
+
+        // Show warning if code was blocked or had security findings
+        if (sanitizeResult.blocked) {
+          setSecurityWarning(sanitizeResult.message || "Some code was blocked for security reasons");
+        } else if (sanitizeResult.findings.length > 0) {
+          const highFindings = sanitizeResult.findings.filter(f => f.severity === 'high');
+          if (highFindings.length > 0) {
+            setSecurityWarning(`Security: ${highFindings.length} pattern(s) were sanitized`);
+          }
+        }
 
         setHtmlContent(fullHtml);
       } catch (err) {
@@ -100,79 +114,38 @@ export default function PublishedProject() {
   // If we have a storage URL, use it directly
   if (storageUrl) {
     return (
-      <iframe
-        src={storageUrl}
-        className="w-full h-screen border-0"
-        title={projectTitle}
-        sandbox="allow-scripts allow-forms allow-modals allow-popups allow-same-origin"
-      />
+      <>
+        {securityWarning && (
+          <div className="fixed top-0 left-0 right-0 z-50 bg-yellow-500/10 border-b border-yellow-500/20 px-4 py-2 flex items-center justify-center gap-2 text-sm text-yellow-600">
+            <ShieldAlert className="w-4 h-4" />
+            {securityWarning}
+          </div>
+        )}
+        <iframe
+          src={storageUrl}
+          className={`w-full h-screen border-0 ${securityWarning ? 'pt-10' : ''}`}
+          title={projectTitle}
+          sandbox="allow-scripts allow-forms allow-modals allow-popups"
+        />
+      </>
     );
   }
 
   // Otherwise use srcDoc with built HTML
   return (
-    <iframe
-      srcDoc={htmlContent || ""}
-      className="w-full h-screen border-0"
-      title={projectTitle}
-      sandbox="allow-scripts allow-forms allow-modals allow-popups allow-same-origin"
-    />
+    <>
+      {securityWarning && (
+        <div className="fixed top-0 left-0 right-0 z-50 bg-yellow-500/10 border-b border-yellow-500/20 px-4 py-2 flex items-center justify-center gap-2 text-sm text-yellow-600">
+          <ShieldAlert className="w-4 h-4" />
+          {securityWarning}
+        </div>
+      )}
+      <iframe
+        srcDoc={htmlContent || ""}
+        className={`w-full h-screen border-0 ${securityWarning ? 'pt-10' : ''}`}
+        title={projectTitle}
+        sandbox="allow-scripts allow-forms allow-modals allow-popups"
+      />
+    </>
   );
-}
-
-function buildFullHtml(html: string, css: string, js: string, title: string): string {
-  // If HTML already has doctype, enhance it
-  if (html.toLowerCase().includes("<!doctype") || html.toLowerCase().includes("<html")) {
-    let enhanced = html;
-    
-    // Inject CSS if not already present
-    if (css && !enhanced.includes(css)) {
-      if (enhanced.includes("</head>")) {
-        enhanced = enhanced.replace("</head>", `<style>${css}</style></head>`);
-      } else if (enhanced.includes("<body")) {
-        enhanced = enhanced.replace("<body", `<style>${css}</style><body`);
-      }
-    }
-    
-    // Inject JS if not already present
-    if (js && !enhanced.includes(js)) {
-      if (enhanced.includes("</body>")) {
-        enhanced = enhanced.replace("</body>", `<script>${js}</script></body>`);
-      } else {
-        enhanced += `<script>${js}</script>`;
-      }
-    }
-    
-    return enhanced;
-  }
-
-  // Build complete HTML document
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${escapeHtml(title || "Published Project")}</title>
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { 
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
-      line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-    }
-    ${css}
-  </style>
-</head>
-<body>
-  ${html}
-  ${js ? `<script>${js}</script>` : ""}
-</body>
-</html>`;
-}
-
-function escapeHtml(text: string): string {
-  const div = document.createElement('div');
-  div.textContent = text;
-  return div.innerHTML;
 }
