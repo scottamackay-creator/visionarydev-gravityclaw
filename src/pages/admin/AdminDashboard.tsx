@@ -5,12 +5,12 @@ import { useAuth } from "@/contexts/AuthContext";
 import { 
   Users, 
   Settings, 
-  LayoutDashboard, 
   TrendingUp,
   Folder,
   Crown,
   ArrowRight,
-  Shield
+  Shield,
+  Terminal
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -152,7 +152,7 @@ export default function AdminDashboard() {
         </div>
 
         {/* Quick Actions */}
-        <div className="grid md:grid-cols-3 gap-6">
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
           <Card className="border-border/50 hover:border-primary/50 transition-colors">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -187,6 +187,26 @@ export default function AdminDashboard() {
               <Button asChild variant="outline" className="gap-2 border-green-500/50 text-green-500 hover:bg-green-500/10">
                 <Link to="/admin/security">
                   Open Security
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
+
+          <Card className="border-border/50 hover:border-amber-500/50 transition-colors">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Terminal className="w-5 h-5 text-amber-500" />
+                Control Room
+              </CardTitle>
+              <CardDescription>
+                Safe site modifications with AI assistance
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button asChild variant="outline" className="gap-2 border-amber-500/50 text-amber-500 hover:bg-amber-500/10">
+                <Link to="/admin/control-room">
+                  Enter Control Room
                   <ArrowRight className="w-4 h-4" />
                 </Link>
               </Button>
