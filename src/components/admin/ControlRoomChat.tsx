@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import { Send, Loader2, Sparkles, AlertTriangle, FileCode, Undo2, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils';
 import { SiteComponent } from '@/hooks/useSiteComponents';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { AdminCommandSuggestions } from './AdminCommandSuggestions';
 
 interface Message {
   id: string;
@@ -38,7 +39,28 @@ export function ControlRoomChat({
   const [loading, setLoading] = useState(false);
   const [lastChange, setLastChange] = useState<{ before: string; after: string } | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
-
+  
+  // Command autocomplete state
+  const [showCommands, setShowCommands] = useState(false);
+  const [selectedCommandIndex, setSelectedCommandIndex] = useState(0);
+  
+  // Show command suggestions when typing /
+  useEffect(() => {
+    if (input.startsWith('/') && input.match(/^\/\w*$/)) {
+      setShowCommands(true);
+    } else {
+      setShowCommands(false);
+    }
+  }, [input]);
+  
+  const handleCommandSelect = useCallback((command: string) => {
+    setInput(command);
+    setShowCommands(false);
+  }, []);
+  
+  const handleSelectedIndexChange = useCallback((index: number) => {
+    setSelectedCommandIndex(index);
+  }, []);
   // Reset messages when component changes
   useEffect(() => {
     if (selectedComponent) {
@@ -149,6 +171,31 @@ export function ControlRoomChat({
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
+    // Handle command navigation
+    if (showCommands) {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setSelectedCommandIndex(prev => prev + 1);
+        return;
+      }
+      if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        setSelectedCommandIndex(prev => Math.max(0, prev - 1));
+        return;
+      }
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setShowCommands(false);
+        return;
+      }
+      if (e.key === 'Tab' || (e.key === 'Enter' && !e.shiftKey)) {
+        // Tab or Enter selects the command
+        e.preventDefault();
+        // The selection will be handled by the component
+        return;
+      }
+    }
+    
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       handleSubmit();
@@ -246,13 +293,22 @@ export function ControlRoomChat({
       </ScrollArea>
 
       {/* Input */}
-      <div className="p-3 border-t border-border">
+      <div className="p-3 border-t border-border relative">
+        {/* Command Autocomplete */}
+        <AdminCommandSuggestions
+          input={input}
+          onSelect={handleCommandSelect}
+          visible={showCommands}
+          selectedIndex={selectedCommandIndex}
+          onSelectedIndexChange={handleSelectedIndexChange}
+        />
+        
         <div className="flex gap-2">
           <Textarea
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Describe the changes you want to make..."
+            placeholder="Type / for commands or describe changes..."
             className="min-h-[60px] resize-none"
             disabled={loading || isProcessing}
           />
