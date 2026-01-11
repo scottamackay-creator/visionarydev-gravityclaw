@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Terminal, Shield, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable';
 import { SiteNavigator } from '@/components/admin/SiteNavigator';
 import { ControlRoomChat } from '@/components/admin/ControlRoomChat';
@@ -12,7 +11,8 @@ import { RollbackPanel } from '@/components/admin/RollbackPanel';
 import { PanicButton } from '@/components/admin/PanicButton';
 import { useSiteComponents, SiteComponent } from '@/hooks/useSiteComponents';
 import { useControlRoomChanges } from '@/hooks/useControlRoomChanges';
-import { useChangeValidation, ValidationResult } from '@/hooks/useChangeValidation';
+import { useChangeValidation } from '@/hooks/useChangeValidation';
+import { useRealComponentContent } from '@/hooks/useRealComponentContent';
 import { useToast } from '@/hooks/use-toast';
 
 type DeploymentStatus = 'idle' | 'validating' | 'staged' | 'deploying' | 'deployed' | 'failed';
@@ -21,6 +21,7 @@ export default function ControlRoom() {
   const { groupedComponents, components, loading: componentsLoading } = useSiteComponents();
   const { changes, createChange, updateChangeStatus, rollbackChange, fetchChanges, loading: changesLoading } = useControlRoomChanges();
   const { validate, validating, result: validationResult, reset: resetValidation } = useChangeValidation();
+  const { content: componentContent, fetchComponentContent, saveComponentContent, loading: contentLoading } = useRealComponentContent();
   const { toast } = useToast();
 
   const [selectedComponent, setSelectedComponent] = useState<SiteComponent | null>(null);
@@ -31,33 +32,23 @@ export default function ControlRoom() {
   const [deploymentStatus, setDeploymentStatus] = useState<DeploymentStatus>('idle');
   const [currentChangeId, setCurrentChangeId] = useState<string | null>(null);
 
-  // Simulate loading component code when selected
+  // Load real component content when selected
   useEffect(() => {
     if (selectedComponent) {
-      // In a real implementation, this would fetch the actual file content
-      // For now, we'll use placeholder code
-      const placeholderCode = `// ${selectedComponent.component_path}
-// Component: ${selectedComponent.component_name}
-// Type: ${selectedComponent.component_type}
-
-import React from 'react';
-
-export function ${selectedComponent.component_name.replace(/\s+/g, '')}() {
-  return (
-    <div>
-      <h1>${selectedComponent.component_name}</h1>
-      {/* Component content */}
-    </div>
-  );
-}
-`;
-      setOriginalCode(placeholderCode);
+      fetchComponentContent(selectedComponent).then((result) => {
+        if (result) {
+          setOriginalCode(result.content);
+          setModifiedCode(null);
+          resetValidation();
+          setDeploymentStatus('idle');
+          setCurrentChangeId(null);
+        }
+      });
+    } else {
+      setOriginalCode(null);
       setModifiedCode(null);
-      resetValidation();
-      setDeploymentStatus('idle');
-      setCurrentChangeId(null);
     }
-  }, [selectedComponent]);
+  }, [selectedComponent, fetchComponentContent, resetValidation]);
 
   const handleCodeChange = (newCode: string, prompt: string, reasoning: string) => {
     setModifiedCode(newCode);
@@ -103,13 +94,17 @@ export function ${selectedComponent.component_name.replace(/\s+/g, '')}() {
   };
 
   const handleDeploy = async () => {
-    if (!currentChangeId) return;
+    if (!currentChangeId || !selectedComponent || !modifiedCode) return;
 
     setDeploymentStatus('deploying');
 
     try {
-      // In a real implementation, this would apply the changes via an edge function
-      await new Promise(resolve => setTimeout(resolve, 1500)); // Simulate deployment
+      // Save the actual file content
+      const saved = await saveComponentContent(selectedComponent, modifiedCode);
+      
+      if (!saved) {
+        throw new Error('Failed to save file content');
+      }
 
       await updateChangeStatus(currentChangeId, 'deployed');
       setDeploymentStatus('deployed');
@@ -118,7 +113,7 @@ export function ${selectedComponent.component_name.replace(/\s+/g, '')}() {
       
       toast({
         title: 'Deployed Successfully',
-        description: 'Changes have been applied to the live site.',
+        description: 'Changes have been saved and applied.',
       });
     } catch (err) {
       await updateChangeStatus(currentChangeId, 'failed', {
