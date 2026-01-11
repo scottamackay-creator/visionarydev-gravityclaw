@@ -6,7 +6,7 @@ import { useSkillLevel } from "@/hooks/useSkillLevel";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { toast } from "@/hooks/use-toast";
+import { toast } from "sonner";
 import {
   LogOut,
   Folder,
@@ -124,9 +124,12 @@ const Dashboard = () => {
   }, [user]);
 
   const fetchProjects = async () => {
+    if (!user) return;
+    
     const { data, error } = await supabase
       .from("projects")
       .select("id, title, description, html_content, is_published, published_url, created_at, updated_at")
+      .eq("user_id", user.id)
       .order("updated_at", { ascending: false });
 
     if (!error && data) {
@@ -139,10 +142,10 @@ const Dashboard = () => {
     const { error } = await supabase.from("projects").delete().eq("id", id);
 
     if (error) {
-      toast({ title: "Error deleting project", description: error.message, variant: "destructive" });
+      toast.error("Error deleting project", { description: error.message });
     } else {
       setProjects(projects.filter((p) => p.id !== id));
-      toast({ title: "Project deleted" });
+      toast.success("Project deleted");
     }
   };
 
@@ -399,8 +402,7 @@ const Dashboard = () => {
         onOpenChange={setShowOnboarding}
         onComplete={(selectedSkill) => {
           handleSkillModeChange(selectedSkill as SkillMode);
-          toast({
-            title: "Welcome to VisionaryDev! 🎉",
+          toast.success("Welcome to VisionaryDev! 🎉", {
             description: "You earned 50 XP! Start your first project now.",
           });
         }}

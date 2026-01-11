@@ -284,7 +284,6 @@ serve(async (req) => {
     const completeHtml = buildCompleteHtml(html, css || "", js || "", title || project.title);
 
     // Generate unique key for the file
-    const timestamp = Date.now();
     const key = `sites/${projectId}/index.html`;
 
     // Upload to R2 with custom domain

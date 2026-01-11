@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { toast } from "@/hooks/use-toast";
+import { toast } from "sonner";
 import { Loader2, Mail, Lock, User } from "lucide-react";
 
 const Auth = () => {
@@ -24,13 +24,9 @@ const Auth = () => {
     const { error } = await signIn(loginForm.email, loginForm.password);
 
     if (error) {
-      toast({
-        title: "Login failed",
-        description: error.message,
-        variant: "destructive",
-      });
+      toast.error("Login failed", { description: error.message });
     } else {
-      toast({ title: "Welcome back!" });
+      toast.success("Welcome back!");
       navigate("/");
     }
 
@@ -44,13 +40,9 @@ const Auth = () => {
     const { error } = await signUp(signupForm.email, signupForm.password, signupForm.displayName);
 
     if (error) {
-      toast({
-        title: "Signup failed",
-        description: error.message,
-        variant: "destructive",
-      });
+      toast.error("Signup failed", { description: error.message });
     } else {
-      toast({ title: "Account created!", description: "You can now access your dashboard." });
+      toast.success("Account created!", { description: "You can now access your dashboard." });
       navigate("/");
     }
 
