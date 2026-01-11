@@ -40,8 +40,10 @@ import {
   FileCode,
   Users,
   Palette,
+  MousePointer2,
 } from "lucide-react";
 import { EnhancedThemeEditor } from "@/components/theme/EnhancedThemeEditor";
+import { DeviceSelector, type DeviceType } from "@/components/preview/DeviceFrame";
 import { toast } from "sonner";
 import { extractPreviewContent, needsPreviewReprompt, detectApiKeyRequest } from "@/utils/codeBuilder";
 
@@ -67,6 +69,8 @@ function WorkbenchContent({ projectId }: WorkbenchProps) {
   const [historyOpen, setHistoryOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [themeEditorOpen, setThemeEditorOpen] = useState(false);
+  const [previewDevice, setPreviewDevice] = useState<DeviceType>("desktop");
+  const [visualEditMode, setVisualEditMode] = useState(false);
   const [previewCode, setPreviewCode] = useState<string | undefined>();
   const [projectTitle, setProjectTitle] = useState("");
   const [editingTitle, setEditingTitle] = useState(false);
@@ -333,6 +337,9 @@ function WorkbenchContent({ projectId }: WorkbenchProps) {
             onGeneratePreview={() => handleSend("Generate a complete visual HTML preview")}
             onError={handlePreviewError}
             onConsoleLog={handleConsoleLog}
+            device={previewDevice}
+            visualEditMode={visualEditMode}
+            onVisualEdit={handleSend}
           />
         );
       case 'chat':
@@ -435,6 +442,24 @@ function WorkbenchContent({ projectId }: WorkbenchProps) {
           
           {/* Layout Presets */}
           <FreeformLayoutPresets />
+
+          {/* Device Preview Selector */}
+          <DeviceSelector 
+            value={previewDevice} 
+            onChange={setPreviewDevice}
+            className="hidden md:flex"
+          />
+
+          {/* Visual Edit Toggle */}
+          <Button 
+            variant={visualEditMode ? "secondary" : "ghost"}
+            size="sm" 
+            className="h-8 gap-1.5 text-xs"
+            onClick={() => setVisualEditMode(!visualEditMode)}
+          >
+            <MousePointer2 className="w-4 h-4" />
+            <span className="hidden sm:inline">Edit</span>
+          </Button>
 
           {/* Theme Editor */}
           <Button 

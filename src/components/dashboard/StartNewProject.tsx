@@ -19,9 +19,12 @@ import {
   Music,
   Utensils,
   Loader2,
-  ArrowRight
+  ArrowRight,
+  LayoutTemplate
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { TemplateMarketplace } from "@/components/templates/TemplateMarketplace";
+import type { Template } from "@/data/starterTemplates";
 
 interface ProjectTemplate {
   id: string;
@@ -113,6 +116,40 @@ export function StartNewProject() {
   const [projectDescription, setProjectDescription] = useState("");
   const [selectedTemplate, setSelectedTemplate] = useState<string | null>(null);
   const [isCreating, setIsCreating] = useState(false);
+  const [showMarketplace, setShowMarketplace] = useState(false);
+
+  const handleTemplateSelect = async (template: Template) => {
+    setIsCreating(true);
+    try {
+      const { data: userData } = await supabase.auth.getUser();
+      if (!userData.user) {
+        toast.error("Please sign in to create a project");
+        return;
+      }
+
+      const { data: project, error } = await supabase
+        .from("projects")
+        .insert({
+          title: template.name,
+          description: template.description,
+          user_id: userData.user.id,
+          html_content: template.htmlContent,
+          project_context: template.description,
+        })
+        .select()
+        .single();
+
+      if (error) throw error;
+
+      toast.success("Project created from template!");
+      navigate(`/chat/${project.id}`);
+    } catch (error) {
+      console.error("Error creating project:", error);
+      toast.error("Failed to create project");
+    } finally {
+      setIsCreating(false);
+    }
+  };
 
   const handleCreateProject = async () => {
     if (!projectName.trim()) {
@@ -190,7 +227,18 @@ export function StartNewProject() {
 
           {/* Template Grid */}
           <div>
-            <p className="text-sm font-medium mb-3 text-muted-foreground">Quick Start Templates</p>
+            <div className="flex items-center justify-between mb-3">
+              <p className="text-sm font-medium text-muted-foreground">Quick Start Templates</p>
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                className="gap-1.5 text-xs"
+                onClick={() => setShowMarketplace(true)}
+              >
+                <LayoutTemplate className="w-3.5 h-3.5" />
+                Browse All
+              </Button>
+            </div>
             <div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-2">
               {templates.map((template) => {
                 const Icon = template.icon;
@@ -249,6 +297,13 @@ export function StartNewProject() {
           </Button>
         </div>
       </CardContent>
+
+      {/* Template Marketplace Modal */}
+      <TemplateMarketplace
+        open={showMarketplace}
+        onOpenChange={setShowMarketplace}
+        onSelectTemplate={handleTemplateSelect}
+      />
     </Card>
   );
 }
