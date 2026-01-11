@@ -24,6 +24,7 @@ import {
   ExternalLink,
   Pencil,
   Plus,
+  Zap,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -40,6 +41,10 @@ import { SkillBasedDashboard } from "@/components/dashboard/SkillBasedDashboard"
 import { SkillModeSelector } from "@/components/chat/SkillModeSelector";
 import { GrowthSuggestions } from "@/components/dashboard/GrowthSuggestions";
 import { LevelTransition } from "@/components/dashboard/LevelTransition";
+import { QuickStartFlow } from "@/components/dashboard/QuickStartFlow";
+import { XPProgressBar } from "@/components/dashboard/XPProgressBar";
+import { DailyChallenge } from "@/components/dashboard/DailyChallenge";
+import { AchievementsPanel } from "@/components/dashboard/AchievementsPanel";
 import type { SkillMode } from "@/data/tutorialContent";
 
 interface Project {
@@ -60,6 +65,7 @@ const Dashboard = () => {
   const [projects, setProjects] = useState<Project[]>([]);
   const [loadingProjects, setLoadingProjects] = useState(true);
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [showQuickStart, setShowQuickStart] = useState(false);
   const [currentSkillMode, setCurrentSkillMode] = useState<SkillMode>(skillLevel);
   const [previousSkillMode, setPreviousSkillMode] = useState<SkillMode | undefined>(undefined);
   const isFirstLoad = useRef(true);
@@ -152,7 +158,10 @@ const Dashboard = () => {
             <span className="font-bold text-base sm:text-lg text-foreground hidden sm:inline">VisionaryDev</span>
           </Link>
 
-          <div className="flex items-center gap-2 sm:gap-4">
+            <div className="flex items-center gap-2 sm:gap-4">
+            {/* XP Progress Bar */}
+            <XPProgressBar compact className="hidden sm:flex" />
+            
             {isAdmin && (
               <Button variant="outline" size="icon" asChild className="h-10 w-10">
                 <Link to="/admin">
@@ -220,8 +229,14 @@ const Dashboard = () => {
               </CardContent>
             </Card>
 
+            {/* Daily Challenges */}
+            <DailyChallenge compact />
+
+            {/* Achievements */}
+            <AchievementsPanel compact />
+
             {/* Growth Suggestions */}
-            <GrowthSuggestions compact maxItems={4} />
+            <GrowthSuggestions compact maxItems={3} />
 
             {/* Skill-Based Dashboard */}
             <SkillBasedDashboard
@@ -283,13 +298,23 @@ const Dashboard = () => {
                 <h2 className="text-xl sm:text-2xl font-bold text-foreground">Your Projects</h2>
                 <p className="text-sm text-muted-foreground hidden sm:block">Click any project to continue building with AI</p>
               </div>
-              <Button 
-                onClick={() => setShowCreateModal(true)}
-                className="gap-2 bg-gradient-to-r from-primary to-secondary w-full sm:w-auto touch-manipulation"
-              >
-                <Plus className="w-4 h-4" />
-                Start New Project
-              </Button>
+              <div className="flex gap-2 w-full sm:w-auto">
+                <Button 
+                  onClick={() => setShowQuickStart(true)}
+                  variant="outline"
+                  className="gap-2 flex-1 sm:flex-none touch-manipulation"
+                >
+                  <Zap className="w-4 h-4" />
+                  Quick Start
+                </Button>
+                <Button 
+                  onClick={() => setShowCreateModal(true)}
+                  className="gap-2 flex-1 sm:flex-none bg-gradient-to-r from-primary to-secondary touch-manipulation"
+                >
+                  <Plus className="w-4 h-4" />
+                  New Project
+                </Button>
+              </div>
             </div>
 
             {loadingProjects ? (
@@ -391,6 +416,17 @@ const Dashboard = () => {
         onOpenChange={setShowCreateModal}
         onProjectCreated={fetchProjects}
       />
+
+      {/* Quick Start Flow */}
+      {showQuickStart && (
+        <QuickStartFlow
+          onClose={() => setShowQuickStart(false)}
+          onProjectCreated={(projectId) => {
+            setShowQuickStart(false);
+            fetchProjects();
+          }}
+        />
+      )}
     </div>
   );
 };
