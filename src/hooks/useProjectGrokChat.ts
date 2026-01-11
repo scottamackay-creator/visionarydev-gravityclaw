@@ -200,48 +200,47 @@ export function useProjectGrokChat(options: UseProjectGrokChatOptions = {}) {
     }
   }, [project]);
 
-  // Publish project
+  // Publish project using R2 deploy for visionarydev.pro
   const publishProject = useCallback(async (htmlContent?: string) => {
     if (!project) return null;
 
     setPublishing(true);
     try {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session?.access_token) throw new Error("Not authenticated");
+      const response = await supabase.functions.invoke("r2-deploy", {
+        body: {
+          projectId: project.id,
+          html: htmlContent || project.html_content,
+          css: project.css_content,
+          js: project.js_content,
+          title: project.title,
+        },
+      });
 
-      const response = await fetch(
-        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/publish-project`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${session.access_token}`,
-            apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-          },
-          body: JSON.stringify({
-            projectId: project.id,
-            htmlContent: htmlContent || project.html_content,
-            cssContent: project.css_content,
-            jsContent: project.js_content,
-          }),
-        }
-      );
+      if (response.error) {
+        throw new Error(response.error.message || "Failed to publish");
+      }
 
-      const data = await response.json();
+      const data = response.data;
 
-      if (!response.ok) {
+      if (!data.success) {
         throw new Error(data.error || "Failed to publish");
       }
 
       setProject(prev => prev ? {
         ...prev,
         is_published: true,
-        published_url: data.publishedUrl,
+        published_url: data.url,
         published_at: new Date().toISOString(),
       } : null);
 
-      toast.success("Project published successfully!");
-      return data.publishedUrl;
+      toast.success("Project published successfully!", {
+        description: `Live at ${data.url}`,
+        action: {
+          label: "Open",
+          onClick: () => window.open(data.url, "_blank"),
+        },
+      });
+      return data.url;
     } catch (error) {
       console.error("Failed to publish:", error);
       toast.error("Failed to publish project");
@@ -252,35 +251,22 @@ export function useProjectGrokChat(options: UseProjectGrokChatOptions = {}) {
     }
   }, [project, onError]);
 
-  // Unpublish project
+  // Unpublish project - update database to mark as unpublished
   const unpublishProject = useCallback(async () => {
     if (!project) return false;
 
     setPublishing(true);
     try {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session?.access_token) throw new Error("Not authenticated");
+      const { error } = await supabase
+        .from("projects")
+        .update({
+          is_published: false,
+          published_url: null,
+          published_at: null,
+        })
+        .eq("id", project.id);
 
-      const response = await fetch(
-        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/publish-project`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${session.access_token}`,
-            apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-          },
-          body: JSON.stringify({
-            projectId: project.id,
-            action: "unpublish",
-          }),
-        }
-      );
-
-      if (!response.ok) {
-        const data = await response.json();
-        throw new Error(data.error || "Failed to unpublish");
-      }
+      if (error) throw error;
 
       setProject(prev => prev ? {
         ...prev,
