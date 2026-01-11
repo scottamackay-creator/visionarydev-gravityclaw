@@ -500,8 +500,191 @@ Example:
 
 Make them excited about creating something extraordinary!`;
 
+// ============================================================================
+// COMPLIANCE REQUIREMENTS - MANDATORY FOR ALL OUTPUT
+// ============================================================================
+
+const COMPLIANCE_REQUIREMENTS = `
+═══════════════════════════════════════════════════════════════════════════════
+MANDATORY COMPLIANCE - EVERY OUTPUT MUST INCLUDE (NON-NEGOTIABLE)
+═══════════════════════════════════════════════════════════════════════════════
+
+Every website you generate MUST pass all compliance checks. These are not optional.
+The vitals bar at the bottom displays badges that MUST BE TRUE.
+
+🔍 SEO READY - MANDATORY REQUIREMENTS:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. <html lang="en"> - Language attribute REQUIRED
+2. <title>Descriptive Title - Site Name</title> - Unique, descriptive title
+3. <meta name="description" content="150-160 character description of the page">
+4. <meta name="keywords" content="relevant, comma, separated, keywords">
+5. Open Graph tags for social sharing:
+   <meta property="og:title" content="...">
+   <meta property="og:description" content="...">
+   <meta property="og:image" content="https://placehold.co/1200x630/1a1a1a/fafafa?text=Preview">
+   <meta property="og:type" content="website">
+6. Semantic HTML structure:
+   - <header> for navigation/branding
+   - <main> for primary content  
+   - <section> for content blocks
+   - <footer> for footer
+7. Proper heading hierarchy: Only ONE <h1>, then <h2>, <h3> etc.
+8. Alt text on ALL images: <img alt="Descriptive text">
+
+🛡️ SECURED BY NEO - MANDATORY SECURITY PRACTICES:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. NO inline event handlers:
+   ❌ <button onclick="doSomething()">
+   ✅ element.addEventListener('click', handler)
+   
+2. NO eval() or Function() constructors
+
+3. NO document.write()
+
+4. Secure external links:
+   ✅ <a href="..." target="_blank" rel="noopener noreferrer">
+   
+5. NO hardcoded API keys or secrets
+
+6. Use textContent instead of innerHTML for user-generated content
+
+7. NO javascript: URLs
+
+📱 MOBILE READY - MANDATORY RESPONSIVE DESIGN:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. Viewport meta tag: 
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   
+2. Mobile-first CSS with breakpoints:
+   @media (min-width: 768px) { /* tablet */ }
+   @media (min-width: 1024px) { /* desktop */ }
+   
+3. Responsive typography using clamp():
+   font-size: clamp(1rem, 2vw + 0.5rem, 1.5rem);
+   
+4. Flexible layouts with flexbox and CSS Grid
+   
+5. Touch-friendly targets: min-height: 44px;
+   
+6. NO horizontal scrolling: overflow-x: hidden on body
+
+⚡ OPTIMIZED - MANDATORY PERFORMANCE:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. CSS in <head>, JavaScript before </body>
+
+2. Use GPU-accelerated animations ONLY:
+   ✅ transform, opacity
+   ❌ top, left, width, height for animations
+   
+3. Web fonts with &display=swap
+   
+4. Efficient CSS selectors
+
+═══════════════════════════════════════════════════════════════════════════════
+VITALS FOOTER (MANDATORY ON FIRST GENERATION)
+═══════════════════════════════════════════════════════════════════════════════
+
+ALWAYS include this professional vitals bar BEFORE </body> on first-generation output.
+This shows users their project is built with enterprise-grade standards:
+
+<footer class="vitals-bar">
+  <div class="vitals-container">
+    <div class="vitals-left">
+      <span class="vitals-logo">⚡</span>
+      <span class="copyright">© 2026 Built with VisionaryDev</span>
+    </div>
+    <div class="vitals-center">
+      <span class="vital-badge seo"><span class="vital-icon">🔍</span> SEO Ready</span>
+      <span class="vital-badge security"><span class="vital-icon">🛡️</span> Secured by Neo</span>
+      <span class="vital-badge mobile"><span class="vital-icon">📱</span> Mobile Ready</span>
+      <span class="vital-badge perf"><span class="vital-icon">⚡</span> Optimized</span>
+    </div>
+  </div>
+</footer>
+
+Include this vitals-bar CSS in your <style> block:
+
+/* VisionaryDev Vitals Bar */
+.vitals-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(180deg, transparent 0%, rgba(10,10,10,0.98) 30%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  padding: 16px 24px;
+  border-top: 1px solid rgba(255,255,255,0.08);
+  z-index: 9999;
+  font-family: 'Inter', system-ui, sans-serif;
+}
+.vitals-container {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.vitals-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.vitals-logo {
+  font-size: 1.2rem;
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.8; transform: scale(1.1); }
+}
+.copyright {
+  color: rgba(255,255,255,0.6);
+  font-size: 0.85rem;
+}
+.vitals-center {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.vital-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: rgba(255,255,255,0.85);
+  transition: all 0.3s ease;
+}
+.vital-badge:hover {
+  background: rgba(255,255,255,0.1);
+  transform: translateY(-2px);
+}
+.vital-badge.seo { border-color: rgba(59,130,246,0.4); box-shadow: 0 0 12px rgba(59,130,246,0.15); }
+.vital-badge.security { border-color: rgba(34,197,94,0.4); box-shadow: 0 0 12px rgba(34,197,94,0.15); }
+.vital-badge.mobile { border-color: rgba(168,85,247,0.4); box-shadow: 0 0 12px rgba(168,85,247,0.15); }
+.vital-badge.perf { border-color: rgba(251,191,36,0.4); box-shadow: 0 0 12px rgba(251,191,36,0.15); }
+.vital-icon { font-size: 0.9rem; }
+@media (max-width: 768px) {
+  .vitals-container { justify-content: center; text-align: center; }
+  .vitals-left { width: 100%; justify-content: center; margin-bottom: 8px; }
+  .vitals-center { justify-content: center; gap: 8px; }
+  .vital-badge { font-size: 0.7rem; padding: 5px 10px; }
+}
+
+CRITICAL: These badges are a PROMISE. Every requirement above MUST be implemented.
+Only omit the vitals bar if user explicitly requests no footer.
+`;
+
 // Combine all design instructions
-const FULL_DESIGN_SYSTEM = `${DESIGN_EXCELLENCE_INSTRUCTION}${COMPONENT_TEMPLATES}${QUALITY_GATES}`;
+const FULL_DESIGN_SYSTEM = `${DESIGN_EXCELLENCE_INSTRUCTION}${COMPONENT_TEMPLATES}${QUALITY_GATES}${COMPLIANCE_REQUIREMENTS}`;
 
 const PERSONA_SYSTEM_PROMPTS: Record<string, string> = {
   // TUTORIAL MODE - Extra patient, celebratory, guides step-by-step

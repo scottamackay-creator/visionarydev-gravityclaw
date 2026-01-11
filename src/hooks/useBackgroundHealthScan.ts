@@ -30,11 +30,17 @@ const DEFAULT_HEALTH: HealthStatus = {
 };
 
 // Quick validation checks that run in the browser
+// Now aligned with VisionaryDev compliance requirements
 function quickValidateHtml(html: string): HealthIssue[] {
   const issues: HealthIssue[] = [];
+  const lowerHtml = html.toLowerCase();
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // SEO COMPLIANCE CHECKS
+  // ═══════════════════════════════════════════════════════════════════════════
 
   // Check for DOCTYPE
-  if (!html.toLowerCase().includes("<!doctype html>")) {
+  if (!lowerHtml.includes("<!doctype html>")) {
     issues.push({
       type: "warning",
       category: "html",
@@ -43,33 +49,53 @@ function quickValidateHtml(html: string): HealthIssue[] {
     });
   }
 
-  // Check for meta viewport
-  if (!html.includes('name="viewport"')) {
-    issues.push({
-      type: "warning",
-      category: "accessibility",
-      message: "Missing viewport meta tag",
-      suggestion: 'Add <meta name="viewport" content="width=device-width, initial-scale=1">',
-    });
-  }
-
-  // Check for title
-  if (!/<title>[\s\S]*?<\/title>/i.test(html)) {
-    issues.push({
-      type: "error",
-      category: "seo",
-      message: "Missing page title",
-      suggestion: "Add a <title> tag in the <head>",
-    });
-  }
-
   // Check for lang attribute
   if (!/<html[^>]*lang=/i.test(html)) {
     issues.push({
       type: "warning",
-      category: "accessibility",
+      category: "seo",
       message: "Missing language attribute",
-      suggestion: 'Add lang="en" to the <html> tag',
+      suggestion: 'Add lang="en" to the <html> tag for SEO',
+    });
+  }
+
+  // Check for title
+  if (!/<title>[^<]+<\/title>/i.test(html)) {
+    issues.push({
+      type: "error",
+      category: "seo",
+      message: "Missing page title",
+      suggestion: "Add a descriptive <title> tag in the <head>",
+    });
+  }
+
+  // Check for meta description
+  if (!/<meta[^>]*name=["']description["'][^>]*>/i.test(html)) {
+    issues.push({
+      type: "warning",
+      category: "seo",
+      message: "Missing meta description",
+      suggestion: "Add <meta name=\"description\" content=\"...\"> for SEO",
+    });
+  }
+
+  // Check for Open Graph tags
+  if (!/<meta[^>]*property=["']og:title["'][^>]*>/i.test(html)) {
+    issues.push({
+      type: "info",
+      category: "seo",
+      message: "Missing Open Graph tags",
+      suggestion: "Add og:title, og:description, og:image for social sharing",
+    });
+  }
+
+  // Check for semantic HTML
+  if (!/<header|<main|<section|<article|<footer/i.test(html)) {
+    issues.push({
+      type: "info",
+      category: "seo",
+      message: "Missing semantic HTML elements",
+      suggestion: "Use <header>, <main>, <section>, <footer> for better SEO",
     });
   }
 
@@ -80,13 +106,128 @@ function quickValidateHtml(html: string): HealthIssue[] {
       type: "warning",
       category: "accessibility",
       message: `${imgWithoutAlt.length} image(s) missing alt text`,
-      suggestion: "Add alt attributes to all images",
+      suggestion: "Add alt attributes to all images for accessibility and SEO",
+    });
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // SECURITY COMPLIANCE CHECKS (Secured by Neo)
+  // ═══════════════════════════════════════════════════════════════════════════
+
+  // Check for inline event handlers
+  if (/\s+on\w+\s*=/i.test(html)) {
+    issues.push({
+      type: "error",
+      category: "security",
+      message: "Inline event handlers detected",
+      suggestion: "Use addEventListener() instead of onclick, onload, etc.",
+    });
+  }
+
+  // Check for eval()
+  if (/eval\s*\(/i.test(html)) {
+    issues.push({
+      type: "error",
+      category: "security",
+      message: "eval() usage detected",
+      suggestion: "Avoid eval() - it's a security risk",
+    });
+  }
+
+  // Check for document.write()
+  if (/document\.write\s*\(/i.test(html)) {
+    issues.push({
+      type: "warning",
+      category: "security",
+      message: "document.write() detected",
+      suggestion: "Use DOM methods instead of document.write()",
+    });
+  }
+
+  // Check for javascript: URLs
+  if (/javascript:/i.test(html)) {
+    issues.push({
+      type: "error",
+      category: "security",
+      message: "javascript: URLs detected",
+      suggestion: "Remove javascript: URLs - use event listeners",
+    });
+  }
+
+  // Check for external links without noopener
+  if (/<a[^>]*target=["']_blank["'][^>]*>/i.test(html)) {
+    if (!/<a[^>]*rel=["'][^"']*noopener/i.test(html)) {
+      issues.push({
+        type: "warning",
+        category: "security",
+        message: "External links missing rel=\"noopener noreferrer\"",
+        suggestion: "Add rel=\"noopener noreferrer\" to external links",
+      });
+    }
+  }
+
+  // Check for external scripts without integrity
+  const scriptsWithoutIntegrity = html.match(/<script[^>]*src="http[^>]*(?!integrity)[^>]*>/gi);
+  if (scriptsWithoutIntegrity && scriptsWithoutIntegrity.length > 0) {
+    issues.push({
+      type: "info",
+      category: "security",
+      message: "External scripts without integrity check",
+      suggestion: "Add integrity and crossorigin attributes to external scripts",
+    });
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // MOBILE COMPLIANCE CHECKS
+  // ═══════════════════════════════════════════════════════════════════════════
+
+  // Check for meta viewport
+  if (!html.includes('name="viewport"')) {
+    issues.push({
+      type: "error",
+      category: "accessibility",
+      message: "Missing viewport meta tag",
+      suggestion: 'Add <meta name="viewport" content="width=device-width, initial-scale=1.0">',
+    });
+  }
+
+  // Check for responsive CSS
+  if (!/@media/i.test(html)) {
+    issues.push({
+      type: "warning",
+      category: "accessibility",
+      message: "No responsive breakpoints found",
+      suggestion: "Add @media queries for mobile/tablet responsiveness",
+    });
+  }
+
+  // Check for flexible layouts
+  if (!/display\s*:\s*(?:flex|grid)/i.test(html)) {
+    issues.push({
+      type: "info",
+      category: "accessibility",
+      message: "No flexible layouts detected",
+      suggestion: "Use display: flex or display: grid for responsive layouts",
+    });
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // PERFORMANCE COMPLIANCE CHECKS
+  // ═══════════════════════════════════════════════════════════════════════════
+
+  // Check for non-GPU animations
+  if (/animation[^}]*(?:top|left|right|bottom|width|height)\s*:/i.test(html)) {
+    issues.push({
+      type: "warning",
+      category: "performance",
+      message: "Non-GPU accelerated animations detected",
+      suggestion: "Use transform and opacity for animations instead of position/size",
     });
   }
 
   // Check for inline styles (performance concern)
   const inlineStyles = html.match(/style="[^"]*"/gi);
-  if (inlineStyles && inlineStyles.length > 10) {
+  if (inlineStyles && inlineStyles.length > 15) {
     issues.push({
       type: "info",
       category: "performance",
@@ -95,34 +236,23 @@ function quickValidateHtml(html: string): HealthIssue[] {
     });
   }
 
-  // Check for external scripts without integrity
-  const scriptsWithoutIntegrity = html.match(/<script[^>]*src="http[^>]*(?!integrity)[^>]*>/gi);
-  if (scriptsWithoutIntegrity && scriptsWithoutIntegrity.length > 0) {
+  // Check for font-display: swap
+  if (/fonts\.googleapis\.com/i.test(html) && !/display=swap/i.test(html)) {
     issues.push({
-      type: "warning",
-      category: "security",
-      message: "External scripts without integrity check",
-      suggestion: "Add integrity and crossorigin attributes to external scripts",
+      type: "info",
+      category: "performance",
+      message: "Google Fonts without display=swap",
+      suggestion: "Add &display=swap to Google Fonts URL for better loading",
     });
   }
 
-  // Check for form without CSRF (basic check)
+  // Check for form CSRF (basic check)
   if (/<form[^>]*method=["']post["'][^>]*>/i.test(html) && !html.includes("csrf")) {
     issues.push({
       type: "info",
       category: "security",
       message: "Form detected - consider CSRF protection",
       suggestion: "Implement CSRF tokens for form submissions",
-    });
-  }
-
-  // Check for meta description
-  if (!/<meta[^>]*name=["']description["'][^>]*>/i.test(html)) {
-    issues.push({
-      type: "warning",
-      category: "seo",
-      message: "Missing meta description",
-      suggestion: "Add a meta description for better SEO",
     });
   }
 
