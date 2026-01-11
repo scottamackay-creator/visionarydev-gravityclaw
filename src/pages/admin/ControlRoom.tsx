@@ -231,8 +231,12 @@ export default function ControlRoom() {
                   beforeCode={originalCode}
                   afterCode={modifiedCode}
                   componentName={selectedComponent?.component_name || null}
+                  componentPath={selectedComponent?.component_path}
                   validationResult={validationResult}
                   isValidating={validating}
+                  onRealtimeUpdate={(content) => {
+                    setOriginalCode(content);
+                  }}
                 />
               </div>
 
