@@ -39,7 +39,9 @@ import {
   Settings,
   FileCode,
   Users,
+  Palette,
 } from "lucide-react";
+import { EnhancedThemeEditor } from "@/components/theme/EnhancedThemeEditor";
 import { toast } from "sonner";
 import { extractPreviewContent, needsPreviewReprompt, detectApiKeyRequest } from "@/utils/codeBuilder";
 
@@ -64,6 +66,7 @@ function WorkbenchContent({ projectId }: WorkbenchProps) {
   const [skillMode, setSkillMode] = useState<SkillMode>("beginner");
   const [historyOpen, setHistoryOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [themeEditorOpen, setThemeEditorOpen] = useState(false);
   const [previewCode, setPreviewCode] = useState<string | undefined>();
   const [projectTitle, setProjectTitle] = useState("");
   const [editingTitle, setEditingTitle] = useState(false);
@@ -432,6 +435,17 @@ function WorkbenchContent({ projectId }: WorkbenchProps) {
           
           {/* Layout Presets */}
           <FreeformLayoutPresets />
+
+          {/* Theme Editor */}
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            className="h-8 gap-1.5 text-xs"
+            onClick={() => setThemeEditorOpen(true)}
+          >
+            <Palette className="w-4 h-4" />
+            <span className="hidden sm:inline">Theme</span>
+          </Button>
           
           {/* Health Status */}
           {project && (
@@ -495,6 +509,13 @@ function WorkbenchContent({ projectId }: WorkbenchProps) {
         onOpenChange={setSettingsOpen}
         projectId={project?.id || null}
         projectTitle={project?.title}
+      />
+
+      {/* Theme Editor */}
+      <EnhancedThemeEditor 
+        open={themeEditorOpen} 
+        onOpenChange={setThemeEditorOpen}
+        projectPreview={displayCode}
       />
 
       {/* Freeform Canvas Workspace */}
