@@ -74,6 +74,7 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
   const navigate = useNavigate();
   const [skillMode, setSkillMode] = useState<SkillMode>("tutorial");
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [mobileView, setMobileView] = useState<'chat' | 'preview'>('chat');
   const [previewCode, setPreviewCode] = useState<string | undefined>();
   const [projectTitle, setProjectTitle] = useState("");
   const [editingTitle, setEditingTitle] = useState(false);
@@ -840,30 +841,54 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
         </ResizablePanel>
       </ResizablePanelGroup>
 
-      {/* Mobile Layout - Single column chat (visible only on mobile) */}
+      {/* Mobile Layout - Toggle between Chat and Preview (visible only on mobile) */}
       <div className="flex-1 min-h-0 w-full max-w-full overflow-hidden flex flex-col lg:hidden">
-        {/* Mobile Chat Header */}
+        {/* Mobile View Toggle Header */}
         <div className="shrink-0 border-b border-border bg-card/50">
           <div className="flex items-center justify-between px-3 py-2">
-            <Button
-              onClick={handleNewChat}
-              size="sm"
-              variant="outline"
-              className="gap-1.5 h-9"
-            >
-              <Plus className="w-4 h-4" />
-              <span className="hidden xs:inline">New</span>
-            </Button>
+            {/* Left side: New/History buttons */}
+            <div className="flex items-center gap-1">
+              <Button
+                onClick={handleNewChat}
+                size="sm"
+                variant="outline"
+                className="gap-1.5 h-9"
+              >
+                <Plus className="w-4 h-4" />
+              </Button>
 
-            <Button 
-              variant="ghost" 
-              size="sm" 
-              className="gap-1.5 h-9"
-              onClick={() => setHistoryOpen(true)}
-            >
-              <MessageSquare className="w-4 h-4" />
-              <span className="hidden xs:inline">History</span>
-            </Button>
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                className="gap-1.5 h-9"
+                onClick={() => setHistoryOpen(true)}
+              >
+                <MessageSquare className="w-4 h-4" />
+              </Button>
+            </div>
+
+            {/* Center: Chat/Preview Toggle */}
+            <div className="flex items-center bg-muted rounded-lg p-1">
+              <Button
+                variant={mobileView === 'chat' ? 'default' : 'ghost'}
+                size="sm"
+                className="h-7 px-3 text-xs"
+                onClick={() => setMobileView('chat')}
+              >
+                Chat
+              </Button>
+              <Button
+                variant={mobileView === 'preview' ? 'default' : 'ghost'}
+                size="sm"
+                className="h-7 px-3 text-xs"
+                onClick={() => setMobileView('preview')}
+              >
+                Preview
+              </Button>
+            </div>
+
+            {/* Right side: Placeholder for balance */}
+            <div className="w-[72px]" />
           </div>
         </div>
         
@@ -876,165 +901,189 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
           open={historyOpen}
           onOpenChange={setHistoryOpen}
         />
-        
-        {/* Mobile Tutorial Overlay */}
-        {isInTutorial && currentTrack && currentTutorialStep && tutorialProgress && (
-          <TutorialOverlay
-            track={currentTrack}
-            currentStep={tutorialProgress.currentStep}
-            totalSteps={tutorialProgress.totalSteps}
-            stepData={currentTutorialStep}
-            onNextStep={handleTutorialNextStep}
-            onPrevStep={handleTutorialPrevStep}
-            onExit={() => navigate('/dashboard')}
-          />
-        )}
 
-        {/* Mobile Session Title */}
-        {currentSession && !isInTutorial && (
-          <div className="px-3 py-1.5 border-b border-border/50 bg-muted/20 shrink-0">
-            <p className="text-xs text-muted-foreground truncate">
-              {currentSession.title}
-            </p>
+        {/* Mobile Preview View */}
+        {mobileView === 'preview' ? (
+          <div className="flex-1 min-h-0 w-full overflow-hidden">
+            <PreviewPanel 
+              code={displayCode} 
+              onFeedback={(message) => {
+                setMobileView('chat');
+                handleSend(message);
+              }}
+              onPublish={handlePublish}
+              isPublished={project?.is_published}
+              publishedUrl={project?.published_url}
+              publishing={publishing}
+              isStreaming={isStreaming}
+              onGeneratePreview={() => {
+                setMobileView('chat');
+                handleSend("Generate a complete visual HTML preview of everything we've discussed. Include all elements in a single, beautiful, self-contained HTML document.");
+              }}
+            />
           </div>
-        )}
+        ) : (
+          <>
+            {/* Mobile Tutorial Overlay */}
+            {isInTutorial && currentTrack && currentTutorialStep && tutorialProgress && (
+              <TutorialOverlay
+                track={currentTrack}
+                currentStep={tutorialProgress.currentStep}
+                totalSteps={tutorialProgress.totalSteps}
+                stepData={currentTutorialStep}
+                onNextStep={handleTutorialNextStep}
+                onPrevStep={handleTutorialPrevStep}
+                onExit={() => navigate('/dashboard')}
+              />
+            )}
 
-        {/* Mobile Banners - Compact */}
-        {showRepromptBanner && (
-          <div className="px-3 py-1.5 bg-blue-500/10 border-b border-blue-500/30 shrink-0">
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-blue-600 dark:text-blue-400 truncate">Preview not detected</span>
-              <Button
-                variant="outline"
-                size="sm"
-                className="h-7 px-2 text-xs border-blue-500/30 text-blue-600 dark:text-blue-400"
-                onClick={handleRegeneratePreview}
-                disabled={isLoading}
-              >
-                {isLoading ? <Loader2 className="w-3 h-3 animate-spin" /> : "Generate"}
-              </Button>
-            </div>
-          </div>
-        )}
-
-        {apiKeyNeeded.needed && (
-          <div className="px-3 py-1.5 bg-purple-500/10 border-b border-purple-500/30 shrink-0">
-            <div className="flex items-center gap-2 text-xs text-purple-600 dark:text-purple-400">
-              <Sparkles className="w-3 h-3 shrink-0" />
-              <span className="truncate">Requires {apiKeyNeeded.service || 'API'} key</span>
-            </div>
-          </div>
-        )}
-
-        {healthAnalysis.shouldOfferRecovery && (
-          <div className="px-3 py-1.5 bg-amber-500/10 border-b border-amber-500/30 shrink-0">
-            <button
-              onClick={() => handleSend("Let's start fresh with a simpler approach")}
-              className="text-xs text-amber-600 dark:text-amber-400 underline"
-            >
-              Going in circles? Start fresh
-            </button>
-          </div>
-        )}
-
-        {/* Mobile Messages Area - fills remaining space */}
-        <ScrollArea className="flex-1 min-h-0 w-full overflow-hidden">
-          <div className="p-3 space-y-3 w-full max-w-full min-w-0">
-            {project?.project_context && messages.length === 0 && (
-              <div className="mb-3 pb-3 border-b border-border/50">
-                <p className="text-xs text-muted-foreground mb-1.5 font-medium flex items-center gap-1">
-                  <Sparkles className="w-3 h-3" />
-                  Your vision
+            {/* Mobile Session Title */}
+            {currentSession && !isInTutorial && (
+              <div className="px-3 py-1.5 border-b border-border/50 bg-muted/20 shrink-0">
+                <p className="text-xs text-muted-foreground truncate">
+                  {currentSession.title}
                 </p>
-                <div className="p-2 bg-muted/30 rounded-lg text-xs text-muted-foreground break-words">
-                  {project.project_context}
+              </div>
+            )}
+
+            {/* Mobile Banners - Compact */}
+            {showRepromptBanner && (
+              <div className="px-3 py-1.5 bg-blue-500/10 border-b border-blue-500/30 shrink-0">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-blue-600 dark:text-blue-400 truncate">Preview not detected</span>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-7 px-2 text-xs border-blue-500/30 text-blue-600 dark:text-blue-400"
+                    onClick={handleRegeneratePreview}
+                    disabled={isLoading}
+                  >
+                    {isLoading ? <Loader2 className="w-3 h-3 animate-spin" /> : "Generate"}
+                  </Button>
                 </div>
               </div>
             )}
 
-            {project?.initial_context && project.initial_context.length > 0 && (
-              <div className="mb-3 pb-3 border-b border-border/50">
-                <p className="text-xs text-muted-foreground mb-1.5 font-medium flex items-center gap-1">
-                  <MessageSquare className="w-3 h-3" />
-                  How it started
-                </p>
-                <div className="space-y-1.5 opacity-70">
-                  {project.initial_context.map((msg, idx) => (
-                    <div
-                      key={idx}
-                      className={cn(
-                        "flex gap-1.5",
-                        msg.role === "user" ? "justify-end" : "justify-start"
-                      )}
-                    >
-                      <div
-                        className={cn(
-                          "rounded-lg px-2 py-1.5 max-w-[85%] text-xs break-words",
-                          msg.role === "user"
-                            ? "bg-primary/50 text-primary-foreground"
-                            : "bg-muted/50"
-                        )}
-                      >
-                        {msg.content}
-                      </div>
+            {apiKeyNeeded.needed && (
+              <div className="px-3 py-1.5 bg-purple-500/10 border-b border-purple-500/30 shrink-0">
+                <div className="flex items-center gap-2 text-xs text-purple-600 dark:text-purple-400">
+                  <Sparkles className="w-3 h-3 shrink-0" />
+                  <span className="truncate">Requires {apiKeyNeeded.service || 'API'} key</span>
+                </div>
+              </div>
+            )}
+
+            {healthAnalysis.shouldOfferRecovery && (
+              <div className="px-3 py-1.5 bg-amber-500/10 border-b border-amber-500/30 shrink-0">
+                <button
+                  onClick={() => handleSend("Let's start fresh with a simpler approach")}
+                  className="text-xs text-amber-600 dark:text-amber-400 underline"
+                >
+                  Going in circles? Start fresh
+                </button>
+              </div>
+            )}
+
+            {/* Mobile Messages Area - fills remaining space */}
+            <ScrollArea className="flex-1 min-h-0 w-full overflow-hidden">
+              <div className="p-3 space-y-3 w-full max-w-full min-w-0">
+                {project?.project_context && messages.length === 0 && (
+                  <div className="mb-3 pb-3 border-b border-border/50">
+                    <p className="text-xs text-muted-foreground mb-1.5 font-medium flex items-center gap-1">
+                      <Sparkles className="w-3 h-3" />
+                      Your vision
+                    </p>
+                    <div className="p-2 bg-muted/30 rounded-lg text-xs text-muted-foreground break-words">
+                      {project.project_context}
                     </div>
-                  ))}
-                </div>
-              </div>
-            )}
+                  </div>
+                )}
 
-            {messages.length === 0 && !project?.initial_context?.length && !project?.project_context ? (
-              <div className="flex flex-col items-center justify-center py-6 text-center">
-                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center mb-3">
-                  <Sparkles className="w-7 h-7 text-primary" />
-                </div>
-                <h2 className="text-base font-bold mb-1.5">Start Building</h2>
-                <p className="text-xs text-muted-foreground max-w-[250px] mb-4">
-                  Describe what you want to build.
-                </p>
-                <div className="grid grid-cols-2 gap-2 w-full max-w-xs">
-                  {QUICK_PROMPTS.map((prompt, index) => (
-                    <Button
-                      key={index}
-                      variant="outline"
-                      size="sm"
-                      className="h-auto py-2 px-2 text-left justify-start text-xs"
-                      onClick={() => handleSend(prompt)}
-                    >
-                      {prompt}
-                    </Button>
-                  ))}
-                </div>
-              </div>
-            ) : messages.length === 0 && project?.project_context && !greetingSent ? (
-              <div className="flex flex-col items-center justify-center py-6 text-center">
-                <Loader2 className="w-6 h-6 animate-spin text-primary mb-3" />
-                <p className="text-xs text-muted-foreground">Reading your vision...</p>
-              </div>
-            ) : (
-              messages.map((message, index) => (
-                <GrokChatMessage
-                  key={message.id || index}
-                  role={message.role}
-                  content={message.content}
-                  persona={skillMode}
-                  isStreaming={isStreaming && index === messages.length - 1 && message.role === "assistant"}
-                  onActionSelect={(action) => handleSend(action)}
-                />
-              ))
-            )}
-            <div ref={messagesEndRef} />
-          </div>
-        </ScrollArea>
+                {project?.initial_context && project.initial_context.length > 0 && (
+                  <div className="mb-3 pb-3 border-b border-border/50">
+                    <p className="text-xs text-muted-foreground mb-1.5 font-medium flex items-center gap-1">
+                      <MessageSquare className="w-3 h-3" />
+                      How it started
+                    </p>
+                    <div className="space-y-1.5 opacity-70">
+                      {project.initial_context.map((msg, idx) => (
+                        <div
+                          key={idx}
+                          className={cn(
+                            "flex gap-1.5",
+                            msg.role === "user" ? "justify-end" : "justify-start"
+                          )}
+                        >
+                          <div
+                            className={cn(
+                              "rounded-lg px-2 py-1.5 max-w-[85%] text-xs break-words",
+                              msg.role === "user"
+                                ? "bg-primary/50 text-primary-foreground"
+                                : "bg-muted/50"
+                            )}
+                          >
+                            {msg.content}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
-        {/* Mobile Input Area - pinned to bottom */}
-        <div className="shrink-0">
-          <GrokChatInput
-            onSend={handleSend}
-            isLoading={isLoading}
-            placeholder="Ask Grok to help you build..."
-          />
-        </div>
+                {messages.length === 0 && !project?.initial_context?.length && !project?.project_context ? (
+                  <div className="flex flex-col items-center justify-center py-6 text-center">
+                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center mb-3">
+                      <Sparkles className="w-7 h-7 text-primary" />
+                    </div>
+                    <h2 className="text-base font-bold mb-1.5">Start Building</h2>
+                    <p className="text-xs text-muted-foreground max-w-[250px] mb-4">
+                      Describe what you want to build.
+                    </p>
+                    <div className="grid grid-cols-2 gap-2 w-full max-w-xs">
+                      {QUICK_PROMPTS.map((prompt, index) => (
+                        <Button
+                          key={index}
+                          variant="outline"
+                          size="sm"
+                          className="h-auto py-2 px-2 text-left justify-start text-xs"
+                          onClick={() => handleSend(prompt)}
+                        >
+                          {prompt}
+                        </Button>
+                      ))}
+                    </div>
+                  </div>
+                ) : messages.length === 0 && project?.project_context && !greetingSent ? (
+                  <div className="flex flex-col items-center justify-center py-6 text-center">
+                    <Loader2 className="w-6 h-6 animate-spin text-primary mb-3" />
+                    <p className="text-xs text-muted-foreground">Reading your vision...</p>
+                  </div>
+                ) : (
+                  messages.map((message, index) => (
+                    <GrokChatMessage
+                      key={message.id || index}
+                      role={message.role}
+                      content={message.content}
+                      persona={skillMode}
+                      isStreaming={isStreaming && index === messages.length - 1 && message.role === "assistant"}
+                      onActionSelect={(action) => handleSend(action)}
+                    />
+                  ))
+                )}
+                <div ref={messagesEndRef} />
+              </div>
+            </ScrollArea>
+
+            {/* Mobile Input Area - pinned to bottom */}
+            <div className="shrink-0">
+              <GrokChatInput
+                onSend={handleSend}
+                isLoading={isLoading}
+                placeholder="Ask Grok to help you build..."
+              />
+            </div>
+          </>
+        )}
       </div>
       
       {/* Tutorial Avatar - floating helper */}
