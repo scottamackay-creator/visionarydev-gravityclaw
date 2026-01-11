@@ -589,6 +589,108 @@ export type Database = {
         }
         Relationships: []
       }
+      solution_attempts: {
+        Row: {
+          attempted_at: string
+          feedback: string | null
+          id: string
+          project_id: string | null
+          resolved_at: string | null
+          solution_id: string
+          user_id: string
+          worked: boolean | null
+        }
+        Insert: {
+          attempted_at?: string
+          feedback?: string | null
+          id?: string
+          project_id?: string | null
+          resolved_at?: string | null
+          solution_id: string
+          user_id: string
+          worked?: boolean | null
+        }
+        Update: {
+          attempted_at?: string
+          feedback?: string | null
+          id?: string
+          project_id?: string | null
+          resolved_at?: string | null
+          solution_id?: string
+          user_id?: string
+          worked?: boolean | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "solution_attempts_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "solution_attempts_solution_id_fkey"
+            columns: ["solution_id"]
+            isOneToOne: false
+            referencedRelation: "solution_knowledge"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      solution_knowledge: {
+        Row: {
+          affected_files: string[] | null
+          created_at: string
+          created_by: string | null
+          failure_count: number
+          id: string
+          is_active: boolean
+          last_used_at: string | null
+          problem_category: string
+          problem_description: string
+          problem_signature: string
+          search_vector: unknown
+          solution_code: string | null
+          solution_explanation: string
+          success_count: number
+          updated_at: string
+        }
+        Insert: {
+          affected_files?: string[] | null
+          created_at?: string
+          created_by?: string | null
+          failure_count?: number
+          id?: string
+          is_active?: boolean
+          last_used_at?: string | null
+          problem_category: string
+          problem_description: string
+          problem_signature: string
+          search_vector?: unknown
+          solution_code?: string | null
+          solution_explanation: string
+          success_count?: number
+          updated_at?: string
+        }
+        Update: {
+          affected_files?: string[] | null
+          created_at?: string
+          created_by?: string | null
+          failure_count?: number
+          id?: string
+          is_active?: boolean
+          last_used_at?: string | null
+          problem_category?: string
+          problem_description?: string
+          problem_signature?: string
+          search_vector?: unknown
+          solution_code?: string | null
+          solution_explanation?: string
+          success_count?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       templates: {
         Row: {
           category: string
@@ -767,7 +869,29 @@ export type Database = {
         }
         Returns: boolean
       }
+      record_solution_outcome: {
+        Args: { p_attempt_id: string; p_feedback?: string; p_worked: boolean }
+        Returns: undefined
+      }
       reset_login_attempts: { Args: { p_user_id: string }; Returns: undefined }
+      search_solutions: {
+        Args: {
+          category_filter?: string
+          result_limit?: number
+          search_query: string
+        }
+        Returns: {
+          affected_files: string[]
+          failure_count: number
+          id: string
+          problem_category: string
+          problem_description: string
+          relevance_score: number
+          solution_code: string
+          solution_explanation: string
+          success_count: number
+        }[]
+      }
       track_failed_login: {
         Args: { p_ip: string; p_user_id: string }
         Returns: undefined

@@ -14,6 +14,19 @@ interface RequestBody {
   messages: Message[];
   persona: "safe" | "friendly" | "mad";
   sessionId?: string;
+  searchSolutions?: boolean; // Whether to search for known solutions first
+}
+
+interface SolutionMatch {
+  id: string;
+  problem_category: string;
+  problem_description: string;
+  solution_code: string | null;
+  solution_explanation: string;
+  affected_files: string[] | null;
+  success_count: number;
+  failure_count: number;
+  relevance_score: number;
 }
 
 // ============================================================================
@@ -821,7 +834,45 @@ Deno.serve(async (req) => {
 
     // Parse request body
     const body: RequestBody = await req.json();
-    const { messages, persona, sessionId } = body;
+    const { messages, persona, sessionId, searchSolutions = true } = body;
+
+    // Search for known solutions if enabled
+    let solutionContext = "";
+    if (searchSolutions && messages.length > 0) {
+      const lastUserMessage = messages.filter(m => m.role === "user").pop();
+      if (lastUserMessage) {
+        // Search for matching solutions
+        const { data: solutions } = await supabase.rpc("search_solutions", {
+          search_query: lastUserMessage.content,
+          category_filter: null,
+          result_limit: 3,
+        });
+
+        if (solutions && solutions.length > 0) {
+          const topSolutions = solutions as SolutionMatch[];
+          solutionContext = `
+═══════════════════════════════════════════════════════════════════════════════
+KNOWN SOLUTIONS DATABASE (Use these if relevant!)
+═══════════════════════════════════════════════════════════════════════════════
+
+I found ${topSolutions.length} potentially relevant solution(s) from past successful fixes:
+
+${topSolutions.map((s, i) => `
+**Solution ${i + 1}** (${s.success_count} successes, ${s.failure_count} failures)
+Category: ${s.problem_category}
+Problem: ${s.problem_description}
+Fix: ${s.solution_explanation}
+${s.solution_code ? `Code:\n\`\`\`\n${s.solution_code}\n\`\`\`` : ''}
+${s.affected_files?.length ? `Files: ${s.affected_files.join(', ')}` : ''}
+`).join('\n---\n')}
+
+If any of these solutions match the user's issue, apply them! Reference the solution by saying:
+"I found a proven fix for this (${topSolutions[0]?.success_count || 0}+ successes)..."
+
+`;
+        }
+      }
+    }
 
     if (!messages || !persona) {
       return new Response(
@@ -945,8 +996,8 @@ Use this information to:
       );
     }
 
-    // Build the messages array with system prompt + personalization
-    const systemPrompt = PERSONA_SYSTEM_PROMPTS[persona] + personalizationInstructions;
+    // Build the messages array with system prompt + personalization + solution context
+    const systemPrompt = PERSONA_SYSTEM_PROMPTS[persona] + personalizationInstructions + solutionContext;
     const grokMessages = [
       { role: "system", content: systemPrompt },
       ...messages,
