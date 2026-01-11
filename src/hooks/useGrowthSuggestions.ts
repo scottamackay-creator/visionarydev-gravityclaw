@@ -157,8 +157,7 @@ function generateSkillUpgrades(
 
 function generateNextSteps(
   profile: GrokProfile | null,
-  projectsCompleted: number,
-  tutorialsCompleted: string[]
+  projectsCompleted: number
 ): GrowthSuggestion[] {
   const nextSteps: GrowthSuggestion[] = [];
 
@@ -190,7 +189,7 @@ function generateNextSteps(
   }
 
   // Suggest exploring templates
-  if (tutorialsCompleted.length >= 1 && projectsCompleted < 3) {
+  if (projectsCompleted >= 1 && projectsCompleted < 3) {
     nextSteps.push({
       id: 'explore-templates',
       type: 'next_step',
@@ -307,7 +306,7 @@ export function useGrowthSuggestions() {
     
     const priorityOrder = { high: 0, medium: 1, low: 2 };
     return all.sort((a, b) => priorityOrder[a.priority] - priorityOrder[b.priority]);
-  }, [profile, projectsCompleted, tutorialsCompleted, skillLevel, badges]);
+  }, [profile, projectsCompleted, skillLevel, badges]);
 
   // Get top suggestions by type
   const topChallenges = useMemo(() => 
