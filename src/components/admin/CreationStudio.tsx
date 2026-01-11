@@ -1,0 +1,482 @@
+import { useState, useEffect, useRef } from 'react';
+import { 
+  Wand2, Play, Save, Upload, Undo, Redo, Layout, 
+  Palette, Type, Sparkles, RefreshCw, Download, Plus,
+  Maximize2, Minimize2, Code, Eye, Settings
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Slider } from '@/components/ui/slider';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from '@/components/ui/resizable';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/contexts/AuthContext';
+import { toast } from 'sonner';
+
+interface CreationState {
+  html: string;
+  css: string;
+  js: string;
+}
+
+interface HistoryEntry {
+  state: CreationState;
+  timestamp: Date;
+  description: string;
+}
+
+export function CreationStudio() {
+  const { user } = useAuth();
+  const [prompt, setPrompt] = useState('');
+  const [currentState, setCurrentState] = useState<CreationState>({
+    html: '',
+    css: '',
+    js: '',
+  });
+  const [history, setHistory] = useState<HistoryEntry[]>([]);
+  const [historyIndex, setHistoryIndex] = useState(-1);
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [isStreaming, setIsStreaming] = useState(false);
+  const [streamedContent, setStreamedContent] = useState('');
+  const [viewMode, setViewMode] = useState<'split' | 'preview' | 'code'>('split');
+  const [previewDevice, setPreviewDevice] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
+  const previewRef = useRef<HTMLIFrameElement>(null);
+  const abortControllerRef = useRef<AbortController | null>(null);
+
+  // Properties panel state
+  const [properties, setProperties] = useState({
+    primaryColor: '#667eea',
+    secondaryColor: '#764ba2',
+    fontFamily: 'Inter',
+    borderRadius: 12,
+    spacing: 24,
+    theme: 'dark',
+  });
+
+  // Save state to history
+  const saveToHistory = (description: string) => {
+    const newEntry: HistoryEntry = {
+      state: { ...currentState },
+      timestamp: new Date(),
+      description,
+    };
+    
+    // Remove any future history if we're not at the end
+    const newHistory = history.slice(0, historyIndex + 1);
+    newHistory.push(newEntry);
+    
+    setHistory(newHistory);
+    setHistoryIndex(newHistory.length - 1);
+  };
+
+  // Undo
+  const handleUndo = () => {
+    if (historyIndex > 0) {
+      setHistoryIndex(historyIndex - 1);
+      setCurrentState(history[historyIndex - 1].state);
+    }
+  };
+
+  // Redo
+  const handleRedo = () => {
+    if (historyIndex < history.length - 1) {
+      setHistoryIndex(historyIndex + 1);
+      setCurrentState(history[historyIndex + 1].state);
+    }
+  };
+
+  // Generate with Godmode
+  const handleGenerate = async () => {
+    if (!prompt.trim() || !user) return;
+    
+    setIsGenerating(true);
+    setIsStreaming(true);
+    setStreamedContent('');
+    
+    abortControllerRef.current = new AbortController();
+
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) throw new Error('Not authenticated');
+
+      const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/grok-chat`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({
+          messages: [
+            { role: 'user', content: prompt }
+          ],
+          persona: 'godmode',
+        }),
+        signal: abortControllerRef.current.signal,
+      });
+
+      if (!response.ok) throw new Error('Generation failed');
+
+      const reader = response.body?.getReader();
+      if (!reader) throw new Error('No response body');
+
+      const decoder = new TextDecoder();
+      let fullContent = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        const chunk = decoder.decode(value);
+        const lines = chunk.split('\n');
+
+        for (const line of lines) {
+          if (line.startsWith('data: ')) {
+            const data = line.slice(6);
+            if (data === '[DONE]') continue;
+            
+            try {
+              const parsed = JSON.parse(data);
+              if (parsed.content) {
+                fullContent += parsed.content;
+                setStreamedContent(fullContent);
+              }
+            } catch {
+              // Skip invalid JSON
+            }
+          }
+        }
+      }
+
+      // Parse the generated content for HTML/CSS/JS
+      const htmlMatch = fullContent.match(/```html\n([\s\S]*?)```/);
+      const cssMatch = fullContent.match(/<style>([\s\S]*?)<\/style>/);
+      const jsMatch = fullContent.match(/<script>([\s\S]*?)<\/script>/);
+
+      if (htmlMatch) {
+        const newState: CreationState = {
+          html: htmlMatch[1],
+          css: cssMatch ? cssMatch[1] : currentState.css,
+          js: jsMatch ? jsMatch[1] : currentState.js,
+        };
+        setCurrentState(newState);
+        saveToHistory(`Generated: ${prompt.slice(0, 50)}...`);
+      }
+
+      toast.success('Generation complete!');
+    } catch (err) {
+      if ((err as Error).name !== 'AbortError') {
+        console.error('Generation failed:', err);
+        toast.error('Failed to generate');
+      }
+    } finally {
+      setIsGenerating(false);
+      setIsStreaming(false);
+    }
+  };
+
+  const handleStop = () => {
+    abortControllerRef.current?.abort();
+    setIsGenerating(false);
+    setIsStreaming(false);
+  };
+
+  // Save to library
+  const handleSaveToLibrary = async () => {
+    if (!user || !currentState.html) {
+      toast.error('Nothing to save');
+      return;
+    }
+
+    const name = window.prompt('Template name:');
+    if (!name) return;
+
+    try {
+      const { error } = await supabase
+        .from('admin_templates')
+        .insert({
+          admin_id: user.id,
+          name,
+          category: 'other',
+          html_template: currentState.html,
+          css_template: currentState.css || null,
+          js_template: currentState.js || null,
+        });
+
+      if (error) throw error;
+      toast.success('Saved to library!');
+    } catch (err) {
+      console.error('Failed to save:', err);
+      toast.error('Failed to save');
+    }
+  };
+
+  // Generate preview HTML
+  const previewHtml = `
+    <!DOCTYPE html>
+    <html>
+      <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+        <style>
+          * { margin: 0; padding: 0; box-sizing: border-box; }
+          body { 
+            font-family: '${properties.fontFamily}', system-ui, sans-serif;
+            background: ${properties.theme === 'dark' ? '#0a0a0a' : '#fafafa'};
+            color: ${properties.theme === 'dark' ? '#fafafa' : '#0a0a0a'};
+          }
+          ${currentState.css}
+        </style>
+      </head>
+      <body>
+        ${currentState.html}
+        <script>${currentState.js}</script>
+      </body>
+    </html>
+  `;
+
+  const deviceWidths = {
+    desktop: '100%',
+    tablet: '768px',
+    mobile: '375px',
+  };
+
+  return (
+    <div className="h-full flex flex-col">
+      {/* Toolbar */}
+      <div className="flex items-center justify-between p-3 border-b bg-muted/30">
+        <div className="flex items-center gap-2">
+          <div className="p-2 rounded-lg bg-gradient-to-br from-primary/20 to-purple-500/20">
+            <Wand2 className="h-5 w-5 text-primary" />
+          </div>
+          <div>
+            <h2 className="font-semibold">Creation Studio</h2>
+            <p className="text-xs text-muted-foreground">Godmode Active</p>
+          </div>
+          <Badge variant="default" className="ml-2 bg-gradient-to-r from-amber-500 to-orange-500">
+            <Sparkles className="h-3 w-3 mr-1" />
+            GODMODE
+          </Badge>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <Button variant="ghost" size="icon" onClick={handleUndo} disabled={historyIndex <= 0}>
+            <Undo className="h-4 w-4" />
+          </Button>
+          <Button variant="ghost" size="icon" onClick={handleRedo} disabled={historyIndex >= history.length - 1}>
+            <Redo className="h-4 w-4" />
+          </Button>
+          <div className="w-px h-6 bg-border" />
+          <Button variant="ghost" size="icon" onClick={() => setViewMode('split')}>
+            <Layout className="h-4 w-4" />
+          </Button>
+          <Button variant="ghost" size="icon" onClick={() => setViewMode('preview')}>
+            <Eye className="h-4 w-4" />
+          </Button>
+          <Button variant="ghost" size="icon" onClick={() => setViewMode('code')}>
+            <Code className="h-4 w-4" />
+          </Button>
+          <div className="w-px h-6 bg-border" />
+          <Button variant="outline" size="sm" onClick={handleSaveToLibrary}>
+            <Save className="h-4 w-4 mr-2" />
+            Save to Library
+          </Button>
+        </div>
+      </div>
+
+      {/* Main Content */}
+      <div className="flex-1 overflow-hidden">
+        <ResizablePanelGroup direction="horizontal">
+          {/* Left: Chat/Prompt Panel */}
+          <ResizablePanel defaultSize={30} minSize={20}>
+            <div className="h-full flex flex-col p-4 space-y-4">
+              <div className="space-y-2">
+                <Label>Create Anything</Label>
+                <Textarea 
+                  value={prompt}
+                  onChange={(e) => setPrompt(e.target.value)}
+                  placeholder="Describe what you want to create... No limits, no restrictions."
+                  rows={4}
+                  className="resize-none"
+                />
+                <div className="flex gap-2">
+                  {isGenerating ? (
+                    <Button variant="destructive" onClick={handleStop} className="flex-1">
+                      Stop Generation
+                    </Button>
+                  ) : (
+                    <Button onClick={handleGenerate} className="flex-1" disabled={!prompt.trim()}>
+                      <Wand2 className="h-4 w-4 mr-2" />
+                      Generate
+                    </Button>
+                  )}
+                </div>
+              </div>
+
+              {/* Quick Actions */}
+              <div className="space-y-2">
+                <Label>Quick Actions</Label>
+                <div className="grid grid-cols-2 gap-2">
+                  {[
+                    { label: 'Hero', prompt: '/hero stunning gradient with glassmorphism' },
+                    { label: 'Pricing', prompt: '/pricing 3 tier glassmorphic cards' },
+                    { label: 'Features', prompt: '/features bento grid with icons' },
+                    { label: 'CTA', prompt: '/cta bold with glow button' },
+                  ].map((action) => (
+                    <Button 
+                      key={action.label}
+                      variant="outline" 
+                      size="sm"
+                      onClick={() => setPrompt(action.prompt)}
+                    >
+                      {action.label}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Streaming Output */}
+              {isStreaming && streamedContent && (
+                <ScrollArea className="flex-1 border rounded-lg p-3 bg-muted/50">
+                  <pre className="text-xs whitespace-pre-wrap font-mono">
+                    {streamedContent}
+                  </pre>
+                </ScrollArea>
+              )}
+
+              {/* Properties */}
+              <Card>
+                <CardHeader className="py-3">
+                  <CardTitle className="text-sm flex items-center gap-2">
+                    <Settings className="h-4 w-4" />
+                    Properties
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="space-y-2">
+                    <Label className="text-xs">Primary Color</Label>
+                    <div className="flex gap-2">
+                      <Input 
+                        type="color"
+                        value={properties.primaryColor}
+                        onChange={(e) => setProperties({ ...properties, primaryColor: e.target.value })}
+                        className="w-12 h-8 p-0 border-0"
+                      />
+                      <Input 
+                        value={properties.primaryColor}
+                        onChange={(e) => setProperties({ ...properties, primaryColor: e.target.value })}
+                        className="flex-1"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label className="text-xs">Theme</Label>
+                    <Select 
+                      value={properties.theme} 
+                      onValueChange={(v) => setProperties({ ...properties, theme: v })}
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="dark">Dark</SelectItem>
+                        <SelectItem value="light">Light</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label className="text-xs">Border Radius: {properties.borderRadius}px</Label>
+                    <Slider 
+                      value={[properties.borderRadius]}
+                      onValueChange={([v]) => setProperties({ ...properties, borderRadius: v })}
+                      min={0}
+                      max={32}
+                      step={4}
+                    />
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </ResizablePanel>
+
+          <ResizableHandle />
+
+          {/* Right: Preview/Code Panel */}
+          <ResizablePanel defaultSize={70}>
+            <Tabs defaultValue="preview" className="h-full flex flex-col">
+              <div className="flex items-center justify-between px-4 border-b">
+                <TabsList className="h-10">
+                  <TabsTrigger value="preview">Preview</TabsTrigger>
+                  <TabsTrigger value="html">HTML</TabsTrigger>
+                  <TabsTrigger value="css">CSS</TabsTrigger>
+                  <TabsTrigger value="js">JS</TabsTrigger>
+                </TabsList>
+                <div className="flex items-center gap-2">
+                  <Select value={previewDevice} onValueChange={(v: any) => setPreviewDevice(v)}>
+                    <SelectTrigger className="w-[120px] h-8">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="desktop">Desktop</SelectItem>
+                      <SelectItem value="tablet">Tablet</SelectItem>
+                      <SelectItem value="mobile">Mobile</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <TabsContent value="preview" className="flex-1 p-4 m-0">
+                <div 
+                  className="h-full mx-auto border rounded-lg overflow-hidden bg-white transition-all"
+                  style={{ width: deviceWidths[previewDevice], maxWidth: '100%' }}
+                >
+                  <iframe
+                    ref={previewRef}
+                    srcDoc={previewHtml}
+                    className="w-full h-full border-0"
+                    sandbox="allow-scripts"
+                  />
+                </div>
+              </TabsContent>
+
+              <TabsContent value="html" className="flex-1 p-4 m-0">
+                <Textarea 
+                  value={currentState.html}
+                  onChange={(e) => setCurrentState({ ...currentState, html: e.target.value })}
+                  className="h-full font-mono text-sm resize-none"
+                  placeholder="HTML content..."
+                />
+              </TabsContent>
+
+              <TabsContent value="css" className="flex-1 p-4 m-0">
+                <Textarea 
+                  value={currentState.css}
+                  onChange={(e) => setCurrentState({ ...currentState, css: e.target.value })}
+                  className="h-full font-mono text-sm resize-none"
+                  placeholder="CSS styles..."
+                />
+              </TabsContent>
+
+              <TabsContent value="js" className="flex-1 p-4 m-0">
+                <Textarea 
+                  value={currentState.js}
+                  onChange={(e) => setCurrentState({ ...currentState, js: e.target.value })}
+                  className="h-full font-mono text-sm resize-none"
+                  placeholder="JavaScript code..."
+                />
+              </TabsContent>
+            </Tabs>
+          </ResizablePanel>
+        </ResizablePanelGroup>
+      </div>
+    </div>
+  );
+}

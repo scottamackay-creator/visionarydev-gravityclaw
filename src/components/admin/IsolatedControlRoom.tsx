@@ -2,7 +2,8 @@ import { useState, useEffect } from 'react';
 import { 
   Terminal, Shield, RefreshCw, Activity, 
   AlertTriangle, Check, X, LogOut,
-  Database, Server, Wifi, WifiOff, Key, FileArchive
+  Database, Server, Wifi, WifiOff, Key, FileArchive,
+  Wand2, Library, Image, Globe, Factory
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -13,6 +14,11 @@ import { Separator } from '@/components/ui/separator';
 import { useRealFileSystem } from '@/hooks/useRealFileSystem';
 import { EmergencyTokenManager } from '@/components/admin/EmergencyTokenManager';
 import { SiteBackupRestore } from '@/components/admin/SiteBackupRestore';
+import { ContentLibraryManager } from '@/components/admin/ContentLibraryManager';
+import { CreationStudio } from '@/components/admin/CreationStudio';
+import { MediaLibrary } from '@/components/admin/MediaLibrary';
+import { PublishingDashboard } from '@/components/admin/PublishingDashboard';
+import { TemplateFactory } from '@/components/admin/TemplateFactory';
 import { supabase } from '@/integrations/supabase/client';
 
 interface IsolatedControlRoomProps {
@@ -146,6 +152,9 @@ export function IsolatedControlRoom({ onLogout, adminId, expiresAt }: IsolatedCo
               <h1 className="font-semibold">Isolated Control Room</h1>
               <p className="text-xs text-zinc-500">Emergency Admin Environment</p>
             </div>
+            <Badge className="ml-2 bg-gradient-to-r from-amber-500 to-orange-500">
+              GODMODE
+            </Badge>
           </div>
           
           <div className="flex items-center gap-4">
@@ -217,15 +226,35 @@ export function IsolatedControlRoom({ onLogout, adminId, expiresAt }: IsolatedCo
         </div>
 
         {/* Tabs */}
-        <Tabs defaultValue="emergency" className="space-y-4">
-          <TabsList className="bg-zinc-900 border border-zinc-800">
+        <Tabs defaultValue="studio" className="space-y-4">
+          <TabsList className="bg-zinc-900 border border-zinc-800 flex-wrap h-auto gap-1 p-1">
+            <TabsTrigger value="studio" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-orange-500/20 data-[state=active]:text-amber-400">
+              <Wand2 className="h-4 w-4 mr-2" />
+              Creation Studio
+            </TabsTrigger>
+            <TabsTrigger value="library" className="data-[state=active]:bg-zinc-700">
+              <Library className="h-4 w-4 mr-2" />
+              Library
+            </TabsTrigger>
+            <TabsTrigger value="media" className="data-[state=active]:bg-zinc-700">
+              <Image className="h-4 w-4 mr-2" />
+              Media
+            </TabsTrigger>
+            <TabsTrigger value="publishing" className="data-[state=active]:bg-zinc-700">
+              <Globe className="h-4 w-4 mr-2" />
+              Publishing
+            </TabsTrigger>
+            <TabsTrigger value="factory" className="data-[state=active]:bg-zinc-700">
+              <Factory className="h-4 w-4 mr-2" />
+              Factory
+            </TabsTrigger>
             <TabsTrigger value="emergency" className="data-[state=active]:bg-red-500/20 data-[state=active]:text-red-400">
               <AlertTriangle className="h-4 w-4 mr-2" />
               Emergency
             </TabsTrigger>
             <TabsTrigger value="tokens" className="data-[state=active]:bg-zinc-700">
               <Key className="h-4 w-4 mr-2" />
-              Access Tokens
+              Tokens
             </TabsTrigger>
             <TabsTrigger value="backup" className="data-[state=active]:bg-zinc-700">
               <FileArchive className="h-4 w-4 mr-2" />
@@ -236,6 +265,30 @@ export function IsolatedControlRoom({ onLogout, adminId, expiresAt }: IsolatedCo
               Changes
             </TabsTrigger>
           </TabsList>
+
+          <TabsContent value="studio" className="space-y-4">
+            <Card className="bg-zinc-900 border-zinc-800">
+              <CardContent className="p-0" style={{ height: '70vh' }}>
+                <CreationStudio />
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="library">
+            <ContentLibraryManager />
+          </TabsContent>
+
+          <TabsContent value="media">
+            <MediaLibrary />
+          </TabsContent>
+
+          <TabsContent value="publishing">
+            <PublishingDashboard />
+          </TabsContent>
+
+          <TabsContent value="factory">
+            <TemplateFactory />
+          </TabsContent>
 
           <TabsContent value="emergency" className="space-y-4">
             <Card className="bg-zinc-900 border-zinc-800">

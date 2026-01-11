@@ -14,6 +14,81 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_assets: {
+        Row: {
+          admin_id: string
+          category: string | null
+          created_at: string | null
+          file_name: string
+          file_path: string
+          file_size: number | null
+          file_type: string
+          file_url: string | null
+          id: string
+          tags: string[] | null
+        }
+        Insert: {
+          admin_id: string
+          category?: string | null
+          created_at?: string | null
+          file_name: string
+          file_path: string
+          file_size?: number | null
+          file_type: string
+          file_url?: string | null
+          id?: string
+          tags?: string[] | null
+        }
+        Update: {
+          admin_id?: string
+          category?: string | null
+          created_at?: string | null
+          file_name?: string
+          file_path?: string
+          file_size?: number | null
+          file_type?: string
+          file_url?: string | null
+          id?: string
+          tags?: string[] | null
+        }
+        Relationships: []
+      }
+      admin_creations: {
+        Row: {
+          admin_id: string
+          content_type: string
+          created_at: string | null
+          current_state: Json | null
+          history: Json[] | null
+          id: string
+          is_active: boolean | null
+          session_name: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          admin_id: string
+          content_type: string
+          created_at?: string | null
+          current_state?: Json | null
+          history?: Json[] | null
+          id?: string
+          is_active?: boolean | null
+          session_name?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          admin_id?: string
+          content_type?: string
+          created_at?: string | null
+          current_state?: Json | null
+          history?: Json[] | null
+          id?: string
+          is_active?: boolean | null
+          session_name?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       admin_emergency_tokens: {
         Row: {
           admin_id: string | null
@@ -47,6 +122,60 @@ export type Database = {
           is_single_use?: boolean | null
           token_hash?: string
           used_at?: string | null
+        }
+        Relationships: []
+      }
+      admin_templates: {
+        Row: {
+          admin_id: string
+          category: string
+          created_at: string | null
+          css_template: string | null
+          description: string | null
+          html_template: string
+          id: string
+          is_featured: boolean | null
+          is_public: boolean | null
+          js_template: string | null
+          name: string
+          preview_image: string | null
+          tags: string[] | null
+          updated_at: string | null
+          usage_count: number | null
+        }
+        Insert: {
+          admin_id: string
+          category?: string
+          created_at?: string | null
+          css_template?: string | null
+          description?: string | null
+          html_template: string
+          id?: string
+          is_featured?: boolean | null
+          is_public?: boolean | null
+          js_template?: string | null
+          name: string
+          preview_image?: string | null
+          tags?: string[] | null
+          updated_at?: string | null
+          usage_count?: number | null
+        }
+        Update: {
+          admin_id?: string
+          category?: string
+          created_at?: string | null
+          css_template?: string | null
+          description?: string | null
+          html_template?: string
+          id?: string
+          is_featured?: boolean | null
+          is_public?: boolean | null
+          js_template?: string | null
+          name?: string
+          preview_image?: string | null
+          tags?: string[] | null
+          updated_at?: string | null
+          usage_count?: number | null
         }
         Relationships: []
       }
@@ -445,6 +574,47 @@ export type Database = {
             columns: ["project_id"]
             isOneToOne: true
             referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      marketplace_templates: {
+        Row: {
+          downloads: number | null
+          id: string
+          is_active: boolean | null
+          price_cents: number | null
+          published_at: string | null
+          rating: number | null
+          review_count: number | null
+          template_id: string | null
+        }
+        Insert: {
+          downloads?: number | null
+          id?: string
+          is_active?: boolean | null
+          price_cents?: number | null
+          published_at?: string | null
+          rating?: number | null
+          review_count?: number | null
+          template_id?: string | null
+        }
+        Update: {
+          downloads?: number | null
+          id?: string
+          is_active?: boolean | null
+          price_cents?: number | null
+          published_at?: string | null
+          rating?: number | null
+          review_count?: number | null
+          template_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "marketplace_templates_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "admin_templates"
             referencedColumns: ["id"]
           },
         ]
