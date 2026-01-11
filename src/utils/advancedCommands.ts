@@ -1,0 +1,260 @@
+// Extended slash commands with new capabilities
+import { SLASH_COMMANDS, type SlashCommand } from './slashCommands';
+
+// Additional advanced commands
+export const ADVANCED_COMMANDS: SlashCommand[] = [
+  // Autonomous Mode
+  {
+    name: 'auto',
+    category: 'ai',
+    description: 'Build entire page autonomously from a brief',
+    syntax: '/auto [detailed brief]',
+    examples: [
+      '/auto SaaS landing page for project management tool',
+      '/auto portfolio site for photographer with dark theme'
+    ],
+    parameters: [
+      { name: 'brief', type: 'string', required: true },
+    ],
+  },
+  
+  // Brand Kit
+  {
+    name: 'brand',
+    category: 'design',
+    description: 'Extract brand kit from any website',
+    syntax: '/brand [url]',
+    examples: [
+      '/brand stripe.com',
+      '/brand https://linear.app'
+    ],
+    parameters: [
+      { name: 'url', type: 'string', required: true },
+    ],
+  },
+  
+  // A/B Variants
+  {
+    name: 'variant',
+    category: 'design',
+    description: 'Generate A/B test variants of a component',
+    syntax: '/variant [color|layout|style|all]',
+    examples: [
+      '/variant color',
+      '/variant layout',
+      '/variant all'
+    ],
+    parameters: [
+      { name: 'type', type: 'enum', required: false, options: ['color', 'layout', 'style', 'all'], default: 'all' },
+    ],
+  },
+  
+  // Component Library
+  {
+    name: 'library',
+    category: 'component',
+    description: 'Browse and insert from component library',
+    syntax: '/library [category]',
+    examples: [
+      '/library',
+      '/library hero',
+      '/library pricing'
+    ],
+    parameters: [
+      { name: 'category', type: 'string', required: false },
+    ],
+  },
+  
+  // Accessibility
+  {
+    name: 'wcag',
+    category: 'ai',
+    description: 'Check WCAG compliance and fix issues',
+    syntax: '/wcag [check|fix|report]',
+    examples: [
+      '/wcag check',
+      '/wcag fix',
+      '/wcag report'
+    ],
+    parameters: [
+      { name: 'action', type: 'enum', required: false, options: ['check', 'fix', 'report'], default: 'check' },
+    ],
+  },
+  
+  // Performance
+  {
+    name: 'perf',
+    category: 'ai',
+    description: 'Analyze and optimize performance',
+    syntax: '/perf [analyze|optimize]',
+    examples: [
+      '/perf analyze',
+      '/perf optimize'
+    ],
+    parameters: [
+      { name: 'action', type: 'enum', required: false, options: ['analyze', 'optimize'], default: 'analyze' },
+    ],
+  },
+  
+  // Legal/Compliance
+  {
+    name: 'legal',
+    category: 'utility',
+    description: 'Add legal compliance notices',
+    syntax: '/legal [gdpr|ccpa|cookies]',
+    examples: [
+      '/legal gdpr',
+      '/legal cookies'
+    ],
+    parameters: [
+      { name: 'type', type: 'enum', required: true, options: ['gdpr', 'ccpa', 'cookies', 'privacy', 'terms'] },
+    ],
+  },
+  
+  // Screenshot to Code
+  {
+    name: 'screenshot',
+    category: 'design',
+    description: 'Recreate design from uploaded screenshot',
+    syntax: '/screenshot',
+    examples: ['/screenshot'],
+  },
+  
+  // Dark Mode
+  {
+    name: 'darkmode',
+    category: 'design',
+    description: 'Add or toggle dark mode support',
+    syntax: '/darkmode [add|toggle|remove]',
+    examples: [
+      '/darkmode add',
+      '/darkmode toggle'
+    ],
+    parameters: [
+      { name: 'action', type: 'enum', required: false, options: ['add', 'toggle', 'remove'], default: 'add' },
+    ],
+  },
+  
+  // Sitemap
+  {
+    name: 'sitemap',
+    category: 'utility',
+    description: 'Generate XML sitemap',
+    syntax: '/sitemap',
+    examples: ['/sitemap'],
+  },
+  
+  // Robots.txt
+  {
+    name: 'robots',
+    category: 'utility',
+    description: 'Generate or update robots.txt',
+    syntax: '/robots',
+    examples: ['/robots'],
+  },
+  
+  // Meta Tags
+  {
+    name: 'meta',
+    category: 'content',
+    description: 'Generate meta tags for SEO',
+    syntax: '/meta [title] [description]',
+    examples: [
+      '/meta "My Awesome Site" "The best site ever"',
+      '/meta'
+    ],
+  },
+  
+  // OG Tags
+  {
+    name: 'og',
+    category: 'content',
+    description: 'Generate Open Graph tags for social sharing',
+    syntax: '/og [title] [description] [image]',
+    examples: [
+      '/og "Share Title" "Description for social"',
+      '/og'
+    ],
+  },
+  
+  // Favicon
+  {
+    name: 'favicon',
+    category: 'content',
+    description: 'Generate or update favicon',
+    syntax: '/favicon [emoji or description]',
+    examples: [
+      '/favicon 🚀',
+      '/favicon blue gradient logo'
+    ],
+  },
+  
+  // Minify
+  {
+    name: 'minify',
+    category: 'utility',
+    description: 'Minify HTML, CSS, and JS',
+    syntax: '/minify [html|css|js|all]',
+    examples: [
+      '/minify all',
+      '/minify css'
+    ],
+    parameters: [
+      { name: 'target', type: 'enum', required: false, options: ['html', 'css', 'js', 'all'], default: 'all' },
+    ],
+  },
+  
+  // Embed
+  {
+    name: 'embed',
+    category: 'content',
+    description: 'Embed external content',
+    syntax: '/embed [youtube|twitter|map|form] [url]',
+    examples: [
+      '/embed youtube https://youtube.com/watch?v=...',
+      '/embed map "New York City"'
+    ],
+    parameters: [
+      { name: 'type', type: 'enum', required: true, options: ['youtube', 'twitter', 'map', 'form', 'codepen'] },
+      { name: 'source', type: 'string', required: true },
+    ],
+  },
+];
+
+// Combine all commands
+export const ALL_COMMANDS: SlashCommand[] = [...SLASH_COMMANDS, ...ADVANCED_COMMANDS];
+
+// Command shortcuts/aliases
+export const COMMAND_ALIASES: Record<string, string> = {
+  'h': 'hero',
+  'n': 'nav',
+  'c': 'card',
+  'f': 'features',
+  'p': 'pricing',
+  't': 'testimonials',
+  'ft': 'footer',
+  'fm': 'form',
+  'u': 'undo',
+  'r': 'redo',
+  's': 'save',
+  'pub': 'publish',
+  'lib': 'library',
+  'var': 'variant',
+  'dm': 'darkmode',
+  'a11y': 'wcag',
+};
+
+// Resolve alias to full command
+export function resolveAlias(input: string): string {
+  if (!input.startsWith('/')) return input;
+  
+  const parts = input.split(/\s+/);
+  const commandPart = parts[0].slice(1).toLowerCase();
+  
+  if (COMMAND_ALIASES[commandPart]) {
+    parts[0] = '/' + COMMAND_ALIASES[commandPart];
+    return parts.join(' ');
+  }
+  
+  return input;
+}
