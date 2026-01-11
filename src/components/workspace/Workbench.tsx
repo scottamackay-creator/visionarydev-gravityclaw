@@ -8,8 +8,10 @@ import { CanvasWorkspace } from "./CanvasWorkspace";
 import { ChatPanel } from "./panels/ChatPanel";
 import { PreviewPanelView } from "./panels/PreviewPanelView";
 import { CodePanel } from "./panels/CodePanel";
+import { CodeEditorPanel } from "@/components/editor/CodeEditorPanel";
 import { ComponentsPanel } from "./panels/ComponentsPanel";
 import { ConsolePanel } from "./panels/ConsolePanel";
+import { ProjectSettingsDialog } from "@/components/settings/ProjectSettingsDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/contexts/AuthContext";
@@ -32,6 +34,8 @@ import {
   Code,
   Puzzle,
   Terminal,
+  Settings,
+  FileCode,
 } from "lucide-react";
 import { toast } from "sonner";
 import { extractPreviewContent, needsPreviewReprompt, detectApiKeyRequest } from "@/utils/codeBuilder";
@@ -40,6 +44,7 @@ const PANEL_INFO: Record<PanelType, { title: string; icon: React.ReactNode }> = 
   preview: { title: 'Preview', icon: <Eye className="w-3.5 h-3.5" /> },
   chat: { title: 'Chat', icon: <MessageSquare className="w-3.5 h-3.5" /> },
   code: { title: 'Code', icon: <Code className="w-3.5 h-3.5" /> },
+  editor: { title: 'Editor', icon: <FileCode className="w-3.5 h-3.5" /> },
   components: { title: 'Components', icon: <Puzzle className="w-3.5 h-3.5" /> },
   console: { title: 'Console', icon: <Terminal className="w-3.5 h-3.5" /> },
 };
@@ -55,11 +60,13 @@ function WorkbenchContent({ projectId }: WorkbenchProps) {
   
   const [skillMode, setSkillMode] = useState<SkillMode>("beginner");
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [previewCode, setPreviewCode] = useState<string | undefined>();
   const [projectTitle, setProjectTitle] = useState("");
   const [editingTitle, setEditingTitle] = useState(false);
   const [greetingSent, setGreetingSent] = useState(false);
   const [consoleMessages, setConsoleMessages] = useState<Array<{type: string; message: string; timestamp: Date}>>([]);
+  const [useMonacoEditor, setUseMonacoEditor] = useState(true);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   
   // Auto-reprompt state
@@ -344,6 +351,17 @@ function WorkbenchContent({ projectId }: WorkbenchProps) {
         );
       case 'code':
         return <CodePanel code={displayCode} />;
+      case 'editor':
+        return (
+          <CodeEditorPanel 
+            projectId={project?.id || null}
+            onPreviewUpdate={(html, css, js) => {
+              // Combine into single preview
+              const combined = `${html}<style>${css}</style><script>${js}</script>`;
+              setPreviewCode(combined);
+            }}
+          />
+        );
       case 'components':
         return <ComponentsPanel onAddComponent={handleSend} />;
       case 'console':
@@ -427,6 +445,18 @@ function WorkbenchContent({ projectId }: WorkbenchProps) {
             )
           )}
 
+          {/* Project Settings */}
+          {project && (
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              className="h-8 w-8"
+              onClick={() => setSettingsOpen(true)}
+            >
+              <Settings className="w-4 h-4" />
+            </Button>
+          )}
+
           {/* Settings Dropdown */}
           <SettingsDropdown />
           
@@ -436,6 +466,14 @@ function WorkbenchContent({ projectId }: WorkbenchProps) {
           </div>
         </div>
       </header>
+
+      {/* Project Settings Dialog */}
+      <ProjectSettingsDialog
+        open={settingsOpen}
+        onOpenChange={setSettingsOpen}
+        projectId={project?.id || null}
+        projectTitle={project?.title}
+      />
 
       {/* Freeform Canvas Workspace */}
       <CanvasWorkspace>
