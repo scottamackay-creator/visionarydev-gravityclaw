@@ -45,11 +45,7 @@ import {
   RefreshCw
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
+import { ChatThreadList } from "./ChatThreadList";
 import { toast } from "sonner";
 import { type TutorialType, TUTORIAL_TRACKS } from "@/data/tutorialContent";
 import { extractPreviewContent, needsPreviewReprompt, detectApiKeyRequest } from "@/utils/codeBuilder";
@@ -603,7 +599,7 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
       {/* Main Content - Resizable Panels */}
       <ResizablePanelGroup
         direction="horizontal"
-        className="flex-1"
+        className="flex-1 min-h-0"
       >
         {/* Preview Panel - Left Side (Large) */}
         <ResizablePanel defaultSize={60} minSize={30}>
@@ -623,7 +619,7 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
 
         {/* Chat Panel - Right Side */}
         <ResizablePanel defaultSize={40} minSize={25}>
-          <div className="flex flex-col h-full border-l border-border">
+          <div className="flex flex-col h-full min-h-0 border-l border-border">
             {/* Chat Header with History Toggle */}
             <div className="shrink-0 border-b border-border bg-card/50">
               <div className="flex items-center justify-between px-4 py-2">
@@ -639,63 +635,27 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
                   </Button>
                 </div>
 
-                <Collapsible open={historyOpen} onOpenChange={setHistoryOpen}>
-                  <CollapsibleTrigger asChild>
-                    <Button variant="ghost" size="sm" className="gap-2">
-                      <MessageSquare className="w-4 h-4" />
-                      History
-                      {historyOpen ? (
-                        <ChevronUp className="w-4 h-4" />
-                      ) : (
-                        <ChevronDown className="w-4 h-4" />
-                      )}
-                    </Button>
-                  </CollapsibleTrigger>
-                </Collapsible>
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  className="gap-2"
+                  onClick={() => setHistoryOpen(true)}
+                >
+                  <MessageSquare className="w-4 h-4" />
+                  History
+                </Button>
               </div>
-
-              {/* Collapsible History */}
-              <Collapsible open={historyOpen} onOpenChange={setHistoryOpen}>
-                <CollapsibleContent>
-                  <div className="border-t border-border bg-muted/30 max-h-48 overflow-auto">
-                    <div className="p-2 space-y-1">
-                      {sessions.length === 0 ? (
-                        <p className="text-sm text-muted-foreground text-center py-3">
-                          No chat history yet
-                        </p>
-                      ) : (
-                        sessions.map((session) => (
-                          <div
-                            key={session.id}
-                            className={cn(
-                              "group flex items-center gap-2 p-2 rounded-lg cursor-pointer transition-colors",
-                              currentSession?.id === session.id
-                                ? "bg-primary/10 border border-primary/20"
-                                : "hover:bg-muted/50"
-                            )}
-                            onClick={() => handleSelectSession(session.id)}
-                          >
-                            <MessageSquare className="w-4 h-4 text-muted-foreground shrink-0" />
-                            <span className="flex-1 text-sm truncate">{session.title}</span>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              className="opacity-0 group-hover:opacity-100 h-6 w-6 p-0"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                deleteSession(session.id);
-                              }}
-                            >
-                              <Trash2 className="w-3 h-3 text-muted-foreground" />
-                            </Button>
-                          </div>
-                        ))
-                      )}
-                    </div>
-                  </div>
-                </CollapsibleContent>
-              </Collapsible>
             </div>
+            
+            {/* Slide-out Chat Thread List */}
+            <ChatThreadList
+              sessions={sessions}
+              currentSessionId={currentSession?.id}
+              onSelectSession={handleSelectSession}
+              onDeleteSession={deleteSession}
+              open={historyOpen}
+              onOpenChange={setHistoryOpen}
+            />
             
             {/* Tutorial Overlay - shows progress bar when in tutorial */}
             {isInTutorial && currentTrack && currentTutorialStep && tutorialProgress && (
@@ -772,8 +732,8 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
               </div>
             )}
 
-            {/* Messages Area */}
-            <ScrollArea className="flex-1">
+            {/* Messages Area - properly constrained for viewport */}
+            <ScrollArea className="flex-1 min-h-0">
               <div className="p-4 space-y-4">
                 {/* Project Context Info */}
                 {project?.project_context && messages.length === 0 && (
@@ -884,12 +844,14 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
               </div>
             </ScrollArea>
 
-            {/* Input Area */}
-            <GrokChatInput
-              onSend={handleSend}
-              isLoading={isLoading}
-              placeholder={`Ask ${skillMode === "tutorial" ? "Grok Guide" : skillMode === "beginner" ? "Creative Mentor" : skillMode === "pro" ? "Pro Builder" : "Mad Scientist"} to help you build...`}
-            />
+            {/* Input Area - pinned to bottom */}
+            <div className="shrink-0">
+              <GrokChatInput
+                onSend={handleSend}
+                isLoading={isLoading}
+                placeholder={`Ask ${skillMode === "tutorial" ? "Grok Guide" : skillMode === "beginner" ? "Creative Mentor" : skillMode === "pro" ? "Pro Builder" : "Mad Scientist"} to help you build...`}
+              />
+            </div>
           </div>
         </ResizablePanel>
       </ResizablePanelGroup>
