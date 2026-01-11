@@ -1,8 +1,22 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { 
   Eye, 
   Code, 
@@ -12,7 +26,6 @@ import {
   Maximize2,
   Minimize2,
   Bug,
-  ArrowUp,
   RefreshCw,
   X,
   Smartphone,
@@ -23,7 +36,9 @@ import {
   ExternalLink,
   Loader2,
   Wand2,
-  Shield
+  Shield,
+  MoreHorizontal,
+  ArrowUp,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PreviewActionOverlay } from "./PreviewActionOverlay";
@@ -31,18 +46,11 @@ import { PrePublishChecklist } from "@/components/publish/PrePublishChecklist";
 
 type DeviceSize = "mobile" | "tablet" | "desktop";
 
-const DEVICE_SIZES: Record<DeviceSize, { width: string; icon: typeof Smartphone }> = {
-  mobile: { width: "375px", icon: Smartphone },
-  tablet: { width: "768px", icon: Tablet },
-  desktop: { width: "100%", icon: Monitor },
+const DEVICE_SIZES: Record<DeviceSize, { width: string; label: string }> = {
+  mobile: { width: "375px", label: "Mobile" },
+  tablet: { width: "768px", label: "Tablet" },
+  desktop: { width: "100%", label: "Desktop" },
 };
-
-const QUICK_FIXES = [
-  "Fix this button",
-  "Add more spacing",
-  "Change colors",
-  "Make it responsive",
-];
 
 interface PreviewPanelProps {
   code?: string;
@@ -73,7 +81,6 @@ export function PreviewPanel({
   const [copied, setCopied] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showBugReport, setShowBugReport] = useState(false);
-  const [showUpgradeRequest, setShowUpgradeRequest] = useState(false);
   const [feedbackText, setFeedbackText] = useState("");
   const [deviceSize, setDeviceSize] = useState<DeviceSize>("desktop");
   const [refreshKey, setRefreshKey] = useState(0);
@@ -98,13 +105,6 @@ export function PreviewPanel({
       onFeedback(`${prefix}: ${feedbackText.trim()}`);
       setFeedbackText("");
       setShowBugReport(false);
-      setShowUpgradeRequest(false);
-    }
-  };
-
-  const handleQuickFix = (fix: string) => {
-    if (onFeedback) {
-      onFeedback(`Quick fix: ${fix}`);
     }
   };
 
@@ -126,15 +126,12 @@ export function PreviewPanel({
   const ensureCompleteHtml = (html: string): string => {
     if (!html.trim()) return "";
     
-    // Check if it's already a complete HTML document
     const lowerHtml = html.toLowerCase();
     if (lowerHtml.includes("<!doctype") || lowerHtml.includes("<html")) {
       return html;
     }
     
-    // Check if it looks like a snippet (has tags)
     if (html.includes("<")) {
-      // Wrap in a basic HTML structure
       return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -156,7 +153,6 @@ export function PreviewPanel({
 </html>`;
     }
     
-    // Plain text - wrap it
     return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -184,273 +180,237 @@ export function PreviewPanel({
       className
     )}>
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as "preview" | "code")} className="flex flex-col h-full">
-        {/* Tab Header */}
-        <div className="flex items-center justify-between px-4 py-2 border-b border-border bg-card/50 shrink-0">
-          <TabsList className="h-9 bg-muted/50">
-            <TabsTrigger value="preview" className="gap-2 text-sm">
-              <Eye className="w-4 h-4" />
+        {/* Tab Header - Streamlined */}
+        <div className="flex items-center justify-between px-3 py-1.5 border-b border-border/50 bg-card/30 shrink-0">
+          <TabsList className="h-8 bg-muted/30">
+            <TabsTrigger value="preview" className="gap-1.5 text-xs h-7 px-2">
+              <Eye className="w-3.5 h-3.5" />
               Preview
             </TabsTrigger>
-            <TabsTrigger value="code" className="gap-2 text-sm">
-              <Code className="w-4 h-4" />
+            <TabsTrigger value="code" className="gap-1.5 text-xs h-7 px-2">
+              <Code className="w-3.5 h-3.5" />
               Code
             </TabsTrigger>
           </TabsList>
 
           <div className="flex items-center gap-1">
-            {/* Device Size Toggles */}
-            {hasContent && activeTab === "preview" && (
-              <div className="flex items-center gap-1 mr-2 border-r border-border pr-2">
-                {(Object.entries(DEVICE_SIZES) as [DeviceSize, typeof DEVICE_SIZES.mobile][]).map(([size, config]) => (
-                  <Button
-                    key={size}
-                    variant={deviceSize === size ? "secondary" : "ghost"}
-                    size="sm"
-                    onClick={() => setDeviceSize(size)}
-                    className="h-8 w-8 p-0"
-                    title={size.charAt(0).toUpperCase() + size.slice(1)}
-                  >
-                    <config.icon className="w-4 h-4" />
-                  </Button>
-                ))}
-              </div>
-            )}
-
-            {/* Action Buttons */}
             {hasContent && activeTab === "preview" && (
               <>
-                {/* Quick Modify Toggle */}
+                {/* Device Size Dropdown */}
+                <Select value={deviceSize} onValueChange={(v) => setDeviceSize(v as DeviceSize)}>
+                  <SelectTrigger className="h-7 w-24 text-xs bg-transparent border-0 gap-1">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="bg-popover">
+                    <SelectItem value="mobile" className="text-xs">
+                      <div className="flex items-center gap-2">
+                        <Smartphone className="w-3.5 h-3.5" />
+                        Mobile
+                      </div>
+                    </SelectItem>
+                    <SelectItem value="tablet" className="text-xs">
+                      <div className="flex items-center gap-2">
+                        <Tablet className="w-3.5 h-3.5" />
+                        Tablet
+                      </div>
+                    </SelectItem>
+                    <SelectItem value="desktop" className="text-xs">
+                      <div className="flex items-center gap-2">
+                        <Monitor className="w-3.5 h-3.5" />
+                        Desktop
+                      </div>
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+
+                {/* Refresh */}
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={handleRefresh}
+                  className="h-7 w-7"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" />
+                </Button>
+
+                {/* Modify */}
                 <Button
                   variant={showActionOverlay ? "secondary" : "ghost"}
                   size="sm"
                   onClick={() => setShowActionOverlay(!showActionOverlay)}
-                  className="h-8 gap-2"
-                  title="Quick Modifications"
+                  className="h-7 gap-1.5 text-xs px-2"
                 >
-                  <Wand2 className="w-4 h-4" />
-                  <span className="hidden md:inline">Modify</span>
-                </Button>
-                
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={handleRefresh}
-                  className="h-8 w-8 p-0"
-                  title="Refresh Preview"
-                >
-                  <RefreshCw className="w-4 h-4" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => {
-                    setShowBugReport(!showBugReport);
-                    setShowUpgradeRequest(false);
-                  }}
-                  className={cn("h-8 w-8 p-0", showBugReport && "bg-destructive/10 text-destructive")}
-                  title="Report Bug"
-                >
-                  <Bug className="w-4 h-4" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => {
-                    setShowUpgradeRequest(!showUpgradeRequest);
-                    setShowBugReport(false);
-                  }}
-                  className={cn("h-8 w-8 p-0", showUpgradeRequest && "bg-primary/10 text-primary")}
-                  title="Request Upgrade"
-                >
-                  <ArrowUp className="w-4 h-4" />
-                </Button>
-                
-                {/* Download Button */}
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={handleDownload}
-                  className="h-8 w-8 p-0"
-                  title="Download HTML"
-                >
-                  <Download className="w-4 h-4" />
+                  <Wand2 className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Modify</span>
                 </Button>
 
-                {/* Publish Button (if callback provided) */}
+                {/* Publish/Live */}
                 {onPublish && (
-                  <>
-                    {isPublished ? (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => publishedUrl && window.open(publishedUrl, "_blank")}
-                        className="h-8 gap-2 text-green-600"
-                        title="View Published Site"
-                      >
-                        <ExternalLink className="w-4 h-4" />
-                        <span className="hidden md:inline">Live</span>
-                      </Button>
-                    ) : (
-                      <>
-                        {/* Pre-Publish Check Button */}
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => setShowPrePublishChecklist(true)}
-                          className="h-8 gap-2"
-                          title="Pre-Publish Checklist"
-                        >
-                          <Shield className="w-4 h-4" />
-                          <span className="hidden md:inline">Check</span>
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={onPublish}
-                          disabled={publishing}
-                          className="h-8 gap-2"
-                          title="Publish to Web"
-                        >
-                          {publishing ? (
-                            <Loader2 className="w-4 h-4 animate-spin" />
-                          ) : (
-                            <Cloud className="w-4 h-4" />
-                          )}
-                          <span className="hidden md:inline">Publish</span>
-                        </Button>
-                      </>
-                    )}
-                  </>
+                  isPublished ? (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => publishedUrl && window.open(publishedUrl, "_blank")}
+                      className="h-7 gap-1.5 text-xs text-green-600 px-2"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5" />
+                      <span className="hidden sm:inline">Live</span>
+                    </Button>
+                  ) : (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={onPublish}
+                      disabled={publishing}
+                      className="h-7 gap-1.5 text-xs px-2"
+                    >
+                      {publishing ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <Cloud className="w-3.5 h-3.5" />
+                      )}
+                      <span className="hidden sm:inline">Publish</span>
+                    </Button>
+                  )
                 )}
+
+                {/* More Menu */}
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="icon" className="h-7 w-7">
+                      <MoreHorizontal className="w-3.5 h-3.5" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-48 bg-popover">
+                    <DropdownMenuItem 
+                      onClick={() => setShowBugReport(!showBugReport)}
+                      className="gap-2 text-xs"
+                    >
+                      <Bug className="w-3.5 h-3.5" />
+                      Report Bug
+                    </DropdownMenuItem>
+                    <DropdownMenuItem 
+                      onClick={() => onFeedback?.("I'd like to upgrade this feature")}
+                      className="gap-2 text-xs"
+                    >
+                      <ArrowUp className="w-3.5 h-3.5" />
+                      Request Upgrade
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={handleDownload} className="gap-2 text-xs">
+                      <Download className="w-3.5 h-3.5" />
+                      Download HTML
+                    </DropdownMenuItem>
+                    {onPublish && !isPublished && (
+                      <DropdownMenuItem 
+                        onClick={() => setShowPrePublishChecklist(true)}
+                        className="gap-2 text-xs"
+                      >
+                        <Shield className="w-3.5 h-3.5" />
+                        Pre-Publish Check
+                      </DropdownMenuItem>
+                    )}
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem 
+                      onClick={() => setIsFullscreen(!isFullscreen)}
+                      className="gap-2 text-xs"
+                    >
+                      {isFullscreen ? (
+                        <Minimize2 className="w-3.5 h-3.5" />
+                      ) : (
+                        <Maximize2 className="w-3.5 h-3.5" />
+                      )}
+                      {isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </>
             )}
 
             {hasContent && activeTab === "code" && (
-              <>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={handleDownload}
-                  className="h-8 gap-2"
-                >
-                  <Download className="w-4 h-4" />
-                  Download
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={handleCopy}
-                  className="h-8 gap-2"
-                >
-                  {copied ? (
-                    <>
-                      <Check className="w-4 h-4 text-green-500" />
-                      Copied
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="w-4 h-4" />
-                      Copy
-                    </>
-                  )}
-                </Button>
-              </>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleCopy}
+                className="h-7 gap-1.5 text-xs"
+              >
+                {copied ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-green-500" />
+                    Copied
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5" />
+                    Copy
+                  </>
+                )}
+              </Button>
             )}
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setIsFullscreen(!isFullscreen)}
-              className="h-8 w-8 p-0"
-            >
-              {isFullscreen ? (
-                <Minimize2 className="w-4 h-4" />
-              ) : (
-                <Maximize2 className="w-4 h-4" />
-              )}
-            </Button>
+
+            {isFullscreen && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setIsFullscreen(false)}
+                className="h-7 w-7"
+              >
+                <Minimize2 className="w-3.5 h-3.5" />
+              </Button>
+            )}
           </div>
         </div>
 
         {/* Tab Content */}
         <TabsContent value="preview" className="flex-1 m-0 overflow-hidden relative">
           {hasContent ? (
-            <div className="w-full h-full p-4 relative">
+            <div className="w-full h-full p-3 relative">
               {/* Streaming Indicator */}
               {isStreaming && (
-                <div className="absolute top-6 right-6 z-10 flex items-center gap-2 bg-primary/90 text-primary-foreground px-3 py-1.5 rounded-full text-xs shadow-lg">
-                  <div className="w-2 h-2 bg-white rounded-full animate-pulse" />
-                  Updating live...
+                <div className="absolute top-5 right-5 z-10 flex items-center gap-2 bg-primary/90 text-primary-foreground px-2.5 py-1 rounded-full text-xs shadow-lg">
+                  <div className="w-1.5 h-1.5 bg-white rounded-full animate-pulse" />
+                  Updating...
                 </div>
               )}
 
-              {/* Feedback Panel */}
-              {(showBugReport || showUpgradeRequest) && (
-                <div className={cn(
-                  "absolute top-4 left-4 right-4 z-10 rounded-lg border p-4 shadow-lg",
-                  showBugReport ? "bg-destructive/5 border-destructive/20" : "bg-primary/5 border-primary/20"
-                )}>
-                  <div className="flex items-center justify-between mb-3">
+              {/* Bug Report Panel */}
+              {showBugReport && (
+                <div className="absolute top-3 left-3 right-3 z-10 rounded-lg border bg-destructive/5 border-destructive/20 p-3 shadow-lg">
+                  <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-2">
-                      {showBugReport ? (
-                        <>
-                          <Bug className="w-4 h-4 text-destructive" />
-                          <span className="font-medium text-sm">Report a Bug</span>
-                        </>
-                      ) : (
-                        <>
-                          <ArrowUp className="w-4 h-4 text-primary" />
-                          <span className="font-medium text-sm">Request an Upgrade</span>
-                        </>
-                      )}
+                      <Bug className="w-4 h-4 text-destructive" />
+                      <span className="font-medium text-sm">Report a Bug</span>
                     </div>
                     <Button
                       variant="ghost"
-                      size="sm"
-                      className="h-6 w-6 p-0"
-                      onClick={() => {
-                        setShowBugReport(false);
-                        setShowUpgradeRequest(false);
-                      }}
+                      size="icon"
+                      className="h-6 w-6"
+                      onClick={() => setShowBugReport(false)}
                     >
-                      <X className="w-4 h-4" />
+                      <X className="w-3.5 h-3.5" />
                     </Button>
                   </div>
                   
-                  <div className="flex gap-2 mb-3">
+                  <div className="flex gap-2">
                     <Input
                       value={feedbackText}
                       onChange={(e) => setFeedbackText(e.target.value)}
-                      placeholder={showBugReport ? "Describe what's not working..." : "What would you like to improve?"}
-                      className="flex-1 h-9 text-sm"
+                      placeholder="Describe what's not working..."
+                      className="flex-1 h-8 text-sm"
                       onKeyDown={(e) => {
                         if (e.key === "Enter") {
-                          handleSendFeedback(showBugReport ? "🐛 Bug Report" : "⬆️ Upgrade Request");
+                          handleSendFeedback("🐛 Bug Report");
                         }
                       }}
                     />
                     <Button
                       size="sm"
-                      onClick={() => handleSendFeedback(showBugReport ? "🐛 Bug Report" : "⬆️ Upgrade Request")}
+                      onClick={() => handleSendFeedback("🐛 Bug Report")}
                       disabled={!feedbackText.trim()}
-                      className="h-9"
+                      className="h-8"
                     >
                       Send
                     </Button>
-                  </div>
-
-                  {/* Quick Fixes */}
-                  <div className="flex flex-wrap gap-2">
-                    {QUICK_FIXES.map((fix) => (
-                      <Button
-                        key={fix}
-                        variant="outline"
-                        size="sm"
-                        className="h-7 text-xs"
-                        onClick={() => handleQuickFix(fix)}
-                      >
-                        {fix}
-                      </Button>
-                    ))}
                   </div>
                 </div>
               )}
@@ -469,9 +429,9 @@ export function PreviewPanel({
               {/* Preview Frame */}
               <div 
                 className={cn(
-                  "h-full rounded-lg border border-border bg-white overflow-hidden mx-auto transition-all duration-300",
-                  deviceSize !== "desktop" && "shadow-lg",
-                  isStreaming && "ring-2 ring-primary/30 ring-offset-2"
+                  "h-full rounded-lg border border-border/50 bg-white overflow-hidden mx-auto transition-all duration-200",
+                  deviceSize !== "desktop" && "shadow-md",
+                  isStreaming && "ring-2 ring-primary/20"
                 )}
                 style={{ 
                   width: DEVICE_SIZES[deviceSize].width,
@@ -487,7 +447,6 @@ export function PreviewPanel({
                   sandbox="allow-scripts allow-forms allow-modals allow-popups allow-same-origin"
                   style={{ backgroundColor: 'white' }}
                   onLoad={() => {
-                    // Setup error listeners on iframe load
                     if (iframeRef.current && onError) {
                       try {
                         const iframeWindow = iframeRef.current.contentWindow;
@@ -544,59 +503,35 @@ export function PreviewPanel({
 
 function EmptyState({ onGeneratePreview }: { onGeneratePreview?: () => void }) {
   return (
-    <div className="flex flex-col items-center justify-center h-full text-center p-8">
-      <div className="w-24 h-24 rounded-3xl bg-gradient-to-br from-primary/10 via-secondary/10 to-accent/10 flex items-center justify-center mb-6 animate-pulse">
-        <Sparkles className="w-12 h-12 text-primary/50" />
+    <div className="flex flex-col items-center justify-center h-full text-center p-6">
+      <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary/10 via-secondary/10 to-accent/10 flex items-center justify-center mb-4 animate-pulse">
+        <Sparkles className="w-8 h-8 text-primary/50" />
       </div>
-      <h3 className="text-xl font-semibold mb-2 text-foreground/80">
+      <h3 className="text-lg font-semibold mb-1.5 text-foreground/80">
         Your Creation Awaits
       </h3>
-      <p className="text-muted-foreground max-w-sm mb-6">
-        Start a conversation with the AI to generate code. 
-        Your preview will appear here in real-time.
+      <p className="text-sm text-muted-foreground max-w-xs mb-4">
+        Start a conversation with the AI to generate code.
       </p>
 
-      {/* Generate Preview Button */}
       {onGeneratePreview && (
         <Button 
           onClick={onGeneratePreview}
-          className="mb-6 gap-2"
-          variant="default"
+          className="mb-4 gap-2"
+          size="sm"
         >
           <Sparkles className="w-4 h-4" />
           Generate Preview
         </Button>
       )}
       
-      {/* Helpful prompts */}
-      <div className="bg-muted/30 rounded-lg p-4 max-w-md text-left">
-        <p className="text-sm font-medium text-foreground/80 mb-2">💡 Try asking:</p>
-        <ul className="text-sm text-muted-foreground space-y-1">
-          <li>"Build a modern landing page with a hero section"</li>
+      <div className="bg-muted/20 rounded-lg p-3 max-w-sm text-left">
+        <p className="text-xs font-medium text-foreground/70 mb-1.5">💡 Try asking:</p>
+        <ul className="text-xs text-muted-foreground space-y-0.5">
+          <li>"Build a modern landing page"</li>
           <li>"Create a pricing card with 3 tiers"</li>
-          <li>"Design a login form with dark mode"</li>
+          <li>"Design a login form"</li>
         </ul>
-      </div>
-
-      <div className="mt-8 grid grid-cols-3 gap-4 text-xs text-muted-foreground">
-        <div className="flex flex-col items-center gap-2">
-          <div className="w-10 h-10 rounded-lg bg-muted/50 flex items-center justify-center">
-            <Code className="w-5 h-5" />
-          </div>
-          <span>HTML/CSS</span>
-        </div>
-        <div className="flex flex-col items-center gap-2">
-          <div className="w-10 h-10 rounded-lg bg-muted/50 flex items-center justify-center">
-            <Eye className="w-5 h-5" />
-          </div>
-          <span>Live Preview</span>
-        </div>
-        <div className="flex flex-col items-center gap-2">
-          <div className="w-10 h-10 rounded-lg bg-muted/50 flex items-center justify-center">
-            <Sparkles className="w-5 h-5" />
-          </div>
-          <span>AI Generated</span>
-        </div>
       </div>
     </div>
   );

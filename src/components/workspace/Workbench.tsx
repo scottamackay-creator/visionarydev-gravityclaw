@@ -1,8 +1,8 @@
 import { useState, useCallback, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useWorkspace } from "./WorkspaceProvider";
-import { PanelToolbar } from "./PanelToolbar";
 import { LayoutPresets } from "./LayoutPresets";
+import { SettingsDropdown } from "./SettingsDropdown";
 import { DraggablePanel } from "./DraggablePanel";
 import { DropZone } from "./DropZone";
 import { DragOverlay } from "./DragOverlay";
@@ -26,7 +26,6 @@ import { useGrokProfile } from "@/hooks/useGrokProfile";
 import { useTutorialProgress } from "@/hooks/useTutorialProgress";
 import { useAutoErrorRecovery } from "@/hooks/useAutoErrorRecovery";
 import { SkillModeSelector, type SkillMode } from "@/components/chat/SkillModeSelector";
-import { UserPreferencesPanel } from "@/components/chat/UserPreferencesPanel";
 import { TutorialTrackSelector } from "@/components/chat/TutorialTrackSelector";
 import { TutorialCelebration } from "@/components/chat/TutorialCelebration";
 import { StatusOrb } from "@/components/dashboard/StatusOrb";
@@ -35,9 +34,7 @@ import {
   ArrowLeft,
   Sparkles,
   Cloud,
-  CloudOff,
   Loader2,
-  Check,
   ExternalLink,
   Eye,
   MessageSquare,
@@ -52,11 +49,11 @@ import { cn } from "@/lib/utils";
 import type { PanelType } from "./WorkspaceProvider";
 
 const PANEL_INFO: Record<PanelType, { title: string; icon: React.ReactNode }> = {
-  preview: { title: 'Preview', icon: <Eye className="w-4 h-4" /> },
-  chat: { title: 'Chat', icon: <MessageSquare className="w-4 h-4" /> },
-  code: { title: 'Code', icon: <Code className="w-4 h-4" /> },
-  components: { title: 'Components', icon: <Puzzle className="w-4 h-4" /> },
-  console: { title: 'Console', icon: <Terminal className="w-4 h-4" /> },
+  preview: { title: 'Preview', icon: <Eye className="w-3.5 h-3.5" /> },
+  chat: { title: 'Chat', icon: <MessageSquare className="w-3.5 h-3.5" /> },
+  code: { title: 'Code', icon: <Code className="w-3.5 h-3.5" /> },
+  components: { title: 'Components', icon: <Puzzle className="w-3.5 h-3.5" /> },
+  console: { title: 'Console', icon: <Terminal className="w-3.5 h-3.5" /> },
 };
 
 interface WorkbenchProps {
@@ -455,20 +452,19 @@ export function Workbench({ projectId }: WorkbenchProps) {
         />
       )}
 
-      {/* Header */}
-      <header className="flex items-center justify-between h-14 px-2 sm:px-4 border-b border-border bg-card/50 backdrop-blur-sm shrink-0 gap-2">
+      {/* Header - Streamlined */}
+      <header className="flex items-center justify-between h-12 px-2 sm:px-3 border-b border-border/50 bg-card/30 backdrop-blur-sm shrink-0 gap-2">
         <div className="flex items-center gap-2 min-w-0 flex-shrink">
-          <Button variant="ghost" size="icon" asChild className="shrink-0 h-10 w-10">
-            <Link to="/dashboard"><ArrowLeft className="w-5 h-5" /></Link>
+          <Button variant="ghost" size="icon" asChild className="shrink-0 h-8 w-8">
+            <Link to="/dashboard"><ArrowLeft className="w-4 h-4" /></Link>
           </Button>
-          <div className="h-6 w-px bg-border hidden sm:block" />
           
           {project ? (
             editingTitle ? (
               <Input
                 value={projectTitle}
                 onChange={(e) => setProjectTitle(e.target.value)}
-                className="h-9 w-32 sm:w-48"
+                className="h-8 w-32 sm:w-40 text-sm"
                 onBlur={handleSaveTitle}
                 onKeyDown={(e) => e.key === "Enter" && handleSaveTitle()}
                 autoFocus
@@ -476,28 +472,23 @@ export function Workbench({ projectId }: WorkbenchProps) {
             ) : (
               <button
                 onClick={() => setEditingTitle(true)}
-                className="flex items-center gap-2 hover:bg-muted/50 px-2 py-1 rounded transition-colors min-w-0"
+                className="flex items-center gap-1.5 hover:bg-muted/30 px-2 py-1 rounded transition-colors min-w-0"
               >
-                <Sparkles className="w-5 h-5 text-primary shrink-0" />
-                <span className="font-semibold truncate max-w-[200px]">{project.title}</span>
+                <Sparkles className="w-4 h-4 text-primary shrink-0" />
+                <span className="font-medium text-sm truncate max-w-[160px]">{project.title}</span>
               </button>
             )
           ) : (
-            <div className="flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-primary" />
-              <span className="font-semibold">VisionaryDev</span>
+            <div className="flex items-center gap-1.5">
+              <Sparkles className="w-4 h-4 text-primary" />
+              <span className="font-medium text-sm">VisionaryDev</span>
             </div>
           )}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           {/* Layout Presets */}
           <LayoutPresets />
-          
-          {/* Panel Toolbar */}
-          <PanelToolbar />
-          
-          <div className="h-6 w-px bg-border hidden sm:block" />
           
           {/* Health Status */}
           {project && (
@@ -508,54 +499,38 @@ export function Workbench({ projectId }: WorkbenchProps) {
                 securityScore={health.securityScore}
                 accessibilityScore={health.accessibilityScore}
                 seoScore={health.seoScore}
-                size="md"
+                size="sm"
               />
-            </div>
-          )}
-
-          {/* Save Status */}
-          {project && (
-            <div className="flex items-center text-sm text-muted-foreground">
-              {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : lastSaved ? <Check className="w-4 h-4 text-green-500" /> : null}
-            </div>
-          )}
-
-          {/* Version History */}
-          {project && (
-            <div className="hidden sm:block">
-              <VersionHistoryPanel projectId={project.id} currentHtml={previewCode} onRestore={handleVersionRestore} />
             </div>
           )}
 
           {/* Publish Button */}
           {project && (
-            <>
-              {project.is_published ? (
-                <div className="flex items-center gap-1">
-                  <Button variant="outline" size="icon" className="h-10 w-10" onClick={() => window.open(project.published_url!, "_blank")}>
-                    <ExternalLink className="w-4 h-4" />
-                  </Button>
-                  <Button variant="ghost" size="icon" className="h-10 w-10 hidden sm:flex" onClick={handleUnpublish} disabled={publishing}>
-                    <CloudOff className="w-4 h-4" />
-                  </Button>
-                </div>
-              ) : (
-                <Button
-                  variant="default"
-                  size="icon"
-                  className="h-10 w-10 bg-gradient-to-r from-primary to-secondary"
-                  onClick={handlePublish}
-                  disabled={publishing || !previewCode}
-                >
-                  {publishing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Cloud className="w-4 h-4" />}
-                </Button>
-              )}
-            </>
+            project.is_published ? (
+              <Button variant="outline" size="sm" className="h-8 gap-1.5 text-xs" onClick={() => window.open(project.published_url!, "_blank")}>
+                <ExternalLink className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Live</span>
+              </Button>
+            ) : (
+              <Button
+                size="sm"
+                className="h-8 gap-1.5 text-xs bg-gradient-to-r from-primary to-secondary"
+                onClick={handlePublish}
+                disabled={publishing || !previewCode}
+              >
+                {publishing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Cloud className="w-3.5 h-3.5" />}
+                <span className="hidden sm:inline">Publish</span>
+              </Button>
+            )
           )}
 
-          <div className="h-6 w-px bg-border hidden sm:block" />
-          <div className="hidden sm:block"><UserPreferencesPanel /></div>
-          <SkillModeSelector selected={skillMode} onSelect={setSkillMode} />
+          {/* Settings Dropdown */}
+          <SettingsDropdown />
+          
+          {/* Skill Mode */}
+          <div className="hidden sm:block">
+            <SkillModeSelector selected={skillMode} onSelect={setSkillMode} />
+          </div>
         </div>
       </header>
 

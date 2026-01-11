@@ -16,12 +16,16 @@ export interface WorkspaceLayout {
   panels: Record<PanelType, PanelConfig>;
   activePreset: LayoutPreset;
   panelOrder: PanelType[];
+  minimizedPanels: PanelType[];
+  maximizedPanel: PanelType | null;
 }
 
 const DEFAULT_LAYOUTS: Record<LayoutPreset, WorkspaceLayout> = {
   default: {
     activePreset: 'default',
     panelOrder: ['preview', 'chat', 'code'],
+    minimizedPanels: [],
+    maximizedPanel: null,
     panels: {
       preview: { id: 'preview', isVisible: true, size: 45, minSize: 25, order: 0 },
       chat: { id: 'chat', isVisible: true, size: 30, minSize: 20, order: 1 },
@@ -33,6 +37,8 @@ const DEFAULT_LAYOUTS: Record<LayoutPreset, WorkspaceLayout> = {
   focused: {
     activePreset: 'focused',
     panelOrder: ['preview', 'chat'],
+    minimizedPanels: [],
+    maximizedPanel: null,
     panels: {
       preview: { id: 'preview', isVisible: true, size: 75, minSize: 25, order: 0 },
       chat: { id: 'chat', isVisible: true, size: 25, minSize: 20, order: 1 },
@@ -44,6 +50,8 @@ const DEFAULT_LAYOUTS: Record<LayoutPreset, WorkspaceLayout> = {
   coder: {
     activePreset: 'coder',
     panelOrder: ['preview', 'code', 'chat'],
+    minimizedPanels: [],
+    maximizedPanel: null,
     panels: {
       preview: { id: 'preview', isVisible: true, size: 35, minSize: 25, order: 0 },
       chat: { id: 'chat', isVisible: true, size: 25, minSize: 20, order: 2 },
@@ -55,6 +63,8 @@ const DEFAULT_LAYOUTS: Record<LayoutPreset, WorkspaceLayout> = {
   designer: {
     activePreset: 'designer',
     panelOrder: ['components', 'preview', 'chat'],
+    minimizedPanels: [],
+    maximizedPanel: null,
     panels: {
       preview: { id: 'preview', isVisible: true, size: 50, minSize: 25, order: 1 },
       chat: { id: 'chat', isVisible: true, size: 30, minSize: 20, order: 2 },
@@ -66,6 +76,8 @@ const DEFAULT_LAYOUTS: Record<LayoutPreset, WorkspaceLayout> = {
   research: {
     activePreset: 'research',
     panelOrder: ['preview', 'chat', 'code'],
+    minimizedPanels: [],
+    maximizedPanel: null,
     panels: {
       preview: { id: 'preview', isVisible: true, size: 40, minSize: 25, order: 0 },
       chat: { id: 'chat', isVisible: true, size: 35, minSize: 20, order: 1 },
@@ -96,6 +108,11 @@ interface WorkspaceContextType {
   startDrag: (panelId: PanelType) => void;
   updateDropTarget: (index: number | null) => void;
   endDrag: () => void;
+  minimizePanel: (panelId: PanelType) => void;
+  maximizePanel: (panelId: PanelType) => void;
+  restorePanel: (panelId: PanelType) => void;
+  isMinimized: (panelId: PanelType) => boolean;
+  isMaximized: (panelId: PanelType) => boolean;
 }
 
 const WorkspaceContext = createContext<WorkspaceContextType | null>(null);
@@ -111,6 +128,13 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
         // Ensure panelOrder exists for backwards compatibility
         if (!parsed.panelOrder) {
           parsed.panelOrder = ['preview', 'chat', 'code'];
+        }
+        // Ensure minimize/maximize states exist
+        if (!parsed.minimizedPanels) {
+          parsed.minimizedPanels = [];
+        }
+        if (parsed.maximizedPanel === undefined) {
+          parsed.maximizedPanel = null;
         }
         return parsed;
       }
@@ -172,7 +196,17 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
         }
       });
       
-      return { ...prev, panels: newPanels, panelOrder: newPanelOrder, activePreset: 'default' as LayoutPreset };
+      // Remove from minimized if hiding
+      const newMinimized = isVisible ? prev.minimizedPanels : prev.minimizedPanels.filter(id => id !== panelId);
+      
+      return { 
+        ...prev, 
+        panels: newPanels, 
+        panelOrder: newPanelOrder, 
+        activePreset: 'default' as LayoutPreset,
+        minimizedPanels: newMinimized,
+        maximizedPanel: prev.maximizedPanel === panelId ? null : prev.maximizedPanel,
+      };
     });
   }, []);
 
@@ -231,6 +265,40 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     setDragState({ isDragging: false, draggedPanel: null, dropTargetIndex: null });
   }, []);
 
+  const minimizePanel = useCallback((panelId: PanelType) => {
+    setLayout(prev => ({
+      ...prev,
+      minimizedPanels: prev.minimizedPanels.includes(panelId) 
+        ? prev.minimizedPanels 
+        : [...prev.minimizedPanels, panelId],
+      maximizedPanel: prev.maximizedPanel === panelId ? null : prev.maximizedPanel,
+    }));
+  }, []);
+
+  const maximizePanel = useCallback((panelId: PanelType) => {
+    setLayout(prev => ({
+      ...prev,
+      maximizedPanel: panelId,
+      minimizedPanels: prev.minimizedPanels.filter(id => id !== panelId),
+    }));
+  }, []);
+
+  const restorePanel = useCallback((panelId: PanelType) => {
+    setLayout(prev => ({
+      ...prev,
+      minimizedPanels: prev.minimizedPanels.filter(id => id !== panelId),
+      maximizedPanel: prev.maximizedPanel === panelId ? null : prev.maximizedPanel,
+    }));
+  }, []);
+
+  const isMinimized = useCallback((panelId: PanelType) => {
+    return layout.minimizedPanels?.includes(panelId) ?? false;
+  }, [layout.minimizedPanels]);
+
+  const isMaximized = useCallback((panelId: PanelType) => {
+    return layout.maximizedPanel === panelId;
+  }, [layout.maximizedPanel]);
+
   return (
     <WorkspaceContext.Provider 
       value={{
@@ -247,6 +315,11 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
         startDrag,
         updateDropTarget,
         endDrag,
+        minimizePanel,
+        maximizePanel,
+        restorePanel,
+        isMinimized,
+        isMaximized,
       }}
     >
       {children}
