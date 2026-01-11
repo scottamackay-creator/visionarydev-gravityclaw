@@ -107,6 +107,7 @@ function getDefaultPanels(preset: LayoutPreset, canvasWidth: number, canvasHeigh
 export function FreeformWorkspaceProvider({ children }: { children: React.ReactNode }) {
   const [canvasSize, setCanvasSizeState] = useState({ width: 1200, height: 700 });
   const [activePreset, setActivePreset] = useState<LayoutPreset>('default');
+  const lastCanvasSizeRef = useRef({ width: 1200, height: 700 });
   
   const [panels, setPanels] = useState<FreeformPanelState[]>(() => {
     try {
@@ -138,6 +139,86 @@ export function FreeformWorkspaceProvider({ children }: { children: React.ReactN
     }
   }, [panels, activePreset]);
 
+  // Clamp panels when canvas size changes and auto-tile if layout becomes invalid
+  useEffect(() => {
+    const padding = 8;
+    const minPanelWidth = 200;
+    const minPanelHeight = 150;
+    const prevWidth = lastCanvasSizeRef.current.width;
+    const isShrinking = canvasSize.width < prevWidth;
+    
+    lastCanvasSizeRef.current = { ...canvasSize };
+
+    setPanels(prev => {
+      let needsAutoTile = false;
+      
+      const clampedPanels = prev.map(panel => {
+        if (!panel.isVisible || panel.isMinimized || panel.isMaximized) return panel;
+        
+        // Clamp width/height to fit canvas
+        const maxWidth = Math.max(minPanelWidth, canvasSize.width - padding * 2);
+        const maxHeight = Math.max(minPanelHeight, canvasSize.height - padding * 2);
+        const newWidth = Math.min(panel.width, maxWidth);
+        const newHeight = Math.min(panel.height, maxHeight);
+        
+        // Clamp x/y to keep panel in bounds
+        const maxX = Math.max(padding, canvasSize.width - padding - newWidth);
+        const maxY = Math.max(padding, canvasSize.height - padding - newHeight);
+        const newX = Math.max(padding, Math.min(panel.x, maxX));
+        const newY = Math.max(padding, Math.min(panel.y, maxY));
+        
+        // Check if panel was out of bounds (would need auto-tile)
+        if (isShrinking && (panel.x + panel.width > canvasSize.width || panel.y + panel.height > canvasSize.height)) {
+          needsAutoTile = true;
+        }
+        
+        return { ...panel, x: newX, y: newY, width: newWidth, height: newHeight };
+      });
+
+      // If shrinking caused panels to go out of bounds, auto-tile for responsive layout
+      if (needsAutoTile) {
+        const visiblePanels = clampedPanels.filter(p => p.isVisible && !p.isMinimized);
+        const count = visiblePanels.length;
+        if (count === 0) return clampedPanels;
+
+        const gap = 8;
+        const availableWidth = canvasSize.width - padding * 2;
+        const availableHeight = canvasSize.height - padding * 2;
+
+        // Responsive column count based on canvas width
+        let cols = 1;
+        if (canvasSize.width >= 1300 && count >= 3) {
+          cols = 3;
+        } else if (canvasSize.width >= 900 && count >= 2) {
+          cols = 2;
+        } else {
+          cols = 1;
+        }
+        
+        cols = Math.min(cols, count);
+        const rows = Math.ceil(count / cols);
+
+        const cellWidth = (availableWidth - gap * (cols - 1)) / cols;
+        const cellHeight = (availableHeight - gap * (rows - 1)) / rows;
+
+        let visibleIndex = 0;
+        return clampedPanels.map(p => {
+          if (!p.isVisible || p.isMinimized) return p;
+          
+          const col = visibleIndex % cols;
+          const row = Math.floor(visibleIndex / cols);
+          const x = padding + col * (cellWidth + gap);
+          const y = padding + row * (cellHeight + gap);
+          
+          visibleIndex++;
+          return { ...p, x, y, width: cellWidth, height: cellHeight, isMaximized: false };
+        });
+      }
+
+      return clampedPanels;
+    });
+  }, [canvasSize]);
+
   const setCanvasSize = useCallback((width: number, height: number) => {
     setCanvasSizeState({ width, height });
   }, []);
@@ -148,16 +229,32 @@ export function FreeformWorkspaceProvider({ children }: { children: React.ReactN
   }, [canvasSize]);
 
   const movePanel = useCallback((id: PanelType, x: number, y: number) => {
-    setPanels(prev => prev.map(p => 
-      p.id === id ? { ...p, x, y } : p
-    ));
-  }, []);
+    const padding = 8;
+    setPanels(prev => prev.map(p => {
+      if (p.id !== id) return p;
+      // Clamp position to keep panel in bounds
+      const maxX = Math.max(padding, canvasSize.width - padding - p.width);
+      const maxY = Math.max(padding, canvasSize.height - padding - p.height);
+      const clampedX = Math.max(padding, Math.min(x, maxX));
+      const clampedY = Math.max(padding, Math.min(y, maxY));
+      return { ...p, x: clampedX, y: clampedY };
+    }));
+  }, [canvasSize]);
 
   const resizePanel = useCallback((id: PanelType, width: number, height: number) => {
-    setPanels(prev => prev.map(p => 
-      p.id === id ? { ...p, width, height } : p
-    ));
-  }, []);
+    const padding = 8;
+    const minWidth = 200;
+    const minHeight = 150;
+    setPanels(prev => prev.map(p => {
+      if (p.id !== id) return p;
+      // Clamp size to fit within canvas
+      const maxWidth = canvasSize.width - padding - p.x;
+      const maxHeight = canvasSize.height - padding - p.y;
+      const clampedWidth = Math.max(minWidth, Math.min(width, maxWidth));
+      const clampedHeight = Math.max(minHeight, Math.min(height, maxHeight));
+      return { ...p, width: clampedWidth, height: clampedHeight };
+    }));
+  }, [canvasSize]);
 
   const bringToFront = useCallback((id: PanelType) => {
     setPanels(prev => {
@@ -295,22 +392,18 @@ export function FreeformWorkspaceProvider({ children }: { children: React.ReactN
       const availableWidth = canvasSize.width - padding * 2;
       const availableHeight = canvasSize.height - padding * 2;
 
-      // Calculate grid layout
+      // Responsive column count based on canvas width
       let cols = 1;
-      let rows = 1;
-      if (count === 2) {
-        cols = 2;
-        rows = 1;
-      } else if (count === 3) {
+      if (canvasSize.width >= 1300 && count >= 3) {
         cols = 3;
-        rows = 1;
-      } else if (count === 4) {
+      } else if (canvasSize.width >= 900 && count >= 2) {
         cols = 2;
-        rows = 2;
-      } else if (count > 4) {
-        cols = Math.ceil(Math.sqrt(count));
-        rows = Math.ceil(count / cols);
+      } else {
+        cols = 1;
       }
+      
+      cols = Math.min(cols, count);
+      const rows = Math.ceil(count / cols);
 
       const cellWidth = (availableWidth - gap * (cols - 1)) / cols;
       const cellHeight = (availableHeight - gap * (rows - 1)) / rows;
