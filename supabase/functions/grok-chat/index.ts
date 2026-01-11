@@ -786,11 +786,13 @@ Use this information to:
     });
 
     if (!grokResponse.ok) {
+      // Log detailed error server-side only
       const errorText = await grokResponse.text();
       console.error("Grok API error:", errorText);
+      // Return generic error to client - never expose third-party API details
       return new Response(
-        JSON.stringify({ error: "Grok API request failed", details: errorText }),
-        { status: grokResponse.status, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        JSON.stringify({ error: "Chat service temporarily unavailable. Please try again.", code: "CHAT_ERROR" }),
+        { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
@@ -862,9 +864,11 @@ Use this information to:
       },
     });
   } catch (error) {
+    // Log detailed error server-side only
     console.error("Error:", error);
+    // Return generic error to client - never expose internal details
     return new Response(
-      JSON.stringify({ error: "Internal server error", details: String(error) }),
+      JSON.stringify({ error: "An error occurred. Please try again.", code: "INTERNAL_ERROR" }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }

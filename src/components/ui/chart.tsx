@@ -58,6 +58,30 @@ const ChartContainer = React.forwardRef<
 });
 ChartContainer.displayName = "Chart";
 
+// Validate that a string is a safe CSS color value (hex, rgb, hsl, or named color)
+function isValidCssColor(value: string): boolean {
+  if (!value || typeof value !== "string") return false;
+  const trimmed = value.trim();
+  // Allow hex colors
+  if (/^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$/.test(trimmed)) return true;
+  // Allow rgb/rgba
+  if (/^rgba?\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*(,\s*[\d.]+\s*)?\)$/.test(trimmed)) return true;
+  // Allow hsl/hsla
+  if (/^hsla?\(\s*[\d.]+\s*(deg|rad|grad|turn)?\s*,\s*[\d.]+%?\s*,\s*[\d.]+%?\s*(,\s*[\d.]+\s*)?\)$/.test(trimmed)) return true;
+  if (/^hsla?\(\s*[\d.]+\s*(deg|rad|grad|turn)?\s+[\d.]+%?\s+[\d.]+%?\s*(\/\s*[\d.]+%?\s*)?\)$/.test(trimmed)) return true;
+  // Allow CSS variable references
+  if (/^var\(--[\w-]+\)$/.test(trimmed)) return true;
+  // Allow common named colors (limited set for safety)
+  const namedColors = ["transparent", "currentcolor", "inherit", "initial", "unset"];
+  if (namedColors.includes(trimmed.toLowerCase())) return true;
+  return false;
+}
+
+// Sanitize chart ID to prevent CSS injection
+function sanitizeChartId(id: string): string {
+  return id.replace(/[^a-zA-Z0-9_-]/g, "");
+}
+
 const ChartStyle = ({ id, config }: { id: string; config: ChartConfig }) => {
   const colorConfig = Object.entries(config).filter(([_, config]) => config.theme || config.color);
 
@@ -65,26 +89,41 @@ const ChartStyle = ({ id, config }: { id: string; config: ChartConfig }) => {
     return null;
   }
 
-  return (
-    <style
-      dangerouslySetInnerHTML={{
-        __html: Object.entries(THEMES)
-          .map(
-            ([theme, prefix]) => `
-${prefix} [data-chart=${id}] {
-${colorConfig
-  .map(([key, itemConfig]) => {
-    const color = itemConfig.theme?.[theme as keyof typeof itemConfig.theme] || itemConfig.color;
-    return color ? `  --color-${key}: ${color};` : null;
-  })
-  .join("\n")}
-}
-`,
-          )
-          .join("\n"),
-      }}
-    />
-  );
+  const sanitizedId = sanitizeChartId(id);
+
+  // Build CSS safely by validating all values
+  const buildCssRules = (): string => {
+    return Object.entries(THEMES)
+      .map(([theme, prefix]) => {
+        const rules = colorConfig
+          .map(([key, itemConfig]) => {
+            const color = itemConfig.theme?.[theme as keyof typeof itemConfig.theme] || itemConfig.color;
+            // Validate color value before including
+            if (color && isValidCssColor(color)) {
+              // Sanitize key to prevent injection
+              const sanitizedKey = key.replace(/[^a-zA-Z0-9_-]/g, "");
+              return `  --color-${sanitizedKey}: ${color};`;
+            }
+            return null;
+          })
+          .filter(Boolean)
+          .join("\n");
+        return `${prefix} [data-chart=${sanitizedId}] {\n${rules}\n}`;
+      })
+      .join("\n");
+  };
+
+  // Use a style element with textContent instead of dangerouslySetInnerHTML
+  // React's style elements with children are escaped, so we use a ref to set textContent safely
+  const styleRef = React.useRef<HTMLStyleElement>(null);
+
+  React.useEffect(() => {
+    if (styleRef.current) {
+      styleRef.current.textContent = buildCssRules();
+    }
+  }, [id, config]);
+
+  return <style ref={styleRef} />;
 };
 
 const ChartTooltip = RechartsPrimitive.Tooltip;

@@ -137,9 +137,11 @@ Deno.serve(async (req) => {
         );
     }
   } catch (error) {
+    // Log detailed error server-side only
     console.error("Agent Neo error:", error);
+    // Return generic error to client - never expose internal details
     return new Response(
-      JSON.stringify({ error: "Internal server error", details: String(error) }),
+      JSON.stringify({ error: "An error occurred. Please try again.", code: "INTERNAL_ERROR" }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }

@@ -254,12 +254,14 @@ Deno.serve(async (req) => {
     );
 
   } catch (error) {
+    // Log detailed error server-side only
     console.error("[API Proxy Error]", error);
     
+    // Return generic error to client - never expose internal details
     return new Response(
       JSON.stringify({ 
-        error: "Proxy request failed",
-        message: error instanceof Error ? error.message : "Unknown error",
+        error: "Request failed. Please try again.",
+        code: "PROXY_ERROR",
       }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
