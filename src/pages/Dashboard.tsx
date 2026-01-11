@@ -41,6 +41,7 @@ import { QuickStartFlow } from "@/components/dashboard/QuickStartFlow";
 import { XPProgressBar } from "@/components/dashboard/XPProgressBar";
 import { DailyChallenge } from "@/components/dashboard/DailyChallenge";
 import { AchievementsPanel } from "@/components/dashboard/AchievementsPanel";
+import { OnboardingModal } from "@/components/onboarding/OnboardingModal";
 import type { SkillMode } from "@/data/tutorialContent";
 
 interface Project {
@@ -62,9 +63,11 @@ const Dashboard = () => {
   const [loadingProjects, setLoadingProjects] = useState(true);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showQuickStart, setShowQuickStart] = useState(false);
+  const [showOnboarding, setShowOnboarding] = useState(false);
   const [currentSkillMode, setCurrentSkillMode] = useState<SkillMode>(skillLevel);
   const [previousSkillMode, setPreviousSkillMode] = useState<SkillMode | undefined>(undefined);
   const isFirstLoad = useRef(true);
+  const onboardingChecked = useRef(false);
 
   // Sync skill mode with loaded skill level
   useEffect(() => {
@@ -92,6 +95,27 @@ const Dashboard = () => {
       navigate("/auth");
     }
   }, [user, loading, navigate]);
+
+  // Check if user needs onboarding
+  useEffect(() => {
+    const checkOnboarding = async () => {
+      if (!user || onboardingChecked.current) return;
+      onboardingChecked.current = true;
+      
+      const { data: userProfile } = await supabase
+        .from("profiles")
+        .select("skill_level, projects_completed")
+        .eq("user_id", user.id)
+        .single();
+      
+      // Show onboarding if no skill level set and no projects completed
+      if (userProfile && !userProfile.skill_level && (userProfile.projects_completed || 0) === 0) {
+        setShowOnboarding(true);
+      }
+    };
+    
+    checkOnboarding();
+  }, [user]);
 
   useEffect(() => {
     if (user) {
@@ -368,6 +392,19 @@ const Dashboard = () => {
           }}
         />
       )}
+
+      {/* Onboarding Modal */}
+      <OnboardingModal
+        open={showOnboarding}
+        onOpenChange={setShowOnboarding}
+        onComplete={(selectedSkill) => {
+          handleSkillModeChange(selectedSkill as SkillMode);
+          toast({
+            title: "Welcome to VisionaryDev! 🎉",
+            description: "You earned 50 XP! Start your first project now.",
+          });
+        }}
+      />
     </div>
   );
 };
