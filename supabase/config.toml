@@ -59,3 +59,6 @@ verify_jwt = false
 
 [functions.legal-generator]
 verify_jwt = false
+
+[functions.clone-website]
+verify_jwt = false

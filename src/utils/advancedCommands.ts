@@ -141,6 +141,22 @@ export const ADVANCED_COMMANDS: SlashCommand[] = [
     ],
   },
   
+  // Clone Website
+  {
+    name: 'clone',
+    category: 'design',
+    description: 'Clone any website with smart copyright protection',
+    syntax: '/clone [url]',
+    examples: [
+      '/clone stripe.com',
+      '/clone https://linear.app',
+      '/clone mysite.com'
+    ],
+    parameters: [
+      { name: 'url', type: 'string', required: true },
+    ],
+  },
+  
   // Screenshot to Code
   {
     name: 'screenshot',
@@ -272,6 +288,7 @@ export const COMMAND_ALIASES: Record<string, string> = {
   'var': 'variant',
   'dm': 'darkmode',
   'a11y': 'wcag',
+  'cp': 'clone',
 };
 
 // Resolve alias to full command

@@ -8,9 +8,11 @@ import { SlashCommandSuggestions } from "./SlashCommandSuggestions";
 import { CommandPalette } from "./CommandPalette";
 import { KeyboardShortcutsHelp } from "./KeyboardShortcutsHelp";
 import { InlineSuggestions } from "./InlineSuggestions";
+import { CloneResultPanel } from "./CloneResultPanel";
 import { parseSlashCommand, commandToPrompt } from "@/utils/slashCommands";
 import { supabase } from "@/integrations/supabase/client";
 import { useVoiceWakeWord } from "@/hooks/useVoiceWakeWord";
+import { useCloneWebsite } from "@/hooks/useCloneWebsite";
 
 interface GrokChatInputProps {
   onSend: (message: string, imageData?: string) => void;
@@ -21,6 +23,7 @@ interface GrokChatInputProps {
   onCommandUsed?: (command: string) => void;
   currentContent?: string;
   showInlineSuggestions?: boolean;
+  onCloneApply?: (code: string) => void;
 }
 
 export function GrokChatInput({ 
@@ -32,6 +35,7 @@ export function GrokChatInput({
   onCommandUsed,
   currentContent = "",
   showInlineSuggestions = true,
+  onCloneApply,
 }: GrokChatInputProps) {
   const [input, setInput] = useState("");
   const [isListening, setIsListening] = useState(false);
@@ -41,10 +45,22 @@ export function GrokChatInput({
   const [showShortcuts, setShowShortcuts] = useState(false);
   const [uploadedImage, setUploadedImage] = useState<string | null>(null);
   const [isAnalyzingImage, setIsAnalyzingImage] = useState(false);
+  const [showCloneResult, setShowCloneResult] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const recognitionRef = useRef<any>(null);
+  
+  // Clone website hook
+  const {
+    isCloning,
+    result: cloneResult,
+    currentOriginality,
+    changesApplied,
+    cloneWebsite,
+    recordChange,
+    reset: resetClone,
+  } = useCloneWebsite();
 
   // Voice wake word hook
   const {
@@ -172,7 +188,7 @@ export function GrokChatInput({
 
   const handleSubmit = useCallback(async () => {
     const trimmed = input.trim();
-    if ((!trimmed && !uploadedImage) || isLoading) return;
+    if ((!trimmed && !uploadedImage) || isLoading || isCloning) return;
 
     // If there's an uploaded image, analyze it first
     if (uploadedImage) {
@@ -198,6 +214,22 @@ export function GrokChatInput({
         setIsAnalyzingImage(false);
       }
     } else {
+      // Check for /clone command specifically
+      const cloneMatch = trimmed.match(/^\/clone\s+(.+)$/i);
+      if (cloneMatch) {
+        const url = cloneMatch[1].trim();
+        onCommandUsed?.('clone');
+        toast.info(`Cloning ${url}...`, { icon: '🔍' });
+        
+        const result = await cloneWebsite(url);
+        if (result) {
+          setShowCloneResult(true);
+        }
+        setInput("");
+        setShowSuggestions(false);
+        return;
+      }
+      
       // Regular text flow
       const parsed = parseSlashCommand(trimmed);
       
@@ -215,7 +247,7 @@ export function GrokChatInput({
     if (textareaRef.current) {
       textareaRef.current.style.height = "auto";
     }
-  }, [input, isLoading, uploadedImage, onSend, onCommandUsed]);
+  }, [input, isLoading, isCloning, uploadedImage, onSend, onCommandUsed, cloneWebsite]);
 
   const handleSuggestionSelect = useCallback((command: string) => {
     setInput(command);
@@ -469,6 +501,29 @@ export function GrokChatInput({
         open={showShortcuts}
         onOpenChange={setShowShortcuts}
       />
+
+      {/* Clone Result Panel */}
+      {showCloneResult && cloneResult && (
+        <CloneResultPanel
+          result={cloneResult}
+          currentOriginality={currentOriginality}
+          changesApplied={changesApplied}
+          onRecordChange={recordChange}
+          onApplyCode={(code) => {
+            if (onCloneApply) {
+              onCloneApply(code);
+            } else {
+              // Send as a message to the chat
+              onSend(`Apply this cloned design:\n\n${code.slice(0, 500)}...`);
+            }
+            setShowCloneResult(false);
+          }}
+          onClose={() => {
+            setShowCloneResult(false);
+            resetClone();
+          }}
+        />
+      )}
     </>
   );
 }
