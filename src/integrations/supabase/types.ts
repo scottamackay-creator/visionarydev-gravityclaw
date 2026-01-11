@@ -44,6 +44,56 @@ export type Database = {
         }
         Relationships: []
       }
+      build_logs: {
+        Row: {
+          artifacts: Json | null
+          build_number: number
+          completed_at: string | null
+          error_message: string | null
+          id: string
+          logs: string[] | null
+          project_id: string
+          started_at: string | null
+          status: string | null
+          trigger_type: string | null
+          triggered_by: string | null
+        }
+        Insert: {
+          artifacts?: Json | null
+          build_number: number
+          completed_at?: string | null
+          error_message?: string | null
+          id?: string
+          logs?: string[] | null
+          project_id: string
+          started_at?: string | null
+          status?: string | null
+          trigger_type?: string | null
+          triggered_by?: string | null
+        }
+        Update: {
+          artifacts?: Json | null
+          build_number?: number
+          completed_at?: string | null
+          error_message?: string | null
+          id?: string
+          logs?: string[] | null
+          project_id?: string
+          started_at?: string | null
+          status?: string | null
+          trigger_type?: string | null
+          triggered_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "build_logs_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       chat_messages: {
         Row: {
           content: string
@@ -221,6 +271,59 @@ export type Database = {
         }
         Relationships: []
       }
+      github_connections: {
+        Row: {
+          auto_sync: boolean | null
+          branch: string | null
+          created_at: string | null
+          id: string
+          last_commit_sha: string | null
+          last_sync_at: string | null
+          project_id: string
+          repo_name: string
+          repo_owner: string
+          sync_status: string | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          auto_sync?: boolean | null
+          branch?: string | null
+          created_at?: string | null
+          id?: string
+          last_commit_sha?: string | null
+          last_sync_at?: string | null
+          project_id: string
+          repo_name: string
+          repo_owner: string
+          sync_status?: string | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          auto_sync?: boolean | null
+          branch?: string | null
+          created_at?: string | null
+          id?: string
+          last_commit_sha?: string | null
+          last_sync_at?: string | null
+          project_id?: string
+          repo_name?: string
+          repo_owner?: string
+          sync_status?: string | null
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "github_connections_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: true
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           animations_enabled: boolean | null
@@ -393,6 +496,103 @@ export type Database = {
           },
         ]
       }
+      project_domains: {
+        Row: {
+          created_at: string | null
+          dns_configured: boolean | null
+          domain: string
+          id: string
+          is_primary: boolean | null
+          project_id: string
+          ssl_status: string | null
+          updated_at: string | null
+          verification_token: string | null
+          verified: boolean | null
+        }
+        Insert: {
+          created_at?: string | null
+          dns_configured?: boolean | null
+          domain: string
+          id?: string
+          is_primary?: boolean | null
+          project_id: string
+          ssl_status?: string | null
+          updated_at?: string | null
+          verification_token?: string | null
+          verified?: boolean | null
+        }
+        Update: {
+          created_at?: string | null
+          dns_configured?: boolean | null
+          domain?: string
+          id?: string
+          is_primary?: boolean | null
+          project_id?: string
+          ssl_status?: string | null
+          updated_at?: string | null
+          verification_token?: string | null
+          verified?: boolean | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_domains_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      project_files: {
+        Row: {
+          content: string | null
+          created_at: string | null
+          file_name: string
+          file_path: string
+          file_type: string
+          id: string
+          is_directory: boolean | null
+          parent_path: string | null
+          project_id: string
+          size_bytes: number | null
+          updated_at: string | null
+        }
+        Insert: {
+          content?: string | null
+          created_at?: string | null
+          file_name: string
+          file_path: string
+          file_type?: string
+          id?: string
+          is_directory?: boolean | null
+          parent_path?: string | null
+          project_id: string
+          size_bytes?: number | null
+          updated_at?: string | null
+        }
+        Update: {
+          content?: string | null
+          created_at?: string | null
+          file_name?: string
+          file_path?: string
+          file_type?: string
+          id?: string
+          is_directory?: boolean | null
+          parent_path?: string | null
+          project_id?: string
+          size_bytes?: number | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_files_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       project_health_status: {
         Row: {
           accessibility_score: number | null
@@ -438,6 +638,44 @@ export type Database = {
             foreignKeyName: "project_health_status_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: true
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      project_secrets: {
+        Row: {
+          created_at: string | null
+          description: string | null
+          encrypted_value: string
+          id: string
+          key: string
+          project_id: string
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          description?: string | null
+          encrypted_value: string
+          id?: string
+          key: string
+          project_id: string
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          description?: string | null
+          encrypted_value?: string
+          id?: string
+          key?: string
+          project_id?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_secrets_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
             referencedRelation: "projects"
             referencedColumns: ["id"]
           },
@@ -951,6 +1189,80 @@ export type Database = {
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
           user_id?: string
+        }
+        Relationships: []
+      }
+      workspace_members: {
+        Row: {
+          accepted_at: string | null
+          id: string
+          invited_at: string | null
+          invited_by: string | null
+          role: string | null
+          user_id: string
+          workspace_id: string
+        }
+        Insert: {
+          accepted_at?: string | null
+          id?: string
+          invited_at?: string | null
+          invited_by?: string | null
+          role?: string | null
+          user_id: string
+          workspace_id: string
+        }
+        Update: {
+          accepted_at?: string | null
+          id?: string
+          invited_at?: string | null
+          invited_by?: string | null
+          role?: string | null
+          user_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workspace_members_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      workspaces: {
+        Row: {
+          avatar_url: string | null
+          created_at: string | null
+          description: string | null
+          id: string
+          name: string
+          owner_id: string
+          settings: Json | null
+          slug: string
+          updated_at: string | null
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          name: string
+          owner_id: string
+          settings?: Json | null
+          slug: string
+          updated_at?: string | null
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          name?: string
+          owner_id?: string
+          settings?: Json | null
+          slug?: string
+          updated_at?: string | null
         }
         Relationships: []
       }
