@@ -14,3 +14,6 @@ verify_jwt = false
 
 [functions.grok-research]
 verify_jwt = false
+
+[functions.control-room-apply]
+verify_jwt = false
