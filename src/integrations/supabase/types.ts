@@ -170,6 +170,95 @@ export type Database = {
           },
         ]
       }
+      command_history: {
+        Row: {
+          after_state: Json | null
+          before_state: Json | null
+          command: string
+          command_type: string
+          description: string | null
+          executed_at: string | null
+          id: string
+          project_id: string | null
+          user_id: string
+        }
+        Insert: {
+          after_state?: Json | null
+          before_state?: Json | null
+          command: string
+          command_type: string
+          description?: string | null
+          executed_at?: string | null
+          id?: string
+          project_id?: string | null
+          user_id: string
+        }
+        Update: {
+          after_state?: Json | null
+          before_state?: Json | null
+          command?: string
+          command_type?: string
+          description?: string | null
+          executed_at?: string | null
+          id?: string
+          project_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "command_history_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      component_library: {
+        Row: {
+          category: string
+          created_at: string | null
+          css_template: string | null
+          description: string | null
+          html_template: string
+          id: string
+          is_featured: boolean | null
+          js_template: string | null
+          name: string
+          preview_image: string | null
+          tags: string[] | null
+          usage_count: number | null
+        }
+        Insert: {
+          category: string
+          created_at?: string | null
+          css_template?: string | null
+          description?: string | null
+          html_template: string
+          id?: string
+          is_featured?: boolean | null
+          js_template?: string | null
+          name: string
+          preview_image?: string | null
+          tags?: string[] | null
+          usage_count?: number | null
+        }
+        Update: {
+          category?: string
+          created_at?: string | null
+          css_template?: string | null
+          description?: string | null
+          html_template?: string
+          id?: string
+          is_featured?: boolean | null
+          js_template?: string | null
+          name?: string
+          preview_image?: string | null
+          tags?: string[] | null
+          usage_count?: number | null
+        }
+        Relationships: []
+      }
       control_room_changes: {
         Row: {
           admin_id: string
@@ -1099,6 +1188,33 @@ export type Database = {
           id?: string
           user_id?: string
           xp_reward?: number | null
+        }
+        Relationships: []
+      }
+      user_command_prefs: {
+        Row: {
+          custom_aliases: Json | null
+          favorite_commands: string[] | null
+          id: string
+          recent_commands: Json | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          custom_aliases?: Json | null
+          favorite_commands?: string[] | null
+          id?: string
+          recent_commands?: Json | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          custom_aliases?: Json | null
+          favorite_commands?: string[] | null
+          id?: string
+          recent_commands?: Json | null
+          updated_at?: string | null
+          user_id?: string
         }
         Relationships: []
       }
