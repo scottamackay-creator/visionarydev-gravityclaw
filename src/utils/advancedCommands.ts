@@ -96,6 +96,21 @@ export const ADVANCED_COMMANDS: SlashCommand[] = [
     ],
   },
   
+  // Competitive Analysis
+  {
+    name: 'compete',
+    category: 'ai',
+    description: 'Analyze competition and get strategic insights',
+    syntax: '/compete [industry]',
+    examples: [
+      '/compete SaaS',
+      '/compete e-commerce'
+    ],
+    parameters: [
+      { name: 'industry', type: 'string', required: true },
+    ],
+  },
+  
   // Legal/Compliance
   {
     name: 'legal',
