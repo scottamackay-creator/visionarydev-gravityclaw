@@ -1,7 +1,7 @@
 import { useState, useRef } from 'react';
 import { 
   Wand2, Save, Undo, Redo, Layout, 
-  Sparkles, Code, Eye, Settings, Image, Loader2, Copy, Check
+  Sparkles, Code, Eye, Settings, Image, Loader2, Copy, Check, FolderPlus
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -53,7 +53,7 @@ export function CreationStudio() {
   const [imageStyle, setImageStyle] = useState<'hero' | 'icon' | 'background' | 'illustration' | 'photo'>('illustration');
   const [imageAspectRatio, setImageAspectRatio] = useState<'1:1' | '16:9' | '4:3' | '9:16'>('16:9');
   const [isGeneratingImage, setIsGeneratingImage] = useState(false);
-  const [generatedImages, setGeneratedImages] = useState<Array<{ url: string; prompt: string }>>([]);
+  const [generatedImages, setGeneratedImages] = useState<Array<{ url: string; prompt: string; savedToLibrary?: boolean }>>([]);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
 
   // Properties panel state
@@ -252,6 +252,60 @@ export function CreationStudio() {
     toast.success('Image inserted into HTML!');
   };
 
+  // Save generated image to Media Library
+  const handleSaveImageToLibrary = async (imageUrl: string, prompt: string) => {
+    if (!user) return;
+
+    try {
+      // Convert base64 to blob
+      const response = await fetch(imageUrl);
+      const blob = await response.blob();
+      
+      // Generate filename
+      const fileName = `${user.id}/generated-${Date.now()}-${Math.random().toString(36).slice(2)}.png`;
+
+      // Upload to storage
+      const { error: uploadError } = await supabase.storage
+        .from('admin-assets')
+        .upload(fileName, blob, { contentType: 'image/png' });
+
+      if (uploadError) throw uploadError;
+
+      // Get public URL
+      const { data: { publicUrl } } = supabase.storage
+        .from('admin-assets')
+        .getPublicUrl(fileName);
+
+      // Save to database
+      const { error: dbError } = await supabase
+        .from('admin_assets')
+        .insert({
+          admin_id: user.id,
+          file_name: `AI Generated - ${prompt.slice(0, 30)}...`,
+          file_path: fileName,
+          file_type: 'image/png',
+          file_size: blob.size,
+          file_url: publicUrl,
+          category: 'images',
+          tags: ['ai-generated', imageStyle],
+        });
+
+      if (dbError) throw dbError;
+
+      // Update the generated image URL to use the public URL
+      setGeneratedImages(prev => 
+        prev.map(img => 
+          img.url === imageUrl ? { ...img, url: publicUrl, savedToLibrary: true } : img
+        )
+      );
+
+      toast.success('Image saved to Media Library!');
+    } catch (err) {
+      console.error('Failed to save image:', err);
+      toast.error('Failed to save image to library');
+    }
+  };
+
   // Save to library
   const handleSaveToLibrary = async () => {
     if (!user || !currentState.html) {
@@ -416,6 +470,31 @@ export function CreationStudio() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3">
+                  {/* Quick Image Presets */}
+                  <div className="space-y-1">
+                    <Label className="text-xs">Quick Presets</Label>
+                    <div className="grid grid-cols-2 gap-1">
+                      {[
+                        { label: 'Tech Gradient', prompt: 'futuristic tech gradient background with glowing lines and particles' },
+                        { label: 'Abstract Hero', prompt: 'abstract hero image with flowing shapes and vibrant colors' },
+                        { label: 'Minimal Icons', prompt: 'set of 4 minimal line icons in a grid, modern clean style' },
+                        { label: 'Glass UI', prompt: 'glassmorphism UI elements floating on gradient background' },
+                        { label: 'Dark Mesh', prompt: 'dark mesh gradient background with subtle glow effects' },
+                        { label: 'Crypto', prompt: 'cryptocurrency themed illustration with blockchain elements' },
+                      ].map((preset) => (
+                        <Button 
+                          key={preset.label}
+                          variant="ghost" 
+                          size="sm"
+                          className="h-7 text-xs justify-start"
+                          onClick={() => setImagePrompt(preset.prompt)}
+                        >
+                          {preset.label}
+                        </Button>
+                      ))}
+                    </div>
+                  </div>
+
                   <Textarea 
                     value={imagePrompt}
                     onChange={(e) => setImagePrompt(e.target.value)}
@@ -493,6 +572,7 @@ export function CreationStudio() {
                                   size="sm" 
                                   variant="secondary"
                                   onClick={() => handleCopyImageHtml(img.url, index)}
+                                  title="Copy HTML"
                                 >
                                   {copiedIndex === index ? (
                                     <Check className="h-4 w-4" />
@@ -504,13 +584,27 @@ export function CreationStudio() {
                                   size="sm" 
                                   variant="default"
                                   onClick={() => handleInsertImage(img.url)}
+                                  title="Insert into HTML"
                                 >
                                   Insert
                                 </Button>
+                                {!img.savedToLibrary && (
+                                  <Button 
+                                    size="sm" 
+                                    variant="outline"
+                                    onClick={() => handleSaveImageToLibrary(img.url, img.prompt)}
+                                    title="Save to Media Library"
+                                  >
+                                    <FolderPlus className="h-4 w-4" />
+                                  </Button>
+                                )}
                               </div>
-                              <p className="absolute bottom-0 left-0 right-0 bg-black/70 text-white text-xs p-1 truncate">
-                                {img.prompt}
-                              </p>
+                              <div className="absolute bottom-0 left-0 right-0 bg-black/70 text-white text-xs p-1 flex items-center justify-between">
+                                <span className="truncate flex-1">{img.prompt}</span>
+                                {img.savedToLibrary && (
+                                  <span className="text-green-400 text-[10px] ml-1">✓ Saved</span>
+                                )}
+                              </div>
                             </div>
                           ))}
                         </div>

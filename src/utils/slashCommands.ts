@@ -2,7 +2,7 @@
 
 export interface SlashCommand {
   name: string;
-  category: 'design' | 'component' | 'edit' | 'content' | 'utility' | 'ai';
+  category: 'design' | 'component' | 'edit' | 'content' | 'utility' | 'ai' | 'admin';
   description: string;
   syntax: string;
   examples: string[];
