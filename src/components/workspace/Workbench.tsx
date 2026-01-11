@@ -12,6 +12,7 @@ import { CodeEditorPanel } from "@/components/editor/CodeEditorPanel";
 import { ComponentsPanel } from "./panels/ComponentsPanel";
 import { ConsolePanel } from "./panels/ConsolePanel";
 import { ProjectSettingsDialog } from "@/components/settings/ProjectSettingsDialog";
+import { CollaboratorAvatars } from "@/components/editor/CollaboratorAvatars";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/contexts/AuthContext";
@@ -20,6 +21,7 @@ import { useProjectHealth } from "@/hooks/useProjectHealth";
 import { useBackgroundHealthScan } from "@/hooks/useBackgroundHealthScan";
 import { useGrokProfile } from "@/hooks/useGrokProfile";
 import { useAutoErrorRecovery } from "@/hooks/useAutoErrorRecovery";
+import { useRealtimePresence } from "@/hooks/useRealtimePresence";
 import { SkillModeSelector, type SkillMode } from "@/components/chat/SkillModeSelector";
 import { StatusOrb } from "@/components/dashboard/StatusOrb";
 import { VersionHistoryPanel } from "@/components/dashboard/VersionHistoryPanel";
@@ -36,6 +38,7 @@ import {
   Terminal,
   Settings,
   FileCode,
+  Users,
 } from "lucide-react";
 import { toast } from "sonner";
 import { extractPreviewContent, needsPreviewReprompt, detectApiKeyRequest } from "@/utils/codeBuilder";
@@ -114,6 +117,12 @@ function WorkbenchContent({ projectId }: WorkbenchProps) {
   } = useAutoErrorRecovery({
     onRecoveryAttempt: handleRecoveryAttempt,
     enabled: true,
+  });
+
+  // Real-time collaboration
+  const { collaborators, isConnected } = useRealtimePresence({
+    projectId: project?.id || null,
+    enabled: !!project?.id,
   });
 
   const loadSessionsRef = useRef(loadSessions);
@@ -408,6 +417,19 @@ function WorkbenchContent({ projectId }: WorkbenchProps) {
         </div>
 
         <div className="flex items-center gap-1.5">
+          {/* Collaborators */}
+          {collaborators.length > 0 && (
+            <div className="hidden sm:flex items-center gap-2 mr-2 pr-2 border-r border-border/50">
+              <CollaboratorAvatars collaborators={collaborators} />
+              {isConnected && (
+                <span className="text-[10px] text-green-500 flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
+                  Live
+                </span>
+              )}
+            </div>
+          )}
+          
           {/* Layout Presets */}
           <FreeformLayoutPresets />
           
