@@ -1,8 +1,7 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useRef } from 'react';
 import { 
-  Wand2, Play, Save, Upload, Undo, Redo, Layout, 
-  Palette, Type, Sparkles, RefreshCw, Download, Plus,
-  Maximize2, Minimize2, Code, Eye, Settings
+  Wand2, Save, Undo, Redo, Layout, 
+  Sparkles, Code, Eye, Settings, Image, Loader2, Copy, Check
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -48,6 +47,14 @@ export function CreationStudio() {
   const [previewDevice, setPreviewDevice] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
   const previewRef = useRef<HTMLIFrameElement>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
+
+  // Image generation state
+  const [imagePrompt, setImagePrompt] = useState('');
+  const [imageStyle, setImageStyle] = useState<'hero' | 'icon' | 'background' | 'illustration' | 'photo'>('illustration');
+  const [imageAspectRatio, setImageAspectRatio] = useState<'1:1' | '16:9' | '4:3' | '9:16'>('16:9');
+  const [isGeneratingImage, setIsGeneratingImage] = useState(false);
+  const [generatedImages, setGeneratedImages] = useState<Array<{ url: string; prompt: string }>>([]);
+  const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
 
   // Properties panel state
   const [properties, setProperties] = useState({
@@ -184,6 +191,65 @@ export function CreationStudio() {
     abortControllerRef.current?.abort();
     setIsGenerating(false);
     setIsStreaming(false);
+  };
+
+  // Generate AI Image
+  const handleGenerateImage = async () => {
+    if (!imagePrompt.trim()) return;
+    
+    setIsGeneratingImage(true);
+    
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) throw new Error('Not authenticated');
+
+      const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/generate-image`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({
+          prompt: imagePrompt,
+          style: imageStyle,
+          aspectRatio: imageAspectRatio,
+        }),
+      });
+
+      const data = await response.json();
+      
+      if (!data.success) {
+        throw new Error(data.error || 'Image generation failed');
+      }
+
+      setGeneratedImages(prev => [{ url: data.imageUrl, prompt: imagePrompt }, ...prev]);
+      toast.success('Image generated!');
+    } catch (err) {
+      console.error('Image generation failed:', err);
+      toast.error('Failed to generate image');
+    } finally {
+      setIsGeneratingImage(false);
+    }
+  };
+
+  // Copy image to clipboard as HTML
+  const handleCopyImageHtml = async (imageUrl: string, index: number) => {
+    const htmlSnippet = `<img src="${imageUrl}" alt="Generated image" class="w-full h-auto rounded-lg" />`;
+    await navigator.clipboard.writeText(htmlSnippet);
+    setCopiedIndex(index);
+    setTimeout(() => setCopiedIndex(null), 2000);
+    toast.success('Image HTML copied!');
+  };
+
+  // Insert image into current HTML
+  const handleInsertImage = (imageUrl: string) => {
+    const imageHtml = `<img src="${imageUrl}" alt="Generated image" class="w-full h-auto rounded-lg" />`;
+    setCurrentState(prev => ({
+      ...prev,
+      html: prev.html + '\n' + imageHtml
+    }));
+    saveToHistory('Inserted generated image');
+    toast.success('Image inserted into HTML!');
   };
 
   // Save to library
@@ -340,6 +406,119 @@ export function CreationStudio() {
                   ))}
                 </div>
               </div>
+
+              {/* AI Image Generator */}
+              <Card className="border-dashed border-primary/50">
+                <CardHeader className="py-3">
+                  <CardTitle className="text-sm flex items-center gap-2">
+                    <Image className="h-4 w-4 text-primary" />
+                    AI Image Generator
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <Textarea 
+                    value={imagePrompt}
+                    onChange={(e) => setImagePrompt(e.target.value)}
+                    placeholder="Describe the image you want to generate..."
+                    rows={2}
+                    className="resize-none text-sm"
+                  />
+                  
+                  <div className="grid grid-cols-2 gap-2">
+                    <div className="space-y-1">
+                      <Label className="text-xs">Style</Label>
+                      <Select value={imageStyle} onValueChange={(v: typeof imageStyle) => setImageStyle(v)}>
+                        <SelectTrigger className="h-8 text-xs">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="hero">Hero Image</SelectItem>
+                          <SelectItem value="icon">Icon</SelectItem>
+                          <SelectItem value="background">Background</SelectItem>
+                          <SelectItem value="illustration">Illustration</SelectItem>
+                          <SelectItem value="photo">Photo</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-xs">Aspect Ratio</Label>
+                      <Select value={imageAspectRatio} onValueChange={(v: typeof imageAspectRatio) => setImageAspectRatio(v)}>
+                        <SelectTrigger className="h-8 text-xs">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="16:9">16:9 (Wide)</SelectItem>
+                          <SelectItem value="4:3">4:3 (Standard)</SelectItem>
+                          <SelectItem value="1:1">1:1 (Square)</SelectItem>
+                          <SelectItem value="9:16">9:16 (Portrait)</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                  
+                  <Button 
+                    onClick={handleGenerateImage} 
+                    className="w-full" 
+                    size="sm"
+                    disabled={isGeneratingImage || !imagePrompt.trim()}
+                  >
+                    {isGeneratingImage ? (
+                      <>
+                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                        Generating...
+                      </>
+                    ) : (
+                      <>
+                        <Image className="h-4 w-4 mr-2" />
+                        Generate Image
+                      </>
+                    )}
+                  </Button>
+
+                  {/* Generated Images Gallery */}
+                  {generatedImages.length > 0 && (
+                    <div className="space-y-2">
+                      <Label className="text-xs">Generated Images</Label>
+                      <ScrollArea className="h-[200px]">
+                        <div className="space-y-2">
+                          {generatedImages.map((img, index) => (
+                            <div key={index} className="relative group rounded-lg overflow-hidden border">
+                              <img 
+                                src={img.url} 
+                                alt={img.prompt}
+                                className="w-full h-auto"
+                              />
+                              <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                                <Button 
+                                  size="sm" 
+                                  variant="secondary"
+                                  onClick={() => handleCopyImageHtml(img.url, index)}
+                                >
+                                  {copiedIndex === index ? (
+                                    <Check className="h-4 w-4" />
+                                  ) : (
+                                    <Copy className="h-4 w-4" />
+                                  )}
+                                </Button>
+                                <Button 
+                                  size="sm" 
+                                  variant="default"
+                                  onClick={() => handleInsertImage(img.url)}
+                                >
+                                  Insert
+                                </Button>
+                              </div>
+                              <p className="absolute bottom-0 left-0 right-0 bg-black/70 text-white text-xs p-1 truncate">
+                                {img.prompt}
+                              </p>
+                            </div>
+                          ))}
+                        </div>
+                      </ScrollArea>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
 
               {/* Streaming Output */}
               {isStreaming && streamedContent && (

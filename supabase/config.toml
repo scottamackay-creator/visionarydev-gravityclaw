@@ -71,3 +71,6 @@ verify_jwt = false
 
 [functions.site-deploy]
 verify_jwt = false
+
+[functions.generate-image]
+verify_jwt = false
