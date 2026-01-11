@@ -1,4 +1,4 @@
-import { useRef, useEffect } from "react";
+import { useRef, useEffect, useState } from "react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
 import {
@@ -10,6 +10,7 @@ import {
 import { GrokChatMessage } from "@/components/chat/GrokChatMessage";
 import { GrokChatInput } from "@/components/chat/GrokChatInput";
 import { ChatThreadList } from "@/components/chat/ChatThreadList";
+import { UndoTimeline } from "@/components/chat/UndoTimeline";
 import { 
   Plus, 
   Sparkles, 
@@ -19,6 +20,7 @@ import {
   Zap,
   MoreHorizontal,
   History,
+  Undo2,
 } from "lucide-react";
 import type { SkillMode } from "@/components/chat/SkillModeSelector";
 
@@ -44,6 +46,8 @@ interface ChatPanelProps {
   isRecovering?: boolean;
   autoFixAvailable?: boolean;
   onAttemptRecovery?: () => void;
+  currentContent?: string;
+  projectId?: string;
 }
 
 const QUICK_PROMPTS = ["Build a dashboard", "Create a landing page", "Design auth flow", "Generate API structure"];
@@ -53,8 +57,10 @@ export function ChatPanel({
   historyOpen, onHistoryOpenChange, onSend, onNewChat, onSelectSession, onDeleteSession,
   project, greetingSent = true, showRepromptBanner, onRegeneratePreview,
   healthAnalysis, isRecovering, autoFixAvailable, onAttemptRecovery,
+  currentContent = "", projectId,
 }: ChatPanelProps) {
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const [showUndoTimeline, setShowUndoTimeline] = useState(false);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -65,10 +71,23 @@ export function ChatPanel({
       {/* Header - Streamlined */}
       <div className="shrink-0 border-b border-border/50 bg-card/30">
         <div className="flex items-center justify-between px-3 py-1.5">
-          <Button onClick={onNewChat} size="sm" variant="ghost" className="gap-1.5 h-7 text-xs px-2">
-            <Plus className="w-3.5 h-3.5" />
-            New
-          </Button>
+          <div className="flex items-center gap-1">
+            <Button onClick={onNewChat} size="sm" variant="ghost" className="gap-1.5 h-7 text-xs px-2">
+              <Plus className="w-3.5 h-3.5" />
+              New
+            </Button>
+            {projectId && (
+              <Button 
+                onClick={() => setShowUndoTimeline(!showUndoTimeline)} 
+                size="sm" 
+                variant={showUndoTimeline ? "secondary" : "ghost"} 
+                className="gap-1.5 h-7 text-xs px-2"
+                title="Undo/Redo Timeline"
+              >
+                <Undo2 className="w-3.5 h-3.5" />
+              </Button>
+            )}
+          </div>
           
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -84,6 +103,13 @@ export function ChatPanel({
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
+
+        {/* Undo Timeline */}
+        {showUndoTimeline && projectId && (
+          <div className="px-3 py-2 border-t border-border/30">
+            <UndoTimeline projectId={projectId} />
+          </div>
+        )}
       </div>
       
       <ChatThreadList
@@ -182,7 +208,13 @@ export function ChatPanel({
       </ScrollArea>
 
       <div className="shrink-0">
-        <GrokChatInput onSend={onSend} isLoading={isLoading} placeholder="Ask Grok to help you build..." />
+        <GrokChatInput 
+          onSend={onSend} 
+          isLoading={isLoading} 
+          placeholder="Ask Grok to help you build..." 
+          currentContent={currentContent}
+          showInlineSuggestions={messages.length > 0}
+        />
       </div>
     </div>
   );
