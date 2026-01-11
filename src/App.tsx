@@ -22,6 +22,7 @@ const SystemSettings = lazy(() => import("./pages/admin/SystemSettings"));
 const ChatLogs = lazy(() => import("./pages/admin/ChatLogs"));
 const SecurityDashboard = lazy(() => import("./pages/admin/SecurityDashboard"));
 const ControlRoom = lazy(() => import("./pages/admin/ControlRoom"));
+const RedemptionCodes = lazy(() => import("./pages/admin/RedemptionCodes"));
 
 // Secret vault - isolated admin environment (obfuscated route)
 const SecretVault = lazy(() => import("./pages/admin/SecretVault"));
@@ -78,6 +79,7 @@ const App = () => (
                 <Route path="/admin/chat-logs" element={<AdminRoute><ChatLogs /></AdminRoute>} />
                 <Route path="/admin/security" element={<AdminRoute><SecurityDashboard /></AdminRoute>} />
                 <Route path="/admin/control-room" element={<AdminRoute><ControlRoom /></AdminRoute>} />
+                <Route path="/admin/redemption-codes" element={<AdminRoute><RedemptionCodes /></AdminRoute>} />
                 
                 {/* Catch-all */}
                 <Route path="*" element={<NotFound />} />

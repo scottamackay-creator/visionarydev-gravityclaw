@@ -10,7 +10,8 @@ import {
   Crown,
   ArrowRight,
   Shield,
-  Terminal
+  Terminal,
+  Ticket
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -227,6 +228,26 @@ export default function AdminDashboard() {
               <Button asChild variant="outline" className="gap-2">
                 <Link to="/admin/settings">
                   Open Settings
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
+
+          <Card className="border-border/50 hover:border-purple-500/50 transition-colors">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Ticket className="w-5 h-5 text-purple-500" />
+                Redemption Codes
+              </CardTitle>
+              <CardDescription>
+                Create and manage promotional codes
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button asChild variant="outline" className="gap-2 border-purple-500/50 text-purple-500 hover:bg-purple-500/10">
+                <Link to="/admin/redemption-codes">
+                  Manage Codes
                   <ArrowRight className="w-4 h-4" />
                 </Link>
               </Button>

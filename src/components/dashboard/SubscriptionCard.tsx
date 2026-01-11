@@ -1,13 +1,16 @@
+import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { SubscriptionBadge } from "@/components/ui/subscription-badge";
 import { useAuth } from "@/contexts/AuthContext";
-import { Crown, Sparkles, Infinity as InfinityIcon, Calendar, ArrowUpRight } from "lucide-react";
+import { Crown, Sparkles, Infinity as InfinityIcon, Calendar, ArrowUpRight, Gift } from "lucide-react";
 import { useSubscriptionLimits } from "@/hooks/useSubscriptionLimits";
+import { RedeemCodeDialog } from "@/components/redeem/RedeemCodeDialog";
 
 export function SubscriptionCard() {
   const { subscriptionTier, isLifetime, profile, hasEnterpriseAccess } = useAuth();
   const limits = useSubscriptionLimits();
+  const [redeemOpen, setRedeemOpen] = useState(false);
 
   const formatDate = (dateString: string | null) => {
     if (!dateString) return null;
@@ -91,6 +94,18 @@ export function SubscriptionCard() {
             <ArrowUpRight className="w-4 h-4" />
           </Button>
         )}
+
+        <Button 
+          variant="ghost" 
+          size="sm" 
+          className="w-full gap-2 mt-2 text-muted-foreground hover:text-foreground"
+          onClick={() => setRedeemOpen(true)}
+        >
+          <Gift className="w-4 h-4" />
+          Have a code?
+        </Button>
+        
+        <RedeemCodeDialog open={redeemOpen} onOpenChange={setRedeemOpen} />
       </CardContent>
     </Card>
   );
