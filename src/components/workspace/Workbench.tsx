@@ -1,21 +1,15 @@
 import { useState, useCallback, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { useWorkspace } from "./WorkspaceProvider";
-import { LayoutPresets } from "./LayoutPresets";
+import { FreeformWorkspaceProvider, useFreeformWorkspace, type PanelType } from "./FreeformWorkspaceProvider";
+import { FreeformLayoutPresets } from "./FreeformLayoutPresets";
 import { SettingsDropdown } from "./SettingsDropdown";
-import { DraggablePanel } from "./DraggablePanel";
-import { DropZone } from "./DropZone";
-import { DragOverlay } from "./DragOverlay";
+import { FreeformPanel } from "./FreeformPanel";
+import { CanvasWorkspace } from "./CanvasWorkspace";
 import { ChatPanel } from "./panels/ChatPanel";
 import { PreviewPanelView } from "./panels/PreviewPanelView";
 import { CodePanel } from "./panels/CodePanel";
 import { ComponentsPanel } from "./panels/ComponentsPanel";
 import { ConsolePanel } from "./panels/ConsolePanel";
-import {
-  ResizableHandle,
-  ResizablePanel,
-  ResizablePanelGroup,
-} from "@/components/ui/resizable";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/contexts/AuthContext";
@@ -45,8 +39,6 @@ import {
 import { toast } from "sonner";
 import { type TutorialType, TUTORIAL_TRACKS } from "@/data/tutorialContent";
 import { extractPreviewContent, needsPreviewReprompt, detectApiKeyRequest } from "@/utils/codeBuilder";
-import { cn } from "@/lib/utils";
-import type { PanelType } from "./WorkspaceProvider";
 
 const PANEL_INFO: Record<PanelType, { title: string; icon: React.ReactNode }> = {
   preview: { title: 'Preview', icon: <Eye className="w-3.5 h-3.5" /> },
@@ -60,10 +52,10 @@ interface WorkbenchProps {
   projectId?: string;
 }
 
-export function Workbench({ projectId }: WorkbenchProps) {
+function WorkbenchContent({ projectId }: WorkbenchProps) {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const { getVisiblePanels, layout } = useWorkspace();
+  const { getVisiblePanels } = useFreeformWorkspace();
   
   const [skillMode, setSkillMode] = useState<SkillMode>("tutorial");
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -375,7 +367,7 @@ export function Workbench({ projectId }: WorkbenchProps) {
   const currentTrack = getTrack();
   const visiblePanels = getVisiblePanels();
 
-  const renderPanel = (panelId: string) => {
+  const renderPanelContent = (panelId: PanelType) => {
     switch (panelId) {
       case 'preview':
         return (
@@ -488,7 +480,7 @@ export function Workbench({ projectId }: WorkbenchProps) {
 
         <div className="flex items-center gap-1.5">
           {/* Layout Presets */}
-          <LayoutPresets />
+          <FreeformLayoutPresets />
           
           {/* Health Status */}
           {project && (
@@ -534,40 +526,30 @@ export function Workbench({ projectId }: WorkbenchProps) {
         </div>
       </header>
 
-      {/* Workspace Panels */}
-      {visiblePanels.length === 0 ? (
-        <div className="flex-1 flex items-center justify-center text-muted-foreground">
-          <p>No panels visible. Use the panel toolbar to show panels.</p>
-        </div>
-      ) : (
-        <>
-          <DragOverlay />
-          <ResizablePanelGroup direction="horizontal" className="flex-1 min-h-0 min-w-0 relative">
-            {/* First drop zone */}
-            <DropZone index={0} className="left-0" />
-            
-            {visiblePanels.map((panel, index) => {
-              const info = PANEL_INFO[panel.id];
-              return (
-                <div key={panel.id} className="contents">
-                  {index > 0 && <ResizableHandle withHandle />}
-                  <ResizablePanel defaultSize={panel.size} minSize={panel.minSize} className="min-w-0 relative">
-                    <DraggablePanel 
-                      panelId={panel.id} 
-                      title={info.title} 
-                      icon={info.icon}
-                    >
-                      {renderPanel(panel.id)}
-                    </DraggablePanel>
-                    {/* Drop zone after each panel */}
-                    <DropZone index={index + 1} className="right-0" />
-                  </ResizablePanel>
-                </div>
-              );
-            })}
-          </ResizablePanelGroup>
-        </>
-      )}
+      {/* Freeform Canvas Workspace */}
+      <CanvasWorkspace>
+        {visiblePanels.map((panel) => {
+          const info = PANEL_INFO[panel.id];
+          return (
+            <FreeformPanel
+              key={panel.id}
+              panelId={panel.id}
+              title={info.title}
+              icon={info.icon}
+            >
+              {renderPanelContent(panel.id)}
+            </FreeformPanel>
+          );
+        })}
+      </CanvasWorkspace>
     </div>
+  );
+}
+
+export function Workbench({ projectId }: WorkbenchProps) {
+  return (
+    <FreeformWorkspaceProvider>
+      <WorkbenchContent projectId={projectId} />
+    </FreeformWorkspaceProvider>
   );
 }

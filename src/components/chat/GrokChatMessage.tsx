@@ -145,7 +145,7 @@ export function GrokChatMessage({
 
   return (
     <div className={cn(
-      "group flex gap-3 p-3 sm:p-4 rounded-xl transition-colors max-w-full min-w-0 overflow-hidden",
+      "group flex gap-3 p-3 sm:p-4 rounded-xl transition-colors w-full min-w-0 overflow-hidden",
       isUser
         ? "bg-muted/30 border border-border/50"
         : PERSONA_COLORS[persona]

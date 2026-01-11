@@ -152,7 +152,7 @@ export function CodePanel({ code, cssContent, jsContent }: CodePanelProps) {
   }
 
   return (
-    <div className="h-full flex flex-col bg-background">
+    <div className="h-full w-full flex flex-col bg-background min-w-0 overflow-hidden">
       {/* Header - Streamlined */}
       <div className="shrink-0 border-b border-border/50 px-3 py-1.5 bg-card/30">
         <div className="flex items-center justify-between gap-2">
