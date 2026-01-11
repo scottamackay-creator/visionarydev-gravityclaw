@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { 
   Terminal, Shield, RefreshCw, Activity, 
-  AlertTriangle, Check, X, ArrowLeft, LogOut,
-  Database, Server, Wifi, WifiOff
+  AlertTriangle, Check, X, LogOut,
+  Database, Server, Wifi, WifiOff, Key, FileArchive
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -11,6 +11,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import { useRealFileSystem } from '@/hooks/useRealFileSystem';
+import { EmergencyTokenManager } from '@/components/admin/EmergencyTokenManager';
+import { SiteBackupRestore } from '@/components/admin/SiteBackupRestore';
 import { supabase } from '@/integrations/supabase/client';
 
 interface IsolatedControlRoomProps {
@@ -219,11 +221,19 @@ export function IsolatedControlRoom({ onLogout, adminId, expiresAt }: IsolatedCo
           <TabsList className="bg-zinc-900 border border-zinc-800">
             <TabsTrigger value="emergency" className="data-[state=active]:bg-red-500/20 data-[state=active]:text-red-400">
               <AlertTriangle className="h-4 w-4 mr-2" />
-              Emergency Actions
+              Emergency
+            </TabsTrigger>
+            <TabsTrigger value="tokens" className="data-[state=active]:bg-zinc-700">
+              <Key className="h-4 w-4 mr-2" />
+              Access Tokens
+            </TabsTrigger>
+            <TabsTrigger value="backup" className="data-[state=active]:bg-zinc-700">
+              <FileArchive className="h-4 w-4 mr-2" />
+              Backup
             </TabsTrigger>
             <TabsTrigger value="changes" className="data-[state=active]:bg-zinc-700">
               <Activity className="h-4 w-4 mr-2" />
-              Recent Changes
+              Changes
             </TabsTrigger>
           </TabsList>
 
@@ -283,6 +293,14 @@ export function IsolatedControlRoom({ onLogout, adminId, expiresAt }: IsolatedCo
                 </div>
               </CardContent>
             </Card>
+          </TabsContent>
+
+          <TabsContent value="tokens">
+            <EmergencyTokenManager />
+          </TabsContent>
+
+          <TabsContent value="backup">
+            <SiteBackupRestore />
           </TabsContent>
 
           <TabsContent value="changes">
