@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useCallback } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
@@ -39,9 +39,11 @@ import {
   Shield,
   MoreHorizontal,
   ArrowUp,
+  MousePointer2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PreviewActionOverlay } from "./PreviewActionOverlay";
+import { PreviewInteractionLayer } from "./PreviewInteractionLayer";
 import { PrePublishChecklist } from "@/components/publish/PrePublishChecklist";
 
 type DeviceSize = "mobile" | "tablet" | "desktop";
@@ -63,6 +65,7 @@ interface PreviewPanelProps {
   isStreaming?: boolean;
   onGeneratePreview?: () => void;
   onError?: (message: string, stack?: string) => void;
+  onElementSelected?: (selector: string, description: string) => void;
 }
 
 export function PreviewPanel({ 
@@ -75,7 +78,8 @@ export function PreviewPanel({
   publishing,
   isStreaming,
   onGeneratePreview,
-  onError
+  onError,
+  onElementSelected
 }: PreviewPanelProps) {
   const [activeTab, setActiveTab] = useState<"preview" | "code">("preview");
   const [copied, setCopied] = useState(false);
@@ -86,7 +90,18 @@ export function PreviewPanel({
   const [refreshKey, setRefreshKey] = useState(0);
   const [showActionOverlay, setShowActionOverlay] = useState(false);
   const [showPrePublishChecklist, setShowPrePublishChecklist] = useState(false);
+  const [editModeEnabled, setEditModeEnabled] = useState(false);
   const iframeRef = useRef<HTMLIFrameElement>(null);
+
+  // Handle element selection from preview
+  const handleElementSelected = useCallback((selector: string, description: string) => {
+    if (onElementSelected) {
+      onElementSelected(selector, description);
+    } else if (onFeedback) {
+      onFeedback(`/edit ${selector} - ${description}`);
+    }
+    setEditModeEnabled(false);
+  }, [onElementSelected, onFeedback]);
 
   const handleCopy = async () => {
     if (code) {
@@ -242,6 +257,21 @@ export function PreviewPanel({
                 >
                   <Wand2 className="w-3.5 h-3.5" />
                   <span className="hidden sm:inline">Modify</span>
+                </Button>
+
+                {/* Click-to-Edit Toggle */}
+                <Button
+                  variant={editModeEnabled ? "secondary" : "ghost"}
+                  size="sm"
+                  onClick={() => setEditModeEnabled(!editModeEnabled)}
+                  className={cn(
+                    "h-7 gap-1.5 text-xs px-2",
+                    editModeEnabled && "bg-primary/20 text-primary"
+                  )}
+                  title="Click elements to edit"
+                >
+                  <MousePointer2 className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Select</span>
                 </Button>
 
                 {/* Publish/Live */}
@@ -424,6 +454,16 @@ export function PreviewPanel({
                 }}
                 onClose={() => setShowActionOverlay(false)}
                 isLoading={isStreaming}
+              />
+
+              {/* Click-to-Edit Interaction Layer */}
+              <PreviewInteractionLayer
+                enabled={editModeEnabled}
+                onElementSelected={(selector, description, action) => {
+                  handleElementSelected(selector, `${action}: ${description}`);
+                }}
+                onToggle={() => setEditModeEnabled(!editModeEnabled)}
+                iframeRef={iframeRef}
               />
 
               {/* Preview Frame */}
