@@ -3,6 +3,9 @@ import { Link, useNavigate } from "react-router-dom";
 import { useWorkspace } from "./WorkspaceProvider";
 import { PanelToolbar } from "./PanelToolbar";
 import { LayoutPresets } from "./LayoutPresets";
+import { DraggablePanel } from "./DraggablePanel";
+import { DropZone } from "./DropZone";
+import { DragOverlay } from "./DragOverlay";
 import { ChatPanel } from "./panels/ChatPanel";
 import { PreviewPanelView } from "./panels/PreviewPanelView";
 import { CodePanel } from "./panels/CodePanel";
@@ -36,11 +39,25 @@ import {
   Loader2,
   Check,
   ExternalLink,
+  Eye,
+  MessageSquare,
+  Code,
+  Puzzle,
+  Terminal,
 } from "lucide-react";
 import { toast } from "sonner";
 import { type TutorialType, TUTORIAL_TRACKS } from "@/data/tutorialContent";
 import { extractPreviewContent, needsPreviewReprompt, detectApiKeyRequest } from "@/utils/codeBuilder";
 import { cn } from "@/lib/utils";
+import type { PanelType } from "./WorkspaceProvider";
+
+const PANEL_INFO: Record<PanelType, { title: string; icon: React.ReactNode }> = {
+  preview: { title: 'Preview', icon: <Eye className="w-4 h-4" /> },
+  chat: { title: 'Chat', icon: <MessageSquare className="w-4 h-4" /> },
+  code: { title: 'Code', icon: <Code className="w-4 h-4" /> },
+  components: { title: 'Components', icon: <Puzzle className="w-4 h-4" /> },
+  console: { title: 'Console', icon: <Terminal className="w-4 h-4" /> },
+};
 
 interface WorkbenchProps {
   projectId?: string;
@@ -548,16 +565,33 @@ export function Workbench({ projectId }: WorkbenchProps) {
           <p>No panels visible. Use the panel toolbar to show panels.</p>
         </div>
       ) : (
-        <ResizablePanelGroup direction="horizontal" className="flex-1 min-h-0 min-w-0">
-          {visiblePanels.map((panel, index) => (
-            <div key={panel.id} className="contents">
-              {index > 0 && <ResizableHandle withHandle />}
-              <ResizablePanel defaultSize={panel.size} minSize={panel.minSize} className="min-w-0">
-                {renderPanel(panel.id)}
-              </ResizablePanel>
-            </div>
-          ))}
-        </ResizablePanelGroup>
+        <>
+          <DragOverlay />
+          <ResizablePanelGroup direction="horizontal" className="flex-1 min-h-0 min-w-0 relative">
+            {/* First drop zone */}
+            <DropZone index={0} className="left-0" />
+            
+            {visiblePanels.map((panel, index) => {
+              const info = PANEL_INFO[panel.id];
+              return (
+                <div key={panel.id} className="contents">
+                  {index > 0 && <ResizableHandle withHandle />}
+                  <ResizablePanel defaultSize={panel.size} minSize={panel.minSize} className="min-w-0 relative">
+                    <DraggablePanel 
+                      panelId={panel.id} 
+                      title={info.title} 
+                      icon={info.icon}
+                    >
+                      {renderPanel(panel.id)}
+                    </DraggablePanel>
+                    {/* Drop zone after each panel */}
+                    <DropZone index={index + 1} className="right-0" />
+                  </ResizablePanel>
+                </div>
+              );
+            })}
+          </ResizablePanelGroup>
+        </>
       )}
     </div>
   );
