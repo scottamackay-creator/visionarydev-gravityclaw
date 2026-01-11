@@ -69,31 +69,21 @@ export function HelpChat() {
     setIsLoading(true);
 
     try {
+      // Build messages array for the API (excluding the welcome message)
+      const chatHistory = messages
+        .filter(m => m.id !== "welcome")
+        .map(m => ({ role: m.role, content: m.content }));
+      
+      // Add the new user message
+      chatHistory.push({ role: "user" as const, content: messageText });
+
       const { data, error } = await supabase.functions.invoke("grok-chat", {
         body: {
-          message: messageText,
+          messages: chatHistory,
           persona: "helper",
+          searchSolutions: false,
           context: {
-            mode: "help-assistant",
-            systemPrompt: `You are a helpful, friendly support assistant for VisionaryDev, an AI-powered website builder platform. 
-
-Your primary goals:
-1. SAFETY FIRST: Always protect user safety and privacy. Never share personal information or encourage unsafe practices.
-2. ENCOURAGE CREATION: Guide users toward starting and completing projects. Be enthusiastic about their ideas.
-3. PLATFORM ADVOCACY: Highlight the platform's features and benefits when relevant.
-4. LEGAL COMPLIANCE: When asked about legal matters (privacy, terms, etc.), provide general guidance and direct them to official documentation.
-5. PROBLEM SOLVING: Help users troubleshoot issues and find solutions quickly.
-
-Guidelines:
-- Be warm, encouraging, and professional
-- Keep responses concise but helpful
-- Suggest starting a project when appropriate
-- For legal questions, explain we prioritize user privacy and data protection
-- Never provide legal advice - recommend consulting professionals for specific legal matters
-- Always encourage safe, responsible use of the platform
-- If someone seems distressed, be supportive and suggest appropriate resources
-
-Remember: Your goal is to help users succeed and feel supported while using VisionaryDev.`
+            mode: "help-assistant"
           }
         }
       });
