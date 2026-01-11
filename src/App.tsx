@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -5,20 +6,43 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { AuthProvider } from "@/contexts/AuthContext";
-import Auth from "./pages/Auth";
-import Dashboard from "./pages/Dashboard";
-import ChatBuilder from "./pages/ChatBuilder";
-import PublishedProject from "./pages/PublishedProject";
-import NotFound from "./pages/NotFound";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { AdminRoute } from "@/components/auth/AdminRoute";
-import AdminDashboard from "./pages/admin/AdminDashboard";
-import UserManagement from "./pages/admin/UserManagement";
-import SystemSettings from "./pages/admin/SystemSettings";
-import ChatLogs from "./pages/admin/ChatLogs";
-import SecurityDashboard from "./pages/admin/SecurityDashboard";
+import { Loader2 } from "lucide-react";
 
-const queryClient = new QueryClient();
+// Lazy load pages for better initial load performance
+const Auth = lazy(() => import("./pages/Auth"));
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const ChatBuilder = lazy(() => import("./pages/ChatBuilder"));
+const PublishedProject = lazy(() => import("./pages/PublishedProject"));
+const NotFound = lazy(() => import("./pages/NotFound"));
+const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
+const UserManagement = lazy(() => import("./pages/admin/UserManagement"));
+const SystemSettings = lazy(() => import("./pages/admin/SystemSettings"));
+const ChatLogs = lazy(() => import("./pages/admin/ChatLogs"));
+const SecurityDashboard = lazy(() => import("./pages/admin/SecurityDashboard"));
+
+// Optimized QueryClient with caching and retry strategies
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 1000 * 60 * 5, // 5 minutes
+      gcTime: 1000 * 60 * 30, // 30 minutes (formerly cacheTime)
+      retry: 2,
+      refetchOnWindowFocus: false,
+    },
+    mutations: {
+      retry: 1,
+    },
+  },
+});
+
+// Loading fallback component
+const PageLoader = () => (
+  <div className="min-h-screen flex items-center justify-center bg-background">
+    <Loader2 className="w-8 h-8 animate-spin text-primary" />
+  </div>
+);
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -28,27 +52,29 @@ const App = () => (
           <Toaster />
           <Sonner />
           <BrowserRouter>
-            <Routes>
-              {/* Public routes */}
-              <Route path="/auth" element={<Auth />} />
-              <Route path="/p/:projectId" element={<PublishedProject />} />
-              
-              {/* Protected routes */}
-              <Route path="/" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
-              <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
-              <Route path="/chat" element={<ProtectedRoute><ChatBuilder /></ProtectedRoute>} />
-              <Route path="/chat/:projectId" element={<ProtectedRoute><ChatBuilder /></ProtectedRoute>} />
-              
-              {/* Admin routes */}
-              <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
-              <Route path="/admin/users" element={<AdminRoute><UserManagement /></AdminRoute>} />
-              <Route path="/admin/settings" element={<AdminRoute><SystemSettings /></AdminRoute>} />
-              <Route path="/admin/chat-logs" element={<AdminRoute><ChatLogs /></AdminRoute>} />
-              <Route path="/admin/security" element={<AdminRoute><SecurityDashboard /></AdminRoute>} />
-              
-              {/* Catch-all */}
-              <Route path="*" element={<NotFound />} />
-            </Routes>
+            <Suspense fallback={<PageLoader />}>
+              <Routes>
+                {/* Public routes */}
+                <Route path="/auth" element={<Auth />} />
+                <Route path="/p/:projectId" element={<PublishedProject />} />
+                
+                {/* Protected routes */}
+                <Route path="/" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+                <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+                <Route path="/chat" element={<ProtectedRoute><ChatBuilder /></ProtectedRoute>} />
+                <Route path="/chat/:projectId" element={<ProtectedRoute><ChatBuilder /></ProtectedRoute>} />
+                
+                {/* Admin routes */}
+                <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
+                <Route path="/admin/users" element={<AdminRoute><UserManagement /></AdminRoute>} />
+                <Route path="/admin/settings" element={<AdminRoute><SystemSettings /></AdminRoute>} />
+                <Route path="/admin/chat-logs" element={<AdminRoute><ChatLogs /></AdminRoute>} />
+                <Route path="/admin/security" element={<AdminRoute><SecurityDashboard /></AdminRoute>} />
+                
+                {/* Catch-all */}
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </Suspense>
           </BrowserRouter>
         </TooltipProvider>
       </AuthProvider>
