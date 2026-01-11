@@ -5,19 +5,13 @@ import { supabase } from "@/integrations/supabase/client";
 import { useSkillLevel } from "@/hooks/useSkillLevel";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Switch } from "@/components/ui/switch";
-import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/hooks/use-toast";
 import {
   LogOut,
-  Settings,
   Folder,
   MoreHorizontal,
   Trash2,
-  Moon,
-  Sun,
-  Volume2,
   Sparkles,
   Shield,
   Globe,
@@ -35,7 +29,9 @@ import {
 import { Link } from "react-router-dom";
 import { SubscriptionCard } from "@/components/dashboard/SubscriptionCard";
 import { SubscriptionBadge } from "@/components/ui/subscription-badge";
-import { DashboardChat } from "@/components/dashboard/DashboardChat";
+import { StartNewProject } from "@/components/dashboard/StartNewProject";
+import { HelpChat } from "@/components/dashboard/HelpChat";
+import { ThemeGallery } from "@/components/dashboard/ThemeGallery";
 import { CreateProjectModal } from "@/components/dashboard/CreateProjectModal";
 import { SkillBasedDashboard } from "@/components/dashboard/SkillBasedDashboard";
 import { SkillModeSelector } from "@/components/chat/SkillModeSelector";
@@ -131,13 +127,6 @@ const Dashboard = () => {
     navigate("/auth");
   };
 
-  const handlePreferenceChange = async (key: string, value: boolean) => {
-    const { error } = await updateProfile({ [key]: value } as any);
-    if (error) {
-      toast({ title: "Error updating preferences", description: error.message, variant: "destructive" });
-    }
-  };
-
   if (loading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
@@ -183,20 +172,10 @@ const Dashboard = () => {
       </header>
 
       <main className="container mx-auto px-3 sm:px-4 py-4 sm:py-8">
-        {/* AI Assistant Chat Section */}
+        {/* Start New Project Section */}
         <div className="mb-6 sm:mb-8">
-          <div className="text-center mb-4">
-            <h1 className="text-xl sm:text-2xl md:text-3xl font-bold mb-2">
-              <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-                What do you want to build?
-              </span>
-            </h1>
-            <p className="text-sm sm:text-base text-muted-foreground px-2">
-              Chat with our AI assistant to get started
-            </p>
-          </div>
-          <div className="max-w-2xl mx-auto">
-            <DashboardChat />
+          <div className="max-w-3xl mx-auto">
+            <StartNewProject />
           </div>
         </div>
 
@@ -238,55 +217,18 @@ const Dashboard = () => {
             {/* Growth Suggestions */}
             <GrowthSuggestions compact maxItems={3} />
 
+            {/* Help & Support */}
+            <HelpChat />
+
+            {/* Themes Gallery */}
+            <ThemeGallery />
+
             {/* Skill-Based Dashboard */}
             <SkillBasedDashboard
               skillMode={currentSkillMode}
               projectCount={projects.length}
             />
 
-            {/* Preferences */}
-            <Card className="border-border/50">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-lg">
-                  <Settings className="w-5 h-5" />
-                  Preferences
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <Label htmlFor="animations" className="flex items-center gap-2 text-sm">
-                    <Sparkles className="w-4 h-4 text-secondary" />
-                    Animations
-                  </Label>
-                  <Switch
-                    id="animations"
-                    checked={profile?.animations_enabled ?? true}
-                    onCheckedChange={(checked) => handlePreferenceChange("animations_enabled", checked)}
-                  />
-                </div>
-                <div className="flex items-center justify-between">
-                  <Label htmlFor="sounds" className="flex items-center gap-2 text-sm">
-                    <Volume2 className="w-4 h-4 text-secondary" />
-                    Sounds
-                  </Label>
-                  <Switch
-                    id="sounds"
-                    checked={profile?.sounds_enabled ?? false}
-                    onCheckedChange={(checked) => handlePreferenceChange("sounds_enabled", checked)}
-                  />
-                </div>
-                <div className="flex items-center justify-between">
-                  <Label className="flex items-center gap-2 text-sm">
-                    {profile?.theme === "dark" ? (
-                      <Moon className="w-4 h-4 text-secondary" />
-                    ) : (
-                      <Sun className="w-4 h-4 text-secondary" />
-                    )}
-                    Theme: {profile?.theme || "system"}
-                  </Label>
-                </div>
-              </CardContent>
-            </Card>
             <SubscriptionCard />
           </aside>
 
