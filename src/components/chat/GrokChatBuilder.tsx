@@ -460,25 +460,24 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
           onClose={handleCelebrationClose}
         />
       )}
-      {/* Top Header */}
-      <header className="flex items-center justify-between h-14 px-4 border-b border-border bg-card/50 backdrop-blur-sm shrink-0">
-        <div className="flex items-center gap-3">
-          <Button variant="ghost" size="sm" asChild className="gap-2">
+      {/* Top Header - Mobile optimized */}
+      <header className="flex items-center justify-between h-14 px-2 sm:px-4 border-b border-border bg-card/50 backdrop-blur-sm shrink-0 gap-2">
+        <div className="flex items-center gap-1 sm:gap-3 min-w-0 flex-shrink">
+          <Button variant="ghost" size="icon" asChild className="shrink-0 h-10 w-10">
             <Link to="/dashboard">
-              <ArrowLeft className="w-4 h-4" />
-              <span className="hidden sm:inline">Dashboard</span>
+              <ArrowLeft className="w-5 h-5" />
             </Link>
           </Button>
-          <div className="h-6 w-px bg-border" />
+          <div className="h-6 w-px bg-border hidden sm:block" />
           
-          {/* Project Title */}
+          {/* Project Title - truncated on mobile */}
           {project ? (
             editingTitle ? (
               <div className="flex items-center gap-2">
                 <Input
                   value={projectTitle}
                   onChange={(e) => setProjectTitle(e.target.value)}
-                  className="h-8 w-48"
+                  className="h-9 w-32 sm:w-48"
                   onBlur={handleSaveTitle}
                   onKeyDown={(e) => e.key === "Enter" && handleSaveTitle()}
                   autoFocus
@@ -487,89 +486,85 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
             ) : (
               <button
                 onClick={() => setEditingTitle(true)}
-                className="flex items-center gap-2 hover:bg-muted/50 px-2 py-1 rounded transition-colors"
+                className="flex items-center gap-1.5 sm:gap-2 hover:bg-muted/50 px-1.5 sm:px-2 py-1 rounded transition-colors min-w-0 touch-manipulation"
               >
-                <Sparkles className="w-5 h-5 text-primary" />
-                <span className="font-semibold text-foreground">{project.title}</span>
+                <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-primary shrink-0" />
+                <span className="font-semibold text-foreground text-sm sm:text-base truncate max-w-[100px] sm:max-w-[200px]">{project.title}</span>
               </button>
             )
           ) : (
-            <div className="flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-primary" />
-              <span className="font-semibold text-foreground">Grok AI Builder</span>
+            <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+              <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-primary shrink-0" />
+              <span className="font-semibold text-foreground text-sm sm:text-base truncate">Grok AI</span>
             </div>
           )}
         </div>
 
-        <div className="flex items-center gap-2">
-          {/* Health Status Orb */}
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+          {/* Health Status Orb - hidden on small screens */}
           {project && (
-            <StatusOrb
-              status={health.status}
-              performanceScore={health.performanceScore}
-              securityScore={health.securityScore}
-              accessibilityScore={health.accessibilityScore}
-              seoScore={health.seoScore}
-              size="md"
-            />
+            <div className="hidden md:block">
+              <StatusOrb
+                status={health.status}
+                performanceScore={health.performanceScore}
+                securityScore={health.securityScore}
+                accessibilityScore={health.accessibilityScore}
+                seoScore={health.seoScore}
+                size="md"
+              />
+            </div>
           )}
 
-          {/* Save Status */}
+          {/* Save Status - simplified on mobile */}
           {project && (
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <div className="flex items-center text-xs sm:text-sm text-muted-foreground">
               {saving ? (
-                <span className="flex items-center gap-1">
-                  <Loader2 className="w-3 h-3 animate-spin" />
-                  Saving...
-                </span>
+                <Loader2 className="w-4 h-4 animate-spin" />
               ) : lastSaved ? (
-                <span className="flex items-center gap-1">
-                  <Check className="w-3 h-3 text-green-500" />
-                  Saved
-                </span>
+                <Check className="w-4 h-4 text-green-500" />
               ) : null}
             </div>
           )}
           
-          {/* Version History */}
-          {project && (
-            <VersionHistoryPanel
-              projectId={project.id}
-              currentHtml={previewCode}
-              onRestore={handleVersionRestore}
-            />
-          )}
+          {/* Version History - hidden on mobile */}
+          <div className="hidden sm:block">
+            {project && (
+              <VersionHistoryPanel
+                projectId={project.id}
+                currentHtml={previewCode}
+                onRestore={handleVersionRestore}
+              />
+            )}
+          </div>
 
           {/* Publish Button */}
           {project && (
             <>
               {project.is_published ? (
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1">
                   <Button
                     variant="outline"
-                    size="sm"
-                    className="gap-2"
+                    size="icon"
+                    className="h-10 w-10"
                     onClick={() => window.open(project.published_url!, "_blank")}
                   >
                     <ExternalLink className="w-4 h-4" />
-                    <span className="hidden sm:inline">View Live</span>
                   </Button>
                   <Button
                     variant="ghost"
-                    size="sm"
-                    className="gap-2 text-muted-foreground"
+                    size="icon"
+                    className="h-10 w-10 text-muted-foreground hidden sm:flex"
                     onClick={handleUnpublish}
                     disabled={publishing}
                   >
                     <CloudOff className="w-4 h-4" />
-                    <span className="hidden sm:inline">Unpublish</span>
                   </Button>
                 </div>
               ) : (
                 <Button
                   variant="default"
-                  size="sm"
-                  className="gap-2 bg-gradient-to-r from-primary to-secondary"
+                  size="icon"
+                  className="h-10 w-10 bg-gradient-to-r from-primary to-secondary"
                   onClick={handlePublish}
                   disabled={publishing || !previewCode}
                 >
@@ -578,16 +573,17 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
                   ) : (
                     <Cloud className="w-4 h-4" />
                   )}
-                  <span className="hidden sm:inline">Publish</span>
                 </Button>
               )}
             </>
           )}
 
-          <div className="h-6 w-px bg-border" />
+          <div className="h-6 w-px bg-border hidden sm:block" />
           
-          {/* User Preferences Panel */}
-          <UserPreferencesPanel />
+          {/* User Preferences Panel - hidden on mobile */}
+          <div className="hidden sm:block">
+            <UserPreferencesPanel />
+          </div>
 
           <SkillModeSelector
             selected={skillMode}

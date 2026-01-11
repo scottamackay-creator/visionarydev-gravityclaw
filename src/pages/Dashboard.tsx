@@ -142,50 +142,48 @@ const Dashboard = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Header */}
+      {/* Header - Mobile optimized */}
       <header className="sticky top-0 z-50 bg-background/80 backdrop-blur-md border-b border-border">
-        <div className="container mx-auto px-4 h-16 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2">
+        <div className="container mx-auto px-3 sm:px-4 h-14 sm:h-16 flex items-center justify-between gap-2">
+          <Link to="/" className="flex items-center gap-2 shrink-0">
             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-secondary flex items-center justify-center">
               <span className="text-primary-foreground font-bold text-sm">V</span>
             </div>
-            <span className="font-bold text-lg text-foreground">VisionaryDev</span>
+            <span className="font-bold text-base sm:text-lg text-foreground hidden sm:inline">VisionaryDev</span>
           </Link>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2 sm:gap-4">
             {isAdmin && (
-              <Button variant="outline" size="sm" asChild className="gap-2">
+              <Button variant="outline" size="icon" asChild className="h-10 w-10">
                 <Link to="/admin">
                   <Shield className="w-4 h-4" />
-                  <span className="hidden sm:inline">Admin</span>
                 </Link>
               </Button>
             )}
             <div className="flex items-center gap-2">
               <SubscriptionBadge tier={subscriptionTier} isLifetime={isLifetime} size="sm" />
-              <span className="text-sm text-muted-foreground hidden sm:block">
+              <span className="text-sm text-muted-foreground hidden md:block truncate max-w-[150px]">
                 {profile?.display_name || user?.email}
               </span>
             </div>
-            <Button variant="outline" size="sm" onClick={handleSignOut} className="gap-2">
+            <Button variant="outline" size="icon" onClick={handleSignOut} className="h-10 w-10">
               <LogOut className="w-4 h-4" />
-              <span className="hidden sm:inline">Sign Out</span>
             </Button>
           </div>
         </div>
       </header>
 
-      <main className="container mx-auto px-4 py-8">
+      <main className="container mx-auto px-3 sm:px-4 py-4 sm:py-8">
         {/* AI Assistant Chat Section */}
-        <div className="mb-8">
+        <div className="mb-6 sm:mb-8">
           <div className="text-center mb-4">
-            <h1 className="text-2xl md:text-3xl font-bold mb-2">
+            <h1 className="text-xl sm:text-2xl md:text-3xl font-bold mb-2">
               <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
                 What do you want to build?
               </span>
             </h1>
-            <p className="text-muted-foreground">
-              Chat with our AI assistant to get started or ask questions about VisionaryDev
+            <p className="text-sm sm:text-base text-muted-foreground px-2">
+              Chat with our AI assistant to get started
             </p>
           </div>
           <div className="max-w-2xl mx-auto">
@@ -193,9 +191,9 @@ const Dashboard = () => {
           </div>
         </div>
 
-        <div className="grid lg:grid-cols-4 gap-8">
-          {/* Sidebar */}
-          <aside className="lg:col-span-1 space-y-4">
+        <div className="grid lg:grid-cols-4 gap-4 sm:gap-8">
+          {/* Sidebar - collapses on mobile */}
+          <aside className="lg:col-span-1 space-y-4 order-2 lg:order-1">
             {/* Level Transition Display */}
             <div className="flex justify-center mb-2">
               <LevelTransition 
@@ -279,15 +277,15 @@ const Dashboard = () => {
           </aside>
 
           {/* Projects Grid */}
-          <div className="lg:col-span-3">
-            <div className="flex items-center justify-between mb-6">
+          <div className="lg:col-span-3 order-1 lg:order-2">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 sm:mb-6">
               <div>
-                <h2 className="text-2xl font-bold text-foreground">Your Projects</h2>
-                <p className="text-muted-foreground">Click any project to continue building with AI</p>
+                <h2 className="text-xl sm:text-2xl font-bold text-foreground">Your Projects</h2>
+                <p className="text-sm text-muted-foreground hidden sm:block">Click any project to continue building with AI</p>
               </div>
               <Button 
                 onClick={() => setShowCreateModal(true)}
-                className="gap-2 bg-gradient-to-r from-primary to-secondary"
+                className="gap-2 bg-gradient-to-r from-primary to-secondary w-full sm:w-auto touch-manipulation"
               >
                 <Plus className="w-4 h-4" />
                 Start New Project

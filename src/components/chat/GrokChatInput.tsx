@@ -97,8 +97,8 @@ export function GrokChatInput({ onSend, isLoading, placeholder = "Describe what 
   };
 
   return (
-    <div className="relative flex items-end gap-2 p-4 bg-card/50 border-t border-border backdrop-blur-sm">
-      <div className="flex-1 relative">
+    <div className="relative flex items-end gap-2 p-3 sm:p-4 bg-card/50 border-t border-border backdrop-blur-sm">
+      <div className="flex-1 relative min-w-0">
         <Textarea
           ref={textareaRef}
           value={input}
@@ -107,20 +107,20 @@ export function GrokChatInput({ onSend, isLoading, placeholder = "Describe what 
           placeholder={placeholder}
           disabled={isLoading}
           className={cn(
-            "min-h-[52px] max-h-[200px] resize-none pr-24",
+            "min-h-[48px] max-h-[150px] sm:max-h-[200px] resize-none pr-12 sm:pr-24 text-base",
             "bg-background/80 border-border/50 focus:border-primary/50",
-            "transition-all duration-200"
+            "transition-all duration-200 touch-manipulation"
           )}
           rows={1}
         />
         
-        {/* Character count */}
-        <div className="absolute bottom-2 right-2 text-xs text-muted-foreground">
+        {/* Character count - hidden on very small screens */}
+        <div className="absolute bottom-2 right-2 text-xs text-muted-foreground hidden sm:block">
           {input.length > 0 && `${input.length} chars`}
         </div>
       </div>
 
-      {/* Voice button */}
+      {/* Voice button - slightly smaller on mobile */}
       <Button
         type="button"
         variant="outline"
@@ -128,7 +128,7 @@ export function GrokChatInput({ onSend, isLoading, placeholder = "Describe what 
         onClick={toggleVoice}
         disabled={isLoading}
         className={cn(
-          "h-[52px] w-[52px] shrink-0 transition-all",
+          "h-12 w-12 shrink-0 transition-all touch-manipulation",
           isListening && "bg-destructive/20 border-destructive text-destructive animate-pulse"
         )}
       >
@@ -144,20 +144,20 @@ export function GrokChatInput({ onSend, isLoading, placeholder = "Describe what 
         type="button"
         onClick={handleSubmit}
         disabled={!input.trim() || isLoading}
-        className="h-[52px] px-6 shrink-0 glow-primary"
+        className="h-12 px-4 sm:px-6 shrink-0 glow-primary touch-manipulation"
       >
         {isLoading ? (
           <Loader2 className="h-5 w-5 animate-spin" />
         ) : (
           <>
-            <Send className="h-5 w-5 mr-2" />
-            <span className="hidden sm:inline">Send</span>
+            <Send className="h-5 w-5" />
+            <span className="hidden sm:inline ml-2">Send</span>
           </>
         )}
       </Button>
 
-      {/* Keyboard hint */}
-      <div className="absolute -top-6 right-4 text-xs text-muted-foreground hidden sm:block">
+      {/* Keyboard hint - hidden on mobile */}
+      <div className="absolute -top-6 right-4 text-xs text-muted-foreground hidden md:block">
         Press <kbd className="px-1.5 py-0.5 rounded bg-muted text-muted-foreground text-xs">Ctrl</kbd> + <kbd className="px-1.5 py-0.5 rounded bg-muted text-muted-foreground text-xs">Enter</kbd> to send
       </div>
     </div>
