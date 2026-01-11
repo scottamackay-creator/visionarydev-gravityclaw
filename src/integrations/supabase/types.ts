@@ -335,6 +335,44 @@ export type Database = {
           },
         ]
       }
+      code_redemptions: {
+        Row: {
+          benefit_applied: Json
+          code_id: string
+          id: string
+          redeemed_at: string | null
+          user_id: string
+          user_tier_after: string | null
+          user_tier_before: string | null
+        }
+        Insert: {
+          benefit_applied?: Json
+          code_id: string
+          id?: string
+          redeemed_at?: string | null
+          user_id: string
+          user_tier_after?: string | null
+          user_tier_before?: string | null
+        }
+        Update: {
+          benefit_applied?: Json
+          code_id?: string
+          id?: string
+          redeemed_at?: string | null
+          user_id?: string
+          user_tier_after?: string | null
+          user_tier_before?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "code_redemptions_code_id_fkey"
+            columns: ["code_id"]
+            isOneToOne: false
+            referencedRelation: "redemption_codes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       command_history: {
         Row: {
           after_state: Json | null
@@ -1105,6 +1143,69 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      redemption_codes: {
+        Row: {
+          benefit_value: Json
+          campaign_name: string | null
+          campaign_source: string | null
+          code: string
+          code_type: string
+          created_at: string | null
+          created_by: string | null
+          current_uses: number | null
+          description: string | null
+          id: string
+          is_active: boolean | null
+          max_uses: number | null
+          max_uses_per_user: number | null
+          new_users_only: boolean | null
+          required_current_tier: string[] | null
+          updated_at: string | null
+          valid_from: string | null
+          valid_until: string | null
+        }
+        Insert: {
+          benefit_value?: Json
+          campaign_name?: string | null
+          campaign_source?: string | null
+          code: string
+          code_type: string
+          created_at?: string | null
+          created_by?: string | null
+          current_uses?: number | null
+          description?: string | null
+          id?: string
+          is_active?: boolean | null
+          max_uses?: number | null
+          max_uses_per_user?: number | null
+          new_users_only?: boolean | null
+          required_current_tier?: string[] | null
+          updated_at?: string | null
+          valid_from?: string | null
+          valid_until?: string | null
+        }
+        Update: {
+          benefit_value?: Json
+          campaign_name?: string | null
+          campaign_source?: string | null
+          code?: string
+          code_type?: string
+          created_at?: string | null
+          created_by?: string | null
+          current_uses?: number | null
+          description?: string | null
+          id?: string
+          is_active?: boolean | null
+          max_uses?: number | null
+          max_uses_per_user?: number | null
+          new_users_only?: boolean | null
+          required_current_tier?: string[] | null
+          updated_at?: string | null
+          valid_from?: string | null
+          valid_until?: string | null
+        }
+        Relationships: []
       }
       security_events: {
         Row: {
