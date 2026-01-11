@@ -1,18 +1,21 @@
-import { useState } from 'react';
-import { Code, Eye, GitCompare, Check, X, AlertTriangle } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { Code, Eye, GitCompare, Check, X, AlertTriangle, Radio, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { ValidationResult } from '@/hooks/useChangeValidation';
+import { useRealtimeFileSync } from '@/hooks/useRealtimeFileSync';
 
 interface SandboxPreviewProps {
   beforeCode: string | null;
   afterCode: string | null;
   componentName: string | null;
+  componentPath?: string;
   validationResult: ValidationResult | null;
   isValidating?: boolean;
+  onRealtimeUpdate?: (content: string) => void;
 }
 
 function DiffView({ before, after }: { before: string; after: string }) {
@@ -149,14 +152,119 @@ function ValidationPanel({ result, isValidating }: { result: ValidationResult | 
   );
 }
 
+function LivePreviewPanel({ 
+  code, 
+  componentName,
+  isConnected,
+  changeCount,
+}: { 
+  code: string | null;
+  componentName: string | null;
+  isConnected: boolean;
+  changeCount: number;
+}) {
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const [lastUpdate, setLastUpdate] = useState<Date | null>(null);
+
+  useEffect(() => {
+    if (code && iframeRef.current) {
+      // Create a simple preview HTML with the component code
+      const previewHtml = `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: system-ui, sans-serif; padding: 1rem; background: #0a0a0a; color: #fafafa; }
+    .preview-container { border: 1px dashed #333; padding: 1rem; border-radius: 0.5rem; }
+    .code-display { background: #1a1a1a; padding: 1rem; border-radius: 0.5rem; overflow: auto; }
+    pre { margin: 0; white-space: pre-wrap; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="preview-container">
+    <div class="text-sm text-gray-400 mb-2">Component: ${componentName || 'Unknown'}</div>
+    <div class="code-display">
+      <pre>${code.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</pre>
+    </div>
+  </div>
+</body>
+</html>`;
+      
+      iframeRef.current.srcdoc = previewHtml;
+      setLastUpdate(new Date());
+    }
+  }, [code, componentName]);
+
+  return (
+    <div className="h-full flex flex-col">
+      <div className="p-2 border-b border-border flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <div className={cn(
+            "h-2 w-2 rounded-full",
+            isConnected ? "bg-green-500 animate-pulse" : "bg-muted"
+          )} />
+          <span className="text-xs text-muted-foreground">
+            {isConnected ? 'Real-time sync active' : 'Connecting...'}
+          </span>
+        </div>
+        <div className="flex items-center gap-2">
+          {changeCount > 0 && (
+            <Badge variant="secondary" className="text-xs">
+              {changeCount} update{changeCount !== 1 ? 's' : ''}
+            </Badge>
+          )}
+          {lastUpdate && (
+            <span className="text-xs text-muted-foreground">
+              Last: {lastUpdate.toLocaleTimeString()}
+            </span>
+          )}
+        </div>
+      </div>
+      <div className="flex-1">
+        <iframe
+          ref={iframeRef}
+          className="w-full h-full border-0"
+          title="Live Preview"
+          sandbox="allow-scripts"
+        />
+      </div>
+    </div>
+  );
+}
+
 export function SandboxPreview({
   beforeCode,
   afterCode,
   componentName,
+  componentPath,
   validationResult,
   isValidating,
+  onRealtimeUpdate,
 }: SandboxPreviewProps) {
   const [activeTab, setActiveTab] = useState<string>('diff');
+  const [liveCode, setLiveCode] = useState<string | null>(afterCode || beforeCode);
+
+  const { lastChange, isConnected, changeCount, resetChangeCount } = useRealtimeFileSync({
+    filePaths: componentPath ? [componentPath] : undefined,
+    onFileChange: (change) => {
+      if (change.content && change.change_type !== 'DELETE') {
+        setLiveCode(change.content);
+        onRealtimeUpdate?.(change.content);
+      }
+    },
+  });
+
+  // Update live code when afterCode changes
+  useEffect(() => {
+    if (afterCode) {
+      setLiveCode(afterCode);
+    } else if (beforeCode) {
+      setLiveCode(beforeCode);
+    }
+  }, [afterCode, beforeCode]);
 
   if (!beforeCode && !afterCode) {
     return (
@@ -172,8 +280,15 @@ export function SandboxPreview({
   return (
     <div className="h-full flex flex-col">
       <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col">
-        <div className="border-b border-border px-3">
+        <div className="border-b border-border px-3 flex items-center justify-between">
           <TabsList className="h-10">
+            <TabsTrigger value="live" className="gap-2">
+              <Radio className="h-4 w-4" />
+              Live
+              {isConnected && (
+                <span className="h-2 w-2 bg-green-500 rounded-full animate-pulse" />
+              )}
+            </TabsTrigger>
             <TabsTrigger value="diff" className="gap-2">
               <GitCompare className="h-4 w-4" />
               Diff
@@ -194,7 +309,27 @@ export function SandboxPreview({
               )}
             </TabsTrigger>
           </TabsList>
+          {changeCount > 0 && (
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              onClick={resetChangeCount}
+              className="text-xs gap-1"
+            >
+              <RefreshCw className="h-3 w-3" />
+              Clear ({changeCount})
+            </Button>
+          )}
         </div>
+
+        <TabsContent value="live" className="flex-1 m-0">
+          <LivePreviewPanel 
+            code={liveCode} 
+            componentName={componentName}
+            isConnected={isConnected}
+            changeCount={changeCount}
+          />
+        </TabsContent>
 
         <TabsContent value="diff" className="flex-1 m-0">
           <ScrollArea className="h-full">
