@@ -265,11 +265,12 @@ serve(async (req) => {
       });
     }
 
-    // Get R2 credentials
+    // Get R2 credentials and custom domain
     const accountId = Deno.env.get("CLOUDFLARE_ACCOUNT_ID");
     const bucketName = Deno.env.get("CLOUDFLARE_R2_BUCKET_NAME");
     const accessKeyId = Deno.env.get("CLOUDFLARE_R2_ACCESS_KEY_ID");
     const secretAccessKey = Deno.env.get("CLOUDFLARE_R2_SECRET_ACCESS_KEY");
+    const r2CustomDomain = Deno.env.get("CLOUDFLARE_R2_CUSTOM_DOMAIN");
 
     if (!accountId || !bucketName || !accessKeyId || !secretAccessKey) {
       console.error("Missing R2 credentials");
@@ -286,7 +287,7 @@ serve(async (req) => {
     const timestamp = Date.now();
     const key = `sites/${projectId}/index.html`;
 
-    // Upload to R2
+    // Upload to R2 with custom domain
     console.log(`Uploading project ${projectId} to R2...`);
     const uploadResult = await uploadToR2(
       accountId,
@@ -294,7 +295,8 @@ serve(async (req) => {
       accessKeyId,
       secretAccessKey,
       key,
-      completeHtml
+      completeHtml,
+      r2CustomDomain || customDomain
     );
 
     if (!uploadResult.success) {
@@ -304,10 +306,12 @@ serve(async (req) => {
       });
     }
 
-    // Update project with published URL
-    const publishedUrl = customDomain 
-      ? `https://${customDomain}` 
-      : uploadResult.url;
+    // Update project with published URL - prioritize env custom domain, then request domain, then R2 URL
+    const publishedUrl = r2CustomDomain 
+      ? `https://${r2CustomDomain}/sites/${projectId}/index.html`
+      : customDomain 
+        ? `https://${customDomain}/sites/${projectId}/index.html` 
+        : uploadResult.url;
 
     const { error: updateError } = await supabase
       .from("projects")
