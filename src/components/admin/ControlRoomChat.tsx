@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { Send, Loader2, Sparkles, AlertTriangle, FileCode } from 'lucide-react';
+import { Send, Loader2, Sparkles, AlertTriangle, FileCode, Undo2, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { SiteComponent } from '@/hooks/useSiteComponents';
 import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
 
 interface Message {
   id: string;
@@ -35,6 +36,7 @@ export function ControlRoomChat({
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
+  const [lastChange, setLastChange] = useState<{ before: string; after: string } | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   // Reset messages when component changes
@@ -44,13 +46,38 @@ export function ControlRoomChat({
         {
           id: 'system-1',
           role: 'system',
-          content: `Selected: **${selectedComponent.component_name}**\n\nPath: \`${selectedComponent.component_path}\`\n\n${selectedComponent.is_critical ? '⚠️ This is a critical component. Changes will require extra validation.' : ''}\n\nDescribe the changes you want to make.`,
+          content: `🚀 **Grok Ultra** activated for: **${selectedComponent.component_name}**\n\nPath: \`${selectedComponent.component_path}\`\n\n${selectedComponent.is_critical ? '⚠️ This is a critical component. Changes will require extra validation.' : ''}\n\nTry commands like \`/fix\`, \`/improve\`, \`/a11y\`, or describe changes naturally.`,
         },
       ]);
     } else {
       setMessages([]);
     }
   }, [selectedComponent]);
+
+  // Auto-detect "bad" keywords for quick revert
+  useEffect(() => {
+    const lastUserMessage = messages.filter(m => m.role === 'user').pop();
+    const badKeywords = ['bad', 'undo', 'revert', 'wrong', 'broken', 'mistake'];
+    
+    if (lastUserMessage && badKeywords.some(kw => lastUserMessage.content.toLowerCase().includes(kw))) {
+      if (lastChange?.before) {
+        handleQuickRevert();
+      }
+    }
+  }, [messages]);
+
+  const handleQuickRevert = () => {
+    if (lastChange?.before && selectedComponent) {
+      onCodeChange(lastChange.before, 'Quick revert', 'User indicated issue with last change');
+      toast.success("Reverted to previous version");
+      setLastChange(null);
+      setMessages(prev => [...prev, {
+        id: `system-revert-${Date.now()}`,
+        role: 'system',
+        content: '↩️ **Auto-reverted** last change based on your feedback.',
+      }]);
+    }
+  };
 
   // Auto-scroll to bottom
   useEffect(() => {
@@ -73,18 +100,20 @@ export function ControlRoomChat({
     setLoading(true);
 
     try {
-      // Call grok-chat with control room context
+      // Call grok-chat with ULTRA mode
       const { data, error } = await supabase.functions.invoke('grok-chat', {
         body: {
           message: input,
-          persona: 'control-room',
+          persona: 'ultra', // Use Ultra mode by default
           context: {
             componentPath: selectedComponent.component_path,
             componentName: selectedComponent.component_name,
             componentType: selectedComponent.component_type,
             isCritical: selectedComponent.is_critical,
             currentCode: componentCode,
+            mode: 'control-room',
           },
+          searchSolutions: true, // Always search solution knowledge
         },
       });
 
@@ -99,6 +128,8 @@ export function ControlRoomChat({
       // Check if response contains code changes
       if (data.codeChanges) {
         assistantMessage.codeChanges = data.codeChanges;
+        // Store for potential revert
+        setLastChange({ before: componentCode, after: data.codeChanges.after });
         onCodeChange(data.codeChanges.after, input, data.codeChanges.reasoning);
       }
 
@@ -138,14 +169,30 @@ export function ControlRoomChat({
   return (
     <div className="h-full flex flex-col">
       {/* Header */}
-      <div className="p-3 border-b border-border flex items-center gap-2">
-        <Sparkles className="h-4 w-4 text-primary" />
-        <span className="font-medium">Grok Control Room</span>
-        {selectedComponent.is_critical && (
-          <Badge variant="outline" className="text-amber-500 border-amber-500">
-            <AlertTriangle className="h-3 w-3 mr-1" />
-            Critical
+      <div className="p-3 border-b border-border flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <Zap className="h-4 w-4 text-primary" />
+          <span className="font-medium">Grok Ultra</span>
+          <Badge variant="secondary" className="text-xs">
+            Control Room
           </Badge>
+          {selectedComponent.is_critical && (
+            <Badge variant="outline" className="text-amber-500 border-amber-500">
+              <AlertTriangle className="h-3 w-3 mr-1" />
+              Critical
+            </Badge>
+          )}
+        </div>
+        {lastChange && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={handleQuickRevert}
+            className="text-muted-foreground hover:text-foreground"
+          >
+            <Undo2 className="h-3 w-3 mr-1" />
+            Undo
+          </Button>
         )}
       </div>
 
