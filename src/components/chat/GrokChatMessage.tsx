@@ -145,25 +145,25 @@ export function GrokChatMessage({
 
   return (
     <div className={cn(
-      "group flex gap-3 p-4 rounded-xl transition-colors",
+      "group flex gap-3 p-3 sm:p-4 rounded-xl transition-colors max-w-full min-w-0 overflow-hidden",
       isUser
         ? "bg-muted/30 border border-border/50"
         : PERSONA_COLORS[persona]
     )}>
       {/* Avatar */}
       <div className={cn(
-        "flex-shrink-0 w-9 h-9 rounded-lg flex items-center justify-center",
+        "flex-shrink-0 w-8 h-8 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center",
         isUser ? "bg-primary/20 text-primary" : PERSONA_ICON_COLORS[persona]
       )}>
         {isUser ? (
-          <User className="w-5 h-5" />
+          <User className="w-4 h-4 sm:w-5 sm:h-5" />
         ) : (
-          <Bot className="w-5 h-5" />
+          <Bot className="w-4 h-4 sm:w-5 sm:h-5" />
         )}
       </div>
 
       {/* Content */}
-      <div className="flex-1 min-w-0">
+      <div className="flex-1 min-w-0 max-w-full overflow-hidden">
         <div className="flex items-center gap-2 mb-1">
           <span className="text-sm font-medium text-foreground">
             {isUser ? "You" : `Grok ${persona === "tutorial" ? "Guide" : persona === "beginner" ? "Mentor" : persona === "pro" ? "Pro" : "Mad Scientist"}`}
@@ -181,7 +181,7 @@ export function GrokChatMessage({
             </span>
           )}
         </div>
-        <div className="text-foreground/90 leading-relaxed break-words">
+        <div className="text-foreground/90 leading-relaxed break-words overflow-hidden" style={{ overflowWrap: 'anywhere', wordBreak: 'break-word' }}>
           {renderContent(cleanContent)}
           {isStreaming && content && (
             <span className="inline-block w-2 h-4 ml-0.5 bg-primary/80 animate-pulse" />
