@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from "react";
-import { Send, Mic, MicOff, Loader2, Command } from "lucide-react";
+import { Send, Mic, MicOff, Loader2, Command, Image, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
@@ -7,15 +7,19 @@ import { toast } from "sonner";
 import { SlashCommandSuggestions } from "./SlashCommandSuggestions";
 import { CommandPalette } from "./CommandPalette";
 import { KeyboardShortcutsHelp } from "./KeyboardShortcutsHelp";
+import { InlineSuggestions } from "./InlineSuggestions";
 import { parseSlashCommand, commandToPrompt } from "@/utils/slashCommands";
+import { supabase } from "@/integrations/supabase/client";
 
 interface GrokChatInputProps {
-  onSend: (message: string) => void;
+  onSend: (message: string, imageData?: string) => void;
   isLoading?: boolean;
   placeholder?: string;
   recentCommands?: string[];
   favoriteCommands?: string[];
   onCommandUsed?: (command: string) => void;
+  currentContent?: string;
+  showInlineSuggestions?: boolean;
 }
 
 export function GrokChatInput({ 
@@ -25,6 +29,8 @@ export function GrokChatInput({
   recentCommands = [],
   favoriteCommands = [],
   onCommandUsed,
+  currentContent = "",
+  showInlineSuggestions = true,
 }: GrokChatInputProps) {
   const [input, setInput] = useState("");
   const [isListening, setIsListening] = useState(false);
@@ -32,9 +38,51 @@ export function GrokChatInput({
   const [suggestionIndex, setSuggestionIndex] = useState(0);
   const [showPalette, setShowPalette] = useState(false);
   const [showShortcuts, setShowShortcuts] = useState(false);
+  const [uploadedImage, setUploadedImage] = useState<string | null>(null);
+  const [isAnalyzingImage, setIsAnalyzingImage] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const recognitionRef = useRef<any>(null);
+
+  // Handle image upload
+  const handleImageUpload = useCallback(async (file: File) => {
+    if (!file.type.startsWith('image/')) {
+      toast.error("Please upload an image file");
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      toast.error("Image must be less than 10MB");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setUploadedImage(reader.result as string);
+      toast.success("Image uploaded! Describe what you want.");
+    };
+    reader.readAsDataURL(file);
+  }, []);
+
+  // Handle paste for images
+  useEffect(() => {
+    const handlePaste = (e: ClipboardEvent) => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+
+      for (const item of items) {
+        if (item.type.startsWith('image/')) {
+          e.preventDefault();
+          const file = item.getAsFile();
+          if (file) handleImageUpload(file);
+          break;
+        }
+      }
+    };
+
+    document.addEventListener('paste', handlePaste);
+    return () => document.removeEventListener('paste', handlePaste);
+  }, [handleImageUpload]);
 
   // Check if input is a partial slash command
   const isPartialCommand = input.startsWith('/') && !input.includes(' ');
@@ -105,30 +153,57 @@ export function GrokChatInput({
     return () => window.removeEventListener('keydown', handleGlobalKeyDown);
   }, []);
 
-  const handleSubmit = useCallback(() => {
+  const handleSubmit = useCallback(async () => {
     const trimmed = input.trim();
-    if (trimmed && !isLoading) {
-      // Check if it's a slash command
+    if ((!trimmed && !uploadedImage) || isLoading) return;
+
+    // If there's an uploaded image, analyze it first
+    if (uploadedImage) {
+      setIsAnalyzingImage(true);
+      try {
+        const { data, error } = await supabase.functions.invoke('grok-vision', {
+          body: {
+            image: uploadedImage,
+            instruction: trimmed || "Analyze this design and describe how to recreate it.",
+          },
+        });
+
+        if (error) throw error;
+
+        // Send the analysis result as the message
+        const imagePrompt = `[IMAGE ANALYSIS]\n${data.description}\n\nUser request: ${trimmed || "Recreate this design"}`;
+        onSend(imagePrompt, uploadedImage);
+        setUploadedImage(null);
+      } catch (err) {
+        toast.error("Failed to analyze image. Please try again.");
+        console.error("Vision error:", err);
+      } finally {
+        setIsAnalyzingImage(false);
+      }
+    } else {
+      // Regular text flow
       const parsed = parseSlashCommand(trimmed);
       
       if (parsed) {
-        // Track command usage
         onCommandUsed?.(parsed.command);
-        
-        // Convert to enhanced prompt
         const enhancedPrompt = commandToPrompt(parsed);
         onSend(enhancedPrompt);
       } else {
         onSend(trimmed);
       }
-      
-      setInput("");
-      setShowSuggestions(false);
-      if (textareaRef.current) {
-        textareaRef.current.style.height = "auto";
-      }
     }
-  }, [input, isLoading, onSend, onCommandUsed]);
+    
+    setInput("");
+    setShowSuggestions(false);
+    if (textareaRef.current) {
+      textareaRef.current.style.height = "auto";
+    }
+  }, [input, isLoading, uploadedImage, onSend, onCommandUsed]);
+
+  const handleSuggestionSelect = useCallback((command: string) => {
+    setInput(command);
+    textareaRef.current?.focus();
+  }, []);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     // Send message with Ctrl/Cmd + Enter
@@ -187,94 +262,150 @@ export function GrokChatInput({
 
   return (
     <>
-      <div className="relative flex items-end gap-2 p-3 sm:p-4 bg-card/50 border-t border-border backdrop-blur-sm">
-        {/* Slash command suggestions */}
-        <SlashCommandSuggestions
-          input={input}
-          onSelect={handleSelectCommand}
-          visible={showSuggestions}
-          selectedIndex={suggestionIndex}
-          onSelectedIndexChange={setSuggestionIndex}
-        />
+      <div className="relative flex flex-col gap-2 p-3 sm:p-4 bg-card/50 border-t border-border backdrop-blur-sm">
+        {/* Inline suggestions */}
+        {showInlineSuggestions && !uploadedImage && (
+          <InlineSuggestions
+            currentInput={input}
+            currentContent={currentContent}
+            onSuggestionSelect={handleSuggestionSelect}
+          />
+        )}
 
-        <div className="flex-1 relative min-w-0">
-          <Textarea
-            ref={textareaRef}
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={handleKeyDown}
-            placeholder={placeholder}
+        {/* Uploaded image preview */}
+        {uploadedImage && (
+          <div className="relative inline-block mb-2">
+            <img 
+              src={uploadedImage} 
+              alt="Upload preview" 
+              className="max-h-32 rounded-lg border border-border"
+            />
+            <Button
+              variant="destructive"
+              size="icon"
+              className="absolute -top-2 -right-2 h-6 w-6"
+              onClick={() => setUploadedImage(null)}
+            >
+              <X className="h-3 w-3" />
+            </Button>
+          </div>
+        )}
+
+        <div className="flex items-end gap-2">
+          {/* Slash command suggestions */}
+          <SlashCommandSuggestions
+            input={input}
+            onSelect={handleSelectCommand}
+            visible={showSuggestions}
+            selectedIndex={suggestionIndex}
+            onSelectedIndexChange={setSuggestionIndex}
+          />
+
+          {/* Hidden file input */}
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) handleImageUpload(file);
+              e.target.value = '';
+            }}
+          />
+
+          <div className="flex-1 relative min-w-0">
+            <Textarea
+              ref={textareaRef}
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={handleKeyDown}
+              placeholder={uploadedImage ? "Describe what you want from this design..." : placeholder}
+              disabled={isLoading || isAnalyzingImage}
+              className={cn(
+                "min-h-[48px] max-h-[150px] sm:max-h-[200px] resize-none pr-12 sm:pr-24 text-base",
+                "bg-background/80 border-border/50 focus:border-primary/50",
+                "transition-all duration-200 touch-manipulation"
+              )}
+              rows={1}
+            />
+            
+            {/* Character count and slash hint */}
+            <div className="absolute bottom-2 right-2 text-xs text-muted-foreground hidden sm:flex items-center gap-2">
+              {input.length === 0 && !uploadedImage && (
+                <span className="text-muted-foreground/50">
+                  Type <kbd className="px-1 py-0.5 bg-muted rounded text-[10px]">/</kbd> for commands
+                </span>
+              )}
+              {input.length > 0 && `${input.length} chars`}
+            </div>
+          </div>
+
+          {/* Image upload button */}
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={isLoading || isAnalyzingImage}
+            className="h-12 w-12 shrink-0"
+            title="Upload image (Paste also works)"
+          >
+            <Image className="h-5 w-5" />
+          </Button>
+
+          {/* Command palette button */}
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            onClick={() => setShowPalette(true)}
+            disabled={isLoading}
+            className="h-12 w-12 shrink-0 hidden sm:flex"
+            title="Command Palette (Ctrl+K)"
+          >
+            <Command className="h-5 w-5" />
+          </Button>
+
+          {/* Voice button */}
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            onClick={toggleVoice}
             disabled={isLoading}
             className={cn(
-              "min-h-[48px] max-h-[150px] sm:max-h-[200px] resize-none pr-12 sm:pr-24 text-base",
-              "bg-background/80 border-border/50 focus:border-primary/50",
-              "transition-all duration-200 touch-manipulation"
+              "h-12 w-12 shrink-0 transition-all touch-manipulation",
+              isListening && "bg-destructive/20 border-destructive text-destructive animate-pulse"
             )}
-            rows={1}
-          />
-          
-          {/* Character count and slash hint */}
-          <div className="absolute bottom-2 right-2 text-xs text-muted-foreground hidden sm:flex items-center gap-2">
-            {input.length === 0 && (
-              <span className="text-muted-foreground/50">
-                Type <kbd className="px-1 py-0.5 bg-muted rounded text-[10px]">/</kbd> for commands
-              </span>
+          >
+            {isListening ? (
+              <MicOff className="h-5 w-5" />
+            ) : (
+              <Mic className="h-5 w-5" />
             )}
-            {input.length > 0 && `${input.length} chars`}
-          </div>
+          </Button>
+
+          {/* Send button */}
+          <Button
+            type="button"
+            onClick={handleSubmit}
+            disabled={(!input.trim() && !uploadedImage) || isLoading || isAnalyzingImage}
+            className="h-12 px-4 sm:px-6 shrink-0 glow-primary touch-manipulation"
+          >
+            {isLoading || isAnalyzingImage ? (
+              <Loader2 className="h-5 w-5 animate-spin" />
+            ) : (
+              <>
+                <Send className="h-5 w-5" />
+                <span className="hidden sm:inline ml-2">Send</span>
+              </>
+            )}
+          </Button>
         </div>
 
-        {/* Command palette button */}
-        <Button
-          type="button"
-          variant="outline"
-          size="icon"
-          onClick={() => setShowPalette(true)}
-          disabled={isLoading}
-          className="h-12 w-12 shrink-0 hidden sm:flex"
-          title="Command Palette (Ctrl+K)"
-        >
-          <Command className="h-5 w-5" />
-        </Button>
-
-        {/* Voice button */}
-        <Button
-          type="button"
-          variant="outline"
-          size="icon"
-          onClick={toggleVoice}
-          disabled={isLoading}
-          className={cn(
-            "h-12 w-12 shrink-0 transition-all touch-manipulation",
-            isListening && "bg-destructive/20 border-destructive text-destructive animate-pulse"
-          )}
-        >
-          {isListening ? (
-            <MicOff className="h-5 w-5" />
-          ) : (
-            <Mic className="h-5 w-5" />
-          )}
-        </Button>
-
-        {/* Send button */}
-        <Button
-          type="button"
-          onClick={handleSubmit}
-          disabled={!input.trim() || isLoading}
-          className="h-12 px-4 sm:px-6 shrink-0 glow-primary touch-manipulation"
-        >
-          {isLoading ? (
-            <Loader2 className="h-5 w-5 animate-spin" />
-          ) : (
-            <>
-              <Send className="h-5 w-5" />
-              <span className="hidden sm:inline ml-2">Send</span>
-            </>
-          )}
-        </Button>
-
         {/* Keyboard hints */}
-        <div className="absolute -top-6 right-4 text-xs text-muted-foreground hidden md:flex items-center gap-3">
+        <div className="flex justify-end text-xs text-muted-foreground hidden md:flex items-center gap-3">
           <span>
             <kbd className="px-1.5 py-0.5 rounded bg-muted text-[10px]">Ctrl</kbd>+<kbd className="px-1.5 py-0.5 rounded bg-muted text-[10px]">K</kbd> commands
           </span>
