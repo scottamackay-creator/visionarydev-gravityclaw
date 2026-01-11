@@ -120,6 +120,45 @@ export type Database = {
           },
         ]
       }
+      daily_challenges: {
+        Row: {
+          challenge_date: string
+          challenge_description: string | null
+          challenge_id: string
+          challenge_name: string
+          completed: boolean | null
+          completed_at: string | null
+          created_at: string
+          id: string
+          user_id: string
+          xp_reward: number | null
+        }
+        Insert: {
+          challenge_date?: string
+          challenge_description?: string | null
+          challenge_id: string
+          challenge_name: string
+          completed?: boolean | null
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          user_id: string
+          xp_reward?: number | null
+        }
+        Update: {
+          challenge_date?: string
+          challenge_description?: string | null
+          challenge_id?: string
+          challenge_name?: string
+          completed?: boolean | null
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          user_id?: string
+          xp_reward?: number | null
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           animations_enabled: boolean | null
@@ -129,12 +168,15 @@ export type Database = {
           display_name: string | null
           id: string
           is_lifetime_subscription: boolean | null
+          last_active_at: string | null
           last_failed_login: string | null
+          level: number | null
           locked_until: string | null
           login_attempts: number | null
           projects_completed: number | null
           skill_level: string | null
           sounds_enabled: boolean | null
+          streak_days: number | null
           subscription_expires_at: string | null
           subscription_tier:
             | Database["public"]["Enums"]["subscription_tier"]
@@ -143,6 +185,7 @@ export type Database = {
           tutorials_completed: string[] | null
           updated_at: string
           user_id: string
+          xp_points: number | null
         }
         Insert: {
           animations_enabled?: boolean | null
@@ -152,12 +195,15 @@ export type Database = {
           display_name?: string | null
           id?: string
           is_lifetime_subscription?: boolean | null
+          last_active_at?: string | null
           last_failed_login?: string | null
+          level?: number | null
           locked_until?: string | null
           login_attempts?: number | null
           projects_completed?: number | null
           skill_level?: string | null
           sounds_enabled?: boolean | null
+          streak_days?: number | null
           subscription_expires_at?: string | null
           subscription_tier?:
             | Database["public"]["Enums"]["subscription_tier"]
@@ -166,6 +212,7 @@ export type Database = {
           tutorials_completed?: string[] | null
           updated_at?: string
           user_id: string
+          xp_points?: number | null
         }
         Update: {
           animations_enabled?: boolean | null
@@ -175,12 +222,15 @@ export type Database = {
           display_name?: string | null
           id?: string
           is_lifetime_subscription?: boolean | null
+          last_active_at?: string | null
           last_failed_login?: string | null
+          level?: number | null
           locked_until?: string | null
           login_attempts?: number | null
           projects_completed?: number | null
           skill_level?: string | null
           sounds_enabled?: boolean | null
+          streak_days?: number | null
           subscription_expires_at?: string | null
           subscription_tier?:
             | Database["public"]["Enums"]["subscription_tier"]
@@ -189,6 +239,7 @@ export type Database = {
           tutorials_completed?: string[] | null
           updated_at?: string
           user_id?: string
+          xp_points?: number | null
         }
         Relationships: []
       }
@@ -623,6 +674,39 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      user_achievements: {
+        Row: {
+          achievement_description: string | null
+          achievement_icon: string | null
+          achievement_id: string
+          achievement_name: string
+          earned_at: string
+          id: string
+          user_id: string
+          xp_reward: number | null
+        }
+        Insert: {
+          achievement_description?: string | null
+          achievement_icon?: string | null
+          achievement_id: string
+          achievement_name: string
+          earned_at?: string
+          id?: string
+          user_id: string
+          xp_reward?: number | null
+        }
+        Update: {
+          achievement_description?: string | null
+          achievement_icon?: string | null
+          achievement_id?: string
+          achievement_name?: string
+          earned_at?: string
+          id?: string
+          user_id?: string
+          xp_reward?: number | null
+        }
+        Relationships: []
       }
       user_grok_profiles: {
         Row: {
