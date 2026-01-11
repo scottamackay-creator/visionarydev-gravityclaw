@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useProjectGrokChat } from "@/hooks/useProjectGrokChat";
@@ -41,7 +41,8 @@ import {
   Loader2,
   Check,
   ExternalLink,
-  AlertTriangle
+  AlertTriangle,
+  RefreshCw
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -51,6 +52,7 @@ import {
 } from "@/components/ui/collapsible";
 import { toast } from "sonner";
 import { type TutorialType, TUTORIAL_TRACKS } from "@/data/tutorialContent";
+import { extractPreviewContent, needsPreviewReprompt, detectApiKeyRequest } from "@/utils/codeBuilder";
 
 const TOOL_HINTS = [
   { icon: Search, text: "Ask me to search the web for trends" },
@@ -81,6 +83,12 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
   const [editingTitle, setEditingTitle] = useState(false);
   const [greetingSent, setGreetingSent] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  
+  // Auto-reprompt state
+  const [repromptAttempts, setRepromptAttempts] = useState(0);
+  const [showRepromptBanner, setShowRepromptBanner] = useState(false);
+  const [apiKeyNeeded, setApiKeyNeeded] = useState<{ needed: boolean; service?: string }>({ needed: false });
+  const lastProcessedMessageId = useRef<string | null>(null);
   
   // Tutorial state
   const [showTutorialSelector, setShowTutorialSelector] = useState(false);
@@ -198,23 +206,15 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
   // Track streaming code for real-time preview updates
   const [streamingCode, setStreamingCode] = useState<string | undefined>();
 
-  // Extract HTML from streaming message for real-time preview
+  // Extract HTML from streaming message for real-time preview using codeBuilder utility
   useEffect(() => {
     if (isStreaming && messages.length > 0) {
       const lastMessage = messages[messages.length - 1];
       if (lastMessage.role === "assistant") {
-        // Try to extract partial HTML during streaming
-        const htmlMatch = lastMessage.content.match(/```html\s*([\s\S]*)/);
-        if (htmlMatch) {
-          let code = htmlMatch[1];
-          // Check if closing ``` exists
-          const endMatch = code.indexOf('```');
-          if (endMatch !== -1) {
-            code = code.substring(0, endMatch);
-          }
-          if (code.trim()) {
-            setStreamingCode(code.trim());
-          }
+        // Use the utility to extract content during streaming
+        const { hasValidPreview, combinedHtml } = extractPreviewContent(lastMessage.content);
+        if (hasValidPreview && combinedHtml) {
+          setStreamingCode(combinedHtml);
         }
       }
     } else {
@@ -230,38 +230,71 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
     for (let i = messages.length - 1; i >= 0; i--) {
       const message = messages[i];
       if (message.role === "assistant") {
-        // First try to match explicit html/htm code blocks
-        const htmlMatch = message.content.match(/```(?:html?|htm)\s*([\s\S]*?)```/i);
-        if (htmlMatch) {
-          const code = htmlMatch[1].trim();
-          // Only set if it looks like a complete HTML document or has content
-          if (code.includes('<!DOCTYPE') || code.includes('<html') || code.includes('<body') || code.length > 50) {
-            setPreviewCode(code);
-            return;
-          }
-        }
-        // Try any code block that contains HTML-like content
-        const genericMatch = message.content.match(/```(?:\w*)\s*([\s\S]*?)```/);
-        if (genericMatch) {
-          const code = genericMatch[1].trim();
-          if (code.includes('<!DOCTYPE') || code.includes('<html') || 
-              (code.startsWith('<') && code.includes('</'))) {
-            setPreviewCode(code);
-            return;
-          }
-        }
-        // Try inline HTML (not in code blocks)
-        const inlineHtmlMatch = message.content.match(/<!DOCTYPE[\s\S]*?<\/html>/i);
-        if (inlineHtmlMatch) {
-          setPreviewCode(inlineHtmlMatch[0]);
+        const { hasValidPreview, combinedHtml } = extractPreviewContent(message.content);
+        if (hasValidPreview && combinedHtml) {
+          setPreviewCode(combinedHtml);
           return;
         }
       }
     }
   }, [messages, isStreaming]);
 
+  // Auto-reprompt when AI response completes without valid preview
+  useEffect(() => {
+    if (isStreaming || isLoading || messages.length === 0) return;
+    
+    const lastMessage = messages[messages.length - 1];
+    if (lastMessage.role !== "assistant") return;
+    
+    // Avoid processing the same message twice
+    if (lastProcessedMessageId.current === lastMessage.id) return;
+    lastProcessedMessageId.current = lastMessage.id;
+    
+    const { hasValidPreview, combinedHtml } = extractPreviewContent(lastMessage.content);
+    
+    // Check for API key requests
+    const apiCheck = detectApiKeyRequest(lastMessage.content);
+    if (apiCheck.needed) {
+      setApiKeyNeeded(apiCheck);
+      toast.info(`This feature requires a ${apiCheck.service || 'API'} key. Add it in project settings.`);
+    }
+    
+    // If we got valid preview, reset reprompt state
+    if (hasValidPreview && combinedHtml) {
+      setRepromptAttempts(0);
+      setShowRepromptBanner(false);
+      return;
+    }
+    
+    // Check if the response seems like it should have had code
+    if (needsPreviewReprompt(lastMessage.content, hasValidPreview)) {
+      if (repromptAttempts < 1) {
+        // Auto-reprompt once
+        setRepromptAttempts(prev => prev + 1);
+        console.log("[GrokChatBuilder] Auto-reprompting for preview...");
+        sendMessageRef.current(
+          "Please output the complete HTML in a single ```html code block. Start your response with the code block, then add any explanations after.",
+          skillMode
+        );
+      } else {
+        // Show banner after one failed reprompt
+        setShowRepromptBanner(true);
+      }
+    }
+  }, [isStreaming, isLoading, messages, skillMode, repromptAttempts]);
+
   // Compute display code - use streaming code during streaming, otherwise final preview
   const displayCode = isStreaming && streamingCode ? streamingCode : previewCode;
+
+  // Manual regenerate handler
+  const handleRegeneratePreview = useCallback(() => {
+    setShowRepromptBanner(false);
+    setRepromptAttempts(0);
+    sendMessage(
+      "Generate a complete visual HTML preview of everything we've discussed. Output ONLY the ```html code block first, then any explanation.",
+      skillMode
+    );
+  }, [sendMessage, skillMode]);
 
   // Use ref for saveProject to avoid infinite loops
   const saveProjectRef = useRef(saveProject);
@@ -683,6 +716,41 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
                 <p className="text-sm text-muted-foreground truncate">
                   {currentSession.title}
                 </p>
+              </div>
+            )}
+
+            {/* Preview Generation Banner */}
+            {showRepromptBanner && (
+              <div className="px-4 py-2 bg-blue-500/10 border-b border-blue-500/30 shrink-0">
+                <div className="flex items-center justify-between text-sm">
+                  <div className="flex items-center gap-2 text-blue-600 dark:text-blue-400">
+                    <RefreshCw className="w-4 h-4 shrink-0" />
+                    <span>Preview not detected. Click to generate a visual preview.</span>
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="gap-2 border-blue-500/30 text-blue-600 dark:text-blue-400 hover:bg-blue-500/10"
+                    onClick={handleRegeneratePreview}
+                    disabled={isLoading}
+                  >
+                    {isLoading ? <Loader2 className="w-3 h-3 animate-spin" /> : <RefreshCw className="w-3 h-3" />}
+                    Generate Preview
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            {/* API Key Needed Banner */}
+            {apiKeyNeeded.needed && (
+              <div className="px-4 py-2 bg-purple-500/10 border-b border-purple-500/30 shrink-0">
+                <div className="flex items-center gap-2 text-sm text-purple-600 dark:text-purple-400">
+                  <Sparkles className="w-4 h-4 shrink-0" />
+                  <span>
+                    This feature requires {apiKeyNeeded.service ? `a ${apiKeyNeeded.service} API key` : 'an API key'}.
+                    Add it in your project settings to enable this functionality.
+                  </span>
+                </div>
               </div>
             )}
 
