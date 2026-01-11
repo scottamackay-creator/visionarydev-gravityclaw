@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from "react";
-import { Send, Mic, MicOff, Loader2, Command, Image, X } from "lucide-react";
+import { Send, Mic, MicOff, Loader2, Command, Image, X, Radio } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
@@ -10,6 +10,7 @@ import { KeyboardShortcutsHelp } from "./KeyboardShortcutsHelp";
 import { InlineSuggestions } from "./InlineSuggestions";
 import { parseSlashCommand, commandToPrompt } from "@/utils/slashCommands";
 import { supabase } from "@/integrations/supabase/client";
+import { useVoiceWakeWord } from "@/hooks/useVoiceWakeWord";
 
 interface GrokChatInputProps {
   onSend: (message: string, imageData?: string) => void;
@@ -44,6 +45,22 @@ export function GrokChatInput({
   const fileInputRef = useRef<HTMLInputElement>(null);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const recognitionRef = useRef<any>(null);
+
+  // Voice wake word hook
+  const {
+    isWakeWordMode,
+    isActivated: isWakeWordActivated,
+    toggleWakeWordMode,
+    deactivate: deactivateWakeWord,
+  } = useVoiceWakeWord({
+    wakeWord: 'hey grok',
+    onWakeWordDetected: () => {
+      toast.success("Hey Grok! I'm listening...", { icon: '🎤' });
+    },
+    onTranscript: (transcript) => {
+      setInput(prev => prev ? `${prev} ${transcript}` : transcript);
+    },
+  });
 
   // Handle image upload
   const handleImageUpload = useCallback(async (file: File) => {
@@ -365,6 +382,26 @@ export function GrokChatInput({
             title="Command Palette (Ctrl+K)"
           >
             <Command className="h-5 w-5" />
+          </Button>
+
+          {/* Wake word toggle button */}
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            onClick={() => {
+              toggleWakeWordMode();
+              toast.info(isWakeWordMode ? "Wake word disabled" : "Say 'Hey Grok' to activate voice input");
+            }}
+            disabled={isLoading}
+            className={cn(
+              "h-12 w-12 shrink-0 transition-all touch-manipulation hidden sm:flex",
+              isWakeWordMode && "bg-primary/20 border-primary text-primary",
+              isWakeWordActivated && "animate-pulse"
+            )}
+            title="Toggle 'Hey Grok' wake word"
+          >
+            <Radio className="h-5 w-5" />
           </Button>
 
           {/* Voice button */}
