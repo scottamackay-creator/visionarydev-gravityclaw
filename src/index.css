@@ -48,6 +48,12 @@
     word-break: break-word;
   }
 
+  /* Radix ScrollArea: prevent internal table wrapper from forcing horizontal overflow */
+  .chat-scrollarea [data-radix-scroll-area-viewport] > div {
+    display: block !important;
+    min-width: 0 !important;
+    width: 100% !important;
+  }
   :root {
     /* Light mode - Soft beige with blue accents */
     --background: 40 33% 98%;
