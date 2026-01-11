@@ -1,8 +1,9 @@
 import { cn } from "@/lib/utils";
-import { Bot, User, Copy, Check } from "lucide-react";
+import { Bot, User, Copy, Check, RotateCcw, ChevronDown, ChevronUp } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ActionOptions, parseActionOptions } from "./ActionOptions";
+import { CodeBlock } from "./CodeBlock";
 import type { SkillMode } from "./SkillModeSelector";
 
 interface GrokChatMessageProps {
@@ -11,6 +12,8 @@ interface GrokChatMessageProps {
   persona?: SkillMode;
   isStreaming?: boolean;
   onActionSelect?: (action: string) => void;
+  timestamp?: string;
+  onRetry?: () => void;
 }
 
 const PERSONA_COLORS: Record<SkillMode, string> = {
@@ -27,14 +30,19 @@ const PERSONA_ICON_COLORS: Record<SkillMode, string> = {
   mad: "bg-purple-500/20 text-purple-400",
 };
 
+const MAX_TEXT_LENGTH = 800;
+
 export function GrokChatMessage({ 
   role, 
   content, 
   persona = "tutorial", 
   isStreaming,
-  onActionSelect 
+  onActionSelect,
+  timestamp,
+  onRetry
 }: GrokChatMessageProps) {
   const [copied, setCopied] = useState(false);
+  const [textExpanded, setTextExpanded] = useState(false);
   const isUser = role === "user";
 
   const handleCopy = async () => {
@@ -48,7 +56,7 @@ export function GrokChatMessage({
     ? { cleanContent: content, options: [] }
     : parseActionOptions(content);
 
-  // Simple markdown-like rendering for code blocks
+  // Render content with code blocks
   const renderContent = (text: string) => {
     const parts = text.split(/(```[\s\S]*?```)/g);
     
@@ -60,30 +68,23 @@ export function GrokChatMessage({
         const code = language ? lines.slice(1).join("\n") : codeContent;
 
         return (
-          <div key={index} className="relative my-3 rounded-lg overflow-hidden bg-muted/50 border border-border">
-            {language && (
-              <div className="flex items-center justify-between px-3 py-1.5 bg-muted/80 border-b border-border">
-                <span className="text-xs text-muted-foreground font-mono">{language}</span>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="h-6 px-2 text-xs"
-                  onClick={() => navigator.clipboard.writeText(code)}
-                >
-                  <Copy className="w-3 h-3 mr-1" />
-                  Copy
-                </Button>
-              </div>
-            )}
-            <pre className="p-3 overflow-x-auto text-sm">
-              <code className="font-mono text-foreground/90">{code}</code>
-            </pre>
-          </div>
+          <CodeBlock 
+            key={index} 
+            code={code} 
+            language={language || undefined}
+            maxCollapsedLines={15}
+          />
         );
       }
 
-      // Handle inline code
+      // Handle inline code and text formatting
       const inlineCodeParts = part.split(/(`[^`]+`)/g);
+      
+      // Check if this text segment is long and should be collapsible
+      const plainText = part.replace(/`[^`]+`/g, "").replace(/\*\*[^*]+\*\*/g, "");
+      const isLongText = plainText.length > MAX_TEXT_LENGTH && !isStreaming;
+      const shouldTruncate = isLongText && !textExpanded;
+      
       return (
         <span key={index}>
           {inlineCodeParts.map((inlinePart, inlineIndex) => {
@@ -108,14 +109,35 @@ export function GrokChatMessage({
                 );
               }
               // Handle line breaks
-              return boldPart.split("\n").map((line, lineIndex, arr) => (
+              const lineContent = boldPart.split("\n").map((line, lineIndex, arr) => (
                 <span key={`${inlineIndex}-${boldIndex}-${lineIndex}`}>
-                  {line}
-                  {lineIndex < arr.length - 1 && <br />}
+                  {shouldTruncate && lineIndex > 5 ? null : line}
+                  {lineIndex < arr.length - 1 && !shouldTruncate && <br />}
                 </span>
               ));
+              return lineContent;
             });
           })}
+          
+          {/* Show expand/collapse for long text */}
+          {isLongText && (
+            <button
+              onClick={() => setTextExpanded(!textExpanded)}
+              className="inline-flex items-center gap-1 ml-1 text-xs text-primary hover:underline"
+            >
+              {textExpanded ? (
+                <>
+                  <ChevronUp className="w-3 h-3" />
+                  Show less
+                </>
+              ) : (
+                <>
+                  <ChevronDown className="w-3 h-3" />
+                  Read more
+                </>
+              )}
+            </button>
+          )}
         </span>
       );
     });
@@ -146,6 +168,11 @@ export function GrokChatMessage({
           <span className="text-sm font-medium text-foreground">
             {isUser ? "You" : `Grok ${persona === "tutorial" ? "Guide" : persona === "beginner" ? "Mentor" : persona === "pro" ? "Pro" : "Mad Scientist"}`}
           </span>
+          {timestamp && (
+            <span className="text-xs text-muted-foreground/60">
+              {timestamp}
+            </span>
+          )}
           {isStreaming && (
             <span className="flex gap-1">
               <span className="w-1.5 h-1.5 rounded-full bg-primary animate-bounce" style={{ animationDelay: "0ms" }} />
@@ -154,7 +181,7 @@ export function GrokChatMessage({
             </span>
           )}
         </div>
-        <div className="text-foreground/90 leading-relaxed whitespace-pre-wrap break-words">
+        <div className="text-foreground/90 leading-relaxed break-words">
           {renderContent(cleanContent)}
           {isStreaming && content && (
             <span className="inline-block w-2 h-4 ml-0.5 bg-primary/80 animate-pulse" />
@@ -170,20 +197,34 @@ export function GrokChatMessage({
         )}
       </div>
 
-      {/* Copy button */}
-      {!isUser && content && !isStreaming && (
-        <Button
-          variant="ghost"
-          size="sm"
-          className="opacity-0 group-hover:opacity-100 transition-opacity h-8 px-2"
-          onClick={handleCopy}
-        >
-          {copied ? (
-            <Check className="w-4 h-4 text-green-500" />
-          ) : (
-            <Copy className="w-4 h-4" />
+      {/* Action buttons - visible on hover */}
+      {!isStreaming && content && (
+        <div className="flex flex-col gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-7 w-7 p-0"
+            onClick={handleCopy}
+            title="Copy message"
+          >
+            {copied ? (
+              <Check className="w-3.5 h-3.5 text-green-500" />
+            ) : (
+              <Copy className="w-3.5 h-3.5" />
+            )}
+          </Button>
+          {!isUser && onRetry && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-7 w-7 p-0"
+              onClick={onRetry}
+              title="Regenerate response"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+            </Button>
           )}
-        </Button>
+        </div>
       )}
     </div>
   );
