@@ -110,7 +110,8 @@ async function uploadToR2(
   accessKeyId: string,
   secretAccessKey: string,
   key: string,
-  content: string
+  content: string,
+  customDomain?: string
 ): Promise<R2UploadResult> {
   const endpoint = `https://${accountId}.r2.cloudflarestorage.com`;
   const url = new URL(`/${bucketName}/${key}`, endpoint);
@@ -136,8 +137,11 @@ async function uploadToR2(
       return { success: false, error: `R2 upload failed: ${response.status} - ${errorText}` };
     }
 
-    // Return the public URL (assuming public bucket or custom domain)
-    const publicUrl = `https://${bucketName}.${accountId}.r2.dev/${key}`;
+    // Use custom domain if provided, otherwise fallback to R2 dev URL
+    const publicUrl = customDomain 
+      ? `https://${customDomain}/${key}`
+      : `https://${bucketName}.${accountId}.r2.dev/${key}`;
+    
     return { success: true, url: publicUrl };
   } catch (error: unknown) {
     console.error("R2 upload error:", error);
