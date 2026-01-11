@@ -90,9 +90,9 @@ export function GrokChatMessage({
           {inlineCodeParts.map((inlinePart, inlineIndex) => {
             if (inlinePart.startsWith("`") && inlinePart.endsWith("`")) {
               return (
-                <code
+              <code
                   key={inlineIndex}
-                  className="px-1.5 py-0.5 rounded bg-muted/70 text-primary font-mono text-sm"
+                  className="px-1.5 py-0.5 rounded bg-muted/70 text-primary font-mono text-sm break-all max-w-full inline-block"
                 >
                   {inlinePart.slice(1, -1)}
                 </code>
