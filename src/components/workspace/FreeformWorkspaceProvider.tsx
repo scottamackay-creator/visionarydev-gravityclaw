@@ -1,0 +1,389 @@
+import React, { createContext, useContext, useState, useCallback, useEffect, useRef } from "react";
+
+export type PanelType = 'chat' | 'preview' | 'code' | 'components' | 'console';
+
+export type LayoutPreset = 'default' | 'focused' | 'coder' | 'designer' | 'research';
+
+export interface FreeformPanelState {
+  id: PanelType;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  zIndex: number;
+  isMinimized: boolean;
+  isMaximized: boolean;
+  isVisible: boolean;
+}
+
+interface DragState {
+  isDragging: boolean;
+  draggedPanel: PanelType | null;
+  snapZone: SnapZone | null;
+}
+
+export type SnapZone = 'left' | 'right' | 'top' | 'bottom' | 'center' | 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | null;
+
+interface FreeformWorkspaceContextType {
+  panels: FreeformPanelState[];
+  activePreset: LayoutPreset;
+  dragState: DragState;
+  canvasSize: { width: number; height: number };
+  setCanvasSize: (width: number, height: number) => void;
+  setPreset: (preset: LayoutPreset) => void;
+  movePanel: (id: PanelType, x: number, y: number) => void;
+  resizePanel: (id: PanelType, width: number, height: number) => void;
+  bringToFront: (id: PanelType) => void;
+  minimizePanel: (id: PanelType) => void;
+  maximizePanel: (id: PanelType) => void;
+  restorePanel: (id: PanelType) => void;
+  closePanel: (id: PanelType) => void;
+  openPanel: (id: PanelType) => void;
+  togglePanel: (id: PanelType) => void;
+  startDrag: (id: PanelType) => void;
+  updateSnapZone: (zone: SnapZone) => void;
+  endDrag: () => void;
+  autoTile: () => void;
+  dockPanel: (id: PanelType, zone: SnapZone) => void;
+  getVisiblePanels: () => FreeformPanelState[];
+  isPanelVisible: (id: PanelType) => boolean;
+  resetLayout: () => void;
+}
+
+const FreeformWorkspaceContext = createContext<FreeformWorkspaceContextType | null>(null);
+
+const STORAGE_KEY = 'visionarydev-freeform-layout';
+
+// Default panel configurations for each preset
+function getDefaultPanels(preset: LayoutPreset, canvasWidth: number, canvasHeight: number): FreeformPanelState[] {
+  const padding = 8;
+  const availableWidth = canvasWidth - padding * 2;
+  const availableHeight = canvasHeight - padding * 2;
+
+  switch (preset) {
+    case 'focused':
+      return [
+        { id: 'preview', x: padding, y: padding, width: availableWidth * 0.7, height: availableHeight, zIndex: 1, isMinimized: false, isMaximized: false, isVisible: true },
+        { id: 'chat', x: padding + availableWidth * 0.7 + padding, y: padding, width: availableWidth * 0.3 - padding, height: availableHeight, zIndex: 2, isMinimized: false, isMaximized: false, isVisible: true },
+        { id: 'code', x: 100, y: 100, width: 400, height: 300, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
+        { id: 'components', x: 100, y: 100, width: 300, height: 400, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
+        { id: 'console', x: 100, y: 100, width: 500, height: 200, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
+      ];
+    case 'coder':
+      return [
+        { id: 'preview', x: padding, y: padding, width: availableWidth * 0.35, height: availableHeight, zIndex: 1, isMinimized: false, isMaximized: false, isVisible: true },
+        { id: 'code', x: padding + availableWidth * 0.35 + padding, y: padding, width: availableWidth * 0.4 - padding, height: availableHeight, zIndex: 2, isMinimized: false, isMaximized: false, isVisible: true },
+        { id: 'chat', x: padding + availableWidth * 0.75 + padding, y: padding, width: availableWidth * 0.25 - padding, height: availableHeight, zIndex: 3, isMinimized: false, isMaximized: false, isVisible: true },
+        { id: 'components', x: 100, y: 100, width: 300, height: 400, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
+        { id: 'console', x: 100, y: 100, width: 500, height: 200, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
+      ];
+    case 'designer':
+      return [
+        { id: 'components', x: padding, y: padding, width: availableWidth * 0.2, height: availableHeight, zIndex: 1, isMinimized: false, isMaximized: false, isVisible: true },
+        { id: 'preview', x: padding + availableWidth * 0.2 + padding, y: padding, width: availableWidth * 0.5 - padding, height: availableHeight, zIndex: 2, isMinimized: false, isMaximized: false, isVisible: true },
+        { id: 'chat', x: padding + availableWidth * 0.7 + padding, y: padding, width: availableWidth * 0.3 - padding, height: availableHeight, zIndex: 3, isMinimized: false, isMaximized: false, isVisible: true },
+        { id: 'code', x: 100, y: 100, width: 400, height: 300, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
+        { id: 'console', x: 100, y: 100, width: 500, height: 200, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
+      ];
+    case 'research':
+      return [
+        { id: 'preview', x: padding, y: padding, width: availableWidth * 0.4, height: availableHeight, zIndex: 1, isMinimized: false, isMaximized: false, isVisible: true },
+        { id: 'chat', x: padding + availableWidth * 0.4 + padding, y: padding, width: availableWidth * 0.35 - padding, height: availableHeight, zIndex: 2, isMinimized: false, isMaximized: false, isVisible: true },
+        { id: 'code', x: padding + availableWidth * 0.75 + padding, y: padding, width: availableWidth * 0.25 - padding, height: availableHeight, zIndex: 3, isMinimized: false, isMaximized: false, isVisible: true },
+        { id: 'components', x: 100, y: 100, width: 300, height: 400, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
+        { id: 'console', x: 100, y: 100, width: 500, height: 200, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
+      ];
+    default: // 'default'
+      return [
+        { id: 'preview', x: padding, y: padding, width: availableWidth * 0.45, height: availableHeight, zIndex: 1, isMinimized: false, isMaximized: false, isVisible: true },
+        { id: 'chat', x: padding + availableWidth * 0.45 + padding, y: padding, width: availableWidth * 0.3 - padding, height: availableHeight, zIndex: 2, isMinimized: false, isMaximized: false, isVisible: true },
+        { id: 'code', x: padding + availableWidth * 0.75 + padding, y: padding, width: availableWidth * 0.25 - padding, height: availableHeight, zIndex: 3, isMinimized: false, isMaximized: false, isVisible: true },
+        { id: 'components', x: 100, y: 100, width: 300, height: 400, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
+        { id: 'console', x: 100, y: 100, width: 500, height: 200, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
+      ];
+  }
+}
+
+export function FreeformWorkspaceProvider({ children }: { children: React.ReactNode }) {
+  const [canvasSize, setCanvasSizeState] = useState({ width: 1200, height: 700 });
+  const [activePreset, setActivePreset] = useState<LayoutPreset>('default');
+  
+  const [panels, setPanels] = useState<FreeformPanelState[]>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed.panels) && parsed.panels.length > 0) {
+          return parsed.panels;
+        }
+      }
+    } catch (e) {
+      console.error('Failed to load workspace layout:', e);
+    }
+    return getDefaultPanels('default', 1200, 700);
+  });
+
+  const [dragState, setDragState] = useState<DragState>({
+    isDragging: false,
+    draggedPanel: null,
+    snapZone: null,
+  });
+
+  // Persist layout changes
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ panels, activePreset }));
+    } catch (e) {
+      console.error('Failed to save workspace layout:', e);
+    }
+  }, [panels, activePreset]);
+
+  const setCanvasSize = useCallback((width: number, height: number) => {
+    setCanvasSizeState({ width, height });
+  }, []);
+
+  const setPreset = useCallback((preset: LayoutPreset) => {
+    setActivePreset(preset);
+    setPanels(getDefaultPanels(preset, canvasSize.width, canvasSize.height));
+  }, [canvasSize]);
+
+  const movePanel = useCallback((id: PanelType, x: number, y: number) => {
+    setPanels(prev => prev.map(p => 
+      p.id === id ? { ...p, x, y } : p
+    ));
+  }, []);
+
+  const resizePanel = useCallback((id: PanelType, width: number, height: number) => {
+    setPanels(prev => prev.map(p => 
+      p.id === id ? { ...p, width, height } : p
+    ));
+  }, []);
+
+  const bringToFront = useCallback((id: PanelType) => {
+    setPanels(prev => {
+      const maxZ = Math.max(...prev.map(p => p.zIndex));
+      return prev.map(p => 
+        p.id === id ? { ...p, zIndex: maxZ + 1 } : p
+      );
+    });
+  }, []);
+
+  const minimizePanel = useCallback((id: PanelType) => {
+    setPanels(prev => prev.map(p => 
+      p.id === id ? { ...p, isMinimized: true, isMaximized: false } : p
+    ));
+  }, []);
+
+  const maximizePanel = useCallback((id: PanelType) => {
+    setPanels(prev => {
+      const maxZ = Math.max(...prev.map(p => p.zIndex));
+      return prev.map(p => 
+        p.id === id ? { ...p, isMaximized: true, isMinimized: false, zIndex: maxZ + 1 } : p
+      );
+    });
+  }, []);
+
+  const restorePanel = useCallback((id: PanelType) => {
+    setPanels(prev => prev.map(p => 
+      p.id === id ? { ...p, isMinimized: false, isMaximized: false } : p
+    ));
+  }, []);
+
+  const closePanel = useCallback((id: PanelType) => {
+    setPanels(prev => prev.map(p => 
+      p.id === id ? { ...p, isVisible: false } : p
+    ));
+  }, []);
+
+  const openPanel = useCallback((id: PanelType) => {
+    setPanels(prev => {
+      const maxZ = Math.max(...prev.map(p => p.zIndex));
+      return prev.map(p => 
+        p.id === id ? { ...p, isVisible: true, isMinimized: false, zIndex: maxZ + 1 } : p
+      );
+    });
+  }, []);
+
+  const togglePanel = useCallback((id: PanelType) => {
+    setPanels(prev => {
+      const panel = prev.find(p => p.id === id);
+      if (!panel) return prev;
+      
+      if (panel.isVisible) {
+        return prev.map(p => p.id === id ? { ...p, isVisible: false } : p);
+      } else {
+        const maxZ = Math.max(...prev.map(p => p.zIndex));
+        return prev.map(p => p.id === id ? { ...p, isVisible: true, isMinimized: false, zIndex: maxZ + 1 } : p);
+      }
+    });
+  }, []);
+
+  const startDrag = useCallback((id: PanelType) => {
+    setDragState({ isDragging: true, draggedPanel: id, snapZone: null });
+  }, []);
+
+  const updateSnapZone = useCallback((zone: SnapZone) => {
+    setDragState(prev => ({ ...prev, snapZone: zone }));
+  }, []);
+
+  const endDrag = useCallback(() => {
+    const { draggedPanel, snapZone } = dragState;
+    
+    if (draggedPanel && snapZone) {
+      dockPanelInternal(draggedPanel, snapZone);
+    }
+    
+    setDragState({ isDragging: false, draggedPanel: null, snapZone: null });
+  }, [dragState]);
+
+  const dockPanelInternal = useCallback((id: PanelType, zone: SnapZone) => {
+    if (!zone) return;
+    
+    const padding = 8;
+    const availableWidth = canvasSize.width - padding * 2;
+    const availableHeight = canvasSize.height - padding * 2;
+
+    let newState: Partial<FreeformPanelState> = {};
+
+    switch (zone) {
+      case 'left':
+        newState = { x: padding, y: padding, width: availableWidth * 0.5, height: availableHeight };
+        break;
+      case 'right':
+        newState = { x: padding + availableWidth * 0.5 + padding, y: padding, width: availableWidth * 0.5 - padding, height: availableHeight };
+        break;
+      case 'top':
+        newState = { x: padding, y: padding, width: availableWidth, height: availableHeight * 0.5 };
+        break;
+      case 'bottom':
+        newState = { x: padding, y: padding + availableHeight * 0.5 + padding, width: availableWidth, height: availableHeight * 0.5 - padding };
+        break;
+      case 'top-left':
+        newState = { x: padding, y: padding, width: availableWidth * 0.5, height: availableHeight * 0.5 };
+        break;
+      case 'top-right':
+        newState = { x: padding + availableWidth * 0.5 + padding, y: padding, width: availableWidth * 0.5 - padding, height: availableHeight * 0.5 };
+        break;
+      case 'bottom-left':
+        newState = { x: padding, y: padding + availableHeight * 0.5 + padding, width: availableWidth * 0.5, height: availableHeight * 0.5 - padding };
+        break;
+      case 'bottom-right':
+        newState = { x: padding + availableWidth * 0.5 + padding, y: padding + availableHeight * 0.5 + padding, width: availableWidth * 0.5 - padding, height: availableHeight * 0.5 - padding };
+        break;
+      case 'center':
+        autoTileInternal();
+        return;
+    }
+
+    setPanels(prev => prev.map(p => 
+      p.id === id ? { ...p, ...newState, isMaximized: false } : p
+    ));
+  }, [canvasSize]);
+
+  const dockPanel = useCallback((id: PanelType, zone: SnapZone) => {
+    dockPanelInternal(id, zone);
+  }, [dockPanelInternal]);
+
+  const autoTileInternal = useCallback(() => {
+    setPanels(prev => {
+      const visiblePanels = prev.filter(p => p.isVisible && !p.isMinimized);
+      const count = visiblePanels.length;
+      if (count === 0) return prev;
+
+      const padding = 8;
+      const gap = 8;
+      const availableWidth = canvasSize.width - padding * 2;
+      const availableHeight = canvasSize.height - padding * 2;
+
+      // Calculate grid layout
+      let cols = 1;
+      let rows = 1;
+      if (count === 2) {
+        cols = 2;
+        rows = 1;
+      } else if (count === 3) {
+        cols = 3;
+        rows = 1;
+      } else if (count === 4) {
+        cols = 2;
+        rows = 2;
+      } else if (count > 4) {
+        cols = Math.ceil(Math.sqrt(count));
+        rows = Math.ceil(count / cols);
+      }
+
+      const cellWidth = (availableWidth - gap * (cols - 1)) / cols;
+      const cellHeight = (availableHeight - gap * (rows - 1)) / rows;
+
+      let visibleIndex = 0;
+      return prev.map(p => {
+        if (!p.isVisible || p.isMinimized) return p;
+        
+        const col = visibleIndex % cols;
+        const row = Math.floor(visibleIndex / cols);
+        const x = padding + col * (cellWidth + gap);
+        const y = padding + row * (cellHeight + gap);
+        
+        visibleIndex++;
+        return { ...p, x, y, width: cellWidth, height: cellHeight, isMaximized: false };
+      });
+    });
+  }, [canvasSize]);
+
+  const autoTile = useCallback(() => {
+    autoTileInternal();
+  }, [autoTileInternal]);
+
+  const getVisiblePanels = useCallback(() => {
+    return panels.filter(p => p.isVisible);
+  }, [panels]);
+
+  const isPanelVisible = useCallback((id: PanelType) => {
+    return panels.find(p => p.id === id)?.isVisible ?? false;
+  }, [panels]);
+
+  const resetLayout = useCallback(() => {
+    setPanels(getDefaultPanels('default', canvasSize.width, canvasSize.height));
+    setActivePreset('default');
+  }, [canvasSize]);
+
+  return (
+    <FreeformWorkspaceContext.Provider
+      value={{
+        panels,
+        activePreset,
+        dragState,
+        canvasSize,
+        setCanvasSize,
+        setPreset,
+        movePanel,
+        resizePanel,
+        bringToFront,
+        minimizePanel,
+        maximizePanel,
+        restorePanel,
+        closePanel,
+        openPanel,
+        togglePanel,
+        startDrag,
+        updateSnapZone,
+        endDrag,
+        autoTile,
+        dockPanel,
+        getVisiblePanels,
+        isPanelVisible,
+        resetLayout,
+      }}
+    >
+      {children}
+    </FreeformWorkspaceContext.Provider>
+  );
+}
+
+export function useFreeformWorkspace() {
+  const context = useContext(FreeformWorkspaceContext);
+  if (!context) {
+    throw new Error('useFreeformWorkspace must be used within a FreeformWorkspaceProvider');
+  }
+  return context;
+}
