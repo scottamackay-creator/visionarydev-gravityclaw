@@ -69,13 +69,20 @@ export function CustomThemeBuilder({ onThemeCreated, onApplyTheme }: CustomTheme
 
     setIsSaving(true);
     try {
+      const colorsJson = {
+        primary: colors.primary,
+        secondary: colors.secondary,
+        accent: colors.accent,
+        background: colors.background
+      };
+      
       const { data, error } = await supabase
         .from("user_custom_themes")
         .insert([{
           user_id: user.id,
           name: name.trim(),
           description: `Custom ${category} theme`,
-          colors: colors as unknown as Record<string, unknown>,
+          colors: colorsJson,
           category
         }])
         .select()
