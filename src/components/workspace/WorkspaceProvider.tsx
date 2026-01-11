@@ -9,75 +9,93 @@ export interface PanelConfig {
   isVisible: boolean;
   size: number;
   minSize: number;
+  order: number;
 }
 
 export interface WorkspaceLayout {
   panels: Record<PanelType, PanelConfig>;
   activePreset: LayoutPreset;
+  panelOrder: PanelType[];
 }
 
 const DEFAULT_LAYOUTS: Record<LayoutPreset, WorkspaceLayout> = {
   default: {
     activePreset: 'default',
+    panelOrder: ['preview', 'chat', 'code'],
     panels: {
-      preview: { id: 'preview', isVisible: true, size: 45, minSize: 25 },
-      chat: { id: 'chat', isVisible: true, size: 30, minSize: 20 },
-      code: { id: 'code', isVisible: true, size: 25, minSize: 15 },
-      components: { id: 'components', isVisible: false, size: 0, minSize: 15 },
-      console: { id: 'console', isVisible: false, size: 0, minSize: 10 },
+      preview: { id: 'preview', isVisible: true, size: 45, minSize: 25, order: 0 },
+      chat: { id: 'chat', isVisible: true, size: 30, minSize: 20, order: 1 },
+      code: { id: 'code', isVisible: true, size: 25, minSize: 15, order: 2 },
+      components: { id: 'components', isVisible: false, size: 0, minSize: 15, order: 3 },
+      console: { id: 'console', isVisible: false, size: 0, minSize: 10, order: 4 },
     }
   },
   focused: {
     activePreset: 'focused',
+    panelOrder: ['preview', 'chat'],
     panels: {
-      preview: { id: 'preview', isVisible: true, size: 75, minSize: 25 },
-      chat: { id: 'chat', isVisible: true, size: 25, minSize: 20 },
-      code: { id: 'code', isVisible: false, size: 0, minSize: 15 },
-      components: { id: 'components', isVisible: false, size: 0, minSize: 15 },
-      console: { id: 'console', isVisible: false, size: 0, minSize: 10 },
+      preview: { id: 'preview', isVisible: true, size: 75, minSize: 25, order: 0 },
+      chat: { id: 'chat', isVisible: true, size: 25, minSize: 20, order: 1 },
+      code: { id: 'code', isVisible: false, size: 0, minSize: 15, order: 2 },
+      components: { id: 'components', isVisible: false, size: 0, minSize: 15, order: 3 },
+      console: { id: 'console', isVisible: false, size: 0, minSize: 10, order: 4 },
     }
   },
   coder: {
     activePreset: 'coder',
+    panelOrder: ['preview', 'code', 'chat'],
     panels: {
-      preview: { id: 'preview', isVisible: true, size: 35, minSize: 25 },
-      chat: { id: 'chat', isVisible: true, size: 25, minSize: 20 },
-      code: { id: 'code', isVisible: true, size: 40, minSize: 15 },
-      components: { id: 'components', isVisible: false, size: 0, minSize: 15 },
-      console: { id: 'console', isVisible: false, size: 0, minSize: 10 },
+      preview: { id: 'preview', isVisible: true, size: 35, minSize: 25, order: 0 },
+      chat: { id: 'chat', isVisible: true, size: 25, minSize: 20, order: 2 },
+      code: { id: 'code', isVisible: true, size: 40, minSize: 15, order: 1 },
+      components: { id: 'components', isVisible: false, size: 0, minSize: 15, order: 3 },
+      console: { id: 'console', isVisible: false, size: 0, minSize: 10, order: 4 },
     }
   },
   designer: {
     activePreset: 'designer',
+    panelOrder: ['components', 'preview', 'chat'],
     panels: {
-      preview: { id: 'preview', isVisible: true, size: 50, minSize: 25 },
-      chat: { id: 'chat', isVisible: true, size: 30, minSize: 20 },
-      code: { id: 'code', isVisible: false, size: 0, minSize: 15 },
-      components: { id: 'components', isVisible: true, size: 20, minSize: 15 },
-      console: { id: 'console', isVisible: false, size: 0, minSize: 10 },
+      preview: { id: 'preview', isVisible: true, size: 50, minSize: 25, order: 1 },
+      chat: { id: 'chat', isVisible: true, size: 30, minSize: 20, order: 2 },
+      code: { id: 'code', isVisible: false, size: 0, minSize: 15, order: 3 },
+      components: { id: 'components', isVisible: true, size: 20, minSize: 15, order: 0 },
+      console: { id: 'console', isVisible: false, size: 0, minSize: 10, order: 4 },
     }
   },
   research: {
     activePreset: 'research',
+    panelOrder: ['preview', 'chat', 'code'],
     panels: {
-      preview: { id: 'preview', isVisible: true, size: 40, minSize: 25 },
-      chat: { id: 'chat', isVisible: true, size: 35, minSize: 20 },
-      code: { id: 'code', isVisible: true, size: 25, minSize: 15 },
-      components: { id: 'components', isVisible: false, size: 0, minSize: 15 },
-      console: { id: 'console', isVisible: false, size: 0, minSize: 10 },
+      preview: { id: 'preview', isVisible: true, size: 40, minSize: 25, order: 0 },
+      chat: { id: 'chat', isVisible: true, size: 35, minSize: 20, order: 1 },
+      code: { id: 'code', isVisible: true, size: 25, minSize: 15, order: 2 },
+      components: { id: 'components', isVisible: false, size: 0, minSize: 15, order: 3 },
+      console: { id: 'console', isVisible: false, size: 0, minSize: 10, order: 4 },
     }
   }
 };
 
+interface DragState {
+  isDragging: boolean;
+  draggedPanel: PanelType | null;
+  dropTargetIndex: number | null;
+}
+
 interface WorkspaceContextType {
   layout: WorkspaceLayout;
   activePreset: LayoutPreset;
+  dragState: DragState;
   setPreset: (preset: LayoutPreset) => void;
   togglePanel: (panelId: PanelType) => void;
   setPanelSize: (panelId: PanelType, size: number) => void;
   isPanelVisible: (panelId: PanelType) => boolean;
   getVisiblePanels: () => PanelConfig[];
   resetLayout: () => void;
+  reorderPanels: (fromIndex: number, toIndex: number) => void;
+  startDrag: (panelId: PanelType) => void;
+  updateDropTarget: (index: number | null) => void;
+  endDrag: () => void;
 }
 
 const WorkspaceContext = createContext<WorkspaceContextType | null>(null);
@@ -89,12 +107,23 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
-        return JSON.parse(saved);
+        const parsed = JSON.parse(saved);
+        // Ensure panelOrder exists for backwards compatibility
+        if (!parsed.panelOrder) {
+          parsed.panelOrder = ['preview', 'chat', 'code'];
+        }
+        return parsed;
       }
     } catch (e) {
       console.error('Failed to load workspace layout:', e);
     }
     return DEFAULT_LAYOUTS.default;
+  });
+
+  const [dragState, setDragState] = useState<DragState>({
+    isDragging: false,
+    draggedPanel: null,
+    dropTargetIndex: null,
   });
 
   // Persist layout changes
@@ -114,6 +143,14 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     setLayout(prev => {
       const panel = prev.panels[panelId];
       const isVisible = !panel.isVisible;
+      
+      // Update panel order
+      let newPanelOrder = [...prev.panelOrder];
+      if (isVisible && !newPanelOrder.includes(panelId)) {
+        newPanelOrder.push(panelId);
+      } else if (!isVisible) {
+        newPanelOrder = newPanelOrder.filter(id => id !== panelId);
+      }
       
       // Calculate new sizes for visible panels
       const visiblePanels = Object.values(prev.panels).filter(
@@ -135,7 +172,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
         }
       });
       
-      return { ...prev, panels: newPanels, activePreset: 'default' as LayoutPreset };
+      return { ...prev, panels: newPanels, panelOrder: newPanelOrder, activePreset: 'default' as LayoutPreset };
     });
   }, []);
 
@@ -154,17 +191,44 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   }, [layout]);
 
   const getVisiblePanels = useCallback(() => {
-    return Object.values(layout.panels)
-      .filter(p => p.isVisible)
-      .sort((a, b) => {
-        // Order: components, preview, code, chat, console
-        const order: PanelType[] = ['components', 'preview', 'code', 'chat', 'console'];
-        return order.indexOf(a.id) - order.indexOf(b.id);
-      });
+    const visibleIds = layout.panelOrder.filter(id => layout.panels[id]?.isVisible);
+    return visibleIds.map(id => layout.panels[id]);
   }, [layout]);
 
   const resetLayout = useCallback(() => {
     setLayout(DEFAULT_LAYOUTS.default);
+  }, []);
+
+  const reorderPanels = useCallback((fromIndex: number, toIndex: number) => {
+    if (fromIndex === toIndex) return;
+    
+    setLayout(prev => {
+      const newOrder = [...prev.panelOrder];
+      const [removed] = newOrder.splice(fromIndex, 1);
+      newOrder.splice(toIndex, 0, removed);
+      
+      // Update order property in panels
+      const newPanels = { ...prev.panels };
+      newOrder.forEach((id, index) => {
+        if (newPanels[id]) {
+          newPanels[id] = { ...newPanels[id], order: index };
+        }
+      });
+      
+      return { ...prev, panelOrder: newOrder, panels: newPanels, activePreset: 'default' as LayoutPreset };
+    });
+  }, []);
+
+  const startDrag = useCallback((panelId: PanelType) => {
+    setDragState({ isDragging: true, draggedPanel: panelId, dropTargetIndex: null });
+  }, []);
+
+  const updateDropTarget = useCallback((index: number | null) => {
+    setDragState(prev => ({ ...prev, dropTargetIndex: index }));
+  }, []);
+
+  const endDrag = useCallback(() => {
+    setDragState({ isDragging: false, draggedPanel: null, dropTargetIndex: null });
   }, []);
 
   return (
@@ -172,12 +236,17 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       value={{
         layout,
         activePreset: layout.activePreset,
+        dragState,
         setPreset,
         togglePanel,
         setPanelSize,
         isPanelVisible,
         getVisiblePanels,
         resetLayout,
+        reorderPanels,
+        startDrag,
+        updateDropTarget,
+        endDrag,
       }}
     >
       {children}
