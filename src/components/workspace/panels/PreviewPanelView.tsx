@@ -10,6 +10,7 @@ interface PreviewPanelViewProps {
   onPublish?: () => void;
   onGeneratePreview?: () => void;
   onError?: (message: string, stack?: string) => void;
+  onConsoleLog?: (type: string, message: string) => void;
 }
 
 export function PreviewPanelView({
@@ -24,18 +25,17 @@ export function PreviewPanelView({
   onError,
 }: PreviewPanelViewProps) {
   return (
-    <div className="h-full w-full min-w-0 overflow-hidden bg-background">
-      <PreviewPanel
-        code={code}
-        onFeedback={onFeedback}
-        onPublish={onPublish}
-        isPublished={isPublished}
-        publishedUrl={publishedUrl}
-        publishing={publishing}
-        isStreaming={isStreaming}
-        onGeneratePreview={onGeneratePreview}
-        onError={onError}
-      />
-    </div>
+    <PreviewPanel
+      code={code}
+      isStreaming={isStreaming}
+      isPublished={isPublished}
+      publishedUrl={publishedUrl}
+      publishing={publishing}
+      onFeedback={onFeedback}
+      onPublish={onPublish}
+      onGeneratePreview={onGeneratePreview}
+      onError={onError}
+      className="h-full"
+    />
   );
 }

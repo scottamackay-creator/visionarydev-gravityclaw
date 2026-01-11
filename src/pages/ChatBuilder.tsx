@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-import { GrokChatBuilder } from "@/components/chat/GrokChatBuilder";
+import { WorkspaceProvider } from "@/components/workspace/WorkspaceProvider";
+import { Workbench } from "@/components/workspace/Workbench";
 import { Loader2 } from "lucide-react";
 
 export default function ChatBuilder() {
@@ -27,5 +28,9 @@ export default function ChatBuilder() {
     return null;
   }
 
-  return <GrokChatBuilder fullScreen projectId={projectId} />;
+  return (
+    <WorkspaceProvider>
+      <Workbench projectId={projectId} />
+    </WorkspaceProvider>
+  );
 }
