@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
@@ -21,9 +21,13 @@ import {
   Cloud,
   Download,
   ExternalLink,
-  Loader2
+  Loader2,
+  Wand2,
+  Shield
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { PreviewActionOverlay } from "./PreviewActionOverlay";
+import { PrePublishChecklist } from "@/components/publish/PrePublishChecklist";
 
 type DeviceSize = "mobile" | "tablet" | "desktop";
 
@@ -50,6 +54,7 @@ interface PreviewPanelProps {
   publishing?: boolean;
   isStreaming?: boolean;
   onGeneratePreview?: () => void;
+  onError?: (message: string, stack?: string) => void;
 }
 
 export function PreviewPanel({ 
@@ -61,7 +66,8 @@ export function PreviewPanel({
   publishedUrl,
   publishing,
   isStreaming,
-  onGeneratePreview 
+  onGeneratePreview,
+  onError
 }: PreviewPanelProps) {
   const [activeTab, setActiveTab] = useState<"preview" | "code">("preview");
   const [copied, setCopied] = useState(false);
@@ -71,6 +77,8 @@ export function PreviewPanel({
   const [feedbackText, setFeedbackText] = useState("");
   const [deviceSize, setDeviceSize] = useState<DeviceSize>("desktop");
   const [refreshKey, setRefreshKey] = useState(0);
+  const [showActionOverlay, setShowActionOverlay] = useState(false);
+  const [showPrePublishChecklist, setShowPrePublishChecklist] = useState(false);
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
   const handleCopy = async () => {
@@ -211,6 +219,18 @@ export function PreviewPanel({
             {/* Action Buttons */}
             {hasContent && activeTab === "preview" && (
               <>
+                {/* Quick Modify Toggle */}
+                <Button
+                  variant={showActionOverlay ? "secondary" : "ghost"}
+                  size="sm"
+                  onClick={() => setShowActionOverlay(!showActionOverlay)}
+                  className="h-8 gap-2"
+                  title="Quick Modifications"
+                >
+                  <Wand2 className="w-4 h-4" />
+                  <span className="hidden md:inline">Modify</span>
+                </Button>
+                
                 <Button
                   variant="ghost"
                   size="sm"
@@ -271,21 +291,34 @@ export function PreviewPanel({
                         <span className="hidden md:inline">Live</span>
                       </Button>
                     ) : (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={onPublish}
-                        disabled={publishing}
-                        className="h-8 gap-2"
-                        title="Publish to Web"
-                      >
-                        {publishing ? (
-                          <Loader2 className="w-4 h-4 animate-spin" />
-                        ) : (
-                          <Cloud className="w-4 h-4" />
-                        )}
-                        <span className="hidden md:inline">Publish</span>
-                      </Button>
+                      <>
+                        {/* Pre-Publish Check Button */}
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setShowPrePublishChecklist(true)}
+                          className="h-8 gap-2"
+                          title="Pre-Publish Checklist"
+                        >
+                          <Shield className="w-4 h-4" />
+                          <span className="hidden md:inline">Check</span>
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={onPublish}
+                          disabled={publishing}
+                          className="h-8 gap-2"
+                          title="Publish to Web"
+                        >
+                          {publishing ? (
+                            <Loader2 className="w-4 h-4 animate-spin" />
+                          ) : (
+                            <Cloud className="w-4 h-4" />
+                          )}
+                          <span className="hidden md:inline">Publish</span>
+                        </Button>
+                      </>
                     )}
                   </>
                 )}
@@ -422,6 +455,17 @@ export function PreviewPanel({
                 </div>
               )}
 
+              {/* Preview Action Overlay */}
+              <PreviewActionOverlay
+                isVisible={showActionOverlay}
+                onAction={(prompt) => {
+                  if (onFeedback) onFeedback(prompt);
+                  setShowActionOverlay(false);
+                }}
+                onClose={() => setShowActionOverlay(false)}
+                isLoading={isStreaming}
+              />
+
               {/* Preview Frame */}
               <div 
                 className={cn(
@@ -442,6 +486,22 @@ export function PreviewPanel({
                   title="Preview"
                   sandbox="allow-scripts allow-forms allow-modals allow-popups allow-same-origin"
                   style={{ backgroundColor: 'white' }}
+                  onLoad={() => {
+                    // Setup error listeners on iframe load
+                    if (iframeRef.current && onError) {
+                      try {
+                        const iframeWindow = iframeRef.current.contentWindow;
+                        if (iframeWindow) {
+                          iframeWindow.onerror = (message) => {
+                            onError(String(message));
+                            return false;
+                          };
+                        }
+                      } catch (e) {
+                        // Cross-origin restrictions
+                      }
+                    }
+                  }}
                 />
               </div>
             </div>
@@ -462,6 +522,22 @@ export function PreviewPanel({
           )}
         </TabsContent>
       </Tabs>
+
+      {/* Pre-Publish Checklist Modal */}
+      <PrePublishChecklist
+        open={showPrePublishChecklist}
+        onOpenChange={setShowPrePublishChecklist}
+        htmlContent={code || ''}
+        onFix={(prompt) => {
+          if (onFeedback) onFeedback(prompt);
+          setShowPrePublishChecklist(false);
+        }}
+        onPublish={() => {
+          setShowPrePublishChecklist(false);
+          if (onPublish) onPublish();
+        }}
+        publishing={publishing}
+      />
     </div>
   );
 }

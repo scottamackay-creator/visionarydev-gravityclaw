@@ -6,6 +6,7 @@ import { useProjectHealth } from "@/hooks/useProjectHealth";
 import { useBackgroundHealthScan } from "@/hooks/useBackgroundHealthScan";
 import { useGrokProfile } from "@/hooks/useGrokProfile";
 import { useTutorialProgress } from "@/hooks/useTutorialProgress";
+import { useAutoErrorRecovery } from "@/hooks/useAutoErrorRecovery";
 import { SkillModeSelector, type SkillMode } from "./SkillModeSelector";
 import { GrokChatMessage } from "./GrokChatMessage";
 import { GrokChatInput } from "./GrokChatInput";
@@ -15,6 +16,7 @@ import { TutorialTrackSelector } from "./TutorialTrackSelector";
 import { TutorialOverlay } from "./TutorialOverlay";
 import { TutorialAvatar } from "./TutorialAvatar";
 import { TutorialCelebration } from "./TutorialCelebration";
+import { ActionSuggestionBar } from "./ActionSuggestionBar";
 import { StatusOrb } from "@/components/dashboard/StatusOrb";
 import { VersionHistoryPanel } from "@/components/dashboard/VersionHistoryPanel";
 import { Button } from "@/components/ui/button";
@@ -42,7 +44,8 @@ import {
   Check,
   ExternalLink,
   AlertTriangle,
-  RefreshCw
+  RefreshCw,
+  Zap
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ChatThreadList } from "./ChatThreadList";
@@ -131,6 +134,23 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
   
   // Grok profile for auto-learning
   const { learnFromMessages } = useGrokProfile();
+  
+  // Auto error recovery
+  const handleRecoveryAttempt = useCallback((prompt: string) => {
+    sendMessage(prompt, skillMode);
+  }, [sendMessage, skillMode]);
+  
+  const {
+    isRecovering,
+    autoFixAvailable,
+    handlePreviewError,
+    attemptRecovery,
+    recoveryComplete,
+    resetRecovery,
+  } = useAutoErrorRecovery({
+    onRecoveryAttempt: handleRecoveryAttempt,
+    enabled: true,
+  });
   
   // Tutorial progress
   const { 
@@ -610,6 +630,7 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
               publishing={publishing}
               isStreaming={isStreaming}
               onGeneratePreview={() => handleSend("Generate a complete visual HTML preview of everything we've discussed. Include all elements in a single, beautiful, self-contained HTML document.")}
+              onError={handlePreviewError}
             />
           </div>
         </ResizablePanel>
@@ -675,6 +696,36 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
                 <p className="text-sm text-muted-foreground truncate">
                   {currentSession.title}
                 </p>
+              </div>
+            )}
+
+            {/* Auto-Recovery Banner */}
+            {isRecovering && (
+              <div className="px-4 py-2 bg-primary/10 border-b border-primary/30 shrink-0">
+                <div className="flex items-center gap-2 text-sm text-primary">
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>Auto-fixing detected issue...</span>
+                </div>
+              </div>
+            )}
+
+            {autoFixAvailable && !isRecovering && (
+              <div className="px-4 py-2 bg-amber-500/10 border-b border-amber-500/30 shrink-0">
+                <div className="flex items-center justify-between text-sm">
+                  <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400">
+                    <Zap className="w-4 h-4" />
+                    <span>Issue detected</span>
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-7 gap-1.5 text-xs border-amber-500/30"
+                    onClick={attemptRecovery}
+                  >
+                    <Zap className="w-3 h-3" />
+                    Auto-fix
+                  </Button>
+                </div>
               </div>
             )}
 
