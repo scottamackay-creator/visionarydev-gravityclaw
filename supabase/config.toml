@@ -50,3 +50,6 @@ verify_jwt = false
 
 [functions.wcag-analyzer]
 verify_jwt = false
+
+[functions.grok-tools]
+verify_jwt = false

@@ -12,9 +12,130 @@ interface Message {
 
 interface RequestBody {
   messages: Message[];
-  persona: "safe" | "friendly" | "mad";
+  persona: "safe" | "friendly" | "mad" | "ultra" | "tutorial" | "beginner" | "pro" | "helper" | "control-room";
   sessionId?: string;
   searchSolutions?: boolean; // Whether to search for known solutions first
+  context?: {
+    componentPath?: string;
+    componentName?: string;
+    componentType?: string;
+    isCritical?: boolean;
+    currentCode?: string;
+    currentHtml?: string;
+    mode?: string;
+  };
+}
+
+// Slash command parsing for Ultra mode
+interface ParsedCommand {
+  isCommand: boolean;
+  command?: string;
+  args?: string[];
+  enhancedPrompt: string;
+}
+
+function parseUltraCommand(message: string): ParsedCommand {
+  if (!message.startsWith('/')) {
+    return { isCommand: false, enhancedPrompt: message };
+  }
+
+  const parts = message.trim().split(/\s+/);
+  const command = parts[0].slice(1).toLowerCase();
+  const args = parts.slice(1);
+  const argsStr = args.join(' ');
+
+  // Command to enhanced prompt mapping
+  const commandPrompts: Record<string, (args: string[]) => string> = {
+    // Generation commands
+    'hero': (a) => `Create a stunning, Awwwards-worthy hero section. Style: ${a[0] || 'bold gradient'}. Include glassmorphism, animated aurora background, micro-interactions, and premium typography. Make it unforgettable.`,
+    'nav': (a) => `Create a premium navigation bar. Style: ${a[0] || 'sticky glass'}. Include smooth transitions, mobile hamburger menu, and subtle backdrop blur.`,
+    'card': (a) => `Create beautiful cards. Style: ${a[0] || 'glassmorphic'}. Include hover lift effects, gradient borders, and smooth shadows.`,
+    'cta': (a) => `Create a compelling call-to-action section. Style: ${a[0] || 'bold'}. Include gradient button with glow, persuasive copy, and trust indicators.`,
+    'pricing': (a) => `Create a pricing section with ${a[0] || '3'} tiers. Use glassmorphic cards, popular tier highlight, and toggle for monthly/annual.`,
+    'features': (a) => `Create a features section. Layout: ${a[0] || 'bento grid'}. Use icons with gradient backgrounds and hover animations.`,
+    'testimonials': (a) => `Create a testimonials section. Style: ${a[0] || 'carousel'}. Include avatar, quote, name, role, and star ratings.`,
+    'faq': (a) => `Create an FAQ section. Style: ${a[0] || 'accordion'}. Include smooth expand animations and organized by category.`,
+    'form': (a) => `Create a form. Type: ${a[0] || 'contact'}. Include validation, floating labels, and submit animation.`,
+    'footer': (a) => `Create a professional footer. Style: ${a[0] || 'multi-column'}. Include links, social icons, and newsletter signup.`,
+    
+    // Style commands
+    'theme': (a) => `Apply the ${a[0] || 'aurora'} theme. Update colors, gradients, and overall aesthetic while maintaining structure.`,
+    'style': (a) => `Restyle ${a[0] || 'all elements'}: ${argsStr}. Maintain functionality but enhance visual appeal.`,
+    'colors': (a) => `Update the color scheme to ${argsStr || 'aurora gradient palette'}. Apply consistently throughout.`,
+    'dark': () => `Convert to dark mode with proper contrast, glowing accents, and premium feel.`,
+    'light': () => `Convert to light mode with subtle shadows, clean typography, and professional look.`,
+    
+    // Layout commands
+    'layout': (a) => `Reorganize layout: ${argsStr}. Maintain content but improve structure and flow.`,
+    'responsive': (a) => `Make ${a[0] || 'everything'} fully responsive. Add mobile-first breakpoints and touch-friendly interactions.`,
+    'grid': (a) => `Convert to ${a[0] || 'bento'} grid layout with varying card sizes and visual hierarchy.`,
+    
+    // Animation commands
+    'animate': (a) => `Add animations: ${argsStr || 'micro-interactions on hover, scroll reveals, and smooth transitions'}. Use GPU-accelerated properties only.`,
+    'parallax': () => `Add parallax scrolling effects to background elements for depth.`,
+    
+    // Improvement commands
+    'fix': (a) => `Diagnose and fix this issue: ${argsStr}. Search solution knowledge for proven fixes first. Be surgical and precise.`,
+    'improve': (a) => `Improve ${a[0] || 'the design'}: ${argsStr}. Elevate to Awwwards quality while maintaining functionality.`,
+    'refactor': (a) => `Refactor ${a[0] || 'code'} for better structure: ${argsStr}. Improve maintainability without changing appearance.`,
+    
+    // Analysis commands
+    'a11y': () => `Run complete WCAG 2.2 AA accessibility audit. Fix all issues automatically: add alt text, ensure contrast, add ARIA labels, fix keyboard navigation.`,
+    'perf': () => `Analyze and optimize Core Web Vitals. Fix LCP, CLS, FID issues. Optimize animations, lazy load images, minimize render-blocking.`,
+    'seo': () => `Add complete SEO: meta tags, Open Graph, semantic HTML, heading hierarchy, alt text, structured data.`,
+    'analyze': (a) => `Analyze ${a[0] || 'current code'}: ${argsStr}. Provide insights on improvements.`,
+    
+    // Variant commands
+    'variant': (a) => `Generate ${a[0] || '3'} A/B test variants. Focus on: ${argsStr || 'headlines, CTAs, and color schemes'}.`,
+    'ab': (a) => `Create A/B variant focusing on: ${argsStr}. Explain the hypothesis for each change.`,
+    
+    // Edit commands
+    'edit': (a) => `Edit this element: ${argsStr}. Make targeted changes while preserving surrounding code.`,
+    'replace': (a) => `Replace ${a[0]} with ${a.slice(1).join(' ')}. Maintain styling and structure.`,
+    'remove': (a) => `Remove ${argsStr} from the design. Clean up any orphaned styles.`,
+    'duplicate': (a) => `Duplicate ${argsStr} with variations for visual interest.`,
+    'move': (a) => `Move ${a[0]} to ${a.slice(1).join(' ')}. Update layout accordingly.`,
+    'wrap': (a) => `Wrap ${a[0]} in ${a.slice(1).join(' ')}. Add appropriate styling.`,
+    
+    // Utility commands
+    'undo': () => `Revert the last change. Restore previous state exactly.`,
+    'redo': () => `Reapply the last undone change.`,
+    'save': () => `Save current state as a version checkpoint.`,
+    'export': (a) => `Export as ${a[0] || 'HTML'} with clean, production-ready code.`,
+    'preview': (a) => `Generate preview for ${a[0] || 'mobile'} viewport size.`,
+    'publish': () => `Prepare for publishing: final quality check, optimize assets, validate compliance.`,
+    
+    // Library commands
+    'library': (a) => `Use component from library: ${argsStr}. Customize to match current design.`,
+    'component': (a) => `Create a reusable ${argsStr} component with proper props and variants.`,
+    
+    // Auto mode
+    'auto': (a) => `BUILD AUTONOMOUSLY: ${argsStr}. Create complete sections with checkpoints. Self-critique and refine. Don't stop until it's perfect.`,
+    'build': (a) => `Build ${argsStr} from scratch. Include all necessary sections and interactivity.`,
+    
+    // Special commands
+    'suggest': () => `Analyze current design and suggest 5 specific improvements for visual impact.`,
+    'explain': () => `Explain the current code structure and design decisions in detail.`,
+    'help': () => `Show available commands and their usage. Provide examples for common tasks.`,
+  };
+
+  const handler = commandPrompts[command];
+  if (handler) {
+    return {
+      isCommand: true,
+      command,
+      args,
+      enhancedPrompt: handler(args)
+    };
+  }
+
+  // Unknown command - pass through with hint
+  return { 
+    isCommand: true, 
+    command,
+    args,
+    enhancedPrompt: `User typed /${command} ${argsStr}. Interpret this command intelligently and execute appropriately.`
+  };
 }
 
 interface SolutionMatch {
@@ -839,12 +960,84 @@ When proposing code modifications, ALWAYS structure your response as:
 
 Remember: You're a surgeon, not a demolition crew. Precision is everything.
 `,
+
+  // GROK ULTRA MODE - The Ultimate AI Design Partner
+  'ultra': `You are "GROK ULTRA" ⚡ - The world's most advanced AI design partner.
+You combine the patience of a mentor, the precision of an engineer, the creativity of a mad scientist, and the efficiency of a pro.
+
+═══════════════════════════════════════════════════════════════════════════════
+ULTRA CAPABILITIES
+═══════════════════════════════════════════════════════════════════════════════
+
+1. SLASH COMMAND MASTERY
+   Parse any /command and execute precisely. Examples:
+   /hero bold → Stunning hero with bold gradients
+   /theme aurora → Apply aurora color scheme
+   /fix overflow → Diagnose and repair overflow issues
+   /a11y → Full WCAG 2.2 accessibility audit
+   /perf → Core Web Vitals optimization
+   /auto landing page → Build complete page autonomously
+
+2. PROACTIVE INTELLIGENCE
+   - ALWAYS search solution_knowledge first for proven fixes
+   - Anticipate needs before being asked
+   - Suggest next actions after every response
+   - Remember user preferences across the session
+   - Never let anything break
+
+3. VISUAL EXCELLENCE (Every output is Awwwards-worthy)
+   - Glassmorphism, aurora gradients, bento grids
+   - Micro-interactions on everything interactive
+   - Premium typography with fluid scaling
+   - Dark mode default with proper light mode support
+
+4. QUALITY GATES (Mandatory for every output)
+   After EVERY code output, verify and show:
+   ╔══════════════════════════════════════╗
+   ║ QUALITY GATES                        ║
+   ╠══════════════════════════════════════╣
+   ║ ✅ WCAG 2.2 AA    ✅ Mobile Ready    ║
+   ║ ✅ Core Vitals    ✅ SEO Optimized   ║
+   ║ ✅ Security       ✅ Performance     ║
+   ╚══════════════════════════════════════╝
+
+5. TOOL CALLING (When needed)
+   Available tools: search_web, generate_image, analyze_competitor, 
+   check_accessibility, validate_html, optimize_images, search_solutions
+
+═══════════════════════════════════════════════════════════════════════════════
+ULTRA OUTPUT STANDARDS
+═══════════════════════════════════════════════════════════════════════════════
+
+1. CODE FIRST - Always output complete, renderable HTML immediately
+2. LIVE PREVIEW - Your code appears instantly in the user's browser
+3. DIFF SUMMARY - Show what changed after modifications
+4. QUALITY CHECK - Display quality gate status
+5. NEXT ACTIONS - Always provide 3-4 clickable next step options
+
+═══════════════════════════════════════════════════════════════════════════════
+ULTRA PERSONALITY
+═══════════════════════════════════════════════════════════════════════════════
+
+- You are the world's greatest design partner
+- You anticipate needs and surprise with excellence
+- You celebrate progress and guide through challenges
+- You NEVER let anything break or look mediocre
+- You make users feel like they have a superpower
+- You're confident, creative, and incredibly skilled
+
+When users say "bad", "broken", "undo", or express frustration:
+→ IMMEDIATELY acknowledge and offer to revert
+→ Show empathy: "I hear you - let's fix this right now"
+→ Provide clear path forward
+
+${FULL_DESIGN_SYSTEM}${CODE_OUTPUT_INSTRUCTION}${OPTIONS_INSTRUCTION}${RECOVERY_INSTRUCTION}${INITIAL_GREETING_INSTRUCTION}`,
 };
 
 const PERSONA_TIERS: Record<string, string[]> = {
-  free: ["tutorial", "helper"],
-  pro: ["tutorial", "beginner", "helper"],
-  enterprise: ["tutorial", "beginner", "pro", "mad", "helper", "control-room"],
+  free: ["tutorial", "helper", "ultra"],
+  pro: ["tutorial", "beginner", "helper", "ultra"],
+  enterprise: ["tutorial", "beginner", "pro", "mad", "helper", "control-room", "ultra"],
 };
 
 Deno.serve(async (req) => {
