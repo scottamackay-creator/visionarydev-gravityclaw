@@ -21,6 +21,7 @@ const UserManagement = lazy(() => import("./pages/admin/UserManagement"));
 const SystemSettings = lazy(() => import("./pages/admin/SystemSettings"));
 const ChatLogs = lazy(() => import("./pages/admin/ChatLogs"));
 const SecurityDashboard = lazy(() => import("./pages/admin/SecurityDashboard"));
+const ControlRoom = lazy(() => import("./pages/admin/ControlRoom"));
 
 // Optimized QueryClient with caching and retry strategies
 const queryClient = new QueryClient({
@@ -70,6 +71,7 @@ const App = () => (
                 <Route path="/admin/settings" element={<AdminRoute><SystemSettings /></AdminRoute>} />
                 <Route path="/admin/chat-logs" element={<AdminRoute><ChatLogs /></AdminRoute>} />
                 <Route path="/admin/security" element={<AdminRoute><SecurityDashboard /></AdminRoute>} />
+                <Route path="/admin/control-room" element={<AdminRoute><ControlRoom /></AdminRoute>} />
                 
                 {/* Catch-all */}
                 <Route path="*" element={<NotFound />} />

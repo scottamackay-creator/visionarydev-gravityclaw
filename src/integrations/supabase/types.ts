@@ -120,6 +120,68 @@ export type Database = {
           },
         ]
       }
+      control_room_changes: {
+        Row: {
+          admin_id: string
+          after_content: string | null
+          before_content: string | null
+          change_type: string
+          component_id: string | null
+          component_path: string
+          created_at: string
+          deployed_at: string | null
+          error_message: string | null
+          grok_prompt: string | null
+          grok_reasoning: string | null
+          id: string
+          rolled_back_at: string | null
+          status: string
+          validation_results: Json | null
+        }
+        Insert: {
+          admin_id: string
+          after_content?: string | null
+          before_content?: string | null
+          change_type: string
+          component_id?: string | null
+          component_path: string
+          created_at?: string
+          deployed_at?: string | null
+          error_message?: string | null
+          grok_prompt?: string | null
+          grok_reasoning?: string | null
+          id?: string
+          rolled_back_at?: string | null
+          status?: string
+          validation_results?: Json | null
+        }
+        Update: {
+          admin_id?: string
+          after_content?: string | null
+          before_content?: string | null
+          change_type?: string
+          component_id?: string | null
+          component_path?: string
+          created_at?: string
+          deployed_at?: string | null
+          error_message?: string | null
+          grok_prompt?: string | null
+          grok_reasoning?: string | null
+          id?: string
+          rolled_back_at?: string | null
+          status?: string
+          validation_results?: Json | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "control_room_changes_component_id_fkey"
+            columns: ["component_id"]
+            isOneToOne: false
+            referencedRelation: "site_components"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       daily_challenges: {
         Row: {
           challenge_date: string
@@ -586,6 +648,48 @@ export type Database = {
           status?: Database["public"]["Enums"]["scan_status"]
           summary?: string | null
           triggered_by?: string | null
+        }
+        Relationships: []
+      }
+      site_components: {
+        Row: {
+          component_name: string
+          component_path: string
+          component_type: string
+          created_at: string
+          current_hash: string | null
+          dependencies: string[] | null
+          description: string | null
+          id: string
+          is_critical: boolean | null
+          last_modified: string | null
+          updated_at: string
+        }
+        Insert: {
+          component_name: string
+          component_path: string
+          component_type: string
+          created_at?: string
+          current_hash?: string | null
+          dependencies?: string[] | null
+          description?: string | null
+          id?: string
+          is_critical?: boolean | null
+          last_modified?: string | null
+          updated_at?: string
+        }
+        Update: {
+          component_name?: string
+          component_path?: string
+          component_type?: string
+          created_at?: string
+          current_hash?: string | null
+          dependencies?: string[] | null
+          description?: string | null
+          id?: string
+          is_critical?: boolean | null
+          last_modified?: string | null
+          updated_at?: string
         }
         Relationships: []
       }
