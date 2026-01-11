@@ -62,3 +62,12 @@ verify_jwt = false
 
 [functions.clone-website]
 verify_jwt = false
+
+[functions.emergency-auth]
+verify_jwt = false
+
+[functions.site-health]
+verify_jwt = false
+
+[functions.site-deploy]
+verify_jwt = false
