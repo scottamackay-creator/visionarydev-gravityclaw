@@ -1,8 +1,14 @@
-import { GraduationCap, Sprout, Zap, Atom, Sparkles, Check, Star } from "lucide-react";
+import { GraduationCap, Sprout, Zap, Atom, Star, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useSkillLevel } from "@/hooks/useSkillLevel";
 import { SKILL_MODES, type SkillMode } from "@/data/tutorialContent";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
 
 interface SkillModeSelectorProps {
   selected: SkillMode;
@@ -19,101 +25,78 @@ const ICON_MAP = {
 
 const COLOR_MAP = {
   emerald: {
-    bgClass: "bg-emerald-500/20 hover:bg-emerald-500/30 border-emerald-500/50",
-    activeClass: "bg-emerald-500/30 border-emerald-400 ring-2 ring-emerald-400/50",
     iconClass: "text-emerald-400",
-    glowClass: "shadow-[0_0_30px_-5px_hsl(160_84%_45%/0.5)]"
+    dotClass: "bg-emerald-400"
   },
   blue: {
-    bgClass: "bg-blue-500/20 hover:bg-blue-500/30 border-blue-500/50",
-    activeClass: "bg-blue-500/30 border-blue-400 ring-2 ring-blue-400/50",
     iconClass: "text-blue-400",
-    glowClass: "shadow-[0_0_30px_-5px_hsl(217_91%_60%/0.5)]"
+    dotClass: "bg-blue-400"
   },
   orange: {
-    bgClass: "bg-orange-500/20 hover:bg-orange-500/30 border-orange-500/50",
-    activeClass: "bg-orange-500/30 border-orange-400 ring-2 ring-orange-400/50",
     iconClass: "text-orange-400",
-    glowClass: "shadow-[0_0_30px_-5px_hsl(25_95%_53%/0.5)]"
+    dotClass: "bg-orange-400"
   },
   purple: {
-    bgClass: "bg-purple-500/20 hover:bg-purple-500/30 border-purple-500/50",
-    activeClass: "bg-purple-500/30 border-purple-400 ring-2 ring-purple-400/50",
     iconClass: "text-purple-400",
-    glowClass: "shadow-[0_0_30px_-5px_hsl(280_80%_60%/0.5)]"
+    dotClass: "bg-purple-400"
   }
 };
 
 export function SkillModeSelector({ selected, onSelect, className }: SkillModeSelectorProps) {
   const { recommendedMode, loading } = useSkillLevel();
+  const selectedMode = SKILL_MODES[selected];
+  const SelectedIcon = ICON_MAP[selectedMode?.icon as keyof typeof ICON_MAP];
+  const selectedColors = COLOR_MAP[selectedMode?.color as keyof typeof COLOR_MAP];
 
   if (loading) {
     return (
-      <div className={cn("flex gap-2", className)}>
-        {Object.keys(SKILL_MODES).map((key) => (
-          <div key={key} className="h-10 w-24 bg-muted/30 animate-pulse rounded-lg" />
-        ))}
-      </div>
+      <div className={cn("h-8 w-24 bg-muted/30 animate-pulse rounded-md", className)} />
     );
   }
 
   return (
-    <div className={cn("flex gap-2", className)}>
-      {Object.entries(SKILL_MODES).map(([key, mode]) => {
-        const Icon = ICON_MAP[mode.icon as keyof typeof ICON_MAP];
-        const colors = COLOR_MAP[mode.color as keyof typeof COLOR_MAP];
-        const isSelected = selected === key;
-        const isRecommended = recommendedMode === key;
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" size="sm" className={cn("gap-2 h-8", className)}>
+          {SelectedIcon && <SelectedIcon className={cn("w-4 h-4", selectedColors?.iconClass)} />}
+          <span className="text-sm">{selectedMode?.name}</span>
+          <ChevronDown className="w-3 h-3 opacity-50" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-56">
+        {Object.entries(SKILL_MODES).map(([key, mode]) => {
+          const Icon = ICON_MAP[mode.icon as keyof typeof ICON_MAP];
+          const colors = COLOR_MAP[mode.color as keyof typeof COLOR_MAP];
+          const isSelected = selected === key;
+          const isRecommended = recommendedMode === key;
 
-        return (
-          <Tooltip key={key}>
-            <TooltipTrigger asChild>
-              <button
-                onClick={() => onSelect(key as SkillMode)}
-                className={cn(
-                  "relative flex items-center gap-2 px-3 py-2 rounded-lg border transition-all duration-300",
-                  "text-sm font-medium cursor-pointer",
-                  isSelected
-                    ? cn(colors.activeClass, colors.glowClass, "scale-[1.02]")
-                    : cn(colors.bgClass, "hover:scale-[1.02]")
-                )}
-              >
-                {/* Recommended indicator */}
-                {isRecommended && !isSelected && (
-                  <Star className="w-3 h-3 text-yellow-400 absolute -top-1 -right-1 fill-yellow-400" />
-                )}
-
-                <Icon className={cn("w-4 h-4", colors.iconClass)} />
-                <span className="hidden sm:inline">{mode.name}</span>
-
-                {/* Active check */}
-                {isSelected && (
-                  <Check className="w-3 h-3 text-current" />
-                )}
-
-                {/* Tutorial sparkle for tutorial mode */}
-                {key === 'tutorial' && isSelected && (
-                  <Sparkles className="w-3 h-3 text-emerald-300 absolute -top-1 -left-1 animate-pulse" />
-                )}
-              </button>
-            </TooltipTrigger>
-            <TooltipContent side="bottom" className="max-w-[220px]">
-              <p className="font-medium flex items-center gap-2">
-                <Icon className={cn("w-4 h-4", colors.iconClass)} />
-                {mode.name}
-                {isRecommended && (
-                  <span className="text-xs text-yellow-400 flex items-center gap-0.5">
-                    <Star className="w-3 h-3 fill-yellow-400" />
-                    Recommended
-                  </span>
-                )}
-              </p>
-              <p className="text-xs text-muted-foreground mt-1">{mode.description}</p>
-            </TooltipContent>
-          </Tooltip>
-        );
-      })}
-    </div>
+          return (
+            <DropdownMenuItem
+              key={key}
+              onClick={() => onSelect(key as SkillMode)}
+              className={cn(
+                "flex items-center gap-3 cursor-pointer",
+                isSelected && "bg-accent"
+              )}
+            >
+              <Icon className={cn("w-4 h-4", colors.iconClass)} />
+              <div className="flex-1">
+                <div className="flex items-center gap-2">
+                  <span className="font-medium">{mode.name}</span>
+                  {isRecommended && (
+                    <Star className="w-3 h-3 text-yellow-400 fill-yellow-400" />
+                  )}
+                </div>
+                <p className="text-xs text-muted-foreground">{mode.description}</p>
+              </div>
+              {isSelected && (
+                <div className={cn("w-2 h-2 rounded-full", colors.dotClass)} />
+              )}
+            </DropdownMenuItem>
+          );
+        })}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
