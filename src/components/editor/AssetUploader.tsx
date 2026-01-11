@@ -38,16 +38,24 @@ export function AssetUploader({ projectId, onSelectAsset }: AssetUploaderProps) 
       });
 
     if (!error && data) {
-      const assetsWithUrls = data
-        .filter((file) => file.name !== ".emptyFolderPlaceholder")
-        .map((file) => ({
+      // Use signed URLs since bucket is now private (security fix)
+      const filesFiltered = data.filter((file) => file.name !== ".emptyFolderPlaceholder");
+      const assetsWithUrls: Asset[] = [];
+      
+      for (const file of filesFiltered) {
+        const filePath = `${user.id}/${projectId}/${file.name}`;
+        // Create signed URL with 1-hour expiration
+        const { data: signedData } = await supabase.storage
+          .from("project-assets")
+          .createSignedUrl(filePath, 3600); // 1 hour
+        
+        assetsWithUrls.push({
           name: file.name,
-          url: supabase.storage
-            .from("project-assets")
-            .getPublicUrl(`${user.id}/${projectId}/${file.name}`).data.publicUrl,
+          url: signedData?.signedUrl || '',
           size: file.metadata?.size || 0,
           created_at: file.created_at || "",
-        }));
+        });
+      }
       setAssets(assetsWithUrls);
     }
     setLoading(false);
@@ -80,13 +88,14 @@ export function AssetUploader({ projectId, onSelectAsset }: AssetUploaderProps) 
           variant: "destructive",
         });
       } else {
-        const url = supabase.storage
+        // Create signed URL for newly uploaded asset (1-hour expiration)
+        const { data: signedData } = await supabase.storage
           .from("project-assets")
-          .getPublicUrl(filePath).data.publicUrl;
+          .createSignedUrl(filePath, 3600);
 
         uploadedAssets.push({
           name: fileName,
-          url,
+          url: signedData?.signedUrl || '',
           size: file.size,
           created_at: new Date().toISOString(),
         });
