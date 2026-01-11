@@ -6,6 +6,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { toast } from "@/hooks/use-toast";
 import { Upload, Image, Trash2, Loader2, Copy, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { uploadFileSecurely, validateFileClient, MAX_FILE_SIZE } from "@/utils/fileValidation";
 
 interface Asset {
   name: string;
@@ -73,29 +74,30 @@ export function AssetUploader({ projectId, onSelectAsset }: AssetUploaderProps) 
     const uploadedAssets: Asset[] = [];
 
     for (const file of Array.from(files)) {
-      const fileExt = file.name.split(".").pop();
-      const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
-      const filePath = `${user.id}/${projectId}/${fileName}`;
-
-      const { error } = await supabase.storage
-        .from("project-assets")
-        .upload(filePath, file);
-
-      if (error) {
+      // Client-side pre-validation
+      const validation = validateFileClient(file);
+      if (!validation.valid) {
         toast({
-          title: "Upload failed",
-          description: `Failed to upload ${file.name}`,
+          title: `Cannot upload ${file.name}`,
+          description: validation.errors[0],
           variant: "destructive",
         });
-      } else {
-        // Create signed URL for newly uploaded asset (1-hour expiration)
-        const { data: signedData } = await supabase.storage
-          .from("project-assets")
-          .createSignedUrl(filePath, 3600);
+        continue;
+      }
 
+      // Use secure server-side validated upload
+      const result = await uploadFileSecurely(file, projectId, "project-assets");
+
+      if (!result.success) {
+        toast({
+          title: "Upload failed",
+          description: result.error || `Failed to upload ${file.name}`,
+          variant: "destructive",
+        });
+      } else if (result.signedUrl && result.filename) {
         uploadedAssets.push({
-          name: fileName,
-          url: signedData?.signedUrl || '',
+          name: result.filename,
+          url: result.signedUrl,
           size: file.size,
           created_at: new Date().toISOString(),
         });
@@ -153,7 +155,7 @@ export function AssetUploader({ projectId, onSelectAsset }: AssetUploaderProps) 
           <input
             type="file"
             multiple
-            accept="image/*,.pdf,.svg"
+            accept=".jpg,.jpeg,.png,.gif,.webp,.svg,.pdf"
             onChange={handleUpload}
             className="hidden"
           />

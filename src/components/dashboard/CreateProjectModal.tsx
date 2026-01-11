@@ -29,6 +29,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { uploadFileSecurely, validateFileClient, ALLOWED_MIME_TYPES, MAX_FILE_SIZE } from "@/utils/fileValidation";
 
 interface UploadedFile {
   id: string;
@@ -87,13 +88,31 @@ export function CreateProjectModal({
   };
 
   const handleFiles = (files: File[]) => {
-    const newFiles: UploadedFile[] = files.map((file) => ({
-      id: crypto.randomUUID(),
-      file,
-      preview: file.type.startsWith("image/") ? URL.createObjectURL(file) : undefined,
-      uploading: false,
-    }));
-    setUploadedFiles((prev) => [...prev, ...newFiles]);
+    // Client-side validation before adding to list
+    const validFiles: UploadedFile[] = [];
+    
+    for (const file of files) {
+      const validation = validateFileClient(file);
+      if (!validation.valid) {
+        toast({
+          title: `Cannot add ${file.name}`,
+          description: validation.errors[0],
+          variant: "destructive",
+        });
+        continue;
+      }
+      
+      validFiles.push({
+        id: crypto.randomUUID(),
+        file,
+        preview: file.type.startsWith("image/") ? URL.createObjectURL(file) : undefined,
+        uploading: false,
+      });
+    }
+    
+    if (validFiles.length > 0) {
+      setUploadedFiles((prev) => [...prev, ...validFiles]);
+    }
   };
 
   const removeFile = (id: string) => {
@@ -107,32 +126,25 @@ export function CreateProjectModal({
   };
 
   const uploadFiles = async (projectId: string) => {
-    const uploadPromises = uploadedFiles.map(async (file) => {
-      const filePath = `${user!.id}/${projectId}/${file.id}-${file.file.name}`;
-      
-      const { data, error } = await supabase.storage
-        .from("project-assets")
-        .upload(filePath, file.file);
+    // Use secure server-side validated upload
+    const uploadPromises = uploadedFiles.map(async (uploadedFile) => {
+      const result = await uploadFileSecurely(
+        uploadedFile.file,
+        projectId,
+        "project-assets"
+      );
 
-      if (error) {
-        console.error("Upload error:", error);
+      if (!result.success) {
+        console.error("Upload error:", result.error);
+        toast({
+          title: `Failed to upload ${uploadedFile.file.name}`,
+          description: result.error || "Upload failed",
+          variant: "destructive",
+        });
         return null;
       }
 
-      const { data: urlData } = supabase.storage
-        .from("project-assets")
-        .getPublicUrl(filePath);
-
-      // Insert into project_assets table
-      await supabase.from("project_assets").insert({
-        project_id: projectId,
-        file_name: file.file.name,
-        file_type: file.file.type,
-        file_url: urlData.publicUrl,
-        file_size: file.file.size,
-      });
-
-      return urlData.publicUrl;
+      return result.signedUrl;
     });
 
     await Promise.all(uploadPromises);
@@ -259,14 +271,14 @@ export function CreateProjectModal({
                 multiple
                 className="hidden"
                 onChange={handleFileInput}
-                accept="image/*,.pdf,.doc,.docx,.txt,.md"
+                accept=".jpg,.jpeg,.png,.gif,.webp,.svg,.pdf,.doc,.docx,.txt,.md"
               />
               <Upload className="w-8 h-8 mx-auto mb-2 text-muted-foreground" />
               <p className="text-sm text-muted-foreground">
                 Drag & drop files here, or <span className="text-primary">browse</span>
               </p>
               <p className="text-xs text-muted-foreground mt-1">
-                Images, PDFs, documents, text files
+                Images, PDFs, documents (max {MAX_FILE_SIZE / (1024 * 1024)}MB)
               </p>
             </div>
 
