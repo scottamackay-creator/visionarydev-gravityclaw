@@ -41,3 +41,9 @@ verify_jwt = false
 
 [functions.ab-variants]
 verify_jwt = false
+
+[functions.perf-analyzer]
+verify_jwt = false
+
+[functions.competitive-analyzer]
+verify_jwt = false
