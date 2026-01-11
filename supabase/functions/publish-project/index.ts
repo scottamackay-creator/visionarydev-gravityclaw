@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { sanitizeJavaScript, generateCSP, escapeHtml } from "./jsSanitizer.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -90,11 +91,25 @@ serve(async (req) => {
       );
     }
 
-    // Build full HTML document
-    const fullHtml = buildFullHtml(
+    // Sanitize JavaScript content before building HTML
+    const jsToUse = jsContent || project.js_content || "";
+    const sanitizeResult = sanitizeJavaScript(jsToUse);
+    
+    // Log security findings for monitoring
+    if (sanitizeResult.findings.length > 0) {
+      console.log(`[Security] Project ${projectId} had ${sanitizeResult.findings.length} security findings:`, 
+        sanitizeResult.findings.map(f => f.name).join(', '));
+    }
+    
+    if (sanitizeResult.blocked) {
+      console.warn(`[Security] Project ${projectId} had code BLOCKED:`, sanitizeResult.message);
+    }
+
+    // Build full HTML document with CSP and sanitized JS
+    const fullHtml = buildSafeHtml(
       htmlContent || project.html_content || "",
       cssContent || project.css_content || "",
-      jsContent || project.js_content || "",
+      sanitizeResult.sanitized,
       project.title
     );
 
@@ -143,7 +158,9 @@ serve(async (req) => {
       JSON.stringify({ 
         success: true, 
         publishedUrl,
-        message: "Project published successfully" 
+        message: "Project published successfully",
+        securityFindings: sanitizeResult.findings.length,
+        blocked: sanitizeResult.blocked,
       }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
@@ -157,35 +174,67 @@ serve(async (req) => {
     );
   }
 });
-function buildFullHtml(html: string, css: string, js: string, title: string): string {
-  // If HTML already has doctype, return as-is with minor enhancements
-  if (html.toLowerCase().includes("<!doctype") || html.toLowerCase().includes("<html")) {
-    // Inject CSS and JS if provided separately
-    if (css && !html.includes(css)) {
-      html = html.replace("</head>", `<style>${css}</style></head>`);
-    }
-    if (js && !html.includes(js)) {
-      html = html.replace("</body>", `<script>${js}</script></body>`);
-    }
-    return html;
-  }
 
-  // Build complete HTML document
+/**
+ * Build safe HTML with CSP meta tag and sanitized JavaScript
+ */
+function buildSafeHtml(html: string, css: string, js: string, title: string): string {
+  const csp = generateCSP();
+  const safeTitle = escapeHtml(title || 'Published Project');
+  
+  // Check if HTML is already a complete document
+  const isComplete = html.toLowerCase().includes('<!doctype') || html.toLowerCase().includes('<html');
+  
+  if (isComplete) {
+    let enhanced = html;
+    
+    // Inject CSP meta tag after <head>
+    if (enhanced.includes('<head>')) {
+      enhanced = enhanced.replace('<head>', `<head>\n  <meta http-equiv="Content-Security-Policy" content="${csp}">`);
+    } else if (enhanced.includes('<head ')) {
+      enhanced = enhanced.replace(/<head[^>]*>/, (match) => `${match}\n  <meta http-equiv="Content-Security-Policy" content="${csp}">`);
+    }
+    
+    // Inject CSS if not already present
+    if (css && !enhanced.includes(css)) {
+      if (enhanced.includes('</head>')) {
+        enhanced = enhanced.replace('</head>', `<style>${css}</style>\n</head>`);
+      }
+    }
+    
+    // Inject sanitized JS
+    if (js) {
+      if (enhanced.includes('</body>')) {
+        enhanced = enhanced.replace('</body>', `<script>${js}</script>\n</body>`);
+      } else {
+        enhanced += `\n<script>${js}</script>`;
+      }
+    }
+    
+    return enhanced;
+  }
+  
+  // Build complete HTML document with CSP
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${title || "Published Project"}</title>
+  <meta http-equiv="Content-Security-Policy" content="${csp}">
+  <title>${safeTitle}</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { font-family: system-ui, -apple-system, sans-serif; }
+    body { 
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
     ${css}
   </style>
 </head>
 <body>
   ${html}
-  ${js ? `<script>${js}</script>` : ""}
+  ${js ? `<script>${js}</script>` : ''}
 </body>
 </html>`;
 }
