@@ -9,6 +9,7 @@ import { ControlRoomChat } from '@/components/admin/ControlRoomChat';
 import { SandboxPreview } from '@/components/admin/SandboxPreview';
 import { DeploymentControls } from '@/components/admin/DeploymentControls';
 import { RollbackPanel } from '@/components/admin/RollbackPanel';
+import { PanicButton } from '@/components/admin/PanicButton';
 import { useSiteComponents, SiteComponent } from '@/hooks/useSiteComponents';
 import { useControlRoomChanges } from '@/hooks/useControlRoomChanges';
 import { useChangeValidation, ValidationResult } from '@/hooks/useChangeValidation';
@@ -18,7 +19,7 @@ type DeploymentStatus = 'idle' | 'validating' | 'staged' | 'deploying' | 'deploy
 
 export default function ControlRoom() {
   const { groupedComponents, components, loading: componentsLoading } = useSiteComponents();
-  const { changes, createChange, updateChangeStatus, rollbackChange, loading: changesLoading } = useControlRoomChanges();
+  const { changes, createChange, updateChangeStatus, rollbackChange, fetchChanges, loading: changesLoading } = useControlRoomChanges();
   const { validate, validating, result: validationResult, reset: resetValidation } = useChangeValidation();
   const { toast } = useToast();
 
@@ -172,10 +173,21 @@ export function ${selectedComponent.component_name.replace(/\s+/g, '')}() {
                 <p className="text-xs text-muted-foreground">Safe site modifications with AI</p>
               </div>
             </div>
-          </div>
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Shield className="h-4 w-4" />
-            <span>Protected Environment</span>
+        </div>
+          <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Shield className="h-4 w-4" />
+              <span>Protected Environment</span>
+            </div>
+            <PanicButton 
+              onPanicComplete={() => {
+                fetchChanges();
+                toast({
+                  title: 'Changes Reverted',
+                  description: 'Refresh the page to see updated state.',
+                });
+              }}
+            />
           </div>
         </div>
       </header>
