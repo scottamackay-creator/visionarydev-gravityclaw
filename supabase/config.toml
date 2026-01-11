@@ -26,3 +26,9 @@ verify_jwt = false
 
 [functions.build-project]
 verify_jwt = false
+
+[functions.grok-vision]
+verify_jwt = false
+
+[functions.grok-commands]
+verify_jwt = false
