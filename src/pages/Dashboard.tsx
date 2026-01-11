@@ -61,7 +61,7 @@ interface Project {
 const Dashboard = () => {
   const navigate = useNavigate();
   const { user, profile, loading, signOut, updateProfile, isAdmin, subscriptionTier, isLifetime } = useAuth();
-  const { skillLevel, tutorialsCompleted, setSkillLevel } = useSkillLevel();
+  const { skillLevel, setSkillLevel, projectsCompleted } = useSkillLevel();
   const [projects, setProjects] = useState<Project[]>([]);
   const [loadingProjects, setLoadingProjects] = useState(true);
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -242,7 +242,6 @@ const Dashboard = () => {
             <SkillBasedDashboard
               skillMode={currentSkillMode}
               projectCount={projects.length}
-              tutorialsCompleted={tutorialsCompleted.length}
             />
 
             {/* Preferences */}

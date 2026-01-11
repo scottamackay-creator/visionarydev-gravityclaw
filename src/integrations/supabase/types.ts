@@ -625,56 +625,6 @@ export type Database = {
         }
         Relationships: []
       }
-      tutorial_progress: {
-        Row: {
-          completed: boolean
-          completed_at: string | null
-          created_at: string
-          current_step: number
-          id: string
-          project_id: string | null
-          started_at: string
-          total_steps: number
-          tutorial_type: string
-          updated_at: string
-          user_id: string
-        }
-        Insert: {
-          completed?: boolean
-          completed_at?: string | null
-          created_at?: string
-          current_step?: number
-          id?: string
-          project_id?: string | null
-          started_at?: string
-          total_steps: number
-          tutorial_type: string
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          completed?: boolean
-          completed_at?: string | null
-          created_at?: string
-          current_step?: number
-          id?: string
-          project_id?: string | null
-          started_at?: string
-          total_steps?: number
-          tutorial_type?: string
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "tutorial_progress_project_id_fkey"
-            columns: ["project_id"]
-            isOneToOne: false
-            referencedRelation: "projects"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       user_achievements: {
         Row: {
           achievement_description: string | null

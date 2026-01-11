@@ -1,8 +1,6 @@
-import { ReactNode } from "react";
 import type { SkillMode } from "@/components/chat/SkillModeSelector";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { Badge } from "@/components/ui/badge";
 import { 
   TrendingUp, 
   TrendingDown, 
@@ -15,7 +13,6 @@ import {
   Search,
   BarChart3,
   Activity,
-  Sparkles,
   Target,
   Rocket
 } from "lucide-react";
@@ -37,40 +34,7 @@ interface SkillBasedDashboardProps {
   skillMode: SkillMode;
   analytics?: AnalyticsData;
   projectCount: number;
-  tutorialsCompleted: number;
   className?: string;
-}
-
-// Tutorial Mode - Simple, encouraging metrics
-function TutorialDashboard({ projectCount, tutorialsCompleted }: { projectCount: number; tutorialsCompleted: number }) {
-  return (
-    <div className="space-y-4">
-      <Card className="border-green-500/30 bg-gradient-to-br from-green-500/5 to-emerald-500/5">
-        <CardHeader className="pb-3">
-          <CardTitle className="text-lg flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-green-500" />
-            Your Progress
-          </CardTitle>
-          <CardDescription>You're doing great! Keep building 🎉</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex items-center justify-between">
-            <span className="text-sm">Projects Created</span>
-            <Badge variant="secondary" className="text-lg px-3">{projectCount}</Badge>
-          </div>
-          <div className="flex items-center justify-between">
-            <span className="text-sm">Tutorials Completed</span>
-            <Badge variant="secondary" className="text-lg px-3">{tutorialsCompleted}</Badge>
-          </div>
-          <div className="pt-2">
-            <p className="text-xs text-muted-foreground">
-              Complete tutorials to unlock more features!
-            </p>
-          </div>
-        </CardContent>
-      </Card>
-    </div>
-  );
 }
 
 // Beginner Mode - Friendly metrics with explanations
@@ -291,14 +255,10 @@ export function SkillBasedDashboard({
   skillMode,
   analytics,
   projectCount,
-  tutorialsCompleted,
   className,
 }: SkillBasedDashboardProps) {
   return (
     <div className={className}>
-      {skillMode === "tutorial" && (
-        <TutorialDashboard projectCount={projectCount} tutorialsCompleted={tutorialsCompleted} />
-      )}
       {skillMode === "beginner" && <BeginnerDashboard analytics={analytics} />}
       {skillMode === "pro" && <ProDashboard analytics={analytics} />}
       {skillMode === "mad" && <MadScientistDashboard analytics={analytics} />}
