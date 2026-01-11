@@ -267,8 +267,110 @@ export const ADVANCED_COMMANDS: SlashCommand[] = [
   },
 ];
 
+// Admin-only commands (godmode)
+export const ADMIN_COMMANDS: SlashCommand[] = [
+  // Create new page
+  {
+    name: 'new',
+    category: 'admin',
+    description: 'Create new content (page, component, site)',
+    syntax: '/new [page|component|site] [name]',
+    examples: [
+      '/new page landing',
+      '/new component hero-section',
+      '/new site crypto-exchange'
+    ],
+    parameters: [
+      { name: 'type', type: 'enum', required: true, options: ['page', 'component', 'site'] },
+      { name: 'name', type: 'string', required: true },
+    ],
+  },
+  
+  // Publish content
+  {
+    name: 'publish',
+    category: 'admin',
+    description: 'Publish current content to destination',
+    syntax: '/publish [library|marketplace|deploy]',
+    examples: [
+      '/publish library',
+      '/publish marketplace',
+      '/publish deploy'
+    ],
+    parameters: [
+      { name: 'destination', type: 'enum', required: false, options: ['library', 'marketplace', 'deploy'], default: 'library' },
+    ],
+  },
+  
+  // Add to library
+  {
+    name: 'lib-add',
+    category: 'admin',
+    description: 'Add current creation to admin library',
+    syntax: '/lib-add [name] [category]',
+    examples: [
+      '/lib-add hero-gradient hero',
+      '/lib-add pricing-cards pricing'
+    ],
+    parameters: [
+      { name: 'name', type: 'string', required: true },
+      { name: 'category', type: 'string', required: false },
+    ],
+  },
+  
+  // Generate AI image
+  {
+    name: 'img',
+    category: 'admin',
+    description: 'Generate AI image with style',
+    syntax: '/img [style] [prompt]',
+    examples: [
+      '/img hero futuristic city skyline at sunset',
+      '/img icon minimalist rocket icon',
+      '/img bg abstract gradient mesh'
+    ],
+    parameters: [
+      { name: 'style', type: 'enum', required: false, options: ['hero', 'icon', 'background', 'illustration', 'photo'], default: 'illustration' },
+      { name: 'prompt', type: 'string', required: true },
+    ],
+  },
+  
+  // Factory - bulk variants
+  {
+    name: 'factory',
+    category: 'admin',
+    description: 'Generate multiple template variations',
+    syntax: '/factory [count]',
+    examples: [
+      '/factory 3',
+      '/factory 5'
+    ],
+    parameters: [
+      { name: 'count', type: 'number', required: false, default: 3 },
+    ],
+  },
+  
+  // Unrestricted clone
+  {
+    name: 'godclone',
+    category: 'admin',
+    description: 'Clone any website with zero restrictions',
+    syntax: '/godclone [url]',
+    examples: [
+      '/godclone stripe.com',
+      '/godclone apple.com'
+    ],
+    parameters: [
+      { name: 'url', type: 'string', required: true },
+    ],
+  },
+];
+
 // Combine all commands
 export const ALL_COMMANDS: SlashCommand[] = [...SLASH_COMMANDS, ...ADVANCED_COMMANDS];
+
+// All commands including admin
+export const ALL_COMMANDS_WITH_ADMIN: SlashCommand[] = [...ALL_COMMANDS, ...ADMIN_COMMANDS];
 
 // Command shortcuts/aliases
 export const COMMAND_ALIASES: Record<string, string> = {
