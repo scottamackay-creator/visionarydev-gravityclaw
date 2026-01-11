@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { cn } from '@/lib/utils';
 import type { SkillMode } from '@/components/chat/SkillModeSelector';
-import { Sparkles, Rocket, Zap, FlaskConical, GraduationCap } from 'lucide-react';
+import { Sparkles, Rocket, Zap, FlaskConical } from 'lucide-react';
 
 interface LevelTransitionProps {
   currentLevel: SkillMode;
@@ -11,13 +11,6 @@ interface LevelTransitionProps {
 }
 
 const levelConfig = {
-  tutorial: {
-    icon: GraduationCap,
-    label: 'Tutorial Mode',
-    color: 'from-green-500 to-emerald-500',
-    bgGlow: 'shadow-green-500/30',
-    particles: ['🌱', '📚', '✨']
-  },
   beginner: {
     icon: Sparkles,
     label: 'Beginner Mode',
@@ -41,7 +34,7 @@ const levelConfig = {
   }
 };
 
-const levelOrder: SkillMode[] = ['tutorial', 'beginner', 'pro', 'mad'];
+const levelOrder: SkillMode[] = ['beginner', 'pro', 'mad'];
 
 export function LevelTransition({ 
   currentLevel, 

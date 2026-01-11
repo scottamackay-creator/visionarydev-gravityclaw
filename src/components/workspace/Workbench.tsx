@@ -17,11 +17,8 @@ import { useProjectGrokChat } from "@/hooks/useProjectGrokChat";
 import { useProjectHealth } from "@/hooks/useProjectHealth";
 import { useBackgroundHealthScan } from "@/hooks/useBackgroundHealthScan";
 import { useGrokProfile } from "@/hooks/useGrokProfile";
-import { useTutorialProgress } from "@/hooks/useTutorialProgress";
 import { useAutoErrorRecovery } from "@/hooks/useAutoErrorRecovery";
 import { SkillModeSelector, type SkillMode } from "@/components/chat/SkillModeSelector";
-import { TutorialTrackSelector } from "@/components/chat/TutorialTrackSelector";
-import { TutorialCelebration } from "@/components/chat/TutorialCelebration";
 import { StatusOrb } from "@/components/dashboard/StatusOrb";
 import { VersionHistoryPanel } from "@/components/dashboard/VersionHistoryPanel";
 import {
@@ -37,7 +34,6 @@ import {
   Terminal,
 } from "lucide-react";
 import { toast } from "sonner";
-import { type TutorialType, TUTORIAL_TRACKS } from "@/data/tutorialContent";
 import { extractPreviewContent, needsPreviewReprompt, detectApiKeyRequest } from "@/utils/codeBuilder";
 
 const PANEL_INFO: Record<PanelType, { title: string; icon: React.ReactNode }> = {
@@ -57,7 +53,7 @@ function WorkbenchContent({ projectId }: WorkbenchProps) {
   const navigate = useNavigate();
   const { getVisiblePanels } = useFreeformWorkspace();
   
-  const [skillMode, setSkillMode] = useState<SkillMode>("tutorial");
+  const [skillMode, setSkillMode] = useState<SkillMode>("beginner");
   const [historyOpen, setHistoryOpen] = useState(false);
   const [previewCode, setPreviewCode] = useState<string | undefined>();
   const [projectTitle, setProjectTitle] = useState("");
@@ -71,12 +67,6 @@ function WorkbenchContent({ projectId }: WorkbenchProps) {
   const [showRepromptBanner, setShowRepromptBanner] = useState(false);
   const [apiKeyNeeded, setApiKeyNeeded] = useState<{ needed: boolean; service?: string }>({ needed: false });
   const lastProcessedMessageId = useRef<string | null>(null);
-  
-  // Tutorial state
-  const [showTutorialSelector, setShowTutorialSelector] = useState(false);
-  const [showCelebration, setShowCelebration] = useState(false);
-  const [celebrationMessage, setCelebrationMessage] = useState("");
-  const [tutorialSkipped, setTutorialSkipped] = useState(false);
 
   const {
     project,
@@ -119,24 +109,8 @@ function WorkbenchContent({ projectId }: WorkbenchProps) {
     enabled: true,
   });
 
-  const {
-    progress: tutorialProgress,
-    startTutorial,
-    nextStep,
-    goToStep,
-    getCurrentStep,
-    getTrack,
-    isInTutorial
-  } = useTutorialProgress(project?.id);
-
   const loadSessionsRef = useRef(loadSessions);
   loadSessionsRef.current = loadSessions;
-
-  useEffect(() => {
-    if (skillMode === 'tutorial' && !projectId && !tutorialProgress && !tutorialSkipped && user) {
-      setShowTutorialSelector(true);
-    }
-  }, [skillMode, projectId, tutorialProgress, tutorialSkipped, user]);
 
   useEffect(() => {
     if (user) {
@@ -264,46 +238,6 @@ function WorkbenchContent({ projectId }: WorkbenchProps) {
     toast.success("Version restored");
   };
 
-  const handleSelectTutorialTrack = async (track: TutorialType) => {
-    setShowTutorialSelector(false);
-    const trackData = TUTORIAL_TRACKS[track];
-    const newProjectId = await createProject(`${trackData.name} Tutorial`, `Building a ${trackData.name.toLowerCase()}`);
-    if (newProjectId) {
-      await startTutorial(track, newProjectId);
-      navigate(`/chat/${newProjectId}`, { replace: true });
-    }
-  };
-
-  const handleSkipTutorial = () => {
-    setShowTutorialSelector(false);
-    setTutorialSkipped(true);
-  };
-
-  const handleTutorialNextStep = async () => {
-    const step = getCurrentStep();
-    if (step?.celebration) {
-      setCelebrationMessage(step.celebration);
-      setShowCelebration(true);
-    }
-    await nextStep();
-  };
-
-  const handleTutorialPrevStep = async () => {
-    if (tutorialProgress && tutorialProgress.currentStep > 1) {
-      await goToStep(tutorialProgress.currentStep - 1);
-    }
-  };
-
-  const handleCelebrationContinue = () => {
-    setShowCelebration(false);
-    if (tutorialProgress?.completed) navigate('/dashboard');
-  };
-
-  const handleCelebrationClose = () => {
-    setShowCelebration(false);
-    navigate('/dashboard');
-  };
-
   const handleSend = async (content: string) => {
     if (!project) {
       const title = content.slice(0, 50) + (content.length > 50 ? "..." : "");
@@ -363,8 +297,6 @@ function WorkbenchContent({ projectId }: WorkbenchProps) {
     );
   }
 
-  const currentTutorialStep = getCurrentStep();
-  const currentTrack = getTrack();
   const visiblePanels = getVisiblePanels();
 
   const renderPanelContent = (panelId: PanelType) => {
@@ -408,13 +340,6 @@ function WorkbenchContent({ projectId }: WorkbenchProps) {
             isRecovering={isRecovering}
             autoFixAvailable={autoFixAvailable}
             onAttemptRecovery={attemptRecovery}
-            isInTutorial={isInTutorial}
-            tutorialProgress={tutorialProgress}
-            currentTutorialStep={currentTutorialStep}
-            currentTrack={currentTrack}
-            onTutorialNextStep={handleTutorialNextStep}
-            onTutorialPrevStep={handleTutorialPrevStep}
-            onTutorialExit={() => navigate('/dashboard')}
           />
         );
       case 'code':
@@ -430,20 +355,6 @@ function WorkbenchContent({ projectId }: WorkbenchProps) {
 
   return (
     <div className="flex flex-col h-screen w-full bg-background overflow-hidden">
-      {/* Tutorial Modals */}
-      {showTutorialSelector && (
-        <TutorialTrackSelector onSelectTrack={handleSelectTutorialTrack} onSkip={handleSkipTutorial} />
-      )}
-      {showCelebration && (
-        <TutorialCelebration
-          message={celebrationMessage}
-          badgeName={tutorialProgress?.completed ? currentTrack?.badge : undefined}
-          isComplete={tutorialProgress?.completed}
-          onContinue={handleCelebrationContinue}
-          onClose={handleCelebrationClose}
-        />
-      )}
-
       {/* Header - Streamlined */}
       <header className="flex items-center justify-between h-12 px-2 sm:px-3 border-b border-border/50 bg-card/30 backdrop-blur-sm shrink-0 gap-2">
         <div className="flex items-center gap-2 min-w-0 flex-shrink">

@@ -17,8 +17,7 @@ export interface GrowthSuggestion {
 
 function generateChallenges(
   profile: GrokProfile | null,
-  projectsCompleted: number,
-  tutorialsCompleted: string[]
+  projectsCompleted: number
 ): GrowthSuggestion[] {
   const challenges: GrowthSuggestion[] = [];
   
@@ -37,18 +36,18 @@ function generateChallenges(
     });
   }
 
-  // Tutorial challenges
-  if (tutorialsCompleted.length === 0) {
+  // First project encouragement
+  if (projectsCompleted < 3) {
     challenges.push({
-      id: 'complete-tutorial',
+      id: 'build-projects',
       type: 'challenge',
-      title: 'Complete a Tutorial',
-      description: 'Learn the basics with a guided tutorial',
-      priority: 'high',
-      actionLabel: 'Start Tutorial',
+      title: 'Build More Projects',
+      description: 'Practice makes perfect - create more projects to level up',
+      priority: 'medium',
+      actionLabel: 'Start Building',
       actionRoute: '/chat',
       icon: 'book',
-      progress: 0
+      progress: Math.round((projectsCompleted / 3) * 100)
     });
   }
 
@@ -294,13 +293,13 @@ function generateAchievements(
 }
 
 export function useGrowthSuggestions() {
-  const { skillLevel, tutorialsCompleted, projectsCompleted, badges, loading: skillLoading } = useSkillLevel();
+  const { skillLevel, projectsCompleted, badges, loading: skillLoading } = useSkillLevel();
   const { profile, loading: profileLoading } = useGrokProfile();
 
   const suggestions = useMemo<GrowthSuggestion[]>(() => {
-    const challenges = generateChallenges(profile, projectsCompleted, tutorialsCompleted);
+    const challenges = generateChallenges(profile, projectsCompleted);
     const upgrades = generateSkillUpgrades(skillLevel, profile, projectsCompleted);
-    const nextSteps = generateNextSteps(profile, projectsCompleted, tutorialsCompleted);
+    const nextSteps = generateNextSteps(profile, projectsCompleted);
     const achievements = generateAchievements(profile, badges);
 
     // Combine and sort by priority

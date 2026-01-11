@@ -10,10 +10,8 @@ import {
 import { GrokChatMessage } from "@/components/chat/GrokChatMessage";
 import { GrokChatInput } from "@/components/chat/GrokChatInput";
 import { ChatThreadList } from "@/components/chat/ChatThreadList";
-import { TutorialOverlay } from "@/components/chat/TutorialOverlay";
 import { 
   Plus, 
-  MessageSquare, 
   Sparkles, 
   Loader2,
   RefreshCw,
@@ -22,7 +20,6 @@ import {
   MoreHorizontal,
   History,
 } from "lucide-react";
-import { cn } from "@/lib/utils";
 import type { SkillMode } from "@/components/chat/SkillModeSelector";
 
 interface ChatPanelProps {
@@ -47,13 +44,6 @@ interface ChatPanelProps {
   isRecovering?: boolean;
   autoFixAvailable?: boolean;
   onAttemptRecovery?: () => void;
-  isInTutorial?: boolean;
-  tutorialProgress?: any;
-  currentTutorialStep?: any;
-  currentTrack?: any;
-  onTutorialNextStep?: () => void;
-  onTutorialPrevStep?: () => void;
-  onTutorialExit?: () => void;
 }
 
 const QUICK_PROMPTS = ["Build a dashboard", "Create a landing page", "Design auth flow", "Generate API structure"];
@@ -61,10 +51,8 @@ const QUICK_PROMPTS = ["Build a dashboard", "Create a landing page", "Design aut
 export function ChatPanel({
   messages, isLoading, isStreaming, skillMode, sessions, currentSession,
   historyOpen, onHistoryOpenChange, onSend, onNewChat, onSelectSession, onDeleteSession,
-  project, greetingSent = true, showRepromptBanner, onRegeneratePreview, apiKeyNeeded,
+  project, greetingSent = true, showRepromptBanner, onRegeneratePreview,
   healthAnalysis, isRecovering, autoFixAvailable, onAttemptRecovery,
-  isInTutorial, tutorialProgress, currentTutorialStep, currentTrack,
-  onTutorialNextStep, onTutorialPrevStep, onTutorialExit,
 }: ChatPanelProps) {
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -106,20 +94,8 @@ export function ChatPanel({
         open={historyOpen}
         onOpenChange={onHistoryOpenChange}
       />
-      
-      {isInTutorial && currentTrack && currentTutorialStep && tutorialProgress && (
-        <TutorialOverlay
-          track={currentTrack}
-          currentStep={tutorialProgress.currentStep}
-          totalSteps={tutorialProgress.totalSteps}
-          stepData={currentTutorialStep}
-          onNextStep={onTutorialNextStep || (() => {})}
-          onPrevStep={onTutorialPrevStep || (() => {})}
-          onExit={onTutorialExit || (() => {})}
-        />
-      )}
 
-      {currentSession && !isInTutorial && (
+      {currentSession && (
         <div className="px-3 py-1.5 border-b border-border/30 bg-muted/10 shrink-0">
           <p className="text-xs text-muted-foreground truncate">{currentSession.title}</p>
         </div>

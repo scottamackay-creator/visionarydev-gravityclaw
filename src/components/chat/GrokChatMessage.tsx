@@ -17,14 +17,12 @@ interface GrokChatMessageProps {
 }
 
 const PERSONA_COLORS: Record<SkillMode, string> = {
-  tutorial: "border-emerald-500/30 bg-emerald-500/5",
   beginner: "border-blue-500/30 bg-blue-500/5",
   pro: "border-orange-500/30 bg-orange-500/5",
   mad: "border-purple-500/30 bg-purple-500/5",
 };
 
 const PERSONA_ICON_COLORS: Record<SkillMode, string> = {
-  tutorial: "bg-emerald-500/20 text-emerald-400",
   beginner: "bg-blue-500/20 text-blue-400",
   pro: "bg-orange-500/20 text-orange-400",
   mad: "bg-purple-500/20 text-purple-400",
@@ -35,7 +33,7 @@ const MAX_TEXT_LENGTH = 800;
 export function GrokChatMessage({ 
   role, 
   content, 
-  persona = "tutorial", 
+  persona = "beginner", 
   isStreaming,
   onActionSelect,
   timestamp,
@@ -166,7 +164,7 @@ export function GrokChatMessage({
       <div className="flex-1 min-w-0 max-w-full overflow-hidden">
         <div className="flex items-center gap-2 mb-1">
           <span className="text-sm font-medium text-foreground">
-            {isUser ? "You" : `Grok ${persona === "tutorial" ? "Guide" : persona === "beginner" ? "Mentor" : persona === "pro" ? "Pro" : "Mad Scientist"}`}
+            {isUser ? "You" : `Grok ${persona === "beginner" ? "Mentor" : persona === "pro" ? "Pro" : "Mad Scientist"}`}
           </span>
           {timestamp && (
             <span className="text-xs text-muted-foreground/60">

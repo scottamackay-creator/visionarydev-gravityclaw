@@ -1,4 +1,4 @@
-import { GraduationCap, Sprout, Zap, Atom, Star, ChevronDown } from "lucide-react";
+import { Sprout, Zap, Atom, Star, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useSkillLevel } from "@/hooks/useSkillLevel";
 import { SKILL_MODES, type SkillMode } from "@/data/tutorialContent";
@@ -17,17 +17,12 @@ interface SkillModeSelectorProps {
 }
 
 const ICON_MAP = {
-  GraduationCap,
   Sprout,
   Zap,
   Atom
 };
 
 const COLOR_MAP = {
-  emerald: {
-    iconClass: "text-emerald-400",
-    dotClass: "bg-emerald-400"
-  },
   blue: {
     iconClass: "text-blue-400",
     dotClass: "bg-blue-400"
