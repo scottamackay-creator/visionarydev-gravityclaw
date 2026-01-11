@@ -74,3 +74,6 @@ verify_jwt = false
 
 [functions.generate-image]
 verify_jwt = false
+
+[functions.r2-deploy]
+verify_jwt = false
