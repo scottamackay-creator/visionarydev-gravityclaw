@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useCallback, useEffect, useRef } from "react";
 
-export type PanelType = 'chat' | 'preview' | 'code' | 'components' | 'console';
+export type PanelType = 'chat' | 'preview' | 'code' | 'editor' | 'components' | 'console';
 
 export type LayoutPreset = 'default' | 'focused' | 'coder' | 'designer' | 'research';
 
@@ -66,14 +66,16 @@ function getDefaultPanels(preset: LayoutPreset, canvasWidth: number, canvasHeigh
         { id: 'preview', x: padding, y: padding, width: availableWidth * 0.7, height: availableHeight, zIndex: 1, isMinimized: false, isMaximized: false, isVisible: true },
         { id: 'chat', x: padding + availableWidth * 0.7 + padding, y: padding, width: availableWidth * 0.3 - padding, height: availableHeight, zIndex: 2, isMinimized: false, isMaximized: false, isVisible: true },
         { id: 'code', x: 100, y: 100, width: 400, height: 300, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
+        { id: 'editor', x: 100, y: 100, width: 600, height: 400, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
         { id: 'components', x: 100, y: 100, width: 300, height: 400, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
         { id: 'console', x: 100, y: 100, width: 500, height: 200, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
       ];
     case 'coder':
       return [
         { id: 'preview', x: padding, y: padding, width: availableWidth * 0.35, height: availableHeight, zIndex: 1, isMinimized: false, isMaximized: false, isVisible: true },
-        { id: 'code', x: padding + availableWidth * 0.35 + padding, y: padding, width: availableWidth * 0.4 - padding, height: availableHeight, zIndex: 2, isMinimized: false, isMaximized: false, isVisible: true },
+        { id: 'editor', x: padding + availableWidth * 0.35 + padding, y: padding, width: availableWidth * 0.4 - padding, height: availableHeight, zIndex: 2, isMinimized: false, isMaximized: false, isVisible: true },
         { id: 'chat', x: padding + availableWidth * 0.75 + padding, y: padding, width: availableWidth * 0.25 - padding, height: availableHeight, zIndex: 3, isMinimized: false, isMaximized: false, isVisible: true },
+        { id: 'code', x: 100, y: 100, width: 400, height: 300, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
         { id: 'components', x: 100, y: 100, width: 300, height: 400, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
         { id: 'console', x: 100, y: 100, width: 500, height: 200, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
       ];
@@ -83,6 +85,7 @@ function getDefaultPanels(preset: LayoutPreset, canvasWidth: number, canvasHeigh
         { id: 'preview', x: padding + availableWidth * 0.2 + padding, y: padding, width: availableWidth * 0.5 - padding, height: availableHeight, zIndex: 2, isMinimized: false, isMaximized: false, isVisible: true },
         { id: 'chat', x: padding + availableWidth * 0.7 + padding, y: padding, width: availableWidth * 0.3 - padding, height: availableHeight, zIndex: 3, isMinimized: false, isMaximized: false, isVisible: true },
         { id: 'code', x: 100, y: 100, width: 400, height: 300, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
+        { id: 'editor', x: 100, y: 100, width: 600, height: 400, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
         { id: 'console', x: 100, y: 100, width: 500, height: 200, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
       ];
     case 'research':
@@ -90,6 +93,7 @@ function getDefaultPanels(preset: LayoutPreset, canvasWidth: number, canvasHeigh
         { id: 'preview', x: padding, y: padding, width: availableWidth * 0.4, height: availableHeight, zIndex: 1, isMinimized: false, isMaximized: false, isVisible: true },
         { id: 'chat', x: padding + availableWidth * 0.4 + padding, y: padding, width: availableWidth * 0.35 - padding, height: availableHeight, zIndex: 2, isMinimized: false, isMaximized: false, isVisible: true },
         { id: 'code', x: padding + availableWidth * 0.75 + padding, y: padding, width: availableWidth * 0.25 - padding, height: availableHeight, zIndex: 3, isMinimized: false, isMaximized: false, isVisible: true },
+        { id: 'editor', x: 100, y: 100, width: 600, height: 400, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
         { id: 'components', x: 100, y: 100, width: 300, height: 400, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
         { id: 'console', x: 100, y: 100, width: 500, height: 200, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
       ];
@@ -98,6 +102,7 @@ function getDefaultPanels(preset: LayoutPreset, canvasWidth: number, canvasHeigh
         { id: 'preview', x: padding, y: padding, width: availableWidth * 0.45, height: availableHeight, zIndex: 1, isMinimized: false, isMaximized: false, isVisible: true },
         { id: 'chat', x: padding + availableWidth * 0.45 + padding, y: padding, width: availableWidth * 0.3 - padding, height: availableHeight, zIndex: 2, isMinimized: false, isMaximized: false, isVisible: true },
         { id: 'code', x: padding + availableWidth * 0.75 + padding, y: padding, width: availableWidth * 0.25 - padding, height: availableHeight, zIndex: 3, isMinimized: false, isMaximized: false, isVisible: true },
+        { id: 'editor', x: 100, y: 100, width: 600, height: 400, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
         { id: 'components', x: 100, y: 100, width: 300, height: 400, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
         { id: 'console', x: 100, y: 100, width: 500, height: 200, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
       ];
