@@ -14,6 +14,42 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_emergency_tokens: {
+        Row: {
+          admin_id: string | null
+          bound_ip: string | null
+          created_at: string | null
+          description: string | null
+          expires_at: string
+          id: string
+          is_single_use: boolean | null
+          token_hash: string
+          used_at: string | null
+        }
+        Insert: {
+          admin_id?: string | null
+          bound_ip?: string | null
+          created_at?: string | null
+          description?: string | null
+          expires_at: string
+          id?: string
+          is_single_use?: boolean | null
+          token_hash: string
+          used_at?: string | null
+        }
+        Update: {
+          admin_id?: string | null
+          bound_ip?: string | null
+          created_at?: string | null
+          description?: string | null
+          expires_at?: string
+          id?: string
+          is_single_use?: boolean | null
+          token_hash?: string
+          used_at?: string | null
+        }
+        Relationships: []
+      }
       blocked_entities: {
         Row: {
           blocked_by: string
@@ -1019,6 +1055,44 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      site_fingerprints: {
+        Row: {
+          created_at: string | null
+          domain: string | null
+          fingerprint_hash: string
+          id: string
+          project_id: string | null
+          updated_at: string | null
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          domain?: string | null
+          fingerprint_hash: string
+          id?: string
+          project_id?: string | null
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          domain?: string | null
+          fingerprint_hash?: string
+          id?: string
+          project_id?: string | null
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "site_fingerprints_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       solution_attempts: {
         Row: {

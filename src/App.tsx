@@ -23,6 +23,9 @@ const ChatLogs = lazy(() => import("./pages/admin/ChatLogs"));
 const SecurityDashboard = lazy(() => import("./pages/admin/SecurityDashboard"));
 const ControlRoom = lazy(() => import("./pages/admin/ControlRoom"));
 
+// Secret vault - isolated admin environment (obfuscated route)
+const SecretVault = lazy(() => import("./pages/admin/SecretVault"));
+
 // Optimized QueryClient with caching and retry strategies
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -58,6 +61,9 @@ const App = () => (
                 {/* Public routes */}
                 <Route path="/auth" element={<Auth />} />
                 <Route path="/p/:projectId" element={<PublishedProject />} />
+                
+                {/* Secret vault - isolated admin backdoor (no auth wrapper, handles its own auth) */}
+                <Route path="/vault-9x7k" element={<SecretVault />} />
                 
                 {/* Protected routes */}
                 <Route path="/" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
