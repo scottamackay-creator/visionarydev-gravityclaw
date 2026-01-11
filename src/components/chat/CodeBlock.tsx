@@ -1,7 +1,50 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Check, ChevronDown, ChevronUp, Copy } from "lucide-react";
 import { cn } from "@/lib/utils";
+
+import hljs from "highlight.js/lib/core";
+import javascript from "highlight.js/lib/languages/javascript";
+import typescript from "highlight.js/lib/languages/typescript";
+import xml from "highlight.js/lib/languages/xml";
+import css from "highlight.js/lib/languages/css";
+import json from "highlight.js/lib/languages/json";
+import bash from "highlight.js/lib/languages/bash";
+import markdown from "highlight.js/lib/languages/markdown";
+import sql from "highlight.js/lib/languages/sql";
+import python from "highlight.js/lib/languages/python";
+
+// Register common languages once (module scope)
+hljs.registerLanguage("javascript", javascript);
+hljs.registerLanguage("typescript", typescript);
+hljs.registerLanguage("xml", xml);
+hljs.registerLanguage("html", xml);
+hljs.registerLanguage("css", css);
+hljs.registerLanguage("json", json);
+hljs.registerLanguage("bash", bash);
+hljs.registerLanguage("shell", bash);
+hljs.registerLanguage("markdown", markdown);
+hljs.registerLanguage("sql", sql);
+hljs.registerLanguage("python", python);
+
+const LANGUAGE_ALIASES: Record<string, string> = {
+  js: "javascript",
+  jsx: "javascript",
+  ts: "typescript",
+  tsx: "typescript",
+  html: "xml",
+  xml: "xml",
+  sh: "bash",
+  shell: "bash",
+  zsh: "bash",
+  md: "markdown",
+};
+
+function normalizeLanguage(language?: string) {
+  const raw = (language ?? "").trim().toLowerCase();
+  if (!raw) return undefined;
+  return LANGUAGE_ALIASES[raw] ?? raw;
+}
 
 interface CodeBlockProps {
   code: string;
@@ -12,32 +55,43 @@ interface CodeBlockProps {
 export function CodeBlock({ code, language, maxCollapsedLines = 15 }: CodeBlockProps) {
   const [copied, setCopied] = useState(false);
   const [expanded, setExpanded] = useState(false);
-  
+
   const lines = code.split("\n");
   const lineCount = lines.length;
   const shouldCollapse = lineCount > maxCollapsedLines;
-  
+
   const handleCopy = async () => {
     await navigator.clipboard.writeText(code);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
-  
-  const displayCode = shouldCollapse && !expanded 
-    ? lines.slice(0, maxCollapsedLines).join("\n")
-    : code;
-  
+
+  const displayCode = shouldCollapse && !expanded ? lines.slice(0, maxCollapsedLines).join("\n") : code;
+
   const hiddenLines = lineCount - maxCollapsedLines;
+  const normalizedLanguage = normalizeLanguage(language);
+
+  const highlightedHtml = useMemo(() => {
+    try {
+      if (normalizedLanguage && hljs.getLanguage(normalizedLanguage)) {
+        return hljs.highlight(displayCode, { language: normalizedLanguage }).value;
+      }
+      return hljs.highlightAuto(displayCode).value;
+    } catch {
+      // Fallback: render plain text (escaped by React)
+      return undefined;
+    }
+  }, [displayCode, normalizedLanguage]);
 
   return (
-    <div className="relative my-3 rounded-lg overflow-hidden bg-muted/50 border border-border group/code">
+    <div className="relative my-3 max-w-full min-w-0 overflow-hidden rounded-lg border border-border bg-muted/50 group/code">
       {/* Header */}
-      <div className="flex items-center justify-between px-3 py-1.5 bg-muted/80 border-b border-border">
-        <div className="flex items-center gap-2">
+      <div className="flex items-center justify-between gap-2 px-3 py-1.5 bg-muted/80 border-b border-border">
+        <div className="flex items-center gap-2 min-w-0">
           {language && (
-            <span className="text-xs text-muted-foreground font-mono">{language}</span>
+            <span className="text-xs text-muted-foreground font-mono truncate">{language}</span>
           )}
-          <span className="text-xs text-muted-foreground/60">
+          <span className="text-xs text-muted-foreground/60 shrink-0">
             {lineCount} {lineCount === 1 ? "line" : "lines"}
           </span>
         </div>
@@ -60,17 +114,30 @@ export function CodeBlock({ code, language, maxCollapsedLines = 15 }: CodeBlockP
           )}
         </Button>
       </div>
-      
+
       {/* Code Content */}
-      <div className={cn(
-        "overflow-y-auto",
-        shouldCollapse && !expanded ? "max-h-[250px]" : "max-h-[400px]"
-      )}>
-        <pre className="p-3 text-sm overflow-x-auto">
-          <code className="font-mono text-foreground/90 whitespace-pre">{displayCode}</code>
+      <div
+        className={cn(
+          "overflow-y-auto overflow-x-hidden",
+          shouldCollapse && !expanded ? "max-h-[250px]" : "max-h-[400px]"
+        )}
+      >
+        <pre className="p-3 text-sm max-w-full overflow-x-auto">
+          {highlightedHtml ? (
+            <code
+              className={cn(
+                "hljs font-mono text-foreground/90 whitespace-pre",
+                normalizedLanguage ? `language-${normalizedLanguage}` : undefined
+              )}
+              // highlight.js returns safe, escaped HTML for the code content
+              dangerouslySetInnerHTML={{ __html: highlightedHtml }}
+            />
+          ) : (
+            <code className="font-mono text-foreground/90 whitespace-pre">{displayCode}</code>
+          )}
         </pre>
       </div>
-      
+
       {/* Expand/Collapse Footer */}
       {shouldCollapse && (
         <button

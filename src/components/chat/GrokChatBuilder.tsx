@@ -438,7 +438,7 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
 
   return (
     <div className={cn(
-      "flex flex-col bg-background",
+      "flex w-full min-w-0 overflow-hidden flex-col bg-background",
       fullScreen ? "h-screen" : "h-[600px]",
       className
     )}>
@@ -599,27 +599,29 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
       {/* Main Content - Resizable Panels */}
       <ResizablePanelGroup
         direction="horizontal"
-        className="flex-1 min-h-0"
+        className="flex-1 min-h-0 min-w-0 overflow-hidden"
       >
         {/* Preview Panel - Left Side (Large) */}
         <ResizablePanel defaultSize={60} minSize={30}>
-          <PreviewPanel 
-            code={displayCode} 
-            onFeedback={(message) => handleSend(message)}
-            onPublish={handlePublish}
-            isPublished={project?.is_published}
-            publishedUrl={project?.published_url}
-            publishing={publishing}
-            isStreaming={isStreaming}
-            onGeneratePreview={() => handleSend("Generate a complete visual HTML preview of everything we've discussed. Include all elements in a single, beautiful, self-contained HTML document.")}
-          />
+          <div className="h-full min-w-0 overflow-hidden">
+            <PreviewPanel 
+              code={displayCode} 
+              onFeedback={(message) => handleSend(message)}
+              onPublish={handlePublish}
+              isPublished={project?.is_published}
+              publishedUrl={project?.published_url}
+              publishing={publishing}
+              isStreaming={isStreaming}
+              onGeneratePreview={() => handleSend("Generate a complete visual HTML preview of everything we've discussed. Include all elements in a single, beautiful, self-contained HTML document.")}
+            />
+          </div>
         </ResizablePanel>
 
         <ResizableHandle withHandle />
 
         {/* Chat Panel - Right Side */}
         <ResizablePanel defaultSize={40} minSize={25}>
-          <div className="flex flex-col h-full min-h-0 border-l border-border">
+          <div className="flex flex-col h-full min-h-0 min-w-0 overflow-hidden border-l border-border">
             {/* Chat Header with History Toggle */}
             <div className="shrink-0 border-b border-border bg-card/50">
               <div className="flex items-center justify-between px-4 py-2">
@@ -733,8 +735,8 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
             )}
 
             {/* Messages Area - properly constrained for viewport */}
-            <ScrollArea className="flex-1 min-h-0">
-              <div className="p-4 space-y-4">
+            <ScrollArea className="flex-1 min-h-0 overflow-hidden">
+              <div className="p-4 space-y-4 max-w-full min-w-0">
                 {/* Project Context Info */}
                 {project?.project_context && messages.length === 0 && (
                   <div className="mb-4 pb-4 border-b border-border/50">

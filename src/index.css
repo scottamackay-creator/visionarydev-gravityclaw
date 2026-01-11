@@ -129,7 +129,60 @@
   html {
     scroll-behavior: smooth;
   }
+
+  /* highlight.js theme (semantic tokens only) */
+  .hljs {
+    color: hsl(var(--foreground) / 0.9);
+    background: transparent;
+  }
+
+  .hljs-comment,
+  .hljs-quote {
+    color: hsl(var(--muted-foreground));
+    font-style: italic;
+  }
+
+  .hljs-keyword,
+  .hljs-selector-tag,
+  .hljs-subst {
+    color: hsl(var(--primary));
+    font-weight: 600;
+  }
+
+  .hljs-string,
+  .hljs-title,
+  .hljs-name,
+  .hljs-type,
+  .hljs-attribute,
+  .hljs-symbol,
+  .hljs-bullet,
+  .hljs-addition {
+    color: hsl(var(--secondary));
+  }
+
+  .hljs-number,
+  .hljs-literal,
+  .hljs-variable,
+  .hljs-template-variable,
+  .hljs-tag .hljs-attr {
+    color: hsl(var(--accent-foreground));
+  }
+
+  .hljs-deletion,
+  .hljs-regexp,
+  .hljs-link {
+    color: hsl(var(--destructive));
+  }
+
+  .hljs-emphasis {
+    font-style: italic;
+  }
+
+  .hljs-strong {
+    font-weight: 700;
+  }
 }
+
 
 @layer utilities {
   .text-gradient {
