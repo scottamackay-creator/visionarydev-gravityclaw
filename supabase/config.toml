@@ -47,3 +47,6 @@ verify_jwt = false
 
 [functions.competitive-analyzer]
 verify_jwt = false
+
+[functions.wcag-analyzer]
+verify_jwt = false
