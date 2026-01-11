@@ -32,3 +32,12 @@ verify_jwt = false
 
 [functions.grok-commands]
 verify_jwt = false
+
+[functions.auto-build]
+verify_jwt = false
+
+[functions.brand-analyzer]
+verify_jwt = false
+
+[functions.ab-variants]
+verify_jwt = false
