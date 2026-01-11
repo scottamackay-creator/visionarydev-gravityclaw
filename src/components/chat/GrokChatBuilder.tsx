@@ -592,14 +592,14 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
         </div>
       </header>
 
-      {/* Main Content - Resizable Panels */}
+      {/* Desktop Layout - Resizable Panels (hidden on mobile) */}
       <ResizablePanelGroup
         direction="horizontal"
-        className="flex-1 min-h-0 min-w-0 overflow-hidden"
+        className="flex-1 min-h-0 min-w-0 overflow-hidden hidden lg:flex"
       >
-        {/* Preview Panel - Left Side (Large) */}
-        <ResizablePanel defaultSize={60} minSize={30}>
-          <div className="h-full min-w-0 overflow-hidden">
+        {/* Preview Panel - Left Side */}
+        <ResizablePanel defaultSize={60} minSize={30} className="min-w-0">
+          <div className="h-full w-full min-w-0 overflow-hidden">
             <PreviewPanel 
               code={displayCode} 
               onFeedback={(message) => handleSend(message)}
@@ -615,9 +615,9 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
 
         <ResizableHandle withHandle />
 
-        {/* Chat Panel - Right Side */}
-        <ResizablePanel defaultSize={40} minSize={25}>
-          <div className="flex flex-col h-full min-h-0 min-w-0 overflow-hidden border-l border-border">
+        {/* Chat Panel - Right Side (Desktop) */}
+        <ResizablePanel defaultSize={40} minSize={25} className="min-w-0">
+          <div className="flex flex-col h-full min-h-0 w-full min-w-0 overflow-hidden border-l border-border">
             {/* Chat Header with History Toggle */}
             <div className="shrink-0 border-b border-border bg-card/50">
               <div className="flex items-center justify-between px-4 py-2">
@@ -655,7 +655,7 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
               onOpenChange={setHistoryOpen}
             />
             
-            {/* Tutorial Overlay - shows progress bar when in tutorial */}
+            {/* Tutorial Overlay */}
             {isInTutorial && currentTrack && currentTutorialStep && tutorialProgress && (
               <TutorialOverlay
                 track={currentTrack}
@@ -677,13 +677,13 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
               </div>
             )}
 
-            {/* Preview Generation Banner */}
+            {/* Banners */}
             {showRepromptBanner && (
               <div className="px-4 py-2 bg-blue-500/10 border-b border-blue-500/30 shrink-0">
                 <div className="flex items-center justify-between text-sm">
                   <div className="flex items-center gap-2 text-blue-600 dark:text-blue-400">
                     <RefreshCw className="w-4 h-4 shrink-0" />
-                    <span>Preview not detected. Click to generate a visual preview.</span>
+                    <span>Preview not detected.</span>
                   </div>
                   <Button
                     variant="outline"
@@ -693,60 +693,55 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
                     disabled={isLoading}
                   >
                     {isLoading ? <Loader2 className="w-3 h-3 animate-spin" /> : <RefreshCw className="w-3 h-3" />}
-                    Generate Preview
+                    Generate
                   </Button>
                 </div>
               </div>
             )}
 
-            {/* API Key Needed Banner */}
             {apiKeyNeeded.needed && (
               <div className="px-4 py-2 bg-purple-500/10 border-b border-purple-500/30 shrink-0">
                 <div className="flex items-center gap-2 text-sm text-purple-600 dark:text-purple-400">
                   <Sparkles className="w-4 h-4 shrink-0" />
-                  <span>
-                    This feature requires {apiKeyNeeded.service ? `a ${apiKeyNeeded.service} API key` : 'an API key'}.
-                    Add it in your project settings to enable this functionality.
+                  <span className="truncate">
+                    Requires {apiKeyNeeded.service || 'API'} key.
                   </span>
                 </div>
               </div>
             )}
 
-            {/* Project Health Warning */}
             {healthAnalysis.shouldOfferRecovery && (
               <div className="px-4 py-2 bg-amber-500/10 border-b border-amber-500/30 shrink-0">
                 <div className="flex items-center gap-2 text-sm text-amber-600 dark:text-amber-400">
                   <AlertTriangle className="w-4 h-4 shrink-0" />
-                  <span>Looks like we might be going in circles. Try one of Grok's recovery suggestions, or</span>
+                  <span>Going in circles?</span>
                   <Button
                     variant="ghost"
                     size="sm"
                     className="h-auto p-0 text-amber-600 dark:text-amber-400 hover:text-amber-700 underline"
                     onClick={() => handleSend("Let's start fresh with a simpler approach")}
                   >
-                    start fresh
+                    Start fresh
                   </Button>
                 </div>
               </div>
             )}
 
-            {/* Messages Area - properly constrained for viewport */}
-            <ScrollArea className="flex-1 min-h-0 overflow-hidden">
-              <div className="p-4 space-y-4 max-w-full min-w-0">
-                {/* Project Context Info */}
+            {/* Messages Area */}
+            <ScrollArea className="flex-1 min-h-0 w-full overflow-hidden">
+              <div className="p-4 space-y-4 w-full max-w-full min-w-0">
                 {project?.project_context && messages.length === 0 && (
                   <div className="mb-4 pb-4 border-b border-border/50">
                     <p className="text-xs text-muted-foreground mb-2 font-medium flex items-center gap-1">
                       <Sparkles className="w-3 h-3" />
                       Your project vision
                     </p>
-                    <div className="p-3 bg-muted/30 rounded-lg text-sm text-muted-foreground">
+                    <div className="p-3 bg-muted/30 rounded-lg text-sm text-muted-foreground break-words">
                       {project.project_context}
                     </div>
                   </div>
                 )}
 
-                {/* Initial Context from Dashboard Chat */}
                 {project?.initial_context && project.initial_context.length > 0 && (
                   <div className="mb-4 pb-4 border-b border-border/50">
                     <p className="text-xs text-muted-foreground mb-2 font-medium flex items-center gap-1">
@@ -764,7 +759,7 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
                         >
                           <div
                             className={cn(
-                              "rounded-lg px-3 py-2 max-w-[85%] text-xs",
+                              "rounded-lg px-3 py-2 max-w-[85%] text-xs break-words",
                               msg.role === "user"
                                 ? "bg-primary/50 text-primary-foreground"
                                 : "bg-muted/50"
@@ -779,19 +774,14 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
                 )}
 
                 {messages.length === 0 && !project?.initial_context?.length && !project?.project_context ? (
-                  /* Empty State */
                   <div className="flex flex-col items-center justify-center py-8 text-center">
                     <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center mb-4">
                       <Sparkles className="w-8 h-8 text-primary" />
                     </div>
-                    <h2 className="text-lg font-bold mb-2">
-                      Start Building
-                    </h2>
+                    <h2 className="text-lg font-bold mb-2">Start Building</h2>
                     <p className="text-sm text-muted-foreground max-w-xs mb-6">
-                      Describe what you want to build and watch it come to life in the preview.
+                      Describe what you want to build.
                     </p>
-
-                    {/* Quick Prompts */}
                     <div className="grid grid-cols-1 gap-2 w-full max-w-xs">
                       {QUICK_PROMPTS.map((prompt, index) => (
                         <Button
@@ -805,8 +795,6 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
                         </Button>
                       ))}
                     </div>
-
-                    {/* Tool Hints */}
                     <div className="mt-6 pt-4 border-t border-border w-full max-w-xs">
                       <p className="text-xs text-muted-foreground mb-2 font-medium">Pro Tips</p>
                       <div className="space-y-2">
@@ -820,13 +808,11 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
                     </div>
                   </div>
                 ) : messages.length === 0 && project?.project_context && !greetingSent ? (
-                  /* Loading greeting state */
                   <div className="flex flex-col items-center justify-center py-8 text-center">
                     <Loader2 className="w-8 h-8 animate-spin text-primary mb-4" />
                     <p className="text-sm text-muted-foreground">Grok is reading your project vision...</p>
                   </div>
                 ) : (
-                  /* Messages */
                   messages.map((message, index) => (
                     <GrokChatMessage
                       key={message.id || index}
@@ -842,7 +828,7 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
               </div>
             </ScrollArea>
 
-            {/* Input Area - pinned to bottom */}
+            {/* Input Area */}
             <div className="shrink-0">
               <GrokChatInput
                 onSend={handleSend}
@@ -853,6 +839,203 @@ export function GrokChatBuilder({ className, fullScreen = true, projectId }: Gro
           </div>
         </ResizablePanel>
       </ResizablePanelGroup>
+
+      {/* Mobile Layout - Single column chat (visible only on mobile) */}
+      <div className="flex-1 min-h-0 w-full max-w-full overflow-hidden flex flex-col lg:hidden">
+        {/* Mobile Chat Header */}
+        <div className="shrink-0 border-b border-border bg-card/50">
+          <div className="flex items-center justify-between px-3 py-2">
+            <Button
+              onClick={handleNewChat}
+              size="sm"
+              variant="outline"
+              className="gap-1.5 h-9"
+            >
+              <Plus className="w-4 h-4" />
+              <span className="hidden xs:inline">New</span>
+            </Button>
+
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className="gap-1.5 h-9"
+              onClick={() => setHistoryOpen(true)}
+            >
+              <MessageSquare className="w-4 h-4" />
+              <span className="hidden xs:inline">History</span>
+            </Button>
+          </div>
+        </div>
+        
+        {/* Mobile Chat Thread List */}
+        <ChatThreadList
+          sessions={sessions}
+          currentSessionId={currentSession?.id}
+          onSelectSession={handleSelectSession}
+          onDeleteSession={deleteSession}
+          open={historyOpen}
+          onOpenChange={setHistoryOpen}
+        />
+        
+        {/* Mobile Tutorial Overlay */}
+        {isInTutorial && currentTrack && currentTutorialStep && tutorialProgress && (
+          <TutorialOverlay
+            track={currentTrack}
+            currentStep={tutorialProgress.currentStep}
+            totalSteps={tutorialProgress.totalSteps}
+            stepData={currentTutorialStep}
+            onNextStep={handleTutorialNextStep}
+            onPrevStep={handleTutorialPrevStep}
+            onExit={() => navigate('/dashboard')}
+          />
+        )}
+
+        {/* Mobile Session Title */}
+        {currentSession && !isInTutorial && (
+          <div className="px-3 py-1.5 border-b border-border/50 bg-muted/20 shrink-0">
+            <p className="text-xs text-muted-foreground truncate">
+              {currentSession.title}
+            </p>
+          </div>
+        )}
+
+        {/* Mobile Banners - Compact */}
+        {showRepromptBanner && (
+          <div className="px-3 py-1.5 bg-blue-500/10 border-b border-blue-500/30 shrink-0">
+            <div className="flex items-center justify-between text-xs">
+              <span className="text-blue-600 dark:text-blue-400 truncate">Preview not detected</span>
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-7 px-2 text-xs border-blue-500/30 text-blue-600 dark:text-blue-400"
+                onClick={handleRegeneratePreview}
+                disabled={isLoading}
+              >
+                {isLoading ? <Loader2 className="w-3 h-3 animate-spin" /> : "Generate"}
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {apiKeyNeeded.needed && (
+          <div className="px-3 py-1.5 bg-purple-500/10 border-b border-purple-500/30 shrink-0">
+            <div className="flex items-center gap-2 text-xs text-purple-600 dark:text-purple-400">
+              <Sparkles className="w-3 h-3 shrink-0" />
+              <span className="truncate">Requires {apiKeyNeeded.service || 'API'} key</span>
+            </div>
+          </div>
+        )}
+
+        {healthAnalysis.shouldOfferRecovery && (
+          <div className="px-3 py-1.5 bg-amber-500/10 border-b border-amber-500/30 shrink-0">
+            <button
+              onClick={() => handleSend("Let's start fresh with a simpler approach")}
+              className="text-xs text-amber-600 dark:text-amber-400 underline"
+            >
+              Going in circles? Start fresh
+            </button>
+          </div>
+        )}
+
+        {/* Mobile Messages Area - fills remaining space */}
+        <ScrollArea className="flex-1 min-h-0 w-full overflow-hidden">
+          <div className="p-3 space-y-3 w-full max-w-full min-w-0">
+            {project?.project_context && messages.length === 0 && (
+              <div className="mb-3 pb-3 border-b border-border/50">
+                <p className="text-xs text-muted-foreground mb-1.5 font-medium flex items-center gap-1">
+                  <Sparkles className="w-3 h-3" />
+                  Your vision
+                </p>
+                <div className="p-2 bg-muted/30 rounded-lg text-xs text-muted-foreground break-words">
+                  {project.project_context}
+                </div>
+              </div>
+            )}
+
+            {project?.initial_context && project.initial_context.length > 0 && (
+              <div className="mb-3 pb-3 border-b border-border/50">
+                <p className="text-xs text-muted-foreground mb-1.5 font-medium flex items-center gap-1">
+                  <MessageSquare className="w-3 h-3" />
+                  How it started
+                </p>
+                <div className="space-y-1.5 opacity-70">
+                  {project.initial_context.map((msg, idx) => (
+                    <div
+                      key={idx}
+                      className={cn(
+                        "flex gap-1.5",
+                        msg.role === "user" ? "justify-end" : "justify-start"
+                      )}
+                    >
+                      <div
+                        className={cn(
+                          "rounded-lg px-2 py-1.5 max-w-[85%] text-xs break-words",
+                          msg.role === "user"
+                            ? "bg-primary/50 text-primary-foreground"
+                            : "bg-muted/50"
+                        )}
+                      >
+                        {msg.content}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {messages.length === 0 && !project?.initial_context?.length && !project?.project_context ? (
+              <div className="flex flex-col items-center justify-center py-6 text-center">
+                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center mb-3">
+                  <Sparkles className="w-7 h-7 text-primary" />
+                </div>
+                <h2 className="text-base font-bold mb-1.5">Start Building</h2>
+                <p className="text-xs text-muted-foreground max-w-[250px] mb-4">
+                  Describe what you want to build.
+                </p>
+                <div className="grid grid-cols-2 gap-2 w-full max-w-xs">
+                  {QUICK_PROMPTS.map((prompt, index) => (
+                    <Button
+                      key={index}
+                      variant="outline"
+                      size="sm"
+                      className="h-auto py-2 px-2 text-left justify-start text-xs"
+                      onClick={() => handleSend(prompt)}
+                    >
+                      {prompt}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            ) : messages.length === 0 && project?.project_context && !greetingSent ? (
+              <div className="flex flex-col items-center justify-center py-6 text-center">
+                <Loader2 className="w-6 h-6 animate-spin text-primary mb-3" />
+                <p className="text-xs text-muted-foreground">Reading your vision...</p>
+              </div>
+            ) : (
+              messages.map((message, index) => (
+                <GrokChatMessage
+                  key={message.id || index}
+                  role={message.role}
+                  content={message.content}
+                  persona={skillMode}
+                  isStreaming={isStreaming && index === messages.length - 1 && message.role === "assistant"}
+                  onActionSelect={(action) => handleSend(action)}
+                />
+              ))
+            )}
+            <div ref={messagesEndRef} />
+          </div>
+        </ScrollArea>
+
+        {/* Mobile Input Area - pinned to bottom */}
+        <div className="shrink-0">
+          <GrokChatInput
+            onSend={handleSend}
+            isLoading={isLoading}
+            placeholder="Ask Grok to help you build..."
+          />
+        </div>
+      </div>
       
       {/* Tutorial Avatar - floating helper */}
       {isInTutorial && currentTutorialStep && (

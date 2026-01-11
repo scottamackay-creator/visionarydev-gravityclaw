@@ -84,56 +84,56 @@ export function CodeBlock({ code, language, maxCollapsedLines = 15 }: CodeBlockP
   }, [displayCode, normalizedLanguage]);
 
   return (
-    <div className="relative my-3 max-w-full min-w-0 overflow-hidden rounded-lg border border-border bg-muted/50 group/code">
+    <div className="relative my-3 w-full max-w-full min-w-0 overflow-hidden rounded-lg border border-border bg-muted/50 group/code">
       {/* Header */}
-      <div className="flex items-center justify-between gap-2 px-3 py-1.5 bg-muted/80 border-b border-border">
-        <div className="flex items-center gap-2 min-w-0">
+      <div className="flex items-center justify-between gap-2 px-2 sm:px-3 py-1.5 bg-muted/80 border-b border-border">
+        <div className="flex items-center gap-2 min-w-0 overflow-hidden">
           {language && (
-            <span className="text-xs text-muted-foreground font-mono truncate">{language}</span>
+            <span className="text-xs text-muted-foreground font-mono truncate max-w-[80px] sm:max-w-none">{language}</span>
           )}
-          <span className="text-xs text-muted-foreground/60 shrink-0">
+          <span className="text-xs text-muted-foreground/60 shrink-0 hidden sm:inline">
             {lineCount} {lineCount === 1 ? "line" : "lines"}
           </span>
         </div>
         <Button
           variant="ghost"
           size="sm"
-          className="h-6 px-2 text-xs gap-1 opacity-70 hover:opacity-100"
+          className="h-6 px-2 text-xs gap-1 opacity-70 hover:opacity-100 shrink-0"
           onClick={handleCopy}
         >
           {copied ? (
             <>
               <Check className="w-3 h-3 text-green-500" />
-              <span className="text-green-500">Copied</span>
+              <span className="text-green-500 hidden sm:inline">Copied</span>
             </>
           ) : (
             <>
               <Copy className="w-3 h-3" />
-              Copy
+              <span className="hidden sm:inline">Copy</span>
             </>
           )}
         </Button>
       </div>
 
-      {/* Code Content */}
+      {/* Code Content - horizontal scroll inside, never breaks parent width */}
       <div
         className={cn(
-          "overflow-y-auto overflow-x-hidden",
+          "overflow-y-auto w-full max-w-full",
           shouldCollapse && !expanded ? "max-h-[250px]" : "max-h-[400px]"
         )}
       >
-        <pre className="p-3 text-sm max-w-full overflow-x-auto">
+        <pre className="p-2 sm:p-3 text-xs sm:text-sm w-full overflow-x-auto">
           {highlightedHtml ? (
             <code
               className={cn(
-                "hljs font-mono text-foreground/90 whitespace-pre",
+                "hljs font-mono text-foreground/90 whitespace-pre block",
                 normalizedLanguage ? `language-${normalizedLanguage}` : undefined
               )}
               // highlight.js returns safe, escaped HTML for the code content
               dangerouslySetInnerHTML={{ __html: highlightedHtml }}
             />
           ) : (
-            <code className="font-mono text-foreground/90 whitespace-pre">{displayCode}</code>
+            <code className="font-mono text-foreground/90 whitespace-pre block">{displayCode}</code>
           )}
         </pre>
       </div>
