@@ -664,6 +664,8 @@ export type Database = {
           badges: string[] | null
           created_at: string
           display_name: string | null
+          figma_access_token: string | null
+          figma_connected_at: string | null
           id: string
           is_lifetime_subscription: boolean | null
           last_active_at: string | null
@@ -691,6 +693,8 @@ export type Database = {
           badges?: string[] | null
           created_at?: string
           display_name?: string | null
+          figma_access_token?: string | null
+          figma_connected_at?: string | null
           id?: string
           is_lifetime_subscription?: boolean | null
           last_active_at?: string | null
@@ -718,6 +722,8 @@ export type Database = {
           badges?: string[] | null
           created_at?: string
           display_name?: string | null
+          figma_access_token?: string | null
+          figma_connected_at?: string | null
           id?: string
           is_lifetime_subscription?: boolean | null
           last_active_at?: string | null
@@ -976,6 +982,65 @@ export type Database = {
           },
         ]
       }
+      project_pages: {
+        Row: {
+          created_at: string | null
+          css_content: string | null
+          html_content: string | null
+          id: string
+          is_home: boolean | null
+          js_content: string | null
+          meta_description: string | null
+          meta_title: string | null
+          project_id: string
+          published: boolean | null
+          slug: string
+          sort_order: number | null
+          title: string
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          css_content?: string | null
+          html_content?: string | null
+          id?: string
+          is_home?: boolean | null
+          js_content?: string | null
+          meta_description?: string | null
+          meta_title?: string | null
+          project_id: string
+          published?: boolean | null
+          slug: string
+          sort_order?: number | null
+          title: string
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          css_content?: string | null
+          html_content?: string | null
+          id?: string
+          is_home?: boolean | null
+          js_content?: string | null
+          meta_description?: string | null
+          meta_title?: string | null
+          project_id?: string
+          published?: boolean | null
+          slug?: string
+          sort_order?: number | null
+          title?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_pages_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       project_secrets: {
         Row: {
           created_at: string | null
@@ -1009,6 +1074,77 @@ export type Database = {
             foreignKeyName: "project_secrets_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      project_seo: {
+        Row: {
+          canonical_url: string | null
+          created_at: string | null
+          id: string
+          issues: Json | null
+          keywords: string[] | null
+          last_analyzed_at: string | null
+          meta_description: string | null
+          meta_title: string | null
+          og_description: string | null
+          og_image: string | null
+          og_title: string | null
+          project_id: string | null
+          robots_txt: string | null
+          seo_score: number | null
+          sitemap_xml: string | null
+          structured_data: Json | null
+          twitter_card: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          canonical_url?: string | null
+          created_at?: string | null
+          id?: string
+          issues?: Json | null
+          keywords?: string[] | null
+          last_analyzed_at?: string | null
+          meta_description?: string | null
+          meta_title?: string | null
+          og_description?: string | null
+          og_image?: string | null
+          og_title?: string | null
+          project_id?: string | null
+          robots_txt?: string | null
+          seo_score?: number | null
+          sitemap_xml?: string | null
+          structured_data?: Json | null
+          twitter_card?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          canonical_url?: string | null
+          created_at?: string | null
+          id?: string
+          issues?: Json | null
+          keywords?: string[] | null
+          last_analyzed_at?: string | null
+          meta_description?: string | null
+          meta_title?: string | null
+          og_description?: string | null
+          og_image?: string | null
+          og_title?: string | null
+          project_id?: string | null
+          robots_txt?: string | null
+          seo_score?: number | null
+          sitemap_xml?: string | null
+          structured_data?: Json | null
+          twitter_card?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_seo_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: true
             referencedRelation: "projects"
             referencedColumns: ["id"]
           },
@@ -1466,6 +1602,127 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      store_orders: {
+        Row: {
+          created_at: string | null
+          currency: string | null
+          customer_email: string
+          id: string
+          items: Json | null
+          project_id: string | null
+          shipping_address: Json | null
+          status: string | null
+          stripe_payment_intent: string | null
+          stripe_session_id: string | null
+          stripe_subscription_id: string | null
+          total_cents: number
+          updated_at: string | null
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          currency?: string | null
+          customer_email: string
+          id?: string
+          items?: Json | null
+          project_id?: string | null
+          shipping_address?: Json | null
+          status?: string | null
+          stripe_payment_intent?: string | null
+          stripe_session_id?: string | null
+          stripe_subscription_id?: string | null
+          total_cents: number
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          currency?: string | null
+          customer_email?: string
+          id?: string
+          items?: Json | null
+          project_id?: string | null
+          shipping_address?: Json | null
+          status?: string | null
+          stripe_payment_intent?: string | null
+          stripe_session_id?: string | null
+          stripe_subscription_id?: string | null
+          total_cents?: number
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "store_orders_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      store_products: {
+        Row: {
+          active: boolean | null
+          billing_interval: string | null
+          created_at: string | null
+          currency: string | null
+          description: string | null
+          id: string
+          image_url: string | null
+          is_subscription: boolean | null
+          name: string
+          price_cents: number
+          project_id: string | null
+          stripe_price_id: string | null
+          stripe_product_id: string | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          active?: boolean | null
+          billing_interval?: string | null
+          created_at?: string | null
+          currency?: string | null
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          is_subscription?: boolean | null
+          name: string
+          price_cents: number
+          project_id?: string | null
+          stripe_price_id?: string | null
+          stripe_product_id?: string | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          active?: boolean | null
+          billing_interval?: string | null
+          created_at?: string | null
+          currency?: string | null
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          is_subscription?: boolean | null
+          name?: string
+          price_cents?: number
+          project_id?: string | null
+          stripe_price_id?: string | null
+          stripe_product_id?: string | null
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "store_products_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       templates: {
         Row: {

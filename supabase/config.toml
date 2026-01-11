@@ -77,3 +77,12 @@ verify_jwt = false
 
 [functions.r2-deploy]
 verify_jwt = false
+
+[functions.create-checkout]
+verify_jwt = false
+
+[functions.stripe-webhook]
+verify_jwt = false
+
+[functions.seo-analyzer]
+verify_jwt = false
