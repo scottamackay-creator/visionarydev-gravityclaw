@@ -1,7 +1,14 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { 
   Copy, 
   Check, 
@@ -10,7 +17,8 @@ import {
   Code,
   FileCode,
   FileText,
-  Palette
+  Palette,
+  MoreHorizontal,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import hljs from "highlight.js/lib/core";
@@ -35,7 +43,6 @@ export function CodePanel({ code, cssContent, jsContent }: CodePanelProps) {
   const [copied, setCopied] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [activeSection, setActiveSection] = useState<CodeSection>('html');
-  const [showLineNumbers, setShowLineNumbers] = useState(true);
 
   // Extract CSS and JS from HTML if not provided separately
   const { extractedHtml, extractedCss, extractedJs } = useMemo(() => {
@@ -45,7 +52,6 @@ export function CodePanel({ code, cssContent, jsContent }: CodePanelProps) {
     let css = cssContent || '';
     let js = jsContent || '';
     
-    // Extract inline styles if no separate CSS provided
     if (!cssContent) {
       const styleMatches = code.match(/<style[^>]*>([\s\S]*?)<\/style>/gi);
       if (styleMatches) {
@@ -56,7 +62,6 @@ export function CodePanel({ code, cssContent, jsContent }: CodePanelProps) {
       }
     }
     
-    // Extract inline scripts if no separate JS provided
     if (!jsContent) {
       const scriptMatches = code.match(/<script[^>]*>([\s\S]*?)<\/script>/gi);
       if (scriptMatches) {
@@ -100,13 +105,6 @@ export function CodePanel({ code, cssContent, jsContent }: CodePanelProps) {
     return displayCode.split('\n');
   }, [displayCode]);
 
-  const filteredLines = useMemo(() => {
-    if (!searchQuery.trim()) return lines;
-    return lines.filter(line => 
-      line.toLowerCase().includes(searchQuery.toLowerCase())
-    );
-  }, [lines, searchQuery]);
-
   const handleCopy = async () => {
     if (displayCode) {
       await navigator.clipboard.writeText(displayCode);
@@ -115,13 +113,14 @@ export function CodePanel({ code, cssContent, jsContent }: CodePanelProps) {
     }
   };
 
-  const handleDownload = () => {
-    if (!displayCode) return;
+  const handleDownload = (section: CodeSection) => {
+    const content = section === 'html' ? extractedHtml : section === 'css' ? extractedCss : extractedJs;
+    if (!content) return;
     
-    const extension = activeSection === 'html' ? 'html' : activeSection === 'css' ? 'css' : 'js';
-    const mimeType = activeSection === 'html' ? 'text/html' : activeSection === 'css' ? 'text/css' : 'application/javascript';
+    const extension = section === 'html' ? 'html' : section === 'css' ? 'css' : 'js';
+    const mimeType = section === 'html' ? 'text/html' : section === 'css' ? 'text/css' : 'application/javascript';
     
-    const blob = new Blob([displayCode], { type: mimeType });
+    const blob = new Blob([content], { type: mimeType });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -140,13 +139,13 @@ export function CodePanel({ code, cssContent, jsContent }: CodePanelProps) {
 
   if (!code && !cssContent && !jsContent) {
     return (
-      <div className="h-full flex flex-col items-center justify-center text-center p-8 bg-background">
-        <div className="w-16 h-16 rounded-2xl bg-muted/50 flex items-center justify-center mb-4">
-          <Code className="w-8 h-8 text-muted-foreground" />
+      <div className="h-full flex flex-col items-center justify-center text-center p-6 bg-background">
+        <div className="w-12 h-12 rounded-xl bg-muted/30 flex items-center justify-center mb-3">
+          <Code className="w-6 h-6 text-muted-foreground" />
         </div>
-        <h3 className="text-lg font-semibold mb-2">No Code Yet</h3>
-        <p className="text-sm text-muted-foreground max-w-xs">
-          Start chatting with Grok to generate code. Your code will appear here.
+        <h3 className="text-sm font-semibold mb-1">No Code Yet</h3>
+        <p className="text-xs text-muted-foreground max-w-xs">
+          Start chatting to generate code.
         </p>
       </div>
     );
@@ -154,19 +153,19 @@ export function CodePanel({ code, cssContent, jsContent }: CodePanelProps) {
 
   return (
     <div className="h-full flex flex-col bg-background">
-      {/* Header */}
-      <div className="shrink-0 border-b border-border px-4 py-2 bg-card/50">
+      {/* Header - Streamlined */}
+      <div className="shrink-0 border-b border-border/50 px-3 py-1.5 bg-card/30">
         <div className="flex items-center justify-between gap-2">
           {/* Section Tabs */}
-          <div className="flex items-center gap-1 bg-muted/50 rounded-lg p-1">
+          <div className="flex items-center gap-0.5 bg-muted/30 rounded-md p-0.5">
             {sections.map(section => (
               <Button
                 key={section.id}
                 variant={activeSection === section.id ? "secondary" : "ghost"}
                 size="sm"
                 className={cn(
-                  "h-7 gap-1.5 text-xs",
-                  !section.hasContent && "opacity-50"
+                  "h-6 gap-1 text-xs px-2",
+                  !section.hasContent && "opacity-40"
                 )}
                 onClick={() => setActiveSection(section.id)}
                 disabled={!section.hasContent}
@@ -178,53 +177,70 @@ export function CodePanel({ code, cssContent, jsContent }: CodePanelProps) {
           </div>
 
           {/* Actions */}
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-0.5">
             <Button
               variant="ghost"
               size="sm"
-              className="h-8 w-8 p-0"
-              onClick={handleDownload}
-              title="Download"
-            >
-              <Download className="w-4 h-4" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="h-8 gap-2"
+              className="h-7 gap-1.5 text-xs"
               onClick={handleCopy}
             >
               {copied ? (
                 <>
-                  <Check className="w-4 h-4 text-green-500" />
+                  <Check className="w-3.5 h-3.5 text-green-500" />
                   <span className="hidden sm:inline">Copied</span>
                 </>
               ) : (
                 <>
-                  <Copy className="w-4 h-4" />
+                  <Copy className="w-3.5 h-3.5" />
                   <span className="hidden sm:inline">Copy</span>
                 </>
               )}
             </Button>
+            
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" className="h-7 w-7">
+                  <MoreHorizontal className="w-3.5 h-3.5" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-40 bg-popover">
+                <DropdownMenuItem onClick={() => handleDownload('html')} className="gap-2 text-xs">
+                  <Download className="w-3.5 h-3.5" />
+                  Download HTML
+                </DropdownMenuItem>
+                {extractedCss && (
+                  <DropdownMenuItem onClick={() => handleDownload('css')} className="gap-2 text-xs">
+                    <Download className="w-3.5 h-3.5" />
+                    Download CSS
+                  </DropdownMenuItem>
+                )}
+                {extractedJs && (
+                  <DropdownMenuItem onClick={() => handleDownload('javascript')} className="gap-2 text-xs">
+                    <Download className="w-3.5 h-3.5" />
+                    Download JS
+                  </DropdownMenuItem>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </div>
 
         {/* Search */}
-        <div className="mt-2 relative">
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+        <div className="mt-1.5 relative">
+          <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
           <Input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search code..."
-            className="h-8 pl-9 text-sm bg-muted/30"
+            className="h-7 pl-7 text-xs bg-muted/20 border-0"
           />
         </div>
       </div>
 
       {/* Code Content */}
       <ScrollArea className="flex-1 min-h-0">
-        <div className="p-4">
-          <pre className="text-sm font-mono leading-relaxed">
+        <div className="p-3">
+          <pre className="text-xs font-mono leading-relaxed">
             <code 
               className="hljs break-anywhere"
               dangerouslySetInnerHTML={{ __html: highlightedCode }}
@@ -234,10 +250,10 @@ export function CodePanel({ code, cssContent, jsContent }: CodePanelProps) {
       </ScrollArea>
 
       {/* Footer Stats */}
-      <div className="shrink-0 border-t border-border px-4 py-2 bg-card/30">
-        <div className="flex items-center justify-between text-xs text-muted-foreground">
+      <div className="shrink-0 border-t border-border/50 px-3 py-1 bg-card/20">
+        <div className="flex items-center justify-between text-[10px] text-muted-foreground">
           <span>{lines.length} lines</span>
-          <span>{displayCode.length.toLocaleString()} characters</span>
+          <span>{displayCode.length.toLocaleString()} chars</span>
         </div>
       </div>
     </div>

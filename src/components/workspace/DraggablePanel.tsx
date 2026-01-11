@@ -1,6 +1,8 @@
 import { useRef, useState, useCallback } from "react";
 import { useWorkspace, type PanelType } from "./WorkspaceProvider";
-import { GripVertical } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { GripVertical, Minus, Maximize2, Minimize2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface DraggablePanelProps {
@@ -18,9 +20,21 @@ export function DraggablePanel({
   children, 
   className 
 }: DraggablePanelProps) {
-  const { dragState, startDrag, endDrag } = useWorkspace();
+  const { 
+    dragState, 
+    startDrag, 
+    endDrag, 
+    minimizePanel, 
+    maximizePanel, 
+    restorePanel, 
+    isMinimized, 
+    isMaximized 
+  } = useWorkspace();
   const panelRef = useRef<HTMLDivElement>(null);
   const [isHovering, setIsHovering] = useState(false);
+  
+  const minimized = isMinimized(panelId);
+  const maximized = isMaximized(panelId);
 
   const handleDragStart = useCallback((e: React.DragEvent) => {
     e.dataTransfer.effectAllowed = 'move';
@@ -60,32 +74,98 @@ export function DraggablePanel({
     >
       {/* Draggable Header */}
       <div
-        draggable
+        draggable={!minimized && !maximized}
         onDragStart={handleDragStart}
         onDragEnd={handleDragEnd}
         onMouseEnter={() => setIsHovering(true)}
         onMouseLeave={() => setIsHovering(false)}
         className={cn(
-          "shrink-0 flex items-center gap-2 px-3 py-2 border-b border-border bg-card/50 cursor-grab active:cursor-grabbing transition-colors",
-          isHovering && "bg-muted/50",
+          "shrink-0 flex items-center gap-1.5 px-2 py-1.5 border-b border-border/50 bg-card/30 transition-colors",
+          !minimized && !maximized && "cursor-grab active:cursor-grabbing",
+          isHovering && "bg-muted/30",
           isDragging && "bg-primary/10"
         )}
       >
-        <GripVertical 
-          className={cn(
-            "w-4 h-4 text-muted-foreground/50 transition-colors",
-            isHovering && "text-muted-foreground"
-          )} 
-        />
-        <div className="flex items-center gap-2 flex-1 min-w-0">
-          <span className="text-muted-foreground">{icon}</span>
-          <span className="font-medium text-sm truncate">{title}</span>
+        {!minimized && !maximized && (
+          <GripVertical 
+            className={cn(
+              "w-3.5 h-3.5 text-muted-foreground/40 transition-colors shrink-0",
+              isHovering && "text-muted-foreground/70"
+            )} 
+          />
+        )}
+        <div className="flex items-center gap-1.5 flex-1 min-w-0">
+          <span className="text-muted-foreground/70">{icon}</span>
+          <span className="font-medium text-xs text-muted-foreground truncate">{title}</span>
+        </div>
+        
+        {/* Panel Controls */}
+        <div className={cn(
+          "flex items-center gap-0.5 transition-opacity",
+          isHovering ? "opacity-100" : "opacity-0"
+        )}>
+          {maximized ? (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-6 w-6"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    restorePanel(panelId);
+                  }}
+                >
+                  <Minimize2 className="w-3 h-3" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom">Restore</TooltipContent>
+            </Tooltip>
+          ) : (
+            <>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-6 w-6"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      minimized ? restorePanel(panelId) : minimizePanel(panelId);
+                    }}
+                  >
+                    <Minus className="w-3 h-3" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="bottom">{minimized ? 'Restore' : 'Minimize'}</TooltipContent>
+              </Tooltip>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-6 w-6"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      maximizePanel(panelId);
+                    }}
+                  >
+                    <Maximize2 className="w-3 h-3" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="bottom">Maximize</TooltipContent>
+              </Tooltip>
+            </>
+          )}
         </div>
       </div>
       
       {/* Panel Content */}
-      <div className="flex-1 min-h-0 overflow-hidden">
-        {children}
+      <div className={cn(
+        "flex-1 min-h-0 overflow-hidden transition-all duration-200",
+        minimized && "h-0 overflow-hidden"
+      )}>
+        {!minimized && children}
       </div>
     </div>
   );

@@ -1,6 +1,12 @@
 import { useRef, useEffect } from "react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { GrokChatMessage } from "@/components/chat/GrokChatMessage";
 import { GrokChatInput } from "@/components/chat/GrokChatInput";
 import { ChatThreadList } from "@/components/chat/ChatThreadList";
@@ -12,7 +18,9 @@ import {
   Loader2,
   RefreshCw,
   AlertTriangle,
-  Zap
+  Zap,
+  MoreHorizontal,
+  History,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { SkillMode } from "@/components/chat/SkillModeSelector";
@@ -66,14 +74,27 @@ export function ChatPanel({
 
   return (
     <div className="flex flex-col h-full min-h-0 w-full min-w-0 overflow-hidden bg-background">
-      <div className="shrink-0 border-b border-border bg-card/50">
-        <div className="flex items-center justify-between px-4 py-2">
-          <Button onClick={onNewChat} size="sm" variant="outline" className="gap-2">
-            <Plus className="w-4 h-4" />New
+      {/* Header - Streamlined */}
+      <div className="shrink-0 border-b border-border/50 bg-card/30">
+        <div className="flex items-center justify-between px-3 py-1.5">
+          <Button onClick={onNewChat} size="sm" variant="ghost" className="gap-1.5 h-7 text-xs px-2">
+            <Plus className="w-3.5 h-3.5" />
+            New
           </Button>
-          <Button variant="ghost" size="sm" className="gap-2" onClick={() => onHistoryOpenChange(true)}>
-            <MessageSquare className="w-4 h-4" />History
-          </Button>
+          
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" className="h-7 w-7">
+                <MoreHorizontal className="w-3.5 h-3.5" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-40 bg-popover">
+              <DropdownMenuItem onClick={() => onHistoryOpenChange(true)} className="gap-2 text-xs">
+                <History className="w-3.5 h-3.5" />
+                Chat History
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
       
@@ -99,26 +120,27 @@ export function ChatPanel({
       )}
 
       {currentSession && !isInTutorial && (
-        <div className="px-4 py-2 border-b border-border/50 bg-muted/20 shrink-0">
-          <p className="text-sm text-muted-foreground truncate">{currentSession.title}</p>
+        <div className="px-3 py-1.5 border-b border-border/30 bg-muted/10 shrink-0">
+          <p className="text-xs text-muted-foreground truncate">{currentSession.title}</p>
         </div>
       )}
 
+      {/* Status Banners - Compact */}
       {isRecovering && (
-        <div className="px-4 py-2 bg-primary/10 border-b border-primary/30 shrink-0">
-          <div className="flex items-center gap-2 text-sm text-primary">
-            <Loader2 className="w-4 h-4 animate-spin" /><span>Auto-fixing...</span>
+        <div className="px-3 py-1.5 bg-primary/10 border-b border-primary/20 shrink-0">
+          <div className="flex items-center gap-2 text-xs text-primary">
+            <Loader2 className="w-3.5 h-3.5 animate-spin" /><span>Auto-fixing...</span>
           </div>
         </div>
       )}
 
       {autoFixAvailable && !isRecovering && (
-        <div className="px-4 py-2 bg-amber-500/10 border-b border-amber-500/30 shrink-0">
-          <div className="flex items-center justify-between text-sm">
-            <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400">
-              <Zap className="w-4 h-4" /><span>Issue detected</span>
+        <div className="px-3 py-1.5 bg-amber-500/10 border-b border-amber-500/20 shrink-0">
+          <div className="flex items-center justify-between text-xs">
+            <div className="flex items-center gap-1.5 text-amber-600 dark:text-amber-400">
+              <Zap className="w-3.5 h-3.5" /><span>Issue detected</span>
             </div>
-            <Button variant="outline" size="sm" className="h-7 gap-1.5 text-xs" onClick={onAttemptRecovery}>
+            <Button variant="outline" size="sm" className="h-6 gap-1 text-[10px] px-2" onClick={onAttemptRecovery}>
               <Zap className="w-3 h-3" />Auto-fix
             </Button>
           </div>
@@ -126,12 +148,12 @@ export function ChatPanel({
       )}
 
       {showRepromptBanner && (
-        <div className="px-4 py-2 bg-blue-500/10 border-b border-blue-500/30 shrink-0">
-          <div className="flex items-center justify-between text-sm">
-            <div className="flex items-center gap-2 text-blue-600 dark:text-blue-400">
-              <RefreshCw className="w-4 h-4" /><span>Preview not detected.</span>
+        <div className="px-3 py-1.5 bg-blue-500/10 border-b border-blue-500/20 shrink-0">
+          <div className="flex items-center justify-between text-xs">
+            <div className="flex items-center gap-1.5 text-blue-600 dark:text-blue-400">
+              <RefreshCw className="w-3.5 h-3.5" /><span>Preview not detected</span>
             </div>
-            <Button variant="outline" size="sm" className="gap-2 border-blue-500/30" onClick={onRegeneratePreview} disabled={isLoading}>
+            <Button variant="outline" size="sm" className="h-6 gap-1 text-[10px] px-2" onClick={onRegeneratePreview} disabled={isLoading}>
               {isLoading ? <Loader2 className="w-3 h-3 animate-spin" /> : <RefreshCw className="w-3 h-3" />}Generate
             </Button>
           </div>
@@ -139,28 +161,29 @@ export function ChatPanel({
       )}
 
       {healthAnalysis?.shouldOfferRecovery && (
-        <div className="px-4 py-2 bg-amber-500/10 border-b border-amber-500/30 shrink-0">
-          <div className="flex items-center gap-2 text-sm text-amber-600 dark:text-amber-400">
-            <AlertTriangle className="w-4 h-4" /><span>Going in circles?</span>
-            <Button variant="ghost" size="sm" className="h-auto p-0 underline" onClick={() => onSend("Let's start fresh")}>
+        <div className="px-3 py-1.5 bg-amber-500/10 border-b border-amber-500/20 shrink-0">
+          <div className="flex items-center gap-2 text-xs text-amber-600 dark:text-amber-400">
+            <AlertTriangle className="w-3.5 h-3.5" /><span>Going in circles?</span>
+            <Button variant="ghost" size="sm" className="h-auto p-0 underline text-xs" onClick={() => onSend("Let's start fresh")}>
               Start fresh
             </Button>
           </div>
         </div>
       )}
 
+      {/* Messages */}
       <ScrollArea className="flex-1 min-h-0 w-full overflow-hidden">
-        <div className="p-4 space-y-4 w-full max-w-full min-w-0">
+        <div className="p-3 space-y-3 w-full max-w-full min-w-0">
           {messages.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-8 text-center">
-              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center mb-4">
-                <Sparkles className="w-8 h-8 text-primary" />
+            <div className="flex flex-col items-center justify-center py-6 text-center">
+              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center mb-3">
+                <Sparkles className="w-6 h-6 text-primary" />
               </div>
-              <h2 className="text-lg font-bold mb-2">Start Building</h2>
-              <p className="text-sm text-muted-foreground max-w-xs mb-6">Describe what you want to build.</p>
-              <div className="grid grid-cols-1 gap-2 w-full max-w-xs">
+              <h2 className="text-sm font-bold mb-1">Start Building</h2>
+              <p className="text-xs text-muted-foreground max-w-xs mb-4">Describe what you want to build.</p>
+              <div className="grid grid-cols-1 gap-1.5 w-full max-w-xs">
                 {QUICK_PROMPTS.map((prompt, index) => (
-                  <Button key={index} variant="outline" size="sm" className="h-auto py-2 px-3 text-left justify-start text-xs" onClick={() => onSend(prompt)}>
+                  <Button key={index} variant="outline" size="sm" className="h-auto py-1.5 px-2 text-left justify-start text-[11px]" onClick={() => onSend(prompt)}>
                     {prompt}
                   </Button>
                 ))}
