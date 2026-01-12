@@ -1,4 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { checkRateLimit, getUserTier, getClientIP, rateLimitResponse } from "../_shared/rate-limiter.ts";
+import { logAudit } from "../_shared/audit-logger.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -17,6 +20,27 @@ serve(async (req) => {
   }
 
   try {
+    // Rate limiting and credit consumption
+    const clientIP = getClientIP(req);
+    const authHeader = req.headers.get('Authorization');
+    let userId: string | null = null;
+    
+    if (authHeader) {
+      const supabase = createClient(
+        Deno.env.get('SUPABASE_URL') ?? '',
+        Deno.env.get('SUPABASE_ANON_KEY') ?? ''
+      );
+      const token = authHeader.replace('Bearer ', '');
+      const { data: { user } } = await supabase.auth.getUser(token);
+      userId = user?.id || null;
+    }
+    
+    const tier = userId ? await getUserTier(userId) : 'free';
+    const rateCheck = await checkRateLimit(userId || clientIP, 'generate-image', tier, true);
+    if (!rateCheck.allowed) {
+      return rateLimitResponse(rateCheck);
+    }
+
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) {
       throw new Error("LOVABLE_API_KEY not configured");
@@ -26,6 +50,35 @@ serve(async (req) => {
 
     if (!prompt) {
       throw new Error("Prompt is required");
+    }
+    
+    // Consume credits
+    if (userId) {
+      const supabase = createClient(
+        Deno.env.get('SUPABASE_URL') ?? '',
+        Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+      );
+      
+      const { data: consumed, error: creditError } = await supabase.rpc('consume_credits', {
+        p_user_id: userId,
+        p_amount: 2,
+        p_description: 'AI image generation',
+        p_metadata: { style, aspectRatio }
+      });
+      
+      if (creditError || !consumed) {
+        return new Response(
+          JSON.stringify({ success: false, error: 'Insufficient credits. You need 2 credits to generate an image.' }),
+          { status: 402, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+      
+      await logAudit({
+        action: 'generate_image',
+        actor_id: userId,
+        resource_type: 'ai',
+        metadata: { prompt: prompt.substring(0, 100), style }
+      });
     }
 
     // Enhance prompt based on style

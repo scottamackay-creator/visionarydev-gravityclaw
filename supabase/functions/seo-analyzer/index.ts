@@ -1,4 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { checkRateLimit, getUserTier, getClientIP, rateLimitResponse } from "../_shared/rate-limiter.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -219,6 +221,27 @@ serve(async (req) => {
   }
 
   try {
+    // Rate limiting
+    const clientIP = getClientIP(req);
+    const authHeader = req.headers.get('Authorization');
+    let userId: string | null = null;
+    
+    if (authHeader) {
+      const supabase = createClient(
+        Deno.env.get('SUPABASE_URL') ?? '',
+        Deno.env.get('SUPABASE_ANON_KEY') ?? ''
+      );
+      const token = authHeader.replace('Bearer ', '');
+      const { data: { user } } = await supabase.auth.getUser(token);
+      userId = user?.id || null;
+    }
+    
+    const tier = userId ? await getUserTier(userId) : 'free';
+    const rateCheck = await checkRateLimit(userId || clientIP, 'seo-analyzer', tier, false);
+    if (!rateCheck.allowed) {
+      return rateLimitResponse(rateCheck);
+    }
+    
     const { action, html, pages, baseUrl, disallowPaths } = await req.json();
 
     switch (action) {

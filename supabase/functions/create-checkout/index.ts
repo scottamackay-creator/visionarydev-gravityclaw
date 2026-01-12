@@ -1,6 +1,8 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
+import { checkRateLimit, getClientIP, rateLimitResponse } from "../_shared/rate-limiter.ts";
+import { logAudit } from "../_shared/audit-logger.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -19,6 +21,13 @@ interface CheckoutRequest {
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
+  }
+
+  // Rate limiting to prevent payment abuse
+  const clientIP = getClientIP(req);
+  const rateCheck = await checkRateLimit(clientIP, 'create-checkout', 'free', false);
+  if (!rateCheck.allowed) {
+    return rateLimitResponse(rateCheck);
   }
 
   const supabaseClient = createClient(
