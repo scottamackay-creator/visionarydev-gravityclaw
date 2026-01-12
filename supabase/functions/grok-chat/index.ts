@@ -1512,6 +1512,114 @@ If any of these solutions match the user's issue, apply them! Reference the solu
       );
     }
 
+    // =========================================================================
+    // PROJECT MEMORY - Load persistent project context
+    // =========================================================================
+    let projectMemoryContext = "";
+    
+    if (sessionId) {
+      // Get project ID from session
+      const { data: session } = await supabase
+        .from("chat_sessions")
+        .select("project_id")
+        .eq("id", sessionId)
+        .maybeSingle();
+
+      if (session?.project_id) {
+        // Load project memory
+        const { data: projectMemory } = await supabase
+          .from("grok_project_memory")
+          .select("*")
+          .eq("project_id", session.project_id)
+          .maybeSingle();
+
+        if (projectMemory) {
+          // Load recent high-importance memory entries
+          const { data: memoryEntries } = await supabase
+            .from("grok_memory_entries")
+            .select("*")
+            .eq("project_id", session.project_id)
+            .gte("importance", 6)
+            .order("created_at", { ascending: false })
+            .limit(15);
+
+          // Build memory context
+          const recentEntries = memoryEntries || [];
+          
+          projectMemoryContext = `
+═══════════════════════════════════════════════════════════════════════════════
+PROJECT MEMORY CONTEXT (Use this to stay consistent!)
+═══════════════════════════════════════════════════════════════════════════════
+
+`;
+          if (projectMemory.project_vision) {
+            projectMemoryContext += `VISION: ${projectMemory.project_vision}\n`;
+          }
+          
+          projectMemoryContext += `PHASE: ${projectMemory.current_phase || 'initial'}\n`;
+
+          const styles = projectMemory.established_styles as Record<string, unknown>;
+          if (styles && Object.keys(styles).length > 0) {
+            projectMemoryContext += `\nESTABLISHED DESIGN:\n${JSON.stringify(styles, null, 2)}\n`;
+          }
+
+          const keyDecisions = projectMemory.key_decisions as Array<{decision: string; reason: string}>;
+          if (keyDecisions && keyDecisions.length > 0) {
+            projectMemoryContext += `\nKEY DECISIONS MADE:\n`;
+            keyDecisions.slice(-10).forEach((d: {decision: string; reason: string}) => {
+              projectMemoryContext += `- ${d.decision}: ${d.reason}\n`;
+            });
+          }
+
+          const rejectedApproaches = projectMemory.rejected_approaches as string[];
+          if (rejectedApproaches && rejectedApproaches.length > 0) {
+            projectMemoryContext += `\nWHAT THE USER DIDN'T LIKE (AVOID THESE!):\n`;
+            rejectedApproaches.forEach((r: string) => {
+              projectMemoryContext += `- ${r}\n`;
+            });
+          }
+
+          if (projectMemory.conversation_summary) {
+            projectMemoryContext += `\nCONVERSATION SUMMARY:\n${projectMemory.conversation_summary}\n`;
+          }
+
+          if (recentEntries.length > 0) {
+            projectMemoryContext += `\nRECENT IMPORTANT NOTES:\n`;
+            recentEntries.forEach((e: {entry_type: string; content: string}) => {
+              projectMemoryContext += `[${e.entry_type.toUpperCase()}] ${e.content}\n`;
+            });
+          }
+
+          const nextSteps = projectMemory.next_steps as string[];
+          if (nextSteps && nextSteps.length > 0) {
+            projectMemoryContext += `\nSUGGESTED NEXT STEPS:\n`;
+            nextSteps.forEach((step: string, i: number) => {
+              projectMemoryContext += `${i + 1}. ${step}\n`;
+            });
+          }
+
+          projectMemoryContext += `
+Use this memory to:
+- NEVER repeat rejected approaches - the user didn't like them!
+- Stay consistent with established design patterns
+- Continue from where you left off seamlessly
+- Proactively suggest next steps from the list above
+- Reference past decisions when making new ones
+`;
+
+          // Increment message count in the background
+          supabase
+            .from("grok_project_memory")
+            .update({ 
+              total_message_count: (projectMemory.total_message_count || 0) + 1,
+              updated_at: new Date().toISOString(),
+            })
+            .eq("id", projectMemory.id)
+            .then(() => {});
+        }
+      }
+    }
+
     // Fetch user's Grok profile for personalization
     const { data: grokProfile } = await supabase
       .from("user_grok_profiles")
@@ -1636,8 +1744,8 @@ Use this information to:
       planningModeContext = PLANNING_MODE_INSTRUCTION;
     }
 
-    // Build the messages array with system prompt + personalization + solution context + planning mode
-    const systemPrompt = PERSONA_SYSTEM_PROMPTS[persona] + personalizationInstructions + solutionContext + planningModeContext;
+    // Build the messages array with system prompt + personalization + memory + solution context + planning mode
+    const systemPrompt = PERSONA_SYSTEM_PROMPTS[persona] + personalizationInstructions + projectMemoryContext + solutionContext + planningModeContext;
     const grokMessages = [
       { role: "system", content: systemPrompt },
       ...messages,
