@@ -469,6 +469,13 @@ export function generateVitalsFooterJS(): string {
     
     if (!modal) return;
     
+    // Helper function to escape HTML to prevent XSS
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+    
     // Badge click handlers
     document.querySelectorAll('.vital-badge').forEach(badge => {
       badge.addEventListener('click', function() {
@@ -480,15 +487,33 @@ export function generateVitalsFooterJS(): string {
         modalTitle.textContent = info.title;
         modalDescription.textContent = info.description;
         
-        modalDetails.innerHTML = info.details.map(detail => 
-          '<div class="vitals-detail-row">' +
-            '<span class="vitals-detail-status">' + detail.status + '</span>' +
-            '<div class="vitals-detail-content">' +
-              '<div class="vitals-detail-label">' + detail.label + '</div>' +
-              '<div class="vitals-detail-info">' + detail.info + '</div>' +
-            '</div>' +
-          '</div>'
-        ).join('');
+        // Use DOM manipulation instead of innerHTML to prevent XSS
+        modalDetails.innerHTML = '';
+        info.details.forEach(detail => {
+          const row = document.createElement('div');
+          row.className = 'vitals-detail-row';
+          
+          const status = document.createElement('span');
+          status.className = 'vitals-detail-status';
+          status.textContent = detail.status;
+          
+          const content = document.createElement('div');
+          content.className = 'vitals-detail-content';
+          
+          const label = document.createElement('div');
+          label.className = 'vitals-detail-label';
+          label.textContent = detail.label;
+          
+          const infoDiv = document.createElement('div');
+          infoDiv.className = 'vitals-detail-info';
+          infoDiv.textContent = detail.info;
+          
+          content.appendChild(label);
+          content.appendChild(infoDiv);
+          row.appendChild(status);
+          row.appendChild(content);
+          modalDetails.appendChild(row);
+        });
         
         modal.style.display = 'flex';
         document.body.style.overflow = 'hidden';

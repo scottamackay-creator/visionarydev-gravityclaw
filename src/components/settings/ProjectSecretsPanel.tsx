@@ -97,20 +97,32 @@ export function ProjectSecretsPanel({ projectId }: ProjectSecretsPanelProps) {
 
     setSaving(true);
     try {
-      // In production, this would be encrypted server-side
-      // For now, we'll use a simple base64 encoding as a placeholder
-      const encryptedValue = btoa(newValue);
+      // Use server-side encryption via edge function
+      const { data: { session } } = await supabase.auth.getSession();
+      
+      const response = await fetch(
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/manage-secrets`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${session?.access_token}`,
+          },
+          body: JSON.stringify({
+            action: 'create',
+            projectId,
+            key: newKey,
+            value: newValue,
+            description: newDescription || null
+          })
+        }
+      );
 
-      const { error } = await supabase
-        .from("project_secrets")
-        .insert({
-          project_id: projectId,
-          key: newKey.toUpperCase().replace(/[^A-Z0-9_]/g, '_'),
-          encrypted_value: encryptedValue,
-          description: newDescription || null
-        });
-
-      if (error) throw error;
+      const result = await response.json();
+      
+      if (!response.ok) {
+        throw new Error(result.error || 'Failed to add secret');
+      }
 
       toast({ title: "Secret added", description: newKey });
       setNewKey("");
@@ -131,12 +143,30 @@ export function ProjectSecretsPanel({ projectId }: ProjectSecretsPanelProps) {
 
   const handleDeleteSecret = async (secretId: string, key: string) => {
     try {
-      const { error } = await supabase
-        .from("project_secrets")
-        .delete()
-        .eq("id", secretId);
+      // Use server-side deletion via edge function
+      const { data: { session } } = await supabase.auth.getSession();
+      
+      const response = await fetch(
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/manage-secrets`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${session?.access_token}`,
+          },
+          body: JSON.stringify({
+            action: 'delete',
+            projectId,
+            secretId
+          })
+        }
+      );
 
-      if (error) throw error;
+      const result = await response.json();
+      
+      if (!response.ok) {
+        throw new Error(result.error || 'Failed to delete secret');
+      }
 
       toast({ title: "Secret deleted", description: key });
       fetchSecrets();
