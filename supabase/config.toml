@@ -110,3 +110,18 @@ verify_jwt = false
 
 [functions.seo-analyzer]
 verify_jwt = false
+
+[functions.neo-realtime]
+verify_jwt = false
+
+[functions.bootstrap-recovery]
+verify_jwt = false
+
+[functions.health-predictor]
+verify_jwt = false
+
+[functions.alert-dispatcher]
+verify_jwt = false
+
+[functions.api-gateway]
+verify_jwt = false
