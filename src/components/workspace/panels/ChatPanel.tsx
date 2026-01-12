@@ -175,7 +175,7 @@ export function ChatPanel({
 
       {/* Messages */}
       <ScrollArea className="chat-scrollarea flex-1 min-h-0 min-w-0 overflow-hidden">
-        <div className="p-3 space-y-3 min-w-0 w-full max-w-full overflow-hidden">
+        <div className="px-2 py-2 space-y-2 min-w-0 w-full max-w-full overflow-hidden">
           {messages.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-6 text-center">
               <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center mb-3">

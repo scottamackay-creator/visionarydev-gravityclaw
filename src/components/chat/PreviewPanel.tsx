@@ -196,14 +196,14 @@ export function PreviewPanel({
     )}>
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as "preview" | "code")} className="flex flex-col h-full">
         {/* Tab Header - Streamlined */}
-        <div className="flex items-center justify-between px-3 py-1.5 border-b border-border/50 bg-card/30 shrink-0">
-          <TabsList className="h-8 bg-muted/30">
-            <TabsTrigger value="preview" className="gap-1.5 text-xs h-7 px-2">
-              <Eye className="w-3.5 h-3.5" />
+        <div className="flex items-center justify-between px-2 py-1 border-b border-border/50 bg-card/30 shrink-0">
+          <TabsList className="h-6 bg-muted/30">
+            <TabsTrigger value="preview" className="gap-1 text-[10px] h-5 px-1.5">
+              <Eye className="w-3 h-3" />
               Preview
             </TabsTrigger>
-            <TabsTrigger value="code" className="gap-1.5 text-xs h-7 px-2">
-              <Code className="w-3.5 h-3.5" />
+            <TabsTrigger value="code" className="gap-1 text-[10px] h-5 px-1.5">
+              <Code className="w-3 h-3" />
               Code
             </TabsTrigger>
           </TabsList>
@@ -213,25 +213,27 @@ export function PreviewPanel({
               <>
                 {/* Device Size Dropdown */}
                 <Select value={deviceSize} onValueChange={(v) => setDeviceSize(v as DeviceSize)}>
-                  <SelectTrigger className="h-7 w-24 text-xs bg-transparent border-0 gap-1">
-                    <SelectValue />
+                  <SelectTrigger className="h-5 w-5 p-0 bg-transparent border-0 [&>svg:last-child]:hidden">
+                    {deviceSize === "mobile" && <Smartphone className="w-3 h-3" />}
+                    {deviceSize === "tablet" && <Tablet className="w-3 h-3" />}
+                    {deviceSize === "desktop" && <Monitor className="w-3 h-3" />}
                   </SelectTrigger>
                   <SelectContent className="bg-popover">
                     <SelectItem value="mobile" className="text-xs">
                       <div className="flex items-center gap-2">
-                        <Smartphone className="w-3.5 h-3.5" />
+                        <Smartphone className="w-3 h-3" />
                         Mobile
                       </div>
                     </SelectItem>
                     <SelectItem value="tablet" className="text-xs">
                       <div className="flex items-center gap-2">
-                        <Tablet className="w-3.5 h-3.5" />
+                        <Tablet className="w-3 h-3" />
                         Tablet
                       </div>
                     </SelectItem>
                     <SelectItem value="desktop" className="text-xs">
                       <div className="flex items-center gap-2">
-                        <Monitor className="w-3.5 h-3.5" />
+                        <Monitor className="w-3 h-3" />
                         Desktop
                       </div>
                     </SelectItem>
@@ -243,35 +245,34 @@ export function PreviewPanel({
                   variant="ghost"
                   size="icon"
                   onClick={handleRefresh}
-                  className="h-7 w-7"
+                  className="h-5 w-5 p-0"
                 >
-                  <RefreshCw className="w-3.5 h-3.5" />
+                  <RefreshCw className="w-3 h-3" />
                 </Button>
 
                 {/* Modify */}
                 <Button
                   variant={showActionOverlay ? "secondary" : "ghost"}
-                  size="sm"
+                  size="icon"
                   onClick={() => setShowActionOverlay(!showActionOverlay)}
-                  className="h-7 gap-1.5 text-xs px-2"
+                  className="h-5 w-5 p-0"
+                  title="Modify"
                 >
-                  <Wand2 className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Modify</span>
+                  <Wand2 className="w-3 h-3" />
                 </Button>
 
                 {/* Click-to-Edit Toggle */}
                 <Button
                   variant={editModeEnabled ? "secondary" : "ghost"}
-                  size="sm"
+                  size="icon"
                   onClick={() => setEditModeEnabled(!editModeEnabled)}
                   className={cn(
-                    "h-7 gap-1.5 text-xs px-2",
+                    "h-5 w-5 p-0",
                     editModeEnabled && "bg-primary/20 text-primary"
                   )}
                   title="Click elements to edit"
                 >
-                  <MousePointer2 className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Select</span>
+                  <MousePointer2 className="w-3 h-3" />
                 </Button>
 
                 {/* Publish/Live */}
@@ -279,27 +280,27 @@ export function PreviewPanel({
                   isPublished ? (
                     <Button
                       variant="ghost"
-                      size="sm"
+                      size="icon"
                       onClick={() => publishedUrl && window.open(publishedUrl, "_blank")}
-                      className="h-7 gap-1.5 text-xs text-green-600 px-2"
+                      className="h-5 w-5 p-0 text-green-600"
+                      title="View Live"
                     >
-                      <ExternalLink className="w-3.5 h-3.5" />
-                      <span className="hidden sm:inline">Live</span>
+                      <ExternalLink className="w-3 h-3" />
                     </Button>
                   ) : (
                     <Button
                       variant="ghost"
-                      size="sm"
+                      size="icon"
                       onClick={onPublish}
                       disabled={publishing}
-                      className="h-7 gap-1.5 text-xs px-2"
+                      className="h-5 w-5 p-0"
+                      title="Publish"
                     >
                       {publishing ? (
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        <Loader2 className="w-3 h-3 animate-spin" />
                       ) : (
-                        <Cloud className="w-3.5 h-3.5" />
+                        <Cloud className="w-3 h-3" />
                       )}
-                      <span className="hidden sm:inline">Publish</span>
                     </Button>
                   )
                 )}
@@ -307,8 +308,8 @@ export function PreviewPanel({
                 {/* More Menu */}
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon" className="h-7 w-7">
-                      <MoreHorizontal className="w-3.5 h-3.5" />
+                    <Button variant="ghost" size="icon" className="h-5 w-5 p-0">
+                      <MoreHorizontal className="w-3 h-3" />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-48 bg-popover">
@@ -383,9 +384,9 @@ export function PreviewPanel({
                 variant="ghost"
                 size="icon"
                 onClick={() => setIsFullscreen(false)}
-                className="h-7 w-7"
+                className="h-5 w-5 p-0"
               >
-                <Minimize2 className="w-3.5 h-3.5" />
+                <Minimize2 className="w-3 h-3" />
               </Button>
             )}
           </div>
@@ -394,11 +395,11 @@ export function PreviewPanel({
         {/* Tab Content */}
         <TabsContent value="preview" className="flex-1 m-0 overflow-hidden relative">
           {hasContent ? (
-            <div className="w-full h-full p-3 relative">
+            <div className="w-full h-full p-1 relative">
               {/* Streaming Indicator */}
               {isStreaming && (
-                <div className="absolute top-5 right-5 z-10 flex items-center gap-2 bg-primary/90 text-primary-foreground px-2.5 py-1 rounded-full text-xs shadow-lg">
-                  <div className="w-1.5 h-1.5 bg-white rounded-full animate-pulse" />
+                <div className="absolute top-2 right-2 z-10 flex items-center gap-1.5 bg-primary/90 text-primary-foreground px-2 py-0.5 rounded-full text-[10px] shadow-lg">
+                  <div className="w-1 h-1 bg-white rounded-full animate-pulse" />
                   Updating...
                 </div>
               )}
