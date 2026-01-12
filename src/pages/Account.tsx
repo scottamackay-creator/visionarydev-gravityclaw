@@ -6,7 +6,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CreditDisplay } from "@/components/credits/CreditDisplay";
 import { CreditHistory } from "@/components/credits/CreditHistory";
 import { CreditTopUp } from "@/components/credits/CreditTopUp";
+import { UserAnalyticsDashboard } from "@/components/dashboard/UserAnalyticsDashboard";
 import { SubscriptionBadge } from "@/components/ui/subscription-badge";
+import { Footer } from "@/components/Footer";
 import {
   ArrowLeft,
   User,
@@ -14,6 +16,7 @@ import {
   History,
   Settings,
   Crown,
+  BarChart3,
 } from "lucide-react";
 
 const Account = () => {
@@ -58,25 +61,34 @@ const Account = () => {
             </div>
           </div>
 
-          <Tabs defaultValue="credits" className="space-y-6">
-            <TabsList className="grid w-full grid-cols-4">
+          <Tabs defaultValue="analytics" className="space-y-6">
+            <TabsList className="grid w-full grid-cols-5">
+              <TabsTrigger value="analytics" className="gap-2">
+                <BarChart3 className="w-4 h-4" />
+                <span className="hidden sm:inline">Analytics</span>
+              </TabsTrigger>
               <TabsTrigger value="credits" className="gap-2">
                 <CreditCard className="w-4 h-4" />
-                Credits
+                <span className="hidden sm:inline">Credits</span>
               </TabsTrigger>
               <TabsTrigger value="subscription" className="gap-2">
                 <Crown className="w-4 h-4" />
-                Subscription
+                <span className="hidden sm:inline">Plan</span>
               </TabsTrigger>
               <TabsTrigger value="history" className="gap-2">
                 <History className="w-4 h-4" />
-                History
+                <span className="hidden sm:inline">History</span>
               </TabsTrigger>
               <TabsTrigger value="settings" className="gap-2">
                 <Settings className="w-4 h-4" />
-                Settings
+                <span className="hidden sm:inline">Settings</span>
               </TabsTrigger>
             </TabsList>
+
+            {/* Analytics Tab */}
+            <TabsContent value="analytics">
+              <UserAnalyticsDashboard />
+            </TabsContent>
 
             {/* Credits Tab */}
             <TabsContent value="credits" className="space-y-6">
@@ -164,6 +176,8 @@ const Account = () => {
           </Tabs>
         </div>
       </main>
+      
+      <Footer />
     </div>
   );
 };
