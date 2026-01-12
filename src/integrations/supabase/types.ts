@@ -563,6 +563,57 @@ export type Database = {
           },
         ]
       }
+      creator_earnings: {
+        Row: {
+          amount_cents: number
+          created_at: string | null
+          creator_id: string
+          id: string
+          paid_at: string | null
+          platform_fee_cents: number
+          purchase_id: string
+          status: string | null
+          template_id: string
+        }
+        Insert: {
+          amount_cents: number
+          created_at?: string | null
+          creator_id: string
+          id?: string
+          paid_at?: string | null
+          platform_fee_cents: number
+          purchase_id: string
+          status?: string | null
+          template_id: string
+        }
+        Update: {
+          amount_cents?: number
+          created_at?: string | null
+          creator_id?: string
+          id?: string
+          paid_at?: string | null
+          platform_fee_cents?: number
+          purchase_id?: string
+          status?: string | null
+          template_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "creator_earnings_purchase_id_fkey"
+            columns: ["purchase_id"]
+            isOneToOne: false
+            referencedRelation: "template_purchases"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "creator_earnings_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "marketplace_listings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       credit_packs: {
         Row: {
           created_at: string
@@ -748,6 +799,78 @@ export type Database = {
         }
         Relationships: []
       }
+      marketplace_listings: {
+        Row: {
+          category: string
+          created_at: string | null
+          creator_id: string
+          css_content: string | null
+          description: string | null
+          downloads_count: number | null
+          html_content: string
+          id: string
+          is_approved: boolean | null
+          is_featured: boolean | null
+          is_free: boolean | null
+          js_content: string | null
+          long_description: string | null
+          name: string
+          preview_images: string[] | null
+          price_cents: number | null
+          rating: number | null
+          reviews_count: number | null
+          tags: string[] | null
+          thumbnail_url: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          category?: string
+          created_at?: string | null
+          creator_id: string
+          css_content?: string | null
+          description?: string | null
+          downloads_count?: number | null
+          html_content: string
+          id?: string
+          is_approved?: boolean | null
+          is_featured?: boolean | null
+          is_free?: boolean | null
+          js_content?: string | null
+          long_description?: string | null
+          name: string
+          preview_images?: string[] | null
+          price_cents?: number | null
+          rating?: number | null
+          reviews_count?: number | null
+          tags?: string[] | null
+          thumbnail_url?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          category?: string
+          created_at?: string | null
+          creator_id?: string
+          css_content?: string | null
+          description?: string | null
+          downloads_count?: number | null
+          html_content?: string
+          id?: string
+          is_approved?: boolean | null
+          is_featured?: boolean | null
+          is_free?: boolean | null
+          js_content?: string | null
+          long_description?: string | null
+          name?: string
+          preview_images?: string[] | null
+          price_cents?: number | null
+          rating?: number | null
+          reviews_count?: number | null
+          tags?: string[] | null
+          thumbnail_url?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       marketplace_templates: {
         Row: {
           downloads: number | null
@@ -816,6 +939,57 @@ export type Database = {
         }
         Relationships: []
       }
+      plugins: {
+        Row: {
+          author_id: string | null
+          code_url: string | null
+          created_at: string | null
+          description: string | null
+          icon_url: string | null
+          id: string
+          installs_count: number | null
+          is_approved: boolean | null
+          is_official: boolean | null
+          manifest: Json
+          name: string
+          rating: number | null
+          slug: string
+          version: string
+        }
+        Insert: {
+          author_id?: string | null
+          code_url?: string | null
+          created_at?: string | null
+          description?: string | null
+          icon_url?: string | null
+          id?: string
+          installs_count?: number | null
+          is_approved?: boolean | null
+          is_official?: boolean | null
+          manifest?: Json
+          name: string
+          rating?: number | null
+          slug: string
+          version?: string
+        }
+        Update: {
+          author_id?: string | null
+          code_url?: string | null
+          created_at?: string | null
+          description?: string | null
+          icon_url?: string | null
+          id?: string
+          installs_count?: number | null
+          is_approved?: boolean | null
+          is_official?: boolean | null
+          manifest?: Json
+          name?: string
+          rating?: number | null
+          slug?: string
+          version?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           animations_enabled: boolean | null
@@ -837,6 +1011,7 @@ export type Database = {
           level: number | null
           locked_until: string | null
           login_attempts: number | null
+          preferred_language: string | null
           projects_completed: number | null
           skill_level: string | null
           sounds_enabled: boolean | null
@@ -871,6 +1046,7 @@ export type Database = {
           level?: number | null
           locked_until?: string | null
           login_attempts?: number | null
+          preferred_language?: string | null
           projects_completed?: number | null
           skill_level?: string | null
           sounds_enabled?: boolean | null
@@ -905,6 +1081,7 @@ export type Database = {
           level?: number | null
           locked_until?: string | null
           login_attempts?: number | null
+          preferred_language?: string | null
           projects_completed?: number | null
           skill_level?: string | null
           sounds_enabled?: boolean | null
@@ -1964,6 +2141,73 @@ export type Database = {
         }
         Relationships: []
       }
+      template_purchases: {
+        Row: {
+          id: string
+          price_paid: number
+          purchased_at: string | null
+          template_id: string
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          price_paid: number
+          purchased_at?: string | null
+          template_id: string
+          user_id: string
+        }
+        Update: {
+          id?: string
+          price_paid?: number
+          purchased_at?: string | null
+          template_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "template_purchases_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "marketplace_listings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      template_reviews: {
+        Row: {
+          created_at: string | null
+          id: string
+          rating: number
+          review_text: string | null
+          template_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          rating: number
+          review_text?: string | null
+          template_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          rating?: number
+          review_text?: string | null
+          template_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "template_reviews_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "marketplace_listings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       templates: {
         Row: {
           category: string
@@ -2168,6 +2412,41 @@ export type Database = {
         }
         Relationships: []
       }
+      user_plugins: {
+        Row: {
+          id: string
+          installed_at: string | null
+          is_active: boolean | null
+          plugin_id: string
+          settings: Json | null
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          installed_at?: string | null
+          is_active?: boolean | null
+          plugin_id: string
+          settings?: Json | null
+          user_id: string
+        }
+        Update: {
+          id?: string
+          installed_at?: string | null
+          is_active?: boolean | null
+          plugin_id?: string
+          settings?: Json | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_plugins_plugin_id_fkey"
+            columns: ["plugin_id"]
+            isOneToOne: false
+            referencedRelation: "plugins"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           id: string
@@ -2185,6 +2464,107 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      whitelabel_configs: {
+        Row: {
+          brand_name: string
+          created_at: string | null
+          custom_domain: string | null
+          custom_footer: string | null
+          custom_support_email: string | null
+          custom_support_url: string | null
+          domain_verified: boolean | null
+          enable_billing: boolean | null
+          favicon_url: string | null
+          hide_powered_by: boolean | null
+          id: string
+          is_active: boolean | null
+          logo_url: string | null
+          max_projects: number | null
+          max_users: number | null
+          owner_id: string
+          primary_color: string | null
+          secondary_color: string | null
+          ssl_enabled: boolean | null
+          stripe_account_id: string | null
+        }
+        Insert: {
+          brand_name: string
+          created_at?: string | null
+          custom_domain?: string | null
+          custom_footer?: string | null
+          custom_support_email?: string | null
+          custom_support_url?: string | null
+          domain_verified?: boolean | null
+          enable_billing?: boolean | null
+          favicon_url?: string | null
+          hide_powered_by?: boolean | null
+          id?: string
+          is_active?: boolean | null
+          logo_url?: string | null
+          max_projects?: number | null
+          max_users?: number | null
+          owner_id: string
+          primary_color?: string | null
+          secondary_color?: string | null
+          ssl_enabled?: boolean | null
+          stripe_account_id?: string | null
+        }
+        Update: {
+          brand_name?: string
+          created_at?: string | null
+          custom_domain?: string | null
+          custom_footer?: string | null
+          custom_support_email?: string | null
+          custom_support_url?: string | null
+          domain_verified?: boolean | null
+          enable_billing?: boolean | null
+          favicon_url?: string | null
+          hide_powered_by?: boolean | null
+          id?: string
+          is_active?: boolean | null
+          logo_url?: string | null
+          max_projects?: number | null
+          max_users?: number | null
+          owner_id?: string
+          primary_color?: string | null
+          secondary_color?: string | null
+          ssl_enabled?: boolean | null
+          stripe_account_id?: string | null
+        }
+        Relationships: []
+      }
+      whitelabel_users: {
+        Row: {
+          created_at: string | null
+          id: string
+          role: string | null
+          user_id: string
+          whitelabel_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          role?: string | null
+          user_id: string
+          whitelabel_id: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          role?: string | null
+          user_id?: string
+          whitelabel_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "whitelabel_users_whitelabel_id_fkey"
+            columns: ["whitelabel_id"]
+            isOneToOne: false
+            referencedRelation: "whitelabel_configs"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       workspace_members: {
         Row: {
