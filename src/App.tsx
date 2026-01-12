@@ -6,6 +6,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { AuthProvider } from "@/contexts/AuthContext";
+import { LanguageProvider } from "@/contexts/LanguageContext";
+import { PluginProvider } from "@/contexts/PluginContext";
+import { WhiteLabelProvider } from "@/contexts/WhiteLabelContext";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { AdminRoute } from "@/components/auth/AdminRoute";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
@@ -67,12 +70,15 @@ const App = () => (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         <AuthProvider>
-          <TooltipProvider>
-            <Toaster />
-            <Sonner />
-            <BrowserRouter>
-              <Suspense fallback={<PageLoader />}>
-                <Routes>
+          <LanguageProvider>
+            <PluginProvider>
+              <WhiteLabelProvider>
+                <TooltipProvider>
+                  <Toaster />
+                  <Sonner />
+                  <BrowserRouter>
+                    <Suspense fallback={<PageLoader />}>
+                      <Routes>
                   {/* Public routes */}
                   <Route path="/" element={<Landing />} />
                   <Route path="/auth" element={<Auth />} />
@@ -86,11 +92,13 @@ const App = () => (
                   
                   {/* Protected routes */}
                   <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
-                  <Route path="/chat" element={<ProtectedRoute><ChatBuilder /></ProtectedRoute>} />
-                  <Route path="/chat/:projectId" element={<ProtectedRoute><ChatBuilder /></ProtectedRoute>} />
-                  <Route path="/account" element={<ProtectedRoute><Account /></ProtectedRoute>} />
-                  
-                  {/* Admin routes */}
+                        <Route path="/chat" element={<ProtectedRoute><ChatBuilder /></ProtectedRoute>} />
+                        <Route path="/chat/:projectId" element={<ProtectedRoute><ChatBuilder /></ProtectedRoute>} />
+                        <Route path="/account" element={<ProtectedRoute><Account /></ProtectedRoute>} />
+                        <Route path="/marketplace" element={<ProtectedRoute><Marketplace /></ProtectedRoute>} />
+                        <Route path="/plugins" element={<ProtectedRoute><Plugins /></ProtectedRoute>} />
+                        
+                        {/* Admin routes */}
                   <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
                   <Route path="/admin/users" element={<AdminRoute><UserManagement /></AdminRoute>} />
                   <Route path="/admin/settings" element={<AdminRoute><SystemSettings /></AdminRoute>} />
@@ -102,12 +110,15 @@ const App = () => (
                   <Route path="/admin/alerts" element={<AdminRoute><AlertCenter /></AdminRoute>} />
                   <Route path="/admin/audit" element={<AdminRoute><AuditViewer /></AdminRoute>} />
                   
-                  {/* Catch-all */}
-                  <Route path="*" element={<NotFound />} />
-                </Routes>
-              </Suspense>
-            </BrowserRouter>
-          </TooltipProvider>
+                        {/* Catch-all */}
+                        <Route path="*" element={<NotFound />} />
+                      </Routes>
+                    </Suspense>
+                  </BrowserRouter>
+                </TooltipProvider>
+              </WhiteLabelProvider>
+            </PluginProvider>
+          </LanguageProvider>
         </AuthProvider>
       </ThemeProvider>
     </QueryClientProvider>
