@@ -27,13 +27,13 @@ const getEmailTemplate = (type: EmailType, data: Record<string, string>): { subj
       <div style="width: 60px; height: 60px; background: white; border-radius: 12px; margin: 0 auto 15px; display: flex; align-items: center; justify-content: center;">
         <span style="font-size: 32px; font-weight: bold; color: ${brandColor};">V</span>
       </div>
-      <h1 style="color: white; margin: 0; font-size: 28px;">VisionaryDev</h1>
+      <h1 style="color: white; margin: 0; font-size: 28px;">VisionaryDev.Pro</h1>
     </div>
   `;
 
   const footer = `
     <div style="${footerStyle}">
-      <p style="margin: 0 0 10px;">© ${new Date().getFullYear()} VisionaryDev. All rights reserved.</p>
+      <p style="margin: 0 0 10px;">© ${new Date().getFullYear()} VisionaryDev.Pro. All rights reserved.</p>
       <p style="margin: 0; font-size: 12px; color: #999;">
         <a href="#" style="color: #666; text-decoration: none;">Terms</a> · 
         <a href="#" style="color: #666; text-decoration: none;">Privacy</a> · 
@@ -45,7 +45,7 @@ const getEmailTemplate = (type: EmailType, data: Record<string, string>): { subj
   switch (type) {
     case 'welcome':
       return {
-        subject: "Welcome to VisionaryDev! 🚀",
+        subject: "Welcome to VisionaryDev.Pro! 🚀",
         html: `
           <div style="${containerStyle}">
             ${header}
@@ -53,7 +53,7 @@ const getEmailTemplate = (type: EmailType, data: Record<string, string>): { subj
               <h2 style="color: #1a1a1a; margin: 0 0 20px;">Welcome, ${data.name || 'Creator'}! 👋</h2>
               <p style="color: #4a4a4a; line-height: 1.6; font-size: 16px;">
                 You've just joined the next generation of AI-powered web development. 
-                With VisionaryDev, you can build stunning websites just by describing what you want.
+                With VisionaryDev.Pro, you can build stunning websites just by describing what you want.
               </p>
               <p style="color: #4a4a4a; line-height: 1.6; font-size: 16px;">
                 <strong>Here's what you can do:</strong>
@@ -78,7 +78,7 @@ const getEmailTemplate = (type: EmailType, data: Record<string, string>): { subj
 
     case 'password_reset':
       return {
-        subject: "Reset Your VisionaryDev Password",
+        subject: "Reset Your VisionaryDev.Pro Password",
         html: `
           <div style="${containerStyle}">
             ${header}
@@ -113,7 +113,7 @@ const getEmailTemplate = (type: EmailType, data: Record<string, string>): { subj
             <div style="padding: 40px 30px;">
               <h2 style="color: #1a1a1a; margin: 0 0 20px;">Congratulations! 🎉</h2>
               <p style="color: #4a4a4a; line-height: 1.6; font-size: 16px;">
-                You've upgraded to <strong>${data.tier}</strong>! Thank you for believing in VisionaryDev.
+                You've upgraded to <strong>${data.tier}</strong>! Thank you for believing in VisionaryDev.Pro.
               </p>
               <div style="background: linear-gradient(135deg, ${brandColor}15 0%, #EC489915 100%); padding: 20px; border-radius: 8px; margin: 20px 0;">
                 <p style="color: #1a1a1a; margin: 0; font-size: 18px; font-weight: 600;">
@@ -195,13 +195,13 @@ const getEmailTemplate = (type: EmailType, data: Record<string, string>): { subj
 
     default:
       return {
-        subject: "Message from VisionaryDev",
+        subject: "Message from VisionaryDev.Pro",
         html: `
           <div style="${containerStyle}">
             ${header}
             <div style="padding: 40px 30px;">
               <p style="color: #4a4a4a; line-height: 1.6; font-size: 16px;">
-                ${data.message || 'Thank you for using VisionaryDev!'}
+                ${data.message || 'Thank you for using VisionaryDev.Pro!'}
               </p>
             </div>
             ${footer}
@@ -232,7 +232,7 @@ const handler = async (req: Request): Promise<Response> => {
         "Authorization": `Bearer ${RESEND_API_KEY}`,
       },
       body: JSON.stringify({
-        from: "VisionaryDev <noreply@resend.dev>",
+        from: "VisionaryDev.Pro <noreply@resend.dev>",
         to: [to],
         subject: template.subject,
         html: template.html,

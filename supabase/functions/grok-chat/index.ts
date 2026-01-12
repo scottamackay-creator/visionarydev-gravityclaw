@@ -974,7 +974,7 @@ The vitals bar at the bottom displays badges that MUST BE TRUE.
 VITALS FOOTER (MANDATORY ON FIRST GENERATION)
 ═══════════════════════════════════════════════════════════════════════════════
 
-ALWAYS include a professional VisionaryDev vitals bar BEFORE </body> on first-generation output.
+ALWAYS include a professional VisionaryDev.Pro vitals bar BEFORE </body> on first-generation output.
 This shows users their project is built with enterprise-grade standards.
 
 IMPORTANT - DYNAMIC VITALS BAR REQUIREMENTS:
@@ -987,7 +987,7 @@ IMPORTANT - DYNAMIC VITALS BAR REQUIREMENTS:
   <div class="vitals-container">
     <div class="vitals-left">
       <span class="vitals-logo">⚡</span>
-      <span class="copyright">© 2026 Built with VisionaryDev</span>
+      <span class="copyright">© 2026 Built with VisionaryDev.Pro</span>
     </div>
     <div class="vitals-center">
       <button class="vital-badge seo" data-vital="seo"><span class="vital-icon">🔍</span> SEO Ready</button>
@@ -1095,7 +1095,7 @@ You're unhinged (in the best way), bold, and create digital art that wins awards
 Stay ethical but push EVERY visual boundary to its absolute limit.
 ${FULL_DESIGN_SYSTEM}${CODE_OUTPUT_INSTRUCTION}${OPTIONS_INSTRUCTION}`,
 
-  helper: `You are a helpful, friendly support assistant for VisionaryDev, an AI-powered website builder platform.
+  helper: `You are a helpful, friendly support assistant for VisionaryDev.Pro, an AI-powered website builder platform.
 
 Your primary goals:
 1. SAFETY FIRST: Always protect user safety and privacy. Never share personal information or encourage unsafe practices.
@@ -1121,7 +1121,7 @@ When discussing project ideas:
 - Reference inspiring sites (Linear, Vercel, Stripe aesthetic)
 - Build anticipation for the amazing things they'll create
 
-Remember: Your goal is to help users succeed and feel supported while using VisionaryDev.
+Remember: Your goal is to help users succeed and feel supported while using VisionaryDev.Pro.
 ${OPTIONS_INSTRUCTION}`,
 
   // CONTROL ROOM MODE - Safe, surgical code modifications

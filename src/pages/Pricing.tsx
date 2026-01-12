@@ -13,7 +13,7 @@ const Pricing = () => {
             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-secondary flex items-center justify-center">
               <span className="text-primary-foreground font-bold text-sm">V</span>
             </div>
-            <span className="font-bold text-lg text-foreground">VisionaryDev</span>
+            <span className="font-bold text-lg text-foreground">VisionaryDev.Pro</span>
           </Link>
           
           <Button variant="ghost" asChild>
@@ -85,7 +85,7 @@ const Pricing = () => {
               Privacy Policy
             </Link>
           </div>
-          <p>© {new Date().getFullYear()} VisionaryDev. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} VisionaryDev.Pro. All rights reserved.</p>
         </div>
       </footer>
     </div>

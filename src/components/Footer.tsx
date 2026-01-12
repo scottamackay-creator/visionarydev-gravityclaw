@@ -10,7 +10,7 @@ export function Footer() {
               <span className="text-primary-foreground font-bold text-xs">V</span>
             </div>
             <span className="text-sm text-muted-foreground">
-              © {new Date().getFullYear()} VisionaryDev. All rights reserved.
+              © {new Date().getFullYear()} VisionaryDev.Pro. All rights reserved.
             </span>
           </div>
           

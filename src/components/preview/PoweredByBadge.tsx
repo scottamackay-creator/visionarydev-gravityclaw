@@ -22,7 +22,7 @@ export function PoweredByBadge({
           rel="noopener noreferrer"
           className="text-muted-foreground hover:underline"
         >
-          Built with VisionaryDev.pro
+          Built with VisionaryDev.Pro
         </a>
       )}
     </div>
@@ -51,7 +51,7 @@ export function generateBadgeHtml(siteName: string = "Your Site", hideBranding: 
         <a href="https://visionarydev.pro" target="_blank" rel="noopener noreferrer" style="
           color: #666;
           text-decoration: none;
-        ">Built with VisionaryDev.pro</a>
+        ">Built with VisionaryDev.Pro</a>
       ` : ''}
     </div>
     <style>

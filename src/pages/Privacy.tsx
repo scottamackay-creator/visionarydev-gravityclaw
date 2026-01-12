@@ -12,7 +12,7 @@ const Privacy = () => {
             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-secondary flex items-center justify-center">
               <span className="text-primary-foreground font-bold text-sm">V</span>
             </div>
-            <span className="font-bold text-lg text-foreground">VisionaryDev</span>
+            <span className="font-bold text-lg text-foreground">VisionaryDev.Pro</span>
           </Link>
           
           <Button variant="ghost" asChild>
@@ -35,7 +35,7 @@ const Privacy = () => {
           <section className="space-y-4">
             <h2 className="text-2xl font-semibold text-foreground">1. Introduction</h2>
             <p className="text-muted-foreground">
-              VisionaryDev ("we", "our", or "us") is committed to protecting your privacy. This Privacy Policy
+              VisionaryDev.Pro ("we", "our", or "us") is committed to protecting your privacy. This Privacy Policy
               explains how we collect, use, disclose, and safeguard your information when you use our service.
             </p>
           </section>

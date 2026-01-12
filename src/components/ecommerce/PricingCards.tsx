@@ -26,7 +26,7 @@ const PRICING_TIERS: PricingTier[] = [
     name: "Free",
     priceMonthly: 0,
     priceAnnual: 0,
-    description: "Perfect for trying out VisionaryDev",
+    description: "Perfect for trying out VisionaryDev.Pro",
     credits: 50,
     dailyBonus: 2,
     features: [
@@ -34,7 +34,7 @@ const PRICING_TIERS: PricingTier[] = [
       "Basic AI chat",
       "Community templates",
       "500MB storage",
-      "VisionaryDev branding"
+      "VisionaryDev.Pro branding"
     ],
     icon: Sparkles,
     gradient: "from-slate-500/10 to-slate-600/10",

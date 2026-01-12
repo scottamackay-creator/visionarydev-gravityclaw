@@ -85,7 +85,7 @@ export function DashboardChat() {
               <div className="flex flex-col items-center justify-center h-full text-center py-8">
                 <MessageCircle className="w-12 h-12 text-muted-foreground/30 mb-3" />
                 <p className="text-muted-foreground text-sm">
-                  Hi! I can help with questions about VisionaryDev
+                  Hi! I can help with questions about VisionaryDev.Pro
                 </p>
                 <p className="text-muted-foreground/70 text-xs mt-1">
                   Or describe what you want to build to get started

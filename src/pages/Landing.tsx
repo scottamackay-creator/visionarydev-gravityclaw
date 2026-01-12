@@ -77,7 +77,7 @@ const steps = [
 const faqs = [
   {
     question: "Do I need coding experience?",
-    answer: "Not at all! VisionaryDev is designed for everyone. Simply describe what you want in plain English, and our AI handles all the technical complexity. Of course, if you know code, you can dive into the details anytime."
+    answer: "Not at all! VisionaryDev.Pro is designed for everyone. Simply describe what you want in plain English, and our AI handles all the technical complexity. Of course, if you know code, you can dive into the details anytime."
   },
   {
     question: "How fast can I build a website?",
@@ -108,7 +108,7 @@ const Landing = () => {
               <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-primary to-secondary flex items-center justify-center">
                 <span className="text-primary-foreground font-bold text-lg">V</span>
               </div>
-              <span className="font-bold text-xl text-foreground">VisionaryDev</span>
+              <span className="font-bold text-xl text-foreground">VisionaryDev.Pro</span>
             </div>
             <div className="flex items-center gap-3">
               <Link to="/marketplace">
@@ -190,7 +190,7 @@ const Landing = () => {
                     <div className="w-3 h-3 rounded-full bg-yellow-500/60" />
                     <div className="w-3 h-3 rounded-full bg-green-500/60" />
                   </div>
-                  <span className="text-sm text-muted-foreground">VisionaryDev Chat</span>
+                  <span className="text-sm text-muted-foreground">VisionaryDev.Pro Chat</span>
                 </div>
                 <div className="p-6 space-y-4">
                   <div className="flex gap-3">
@@ -361,7 +361,7 @@ const Landing = () => {
             Ready to Build Something Amazing?
           </h2>
           <p className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto">
-            Join thousands of creators who are building the future with VisionaryDev.
+            Join thousands of creators who are building the future with VisionaryDev.Pro.
           </p>
           <Link to="/auth">
             <Button size="lg" className="bg-primary hover:bg-primary/90 glow-primary text-lg px-10">
