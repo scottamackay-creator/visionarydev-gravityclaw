@@ -9,9 +9,11 @@ import { CommandPalette } from "./CommandPalette";
 import { KeyboardShortcutsHelp } from "./KeyboardShortcutsHelp";
 import { InlineSuggestions } from "./InlineSuggestions";
 import { CloneResultPanel } from "./CloneResultPanel";
+import { VoiceCommandOverlay } from "@/components/voice/VoiceCommandOverlay";
 import { parseSlashCommand, commandToPrompt } from "@/utils/slashCommands";
 import { supabase } from "@/integrations/supabase/client";
 import { useVoiceWakeWord } from "@/hooks/useVoiceWakeWord";
+import { useVoiceCommands } from "@/hooks/useVoiceCommands";
 import { useCloneWebsite } from "@/hooks/useCloneWebsite";
 
 interface GrokChatInputProps {
@@ -74,9 +76,16 @@ export function GrokChatInput({
       toast.success("Hey Grok! I'm listening...", { icon: '🎤' });
     },
     onTranscript: (transcript) => {
-      setInput(prev => prev ? `${prev} ${transcript}` : transcript);
+      // Try to process as voice command first
+      const wasCommand = processCommand(transcript);
+      if (!wasCommand) {
+        setInput(prev => prev ? `${prev} ${transcript}` : transcript);
+      }
     },
   });
+
+  // Voice commands hook
+  const { processCommand } = useVoiceCommands();
 
   // Handle image upload
   const handleImageUpload = useCallback(async (file: File) => {
@@ -513,7 +522,6 @@ export function GrokChatInput({
             if (onCloneApply) {
               onCloneApply(code);
             } else {
-              // Send as a message to the chat
               onSend(`Apply this cloned design:\n\n${code.slice(0, 500)}...`);
             }
             setShowCloneResult(false);
@@ -524,6 +532,20 @@ export function GrokChatInput({
           }}
         />
       )}
+
+      {/* Voice Command Overlay */}
+      <VoiceCommandOverlay
+        isListening={isListening || isWakeWordActivated}
+        isActivated={isWakeWordActivated}
+        transcript={input}
+        onClose={() => {
+          setIsListening(false);
+          deactivateWakeWord();
+        }}
+        onCommand={(command) => {
+          processCommand(command);
+        }}
+      />
     </>
   );
 }

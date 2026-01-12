@@ -1,0 +1,99 @@
+{
+  "nav": {
+    "home": "Inicio",
+    "dashboard": "Panel",
+    "pricing": "Precios",
+    "marketplace": "Mercado",
+    "templates": "Plantillas",
+    "plugins": "Plugins",
+    "account": "Cuenta",
+    "signIn": "Iniciar Sesión",
+    "signUp": "Registrarse",
+    "signOut": "Cerrar Sesión",
+    "upgrade": "Mejorar"
+  },
+  "landing": {
+    "hero": {
+      "title": "Crea Sitios Web Impresionantes con IA",
+      "subtitle": "Crea sitios web profesionales en minutos usando lenguaje natural. Sin necesidad de programar.",
+      "cta": "Comienza Gratis",
+      "demo": "Ver Demo",
+      "badge": "Impulsado por IA"
+    },
+    "features": {
+      "title": "Todo lo que Necesitas",
+      "subtitle": "Funciones potentes para dar vida a tu visión"
+    },
+    "howItWorks": {
+      "title": "Cómo Funciona",
+      "step1": "Describe Tu Visión",
+      "step2": "La IA Crea Tu Sitio",
+      "step3": "Publica y Comparte"
+    },
+    "cta": {
+      "title": "¿Listo para Crear Algo Increíble?",
+      "button": "Comenzar Gratis"
+    }
+  },
+  "dashboard": {
+    "welcome": "Bienvenido de nuevo",
+    "projects": "Tus Proyectos",
+    "newProject": "Nuevo Proyecto",
+    "noProjects": "Sin proyectos aún",
+    "createFirst": "Crea tu primer proyecto"
+  },
+  "chat": {
+    "placeholder": "Describe lo que quieres construir...",
+    "send": "Enviar",
+    "thinking": "Pensando..."
+  },
+  "common": {
+    "loading": "Cargando...",
+    "error": "Algo salió mal",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "delete": "Eliminar",
+    "edit": "Editar",
+    "search": "Buscar",
+    "all": "Todos",
+    "free": "Gratis",
+    "premium": "Premium"
+  },
+  "marketplace": {
+    "title": "Mercado de Plantillas",
+    "subtitle": "Explora plantillas premium de nuestra comunidad",
+    "useTemplate": "Usar Plantilla",
+    "preview": "Vista Previa",
+    "downloads": "Descargas"
+  },
+  "plugins": {
+    "title": "Mercado de Plugins",
+    "installed": "Instalados",
+    "browse": "Explorar",
+    "install": "Instalar",
+    "uninstall": "Desinstalar"
+  },
+  "voice": {
+    "listening": "Escuchando...",
+    "activated": "Voz activada",
+    "command": "Di un comando",
+    "wakeWord": "Di \"Hey Grok\" para activar"
+  },
+  "auth": {
+    "signIn": "Iniciar Sesión",
+    "signUp": "Registrarse",
+    "email": "Correo electrónico",
+    "password": "Contraseña"
+  },
+  "pricing": {
+    "title": "Precios Simples y Transparentes",
+    "free": "Gratis",
+    "pro": "Pro",
+    "enterprise": "Empresa"
+  },
+  "footer": {
+    "terms": "Términos",
+    "privacy": "Privacidad",
+    "copyright": "© 2024 VisionaryDev. Todos los derechos reservados."
+  }
+}

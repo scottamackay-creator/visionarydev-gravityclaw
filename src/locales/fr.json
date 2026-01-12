@@ -1,0 +1,99 @@
+{
+  "nav": {
+    "home": "Accueil",
+    "dashboard": "Tableau de bord",
+    "pricing": "Tarifs",
+    "marketplace": "Marketplace",
+    "templates": "Modèles",
+    "plugins": "Extensions",
+    "account": "Compte",
+    "signIn": "Connexion",
+    "signUp": "Inscription",
+    "signOut": "Déconnexion",
+    "upgrade": "Passer à la version supérieure"
+  },
+  "landing": {
+    "hero": {
+      "title": "Créez des Sites Web Époustouflants avec l'IA",
+      "subtitle": "Créez des sites professionnels en quelques minutes en langage naturel. Aucune programmation requise.",
+      "cta": "Commencer Gratuitement",
+      "demo": "Voir la Démo",
+      "badge": "Propulsé par l'IA"
+    },
+    "features": {
+      "title": "Tout ce Dont Vous Avez Besoin",
+      "subtitle": "Des fonctionnalités puissantes pour donner vie à votre vision"
+    },
+    "howItWorks": {
+      "title": "Comment Ça Marche",
+      "step1": "Décrivez Votre Vision",
+      "step2": "L'IA Crée Votre Site",
+      "step3": "Publiez et Partagez"
+    },
+    "cta": {
+      "title": "Prêt à Créer Quelque Chose d'Incroyable?",
+      "button": "Commencer Gratuitement"
+    }
+  },
+  "dashboard": {
+    "welcome": "Bon retour",
+    "projects": "Vos Projets",
+    "newProject": "Nouveau Projet",
+    "noProjects": "Pas encore de projets",
+    "createFirst": "Créez votre premier projet"
+  },
+  "chat": {
+    "placeholder": "Décrivez ce que vous voulez créer...",
+    "send": "Envoyer",
+    "thinking": "Réflexion..."
+  },
+  "common": {
+    "loading": "Chargement...",
+    "error": "Une erreur s'est produite",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "delete": "Supprimer",
+    "edit": "Modifier",
+    "search": "Rechercher",
+    "all": "Tout",
+    "free": "Gratuit",
+    "premium": "Premium"
+  },
+  "marketplace": {
+    "title": "Marketplace de Modèles",
+    "subtitle": "Parcourez les modèles premium de notre communauté",
+    "useTemplate": "Utiliser le Modèle",
+    "preview": "Aperçu",
+    "downloads": "Téléchargements"
+  },
+  "plugins": {
+    "title": "Marketplace d'Extensions",
+    "installed": "Installées",
+    "browse": "Parcourir",
+    "install": "Installer",
+    "uninstall": "Désinstaller"
+  },
+  "voice": {
+    "listening": "Écoute...",
+    "activated": "Voix activée",
+    "command": "Dites une commande",
+    "wakeWord": "Dites \"Hey Grok\" pour activer"
+  },
+  "auth": {
+    "signIn": "Connexion",
+    "signUp": "Inscription",
+    "email": "Email",
+    "password": "Mot de passe"
+  },
+  "pricing": {
+    "title": "Tarification Simple et Transparente",
+    "free": "Gratuit",
+    "pro": "Pro",
+    "enterprise": "Entreprise"
+  },
+  "footer": {
+    "terms": "Conditions",
+    "privacy": "Confidentialité",
+    "copyright": "© 2024 VisionaryDev. Tous droits réservés."
+  }
+}
