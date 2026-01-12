@@ -10,6 +10,15 @@ const corsHeaders = {
  * Exposes platform capabilities via authenticated API endpoints
  */
 
+// Hash function for API key validation
+async function hashApiKey(key: string): Promise<string> {
+  const encoder = new TextEncoder();
+  const data = encoder.encode(key);
+  const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -27,6 +36,9 @@ Deno.serve(async (req) => {
 
     // For public endpoints, no auth required
     const publicEndpoints = ["status", "health"];
+    let apiKeyUserId: string | null = null;
+    let apiKeyPermissions: string[] = [];
+
     if (!publicEndpoints.includes(endpoint)) {
       // Validate API key for non-public endpoints
       const apiKey = req.headers.get("x-api-key");
@@ -37,14 +49,54 @@ Deno.serve(async (req) => {
         );
       }
 
-      // Validate the API key (in production, check against stored keys)
-      // For now, we just check if it's a valid format
+      // Validate minimum length
       if (apiKey.length < 32) {
         return new Response(
-          JSON.stringify({ error: "Invalid API key", code: "INVALID_API_KEY" }),
+          JSON.stringify({ error: "Invalid API key format", code: "INVALID_API_KEY" }),
           { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
         );
       }
+
+      // Hash the API key and validate against database
+      const keyHash = await hashApiKey(apiKey);
+      
+      const { data: keyData, error: keyError } = await supabase
+        .rpc('validate_api_key', { p_key_hash: keyHash });
+
+      if (keyError || !keyData || keyData.length === 0) {
+        // Log failed authentication attempt
+        await supabase.from('audit_logs').insert({
+          action: 'api_key_auth_failed',
+          actor_ip: req.headers.get('x-forwarded-for') || 'unknown',
+          resource_type: 'api_gateway',
+          resource_id: endpoint,
+          metadata: { key_prefix: apiKey.substring(0, 8) }
+        });
+
+        return new Response(
+          JSON.stringify({ error: "Invalid or expired API key", code: "INVALID_API_KEY" }),
+          { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+
+      // Store user info for authorization checks
+      apiKeyUserId = keyData[0].user_id;
+      apiKeyPermissions = keyData[0].permissions || ['read'];
+
+      // Update last used timestamp (non-blocking)
+      supabase.rpc('update_api_key_usage', { p_key_hash: keyHash });
+
+      // Log successful API access
+      await supabase.from('audit_logs').insert({
+        action: 'api_access',
+        actor_id: apiKeyUserId,
+        resource_type: 'api_gateway',
+        resource_id: endpoint,
+        metadata: { 
+          key_name: keyData[0].key_name,
+          permissions: apiKeyPermissions
+        }
+      });
     }
 
     // Route to appropriate handler
@@ -65,7 +117,14 @@ Deno.serve(async (req) => {
         return await getAnalytics(supabase, req);
       
       case "deploy":
-        return await triggerDeploy(supabase, req);
+        // Check for write permission
+        if (!apiKeyPermissions.includes('write') && !apiKeyPermissions.includes('admin')) {
+          return new Response(
+            JSON.stringify({ error: "Insufficient permissions. 'write' permission required.", code: "FORBIDDEN" }),
+            { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+          );
+        }
+        return await triggerDeploy(supabase, req, apiKeyUserId);
       
       default:
         return new Response(
@@ -91,10 +150,10 @@ async function getStatus() {
       endpoints: [
         { path: "/status", method: "GET", auth: false },
         { path: "/health", method: "GET", auth: false },
-        { path: "/templates", method: "GET", auth: true },
-        { path: "/components", method: "GET", auth: true },
-        { path: "/analytics", method: "GET", auth: true },
-        { path: "/deploy", method: "POST", auth: true },
+        { path: "/templates", method: "GET", auth: true, permission: "read" },
+        { path: "/components", method: "GET", auth: true, permission: "read" },
+        { path: "/analytics", method: "GET", auth: true, permission: "read" },
+        { path: "/deploy", method: "POST", auth: true, permission: "write" },
       ],
     }),
     { headers: { ...corsHeaders, "Content-Type": "application/json" } }
@@ -137,8 +196,8 @@ async function getHealth(supabase: any) {
 async function getTemplates(supabase: any, req: Request) {
   const url = new URL(req.url);
   const category = url.searchParams.get("category");
-  const limit = parseInt(url.searchParams.get("limit") || "20");
-  const offset = parseInt(url.searchParams.get("offset") || "0");
+  const limit = Math.min(100, Math.max(1, parseInt(url.searchParams.get("limit") || "20")));
+  const offset = Math.max(0, parseInt(url.searchParams.get("offset") || "0"));
 
   let query = supabase
     .from("marketplace_listings")
@@ -147,7 +206,7 @@ async function getTemplates(supabase: any, req: Request) {
     .order("downloads_count", { ascending: false })
     .range(offset, offset + limit - 1);
 
-  if (category) {
+  if (category && /^[a-zA-Z0-9_-]+$/.test(category)) {
     query = query.eq("category", category);
   }
 
@@ -180,7 +239,7 @@ async function getComponents(supabase: any) {
 
 async function getAnalytics(supabase: any, req: Request) {
   const url = new URL(req.url);
-  const days = parseInt(url.searchParams.get("days") || "7");
+  const days = Math.min(90, Math.max(1, parseInt(url.searchParams.get("days") || "7")));
   
   const startDate = new Date();
   startDate.setDate(startDate.getDate() - days);
@@ -219,7 +278,7 @@ async function getAnalytics(supabase: any, req: Request) {
   );
 }
 
-async function triggerDeploy(supabase: any, req: Request) {
+async function triggerDeploy(supabase: any, req: Request, userId: string | null) {
   if (req.method !== "POST") {
     return new Response(
       JSON.stringify({ error: "Method not allowed" }),
@@ -230,22 +289,43 @@ async function triggerDeploy(supabase: any, req: Request) {
   const body = await req.json();
   const { component_path, change_type, reason } = body;
 
-  if (!component_path) {
+  // Validate component_path
+  if (!component_path || typeof component_path !== 'string') {
     return new Response(
-      JSON.stringify({ error: "component_path required" }),
+      JSON.stringify({ error: "component_path required and must be a string" }),
       { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }
+
+  // Sanitize and validate component_path format
+  const sanitizedPath = component_path.replace(/[^a-zA-Z0-9/_.-]/g, '');
+  if (sanitizedPath.length > 500 || sanitizedPath !== component_path) {
+    return new Response(
+      JSON.stringify({ error: "Invalid component_path format" }),
+      { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+    );
+  }
+
+  // Validate change_type if provided
+  const allowedChangeTypes = ['api_deploy', 'update', 'create', 'delete'];
+  const validChangeType = change_type && allowedChangeTypes.includes(change_type) 
+    ? change_type 
+    : 'api_deploy';
+
+  // Sanitize reason
+  const sanitizedReason = reason 
+    ? String(reason).substring(0, 1000).replace(/<[^>]*>/g, '') 
+    : 'Triggered via API';
 
   // Create a deployment request (would be processed by Control Room)
   const { data, error } = await supabase
     .from("control_room_changes")
     .insert({
-      admin_id: "00000000-0000-0000-0000-000000000000", // API user
-      component_path,
-      change_type: change_type || "api_deploy",
+      admin_id: userId || "00000000-0000-0000-0000-000000000000",
+      component_path: sanitizedPath,
+      change_type: validChangeType,
       status: "pending",
-      grok_prompt: reason || "Triggered via API",
+      grok_prompt: sanitizedReason,
     })
     .select()
     .single();
