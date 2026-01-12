@@ -12,7 +12,7 @@ const Terms = () => {
             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-secondary flex items-center justify-center">
               <span className="text-primary-foreground font-bold text-sm">V</span>
             </div>
-            <span className="font-bold text-lg text-foreground">VisionaryDev</span>
+            <span className="font-bold text-lg text-foreground">VisionaryDev.Pro</span>
           </Link>
           
           <Button variant="ghost" asChild>
@@ -35,7 +35,7 @@ const Terms = () => {
           <section className="space-y-4">
             <h2 className="text-2xl font-semibold text-foreground">1. Acceptance of Terms</h2>
             <p className="text-muted-foreground">
-              By accessing and using VisionaryDev ("the Service"), you accept and agree to be bound by the terms
+              By accessing and using VisionaryDev.Pro ("the Service"), you accept and agree to be bound by the terms
               and provision of this agreement. If you do not agree to abide by the above, please do not use this service.
             </p>
           </section>
@@ -43,7 +43,7 @@ const Terms = () => {
           <section className="space-y-4">
             <h2 className="text-2xl font-semibold text-foreground">2. Use License</h2>
             <p className="text-muted-foreground">
-              Permission is granted to temporarily use VisionaryDev for personal and commercial purposes,
+              Permission is granted to temporarily use VisionaryDev.Pro for personal and commercial purposes,
               subject to the following restrictions:
             </p>
             <ul className="list-disc pl-6 text-muted-foreground space-y-2">
@@ -73,7 +73,7 @@ const Terms = () => {
           <section className="space-y-4">
             <h2 className="text-2xl font-semibold text-foreground">5. Content Ownership</h2>
             <p className="text-muted-foreground">
-              You retain ownership of content you create using VisionaryDev. However, you grant us a license
+              You retain ownership of content you create using VisionaryDev.Pro. However, you grant us a license
               to host and display your content as necessary to provide the service. We do not claim ownership
               of your generated websites or code.
             </p>
@@ -82,7 +82,7 @@ const Terms = () => {
           <section className="space-y-4">
             <h2 className="text-2xl font-semibold text-foreground">6. Prohibited Uses</h2>
             <p className="text-muted-foreground">
-              You may not use VisionaryDev to:
+              You may not use VisionaryDev.Pro to:
             </p>
             <ul className="list-disc pl-6 text-muted-foreground space-y-2">
               <li>Create content that is illegal, harmful, or offensive</li>
@@ -96,7 +96,7 @@ const Terms = () => {
           <section className="space-y-4">
             <h2 className="text-2xl font-semibold text-foreground">7. Limitation of Liability</h2>
             <p className="text-muted-foreground">
-              VisionaryDev shall not be liable for any indirect, incidental, special, consequential, or punitive
+              VisionaryDev.Pro shall not be liable for any indirect, incidental, special, consequential, or punitive
               damages resulting from your use of or inability to use the service.
             </p>
           </section>

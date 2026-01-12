@@ -179,7 +179,7 @@ const Dashboard = () => {
             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-secondary flex items-center justify-center">
               <span className="text-primary-foreground font-bold text-sm">V</span>
             </div>
-            <span className="font-bold text-base sm:text-lg text-foreground hidden sm:inline">VisionaryDev</span>
+            <span className="font-bold text-base sm:text-lg text-foreground hidden sm:inline">VisionaryDev.Pro</span>
           </Link>
 
             <div className="flex items-center gap-2 sm:gap-4">
@@ -443,7 +443,7 @@ const Dashboard = () => {
         onOpenChange={setShowOnboarding}
         onComplete={(selectedSkill) => {
           handleSkillModeChange(selectedSkill as SkillMode);
-          toast.success("Welcome to VisionaryDev! 🎉", {
+          toast.success("Welcome to VisionaryDev.Pro! 🎉", {
             description: "You earned 50 XP! Start your first project now.",
           });
         }}

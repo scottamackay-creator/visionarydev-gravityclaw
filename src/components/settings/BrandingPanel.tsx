@@ -112,9 +112,9 @@ export function BrandingPanel({ projectId }: BrandingPanelProps) {
         <CardHeader>
           <div className="flex items-center justify-between">
             <div>
-              <CardTitle className="text-lg">Hide VisionaryDev Badge</CardTitle>
+              <CardTitle className="text-lg">Hide VisionaryDev.Pro Badge</CardTitle>
               <CardDescription>
-                Remove "Built with VisionaryDev.pro" from your published sites
+                Remove "Built with VisionaryDev.Pro" from your published sites
               </CardDescription>
             </div>
             {!canHideBranding && (
