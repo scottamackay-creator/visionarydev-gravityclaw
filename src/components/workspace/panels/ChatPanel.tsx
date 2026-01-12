@@ -1,4 +1,4 @@
-import { useRef, useEffect, useState } from "react";
+import { useRef, useEffect, useState, useCallback } from "react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
 import {
@@ -12,8 +12,9 @@ import { GrokChatInput } from "@/components/chat/GrokChatInput";
 import { ChatThreadList } from "@/components/chat/ChatThreadList";
 import { UndoTimeline } from "@/components/chat/UndoTimeline";
 import { CheckpointIndicator } from "@/components/chat/CheckpointIndicator";
-import { useAutoCheckpoint, type CheckpointStatus } from "@/hooks/useAutoCheckpoint";
+import { useAutoCheckpoint } from "@/hooks/useAutoCheckpoint";
 import { useProjectVersions } from "@/hooks/useProjectVersions";
+import { toast } from "sonner";
 import { 
   Plus, 
   Sparkles, 
@@ -51,6 +52,7 @@ interface ChatPanelProps {
   onAttemptRecovery?: () => void;
   currentContent?: string;
   projectId?: string;
+  onContentRestore?: (html: string) => void;
 }
 
 const QUICK_PROMPTS = ["Build a dashboard", "Create a landing page", "Design auth flow", "Generate API structure"];
@@ -60,7 +62,7 @@ export function ChatPanel({
   historyOpen, onHistoryOpenChange, onSend, onNewChat, onSelectSession, onDeleteSession,
   project, greetingSent = true, showRepromptBanner, onRegeneratePreview,
   healthAnalysis, isRecovering, autoFixAvailable, onAttemptRecovery,
-  currentContent = "", projectId,
+  currentContent = "", projectId, onContentRestore,
 }: ChatPanelProps) {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const [showUndoTimeline, setShowUndoTimeline] = useState(false);
@@ -89,17 +91,31 @@ export function ChatPanel({
   }, [messages]);
 
   // Handle reverting to a checkpoint
-  const handleRevert = async (checkpointId?: string) => {
+  const handleRevert = useCallback(async (checkpointId?: string) => {
+    let version;
     if (checkpointId) {
-      const version = versions.find(v => v.id === checkpointId);
-      if (version) {
-        await restoreVersion(version);
-      }
+      version = versions.find(v => v.id === checkpointId);
     } else if (versions.length > 0) {
       // Revert to most recent
-      await restoreVersion(versions[0]);
+      version = versions[0];
     }
-  };
+    
+    if (version?.html_content) {
+      await restoreVersion(version);
+      // Also update the preview immediately
+      onContentRestore?.(version.html_content);
+      toast.success("Reverted to checkpoint");
+    }
+  }, [versions, restoreVersion, onContentRestore]);
+
+  // Wrap onSend to create checkpoint before AI changes
+  const handleSendWithCheckpoint = useCallback(async (content: string) => {
+    // Create checkpoint before AI makes changes (if not first message and we have content)
+    if (currentContent && messages.length > 0) {
+      await createBeforeChangeCheckpoint(`AI: ${content.substring(0, 30)}...`);
+    }
+    onSend(content);
+  }, [currentContent, messages.length, createBeforeChangeCheckpoint, onSend]);
 
   return (
     <div className="flex flex-col h-full min-h-0 w-full min-w-0 overflow-hidden bg-background">
@@ -213,7 +229,7 @@ export function ChatPanel({
         <div className="px-3 py-1.5 bg-amber-500/10 border-b border-amber-500/20 shrink-0">
           <div className="flex items-center gap-2 text-xs text-amber-600 dark:text-amber-400">
             <AlertTriangle className="w-3.5 h-3.5" /><span>Going in circles?</span>
-            <Button variant="ghost" size="sm" className="h-auto p-0 underline text-xs" onClick={() => onSend("Let's start fresh")}>
+            <Button variant="ghost" size="sm" className="h-auto p-0 underline text-xs" onClick={() => handleSendWithCheckpoint("Let's start fresh")}>
               Start fresh
             </Button>
           </div>
@@ -232,7 +248,7 @@ export function ChatPanel({
               <p className="text-xs text-muted-foreground max-w-xs mb-4">Describe what you want to build.</p>
               <div className="grid grid-cols-1 gap-1.5 w-full max-w-xs">
                 {QUICK_PROMPTS.map((prompt, index) => (
-                  <Button key={index} variant="outline" size="sm" className="h-auto py-1.5 px-2 text-left justify-start text-[11px]" onClick={() => onSend(prompt)}>
+                  <Button key={index} variant="outline" size="sm" className="h-auto py-1.5 px-2 text-left justify-start text-[11px]" onClick={() => handleSendWithCheckpoint(prompt)}>
                     {prompt}
                   </Button>
                 ))}
@@ -246,7 +262,7 @@ export function ChatPanel({
                 content={message.content}
                 persona={skillMode}
                 isStreaming={isStreaming && index === messages.length - 1 && message.role === "assistant"}
-                onActionSelect={onSend}
+                onActionSelect={handleSendWithCheckpoint}
               />
             ))
           )}
@@ -256,7 +272,7 @@ export function ChatPanel({
 
       <div className="shrink-0">
         <GrokChatInput 
-          onSend={onSend} 
+          onSend={handleSendWithCheckpoint} 
           isLoading={isLoading} 
           placeholder="Ask Grok to help you build..." 
           currentContent={currentContent}
