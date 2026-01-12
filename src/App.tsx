@@ -8,6 +8,7 @@ import { ThemeProvider } from "@/contexts/ThemeContext";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { AdminRoute } from "@/components/auth/AdminRoute";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { Loader2 } from "lucide-react";
 
 // Lazy load pages for better initial load performance
@@ -23,6 +24,12 @@ const ChatLogs = lazy(() => import("./pages/admin/ChatLogs"));
 const SecurityDashboard = lazy(() => import("./pages/admin/SecurityDashboard"));
 const ControlRoom = lazy(() => import("./pages/admin/ControlRoom"));
 const RedemptionCodes = lazy(() => import("./pages/admin/RedemptionCodes"));
+
+// New pages
+const Pricing = lazy(() => import("./pages/Pricing"));
+const Account = lazy(() => import("./pages/Account"));
+const Terms = lazy(() => import("./pages/Terms"));
+const Privacy = lazy(() => import("./pages/Privacy"));
 
 // Secret vault - isolated admin environment (obfuscated route)
 const SecretVault = lazy(() => import("./pages/admin/SecretVault"));
@@ -50,46 +57,52 @@ const PageLoader = () => (
 );
 
 const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <ThemeProvider>
-      <AuthProvider>
-        <TooltipProvider>
-          <Toaster />
-          <Sonner />
-          <BrowserRouter>
-            <Suspense fallback={<PageLoader />}>
-              <Routes>
-                {/* Public routes */}
-                <Route path="/auth" element={<Auth />} />
-                <Route path="/p/:projectId" element={<PublishedProject />} />
-                
-                {/* Secret vault - isolated admin backdoor (no auth wrapper, handles its own auth) */}
-                <Route path="/vault-9x7k" element={<SecretVault />} />
-                
-                {/* Protected routes */}
-                <Route path="/" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
-                <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
-                <Route path="/chat" element={<ProtectedRoute><ChatBuilder /></ProtectedRoute>} />
-                <Route path="/chat/:projectId" element={<ProtectedRoute><ChatBuilder /></ProtectedRoute>} />
-                
-                {/* Admin routes */}
-                <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
-                <Route path="/admin/users" element={<AdminRoute><UserManagement /></AdminRoute>} />
-                <Route path="/admin/settings" element={<AdminRoute><SystemSettings /></AdminRoute>} />
-                <Route path="/admin/chat-logs" element={<AdminRoute><ChatLogs /></AdminRoute>} />
-                <Route path="/admin/security" element={<AdminRoute><SecurityDashboard /></AdminRoute>} />
-                <Route path="/admin/control-room" element={<AdminRoute><ControlRoom /></AdminRoute>} />
-                <Route path="/admin/redemption-codes" element={<AdminRoute><RedemptionCodes /></AdminRoute>} />
-                
-                {/* Catch-all */}
-                <Route path="*" element={<NotFound />} />
-              </Routes>
-            </Suspense>
-          </BrowserRouter>
-        </TooltipProvider>
-      </AuthProvider>
-    </ThemeProvider>
-  </QueryClientProvider>
+  <ErrorBoundary>
+    <QueryClientProvider client={queryClient}>
+      <ThemeProvider>
+        <AuthProvider>
+          <TooltipProvider>
+            <Toaster />
+            <Sonner />
+            <BrowserRouter>
+              <Suspense fallback={<PageLoader />}>
+                <Routes>
+                  {/* Public routes */}
+                  <Route path="/auth" element={<Auth />} />
+                  <Route path="/p/:projectId" element={<PublishedProject />} />
+                  <Route path="/pricing" element={<Pricing />} />
+                  <Route path="/terms" element={<Terms />} />
+                  <Route path="/privacy" element={<Privacy />} />
+                  
+                  {/* Secret vault - isolated admin backdoor (no auth wrapper, handles its own auth) */}
+                  <Route path="/vault-9x7k" element={<SecretVault />} />
+                  
+                  {/* Protected routes */}
+                  <Route path="/" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+                  <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+                  <Route path="/chat" element={<ProtectedRoute><ChatBuilder /></ProtectedRoute>} />
+                  <Route path="/chat/:projectId" element={<ProtectedRoute><ChatBuilder /></ProtectedRoute>} />
+                  <Route path="/account" element={<ProtectedRoute><Account /></ProtectedRoute>} />
+                  
+                  {/* Admin routes */}
+                  <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
+                  <Route path="/admin/users" element={<AdminRoute><UserManagement /></AdminRoute>} />
+                  <Route path="/admin/settings" element={<AdminRoute><SystemSettings /></AdminRoute>} />
+                  <Route path="/admin/chat-logs" element={<AdminRoute><ChatLogs /></AdminRoute>} />
+                  <Route path="/admin/security" element={<AdminRoute><SecurityDashboard /></AdminRoute>} />
+                  <Route path="/admin/control-room" element={<AdminRoute><ControlRoom /></AdminRoute>} />
+                  <Route path="/admin/redemption-codes" element={<AdminRoute><RedemptionCodes /></AdminRoute>} />
+                  
+                  {/* Catch-all */}
+                  <Route path="*" element={<NotFound />} />
+                </Routes>
+              </Suspense>
+            </BrowserRouter>
+          </TooltipProvider>
+        </AuthProvider>
+      </ThemeProvider>
+    </QueryClientProvider>
+  </ErrorBoundary>
 );
 
 export default App;

@@ -1,0 +1,171 @@
+import { Link } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { CreditDisplay } from "@/components/credits/CreditDisplay";
+import { CreditHistory } from "@/components/credits/CreditHistory";
+import { CreditTopUp } from "@/components/credits/CreditTopUp";
+import { SubscriptionBadge } from "@/components/ui/subscription-badge";
+import {
+  ArrowLeft,
+  User,
+  CreditCard,
+  History,
+  Settings,
+  Crown,
+} from "lucide-react";
+
+const Account = () => {
+  const { user, profile, subscriptionTier, isLifetime } = useAuth();
+
+  return (
+    <div className="min-h-screen bg-background">
+      {/* Header */}
+      <header className="sticky top-0 z-50 bg-background/80 backdrop-blur-md border-b border-border">
+        <div className="container mx-auto px-4 h-16 flex items-center justify-between">
+          <Link to="/" className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-secondary flex items-center justify-center">
+              <span className="text-primary-foreground font-bold text-sm">V</span>
+            </div>
+            <span className="font-bold text-lg text-foreground">VisionaryDev</span>
+          </Link>
+          
+          <Button variant="ghost" asChild>
+            <Link to="/dashboard" className="gap-2">
+              <ArrowLeft className="w-4 h-4" />
+              Back to Dashboard
+            </Link>
+          </Button>
+        </div>
+      </header>
+
+      <main className="container mx-auto px-4 py-8">
+        <div className="max-w-4xl mx-auto">
+          {/* Profile Header */}
+          <div className="flex items-center gap-4 mb-8">
+            <div className="w-16 h-16 rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center">
+              <User className="w-8 h-8 text-primary-foreground" />
+            </div>
+            <div>
+              <h1 className="text-2xl font-bold text-foreground">
+                {profile?.display_name || user?.email}
+              </h1>
+              <div className="flex items-center gap-2 mt-1">
+                <SubscriptionBadge tier={subscriptionTier} isLifetime={isLifetime} />
+                <span className="text-sm text-muted-foreground">{user?.email}</span>
+              </div>
+            </div>
+          </div>
+
+          <Tabs defaultValue="credits" className="space-y-6">
+            <TabsList className="grid w-full grid-cols-4">
+              <TabsTrigger value="credits" className="gap-2">
+                <CreditCard className="w-4 h-4" />
+                Credits
+              </TabsTrigger>
+              <TabsTrigger value="subscription" className="gap-2">
+                <Crown className="w-4 h-4" />
+                Subscription
+              </TabsTrigger>
+              <TabsTrigger value="history" className="gap-2">
+                <History className="w-4 h-4" />
+                History
+              </TabsTrigger>
+              <TabsTrigger value="settings" className="gap-2">
+                <Settings className="w-4 h-4" />
+                Settings
+              </TabsTrigger>
+            </TabsList>
+
+            {/* Credits Tab */}
+            <TabsContent value="credits" className="space-y-6">
+              <div className="grid md:grid-cols-2 gap-6">
+                <CreditDisplay showClaimButton />
+                <CreditTopUp />
+              </div>
+            </TabsContent>
+
+            {/* Subscription Tab */}
+            <TabsContent value="subscription" className="space-y-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Current Plan</CardTitle>
+                  <CardDescription>Manage your subscription</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="flex items-center justify-between p-4 rounded-lg bg-muted">
+                    <div>
+                      <p className="font-semibold text-lg capitalize">{subscriptionTier} Plan</p>
+                      <p className="text-sm text-muted-foreground">
+                        {isLifetime ? 'Lifetime access' : 'Monthly subscription'}
+                      </p>
+                    </div>
+                    <SubscriptionBadge tier={subscriptionTier} isLifetime={isLifetime} size="lg" />
+                  </div>
+                  
+                  {subscriptionTier === 'free' && (
+                    <Button asChild className="w-full">
+                      <Link to="/pricing">Upgrade Your Plan</Link>
+                    </Button>
+                  )}
+                  
+                  {subscriptionTier !== 'free' && !isLifetime && (
+                    <div className="flex gap-2">
+                      <Button variant="outline" asChild className="flex-1">
+                        <Link to="/pricing">Change Plan</Link>
+                      </Button>
+                      <Button variant="ghost" className="text-destructive">
+                        Cancel Subscription
+                      </Button>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            {/* History Tab */}
+            <TabsContent value="history">
+              <CreditHistory />
+            </TabsContent>
+
+            {/* Settings Tab */}
+            <TabsContent value="settings" className="space-y-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Account Settings</CardTitle>
+                  <CardDescription>Manage your account preferences</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="flex items-center justify-between p-4 rounded-lg border">
+                    <div>
+                      <p className="font-medium">Email</p>
+                      <p className="text-sm text-muted-foreground">{user?.email}</p>
+                    </div>
+                    <Button variant="outline" size="sm">Change</Button>
+                  </div>
+                  
+                  <div className="flex items-center justify-between p-4 rounded-lg border">
+                    <div>
+                      <p className="font-medium">Password</p>
+                      <p className="text-sm text-muted-foreground">••••••••</p>
+                    </div>
+                    <Button variant="outline" size="sm">Change</Button>
+                  </div>
+                  
+                  <div className="pt-4 border-t">
+                    <Button variant="destructive" className="w-full">
+                      Delete Account
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </TabsContent>
+          </Tabs>
+        </div>
+      </main>
+    </div>
+  );
+};
+
+export default Account;

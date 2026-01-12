@@ -1,5 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { checkRateLimit, getUserTier, getClientIP, rateLimitResponse } from "../_shared/rate-limiter.ts";
+import { logAudit } from "../_shared/audit-logger.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -235,11 +237,47 @@ serve(async (req) => {
   try {
     const { url, userId }: CloneRequest = await req.json();
     
+    // Rate limiting
+    const clientIP = getClientIP(req);
+    const tier = userId ? await getUserTier(userId) : 'free';
+    const rateCheck = await checkRateLimit(userId || clientIP, 'clone-website', tier, true);
+    if (!rateCheck.allowed) {
+      return rateLimitResponse(rateCheck);
+    }
+    
     if (!url) {
       return new Response(
         JSON.stringify({ success: false, error: 'URL is required' }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
+    }
+    
+    // Consume credits if user is authenticated
+    if (userId) {
+      const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+      const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+      const supabase = createClient(supabaseUrl, supabaseKey);
+      
+      const { data: consumed, error: creditError } = await supabase.rpc('consume_credits', {
+        p_user_id: userId,
+        p_amount: 5,
+        p_description: 'Website clone',
+        p_metadata: { url }
+      });
+      
+      if (creditError || !consumed) {
+        return new Response(
+          JSON.stringify({ success: false, error: 'Insufficient credits. You need 5 credits to clone a website.' }),
+          { status: 402, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+      
+      await logAudit({
+        action: 'clone_website',
+        actor_id: userId,
+        resource_type: 'project',
+        metadata: { url }
+      });
     }
     
     console.log(`Cloning website: ${url} for user: ${userId || 'anonymous'}`);

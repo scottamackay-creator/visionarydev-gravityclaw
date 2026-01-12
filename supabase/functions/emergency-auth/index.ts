@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { checkRateLimit, getClientIP, rateLimitResponse } from "../_shared/rate-limiter.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -19,6 +20,14 @@ serve(async (req) => {
   // Handle CORS preflight
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
+  }
+
+  // Strict rate limiting for brute force protection
+  const clientIP = getClientIP(req);
+  const rateCheck = await checkRateLimit(clientIP, 'emergency-auth', 'free', false);
+  if (!rateCheck.allowed) {
+    console.log(`Rate limit exceeded for emergency auth from IP: ${clientIP}`);
+    return rateLimitResponse(rateCheck);
   }
 
   try {
