@@ -45,7 +45,7 @@ import {
 import { EnhancedThemeEditor } from "@/components/theme/EnhancedThemeEditor";
 import { DeviceSelector, type DeviceType } from "@/components/preview/DeviceFrame";
 import { toast } from "sonner";
-import { extractPreviewContent, needsPreviewReprompt, detectApiKeyRequest } from "@/utils/codeBuilder";
+import { usePreviewCode } from "@/hooks/usePreviewCode";
 
 const PANEL_INFO: Record<PanelType, { title: string; icon: React.ReactNode }> = {
   preview: { title: 'Preview', icon: <Eye className="w-3.5 h-3.5" /> },
@@ -71,19 +71,12 @@ function WorkbenchContent({ projectId }: WorkbenchProps) {
   const [themeEditorOpen, setThemeEditorOpen] = useState(false);
   const [previewDevice, setPreviewDevice] = useState<DeviceType>("desktop");
   const [visualEditMode, setVisualEditMode] = useState(false);
-  const [previewCode, setPreviewCode] = useState<string | undefined>();
   const [projectTitle, setProjectTitle] = useState("");
   const [editingTitle, setEditingTitle] = useState(false);
   const [greetingSent, setGreetingSent] = useState(false);
   const [consoleMessages, setConsoleMessages] = useState<Array<{type: string; message: string; timestamp: Date}>>([]);
   const [useMonacoEditor, setUseMonacoEditor] = useState(true);
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  
-  // Auto-reprompt state
-  const [repromptAttempts, setRepromptAttempts] = useState(0);
-  const [showRepromptBanner, setShowRepromptBanner] = useState(false);
-  const [apiKeyNeeded, setApiKeyNeeded] = useState<{ needed: boolean; service?: string }>({ needed: false });
-  const lastProcessedMessageId = useRef<string | null>(null);
 
   const {
     project,
@@ -111,6 +104,33 @@ function WorkbenchContent({ projectId }: WorkbenchProps) {
   const healthAnalysis = useProjectHealth(messages);
   const { health, debouncedScan } = useBackgroundHealthScan(project?.id);
   const { learnFromMessages } = useGrokProfile();
+
+  // Use the new preview code hook for smooth streaming transitions
+  const handleRepromptNeeded = useCallback(() => {
+    sendMessage("Please output the complete HTML in a single ```html code block.", skillMode);
+  }, [sendMessage, skillMode]);
+
+  const handleApiKeyNeeded = useCallback((service?: string) => {
+    toast.info(`This feature requires a ${service || 'API'} key.`);
+  }, []);
+
+  const {
+    previewCode,
+    displayCode,
+    hasValidPreview,
+    setPreviewCode,
+    showRepromptBanner,
+    setShowRepromptBanner,
+    apiKeyNeeded,
+    resetRepromptAttempts,
+  } = usePreviewCode({
+    messages,
+    isStreaming,
+    isLoading,
+    initialCode: project?.html_content || undefined,
+    onRepromptNeeded: handleRepromptNeeded,
+    onApiKeyNeeded: handleApiKeyNeeded,
+  });
 
   const handleRecoveryAttempt = useCallback((prompt: string) => {
     sendMessage(prompt, skillMode);
@@ -148,9 +168,6 @@ function WorkbenchContent({ projectId }: WorkbenchProps) {
   useEffect(() => {
     if (project) {
       setProjectTitle(project.title);
-      if (project.html_content) {
-        setPreviewCode(project.html_content);
-      }
     }
   }, [project]);
 
@@ -171,70 +188,11 @@ function WorkbenchContent({ projectId }: WorkbenchProps) {
     triggerGreeting();
   }, [project, greetingSent, loadingProject, isLoading, messages.length, skillMode]);
 
-  const [streamingCode, setStreamingCode] = useState<string | undefined>();
-
-  useEffect(() => {
-    if (isStreaming && messages.length > 0) {
-      const lastMessage = messages[messages.length - 1];
-      if (lastMessage.role === "assistant") {
-        const { hasValidPreview, combinedHtml } = extractPreviewContent(lastMessage.content);
-        if (hasValidPreview && combinedHtml) {
-          setStreamingCode(combinedHtml);
-        }
-      }
-    } else {
-      setStreamingCode(undefined);
-    }
-  }, [isStreaming, messages]);
-
-  useEffect(() => {
-    if (isStreaming) return;
-    for (let i = messages.length - 1; i >= 0; i--) {
-      const message = messages[i];
-      if (message.role === "assistant") {
-        const { hasValidPreview, combinedHtml } = extractPreviewContent(message.content);
-        if (hasValidPreview && combinedHtml) {
-          setPreviewCode(combinedHtml);
-          return;
-        }
-      }
-    }
-  }, [messages, isStreaming]);
-
-  useEffect(() => {
-    if (isStreaming || isLoading || messages.length === 0) return;
-    const lastMessage = messages[messages.length - 1];
-    if (lastMessage.role !== "assistant") return;
-    if (lastProcessedMessageId.current === lastMessage.id) return;
-    lastProcessedMessageId.current = lastMessage.id;
-    const { hasValidPreview, combinedHtml } = extractPreviewContent(lastMessage.content);
-    const apiCheck = detectApiKeyRequest(lastMessage.content);
-    if (apiCheck.needed) {
-      setApiKeyNeeded(apiCheck);
-      toast.info(`This feature requires a ${apiCheck.service || 'API'} key.`);
-    }
-    if (hasValidPreview && combinedHtml) {
-      setRepromptAttempts(0);
-      setShowRepromptBanner(false);
-      return;
-    }
-    if (needsPreviewReprompt(lastMessage.content, hasValidPreview)) {
-      if (repromptAttempts < 1) {
-        setRepromptAttempts(prev => prev + 1);
-        sendMessageRef.current("Please output the complete HTML in a single ```html code block.", skillMode);
-      } else {
-        setShowRepromptBanner(true);
-      }
-    }
-  }, [isStreaming, isLoading, messages, skillMode, repromptAttempts]);
-
-  const displayCode = isStreaming && streamingCode ? streamingCode : previewCode;
-
   const handleRegeneratePreview = useCallback(() => {
     setShowRepromptBanner(false);
-    setRepromptAttempts(0);
+    resetRepromptAttempts();
     sendMessage("Generate a complete visual HTML preview. Output ONLY the ```html code block first.", skillMode);
-  }, [sendMessage, skillMode]);
+  }, [sendMessage, skillMode, setShowRepromptBanner, resetRepromptAttempts]);
 
   const saveProjectRef = useRef(saveProject);
   saveProjectRef.current = saveProject;

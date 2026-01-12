@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
@@ -91,7 +91,32 @@ export function PreviewPanel({
   const [showActionOverlay, setShowActionOverlay] = useState(false);
   const [showPrePublishChecklist, setShowPrePublishChecklist] = useState(false);
   const [editModeEnabled, setEditModeEnabled] = useState(false);
+  const [iframeError, setIframeError] = useState<{ message: string; line?: number } | null>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
+
+  // Listen for error and console messages from iframe
+  useEffect(() => {
+    const handleMessage = (event: MessageEvent) => {
+      if (event.data?.type === 'preview-error') {
+        const { error } = event.data;
+        setIframeError({ message: error.message, line: error.line });
+        if (onError) {
+          onError(error.message, error.stack);
+        }
+      } else if (event.data?.type === 'preview-console') {
+        // Console logs can be captured here if needed
+        // Currently just passed through the iframe's console
+      }
+    };
+    
+    window.addEventListener('message', handleMessage);
+    return () => window.removeEventListener('message', handleMessage);
+  }, [onError]);
+
+  // Clear error when code changes
+  useEffect(() => {
+    setIframeError(null);
+  }, [code]);
 
   // Handle element selection from preview
   const handleElementSelected = useCallback((selector: string, description: string) => {
@@ -138,12 +163,61 @@ export function PreviewPanel({
   };
 
   // Ensure the HTML is complete for proper iframe rendering
-  const ensureCompleteHtml = (html: string): string => {
+  // Also injects error capture script for better error handling
+  const ensureCompleteHtml = useCallback((html: string): string => {
     if (!html.trim()) return "";
     
     const lowerHtml = html.toLowerCase();
+    
+    // Error capture script to catch JS errors in the preview
+    const errorCaptureScript = `
+<script>
+(function() {
+  window.onerror = function(msg, url, line, col, error) {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'preview-error',
+        error: { message: String(msg), line: line, col: col, stack: error?.stack }
+      }, '*');
+    }
+    return false;
+  };
+  window.addEventListener('unhandledrejection', function(event) {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'preview-error',
+        error: { message: 'Unhandled Promise Rejection: ' + event.reason }
+      }, '*');
+    }
+  });
+  // Console log capture
+  const originalConsole = { log: console.log, warn: console.warn, error: console.error, info: console.info };
+  ['log', 'warn', 'error', 'info'].forEach(function(level) {
+    console[level] = function() {
+      originalConsole[level].apply(console, arguments);
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({
+          type: 'preview-console',
+          level: level,
+          args: Array.from(arguments).map(function(a) { 
+            try { return typeof a === 'object' ? JSON.stringify(a) : String(a); } 
+            catch(e) { return String(a); }
+          })
+        }, '*');
+      }
+    };
+  });
+})();
+</script>`;
+    
     if (lowerHtml.includes("<!doctype") || lowerHtml.includes("<html")) {
-      return html;
+      // Inject error capture script after <head> or at the start
+      if (html.includes('<head>')) {
+        return html.replace('<head>', '<head>' + errorCaptureScript);
+      } else if (html.includes('<html')) {
+        return html.replace(/<html[^>]*>/, '$&' + errorCaptureScript);
+      }
+      return errorCaptureScript + html;
     }
     
     if (html.includes("<")) {
@@ -153,6 +227,7 @@ export function PreviewPanel({
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Preview</title>
+  ${errorCaptureScript}
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body { 
@@ -174,6 +249,7 @@ export function PreviewPanel({
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Preview</title>
+  ${errorCaptureScript}
   <style>
     body { 
       font-family: system-ui, -apple-system, sans-serif;
@@ -184,7 +260,7 @@ export function PreviewPanel({
 </head>
 <body>${html}</body>
 </html>`;
-  };
+  }, []);
 
   const hasContent = !!code;
 
@@ -479,6 +555,41 @@ export function PreviewPanel({
                   maxWidth: "100%"
                 }}
               >
+                {/* Error overlay */}
+                {iframeError && (
+                  <div className="absolute inset-0 bg-destructive/10 backdrop-blur-sm z-10 flex items-center justify-center p-4">
+                    <div className="bg-background border border-destructive/30 rounded-lg p-4 max-w-md shadow-lg">
+                      <div className="flex items-center gap-2 text-destructive mb-2">
+                        <Bug className="w-4 h-4" />
+                        <span className="font-medium text-sm">Preview Error</span>
+                      </div>
+                      <p className="text-xs text-muted-foreground mb-3">{iframeError.message}</p>
+                      <div className="flex gap-2">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setIframeError(null)}
+                          className="text-xs h-7"
+                        >
+                          Dismiss
+                        </Button>
+                        <Button
+                          size="sm"
+                          onClick={() => {
+                            if (onFeedback) {
+                              onFeedback(`Fix this error: ${iframeError.message}`);
+                            }
+                            setIframeError(null);
+                          }}
+                          className="text-xs h-7"
+                        >
+                          Auto-Fix
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+                
                 <iframe
                   key={refreshKey}
                   ref={iframeRef}
@@ -488,19 +599,11 @@ export function PreviewPanel({
                   sandbox="allow-scripts allow-forms allow-modals allow-popups allow-same-origin"
                   style={{ backgroundColor: 'white' }}
                   onLoad={() => {
-                    if (iframeRef.current && onError) {
-                      try {
-                        const iframeWindow = iframeRef.current.contentWindow;
-                        if (iframeWindow) {
-                          iframeWindow.onerror = (message) => {
-                            onError(String(message));
-                            return false;
-                          };
-                        }
-                      } catch (e) {
-                        // Cross-origin restrictions
-                      }
-                    }
+                    // Iframe loaded successfully
+                    setIframeError(null);
+                  }}
+                  onError={() => {
+                    setIframeError({ message: 'Failed to load preview' });
                   }}
                 />
               </div>

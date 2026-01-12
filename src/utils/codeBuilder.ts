@@ -18,45 +18,93 @@ export interface ExtractedCode {
 /**
  * Extract code blocks from a message content
  * Searches for ```html```, ```css```, ```js```/```javascript``` blocks
+ * Improved regex patterns to handle various code block formats
  */
 export function extractCodeBlocks(content: string): CodeBlocks {
   const blocks: CodeBlocks = {};
   
-  // Extract HTML block
-  const htmlMatch = content.match(/```(?:html?|htm)\s*([\s\S]*?)```/i);
-  if (htmlMatch) {
-    blocks.html = htmlMatch[1].trim();
+  // More robust patterns for code blocks
+  // Handle: ```html, ```HTML, ``` html, ```html\n, etc.
+  const htmlPatterns = [
+    /```\s*(?:html?|htm)\s*\n?([\s\S]*?)```/i,
+    /```\s*(?:html?|htm)\s*\r?\n([\s\S]*?)```/i,
+  ];
+  
+  for (const pattern of htmlPatterns) {
+    const match = content.match(pattern);
+    if (match && match[1]?.trim()) {
+      blocks.html = match[1].trim();
+      break;
+    }
   }
   
   // Extract CSS block
-  const cssMatch = content.match(/```css\s*([\s\S]*?)```/i);
-  if (cssMatch) {
-    blocks.css = cssMatch[1].trim();
+  const cssPatterns = [
+    /```\s*css\s*\n?([\s\S]*?)```/i,
+    /```\s*css\s*\r?\n([\s\S]*?)```/i,
+  ];
+  
+  for (const pattern of cssPatterns) {
+    const match = content.match(pattern);
+    if (match && match[1]?.trim()) {
+      blocks.css = match[1].trim();
+      break;
+    }
   }
   
   // Extract JS block
-  const jsMatch = content.match(/```(?:js|javascript)\s*([\s\S]*?)```/i);
-  if (jsMatch) {
-    blocks.js = jsMatch[1].trim();
+  const jsPatterns = [
+    /```\s*(?:js|javascript|typescript)\s*\n?([\s\S]*?)```/i,
+    /```\s*(?:js|javascript|typescript)\s*\r?\n([\s\S]*?)```/i,
+  ];
+  
+  for (const pattern of jsPatterns) {
+    const match = content.match(pattern);
+    if (match && match[1]?.trim()) {
+      blocks.js = match[1].trim();
+      break;
+    }
   }
   
   // If no explicit HTML block, try to find inline HTML document
   if (!blocks.html) {
-    const inlineHtmlMatch = content.match(/<!DOCTYPE[\s\S]*?<\/html>/i);
-    if (inlineHtmlMatch) {
-      blocks.html = inlineHtmlMatch[0];
+    // Match complete HTML documents
+    const docTypeMatch = content.match(/<!DOCTYPE\s+html[^>]*>[\s\S]*?<\/html>/i);
+    if (docTypeMatch) {
+      blocks.html = docTypeMatch[0];
+    }
+  }
+  
+  // Try matching <html>...</html> without DOCTYPE
+  if (!blocks.html) {
+    const htmlTagMatch = content.match(/<html[^>]*>[\s\S]*?<\/html>/i);
+    if (htmlTagMatch) {
+      blocks.html = htmlTagMatch[0];
     }
   }
   
   // Try generic code blocks that contain HTML-like content
   if (!blocks.html) {
-    const genericMatch = content.match(/```(?:\w*)\s*([\s\S]*?)```/);
+    const genericMatch = content.match(/```\s*\n?([\s\S]*?)```/);
     if (genericMatch) {
       const code = genericMatch[1].trim();
-      if (code.includes('<!DOCTYPE') || code.includes('<html') || 
+      // Check for HTML indicators
+      if (code.includes('<!DOCTYPE') || 
+          code.includes('<html') || 
+          code.includes('<body') ||
+          code.includes('<head') ||
           (code.startsWith('<') && code.includes('</'))) {
         blocks.html = code;
       }
+    }
+  }
+  
+  // Last resort: look for substantial HTML content outside code blocks
+  if (!blocks.html) {
+    // Look for body content with multiple tags
+    const bodyMatch = content.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
+    if (bodyMatch && bodyMatch[0].length > 100) {
+      blocks.html = bodyMatch[0];
     }
   }
   
