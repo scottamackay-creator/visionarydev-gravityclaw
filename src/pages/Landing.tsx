@@ -1,0 +1,375 @@
+import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { 
+  Zap, 
+  Sparkles, 
+  Shield, 
+  Trophy, 
+  Globe, 
+  Bot, 
+  ArrowRight,
+  Check,
+  ChevronDown,
+  Play
+} from "lucide-react";
+import { Footer } from "@/components/Footer";
+import { motion } from "framer-motion";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+
+const features = [
+  {
+    icon: Bot,
+    title: "AI-Powered Chat",
+    description: "Describe what you want, and watch as AI builds it in real-time with intelligent suggestions."
+  },
+  {
+    icon: Globe,
+    title: "Clone Any Website",
+    description: "Instantly clone and customize any website. Extract design patterns and make them your own."
+  },
+  {
+    icon: Shield,
+    title: "Self-Healing Platform",
+    description: "Our AI automatically detects and fixes errors, keeping your projects running smoothly 24/7."
+  },
+  {
+    icon: Trophy,
+    title: "Gamified Experience",
+    description: "Earn XP, unlock achievements, and level up as you build. Make creating fun and rewarding."
+  },
+  {
+    icon: Zap,
+    title: "Lightning Fast",
+    description: "From idea to deployed site in minutes. No coding required, no complex setups."
+  },
+  {
+    icon: Sparkles,
+    title: "Smart Templates",
+    description: "Start with AI-curated templates that adapt to your industry and goals."
+  }
+];
+
+const steps = [
+  {
+    number: "01",
+    title: "Describe Your Vision",
+    description: "Tell our AI what you want to build in plain English. Be as detailed or vague as you like."
+  },
+  {
+    number: "02",
+    title: "Watch AI Create",
+    description: "See your idea come to life in real-time as our AI generates code, designs, and functionality."
+  },
+  {
+    number: "03",
+    title: "Launch & Grow",
+    description: "Deploy with one click. Get analytics, SEO optimization, and growth suggestions built-in."
+  }
+];
+
+const faqs = [
+  {
+    question: "Do I need coding experience?",
+    answer: "Not at all! VisionaryDev is designed for everyone. Simply describe what you want in plain English, and our AI handles all the technical complexity. Of course, if you know code, you can dive into the details anytime."
+  },
+  {
+    question: "How fast can I build a website?",
+    answer: "Most users launch their first site within 10-15 minutes. Our AI-powered chat interface and smart templates dramatically accelerate the creation process."
+  },
+  {
+    question: "Can I use my own domain?",
+    answer: "Absolutely! Connect any custom domain with SSL included. We also provide free subdomains if you're just getting started."
+  },
+  {
+    question: "What happens if something breaks?",
+    answer: "Our self-healing AI monitors your site 24/7 and automatically fixes common issues. You'll also have access to version history and one-click rollbacks."
+  },
+  {
+    question: "Is there a free plan?",
+    answer: "Yes! Start free with generous limits. Upgrade anytime to unlock more features, custom domains, and priority AI processing."
+  }
+];
+
+const Landing = () => {
+  return (
+    <div className="min-h-screen bg-background">
+      {/* Navigation */}
+      <nav className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-lg border-b border-border">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16">
+            <div className="flex items-center gap-2">
+              <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-primary to-secondary flex items-center justify-center">
+                <span className="text-primary-foreground font-bold text-lg">V</span>
+              </div>
+              <span className="font-bold text-xl text-foreground">VisionaryDev</span>
+            </div>
+            <div className="flex items-center gap-3">
+              <Link to="/pricing">
+                <Button variant="ghost" size="sm">Pricing</Button>
+              </Link>
+              <Link to="/auth">
+                <Button variant="ghost" size="sm">Sign In</Button>
+              </Link>
+              <Link to="/auth">
+                <Button size="sm" className="bg-primary hover:bg-primary/90">
+                  Get Started
+                  <ArrowRight className="w-4 h-4 ml-1" />
+                </Button>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      {/* Hero Section */}
+      <section className="relative pt-32 pb-20 px-4 overflow-hidden">
+        {/* Background Effects */}
+        <div className="absolute inset-0 bg-hero-gradient opacity-50" />
+        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/20 rounded-full blur-3xl animate-pulse-slow" />
+        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-secondary/20 rounded-full blur-3xl animate-pulse-slow" />
+        
+        <div className="relative z-10 max-w-5xl mx-auto text-center">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+          >
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 mb-6">
+              <Sparkles className="w-4 h-4 text-primary" />
+              <span className="text-sm text-primary font-medium">AI-Powered Creation Platform</span>
+            </div>
+            
+            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-foreground mb-6 leading-tight">
+              Build Stunning Apps at{" "}
+              <span className="text-gradient">Warp Speed</span>
+            </h1>
+            
+            <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto mb-8">
+              Transform your ideas into reality with AI. No coding required. 
+              Just describe what you want, and watch the magic happen.
+            </p>
+            
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+              <Link to="/auth">
+                <Button size="lg" className="bg-primary hover:bg-primary/90 glow-primary text-lg px-8">
+                  Start Creating Free
+                  <ArrowRight className="w-5 h-5 ml-2" />
+                </Button>
+              </Link>
+              <Button size="lg" variant="outline" className="text-lg px-8">
+                <Play className="w-5 h-5 mr-2" />
+                Watch Demo
+              </Button>
+            </div>
+          </motion.div>
+
+          {/* Hero Visual */}
+          <motion.div
+            initial={{ opacity: 0, y: 50 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.3 }}
+            className="mt-16"
+          >
+            <div className="relative mx-auto max-w-4xl">
+              <div className="absolute -inset-4 bg-gradient-to-r from-primary/20 via-secondary/20 to-primary/20 rounded-2xl blur-2xl" />
+              <div className="relative bg-card border border-border rounded-xl shadow-2xl overflow-hidden">
+                <div className="flex items-center gap-2 px-4 py-3 bg-muted/50 border-b border-border">
+                  <div className="flex gap-1.5">
+                    <div className="w-3 h-3 rounded-full bg-destructive/60" />
+                    <div className="w-3 h-3 rounded-full bg-yellow-500/60" />
+                    <div className="w-3 h-3 rounded-full bg-green-500/60" />
+                  </div>
+                  <span className="text-sm text-muted-foreground">VisionaryDev Chat</span>
+                </div>
+                <div className="p-6 space-y-4">
+                  <div className="flex gap-3">
+                    <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center shrink-0">
+                      <Bot className="w-4 h-4 text-primary" />
+                    </div>
+                    <div className="bg-muted rounded-lg px-4 py-3 max-w-md">
+                      <p className="text-sm text-foreground">Welcome! What would you like to create today?</p>
+                    </div>
+                  </div>
+                  <div className="flex gap-3 justify-end">
+                    <div className="bg-primary rounded-lg px-4 py-3 max-w-md">
+                      <p className="text-sm text-primary-foreground">Build me a modern SaaS landing page with pricing</p>
+                    </div>
+                  </div>
+                  <div className="flex gap-3">
+                    <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center shrink-0">
+                      <Bot className="w-4 h-4 text-primary" />
+                    </div>
+                    <div className="bg-muted rounded-lg px-4 py-3 max-w-md">
+                      <p className="text-sm text-foreground">Creating your landing page now... ✨</p>
+                      <div className="flex gap-1 mt-2">
+                        <div className="w-2 h-2 rounded-full bg-primary animate-bounce" style={{ animationDelay: "0ms" }} />
+                        <div className="w-2 h-2 rounded-full bg-primary animate-bounce" style={{ animationDelay: "150ms" }} />
+                        <div className="w-2 h-2 rounded-full bg-primary animate-bounce" style={{ animationDelay: "300ms" }} />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+
+        {/* Scroll indicator */}
+        <motion.div 
+          className="absolute bottom-8 left-1/2 -translate-x-1/2"
+          animate={{ y: [0, 10, 0] }}
+          transition={{ repeat: Infinity, duration: 2 }}
+        >
+          <ChevronDown className="w-6 h-6 text-muted-foreground" />
+        </motion.div>
+      </section>
+
+      {/* Features Grid */}
+      <section className="py-20 px-4 bg-muted/30">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl sm:text-4xl font-bold text-foreground mb-4">
+              Everything You Need to Build
+            </h2>
+            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+              Powerful features that make creating websites and apps a breeze
+            </p>
+          </div>
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {features.map((feature, index) => (
+              <motion.div
+                key={feature.title}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: index * 0.1 }}
+                viewport={{ once: true }}
+              >
+                <Card className="h-full bg-card/50 border-border/50 hover:border-primary/50 transition-colors">
+                  <CardContent className="p-6">
+                    <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center mb-4">
+                      <feature.icon className="w-6 h-6 text-primary" />
+                    </div>
+                    <h3 className="text-lg font-semibold text-foreground mb-2">{feature.title}</h3>
+                    <p className="text-muted-foreground">{feature.description}</p>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* How It Works */}
+      <section className="py-20 px-4">
+        <div className="max-w-5xl mx-auto">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl sm:text-4xl font-bold text-foreground mb-4">
+              How It Works
+            </h2>
+            <p className="text-lg text-muted-foreground">
+              Three simple steps to bring your ideas to life
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-8">
+            {steps.map((step, index) => (
+              <motion.div
+                key={step.number}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: index * 0.2 }}
+                viewport={{ once: true }}
+                className="text-center"
+              >
+                <div className="text-6xl font-bold text-gradient mb-4">{step.number}</div>
+                <h3 className="text-xl font-semibold text-foreground mb-2">{step.title}</h3>
+                <p className="text-muted-foreground">{step.description}</p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Pricing CTA */}
+      <section className="py-20 px-4 bg-muted/30">
+        <div className="max-w-4xl mx-auto text-center">
+          <h2 className="text-3xl sm:text-4xl font-bold text-foreground mb-4">
+            Simple, Transparent Pricing
+          </h2>
+          <p className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto">
+            Start free, upgrade when you're ready. No hidden fees, cancel anytime.
+          </p>
+          
+          <div className="flex flex-wrap justify-center gap-4 mb-8">
+            {["Unlimited AI chats", "Custom domains", "Analytics dashboard", "Priority support"].map((feature) => (
+              <div key={feature} className="flex items-center gap-2 text-muted-foreground">
+                <Check className="w-4 h-4 text-secondary" />
+                <span>{feature}</span>
+              </div>
+            ))}
+          </div>
+
+          <Link to="/pricing">
+            <Button size="lg" className="bg-primary hover:bg-primary/90 text-lg px-8">
+              View Pricing Plans
+              <ArrowRight className="w-5 h-5 ml-2" />
+            </Button>
+          </Link>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section className="py-20 px-4">
+        <div className="max-w-3xl mx-auto">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl sm:text-4xl font-bold text-foreground mb-4">
+              Frequently Asked Questions
+            </h2>
+          </div>
+
+          <Accordion type="single" collapsible className="space-y-4">
+            {faqs.map((faq, index) => (
+              <AccordionItem key={index} value={`item-${index}`} className="bg-card border border-border rounded-lg px-6">
+                <AccordionTrigger className="text-left text-foreground hover:no-underline">
+                  {faq.question}
+                </AccordionTrigger>
+                <AccordionContent className="text-muted-foreground">
+                  {faq.answer}
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        </div>
+      </section>
+
+      {/* Final CTA */}
+      <section className="py-20 px-4 bg-hero-gradient">
+        <div className="max-w-4xl mx-auto text-center">
+          <h2 className="text-3xl sm:text-4xl font-bold text-foreground mb-4">
+            Ready to Build Something Amazing?
+          </h2>
+          <p className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto">
+            Join thousands of creators who are building the future with VisionaryDev.
+          </p>
+          <Link to="/auth">
+            <Button size="lg" className="bg-primary hover:bg-primary/90 glow-primary text-lg px-10">
+              Get Started Free
+              <Sparkles className="w-5 h-5 ml-2" />
+            </Button>
+          </Link>
+        </div>
+      </section>
+
+      <Footer />
+    </div>
+  );
+};
+
+export default Landing;

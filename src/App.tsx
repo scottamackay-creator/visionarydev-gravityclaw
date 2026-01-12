@@ -12,6 +12,7 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { Loader2 } from "lucide-react";
 
 // Lazy load pages for better initial load performance
+const Landing = lazy(() => import("./pages/Landing"));
 const Auth = lazy(() => import("./pages/Auth"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const ChatBuilder = lazy(() => import("./pages/ChatBuilder"));
@@ -73,6 +74,7 @@ const App = () => (
               <Suspense fallback={<PageLoader />}>
                 <Routes>
                   {/* Public routes */}
+                  <Route path="/" element={<Landing />} />
                   <Route path="/auth" element={<Auth />} />
                   <Route path="/p/:projectId" element={<PublishedProject />} />
                   <Route path="/pricing" element={<Pricing />} />
@@ -83,7 +85,6 @@ const App = () => (
                   <Route path="/vault-9x7k" element={<SecretVault />} />
                   
                   {/* Protected routes */}
-                  <Route path="/" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
                   <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
                   <Route path="/chat" element={<ProtectedRoute><ChatBuilder /></ProtectedRoute>} />
                   <Route path="/chat/:projectId" element={<ProtectedRoute><ChatBuilder /></ProtectedRoute>} />
