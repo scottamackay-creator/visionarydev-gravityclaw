@@ -140,7 +140,7 @@ export function PluginProvider({ children }: { children: ReactNode }) {
     
     const { error } = await supabase
       .from('user_plugins')
-      .update({ settings: settings as unknown as Record<string, unknown> })
+      .update({ settings: settings as unknown as import('@/integrations/supabase/types').Json })
       .eq('user_id', user.id)
       .eq('plugin_id', pluginId);
     
