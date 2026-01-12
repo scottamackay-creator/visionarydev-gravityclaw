@@ -143,20 +143,20 @@ export function GrokChatMessage({
 
   return (
     <div className={cn(
-      "group flex gap-3 p-3 sm:p-4 rounded-xl transition-colors w-full min-w-0 overflow-hidden",
+      "group flex gap-2 px-2 py-2 sm:px-3 rounded-lg transition-colors w-full min-w-0 overflow-hidden",
       isUser
         ? "bg-muted/30 border border-border/50"
         : PERSONA_COLORS[persona]
     )}>
       {/* Avatar */}
       <div className={cn(
-        "flex-shrink-0 w-8 h-8 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center",
+        "flex-shrink-0 w-6 h-6 rounded-md flex items-center justify-center",
         isUser ? "bg-primary/20 text-primary" : PERSONA_ICON_COLORS[persona]
       )}>
         {isUser ? (
-          <User className="w-4 h-4 sm:w-5 sm:h-5" />
+          <User className="w-3.5 h-3.5" />
         ) : (
-          <Bot className="w-4 h-4 sm:w-5 sm:h-5" />
+          <Bot className="w-3.5 h-3.5" />
         )}
       </div>
 
