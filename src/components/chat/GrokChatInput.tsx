@@ -1,7 +1,14 @@
 import { useState, useRef, useEffect, useCallback } from "react";
-import { Send, Mic, MicOff, Loader2, Command, Image, X, Radio } from "lucide-react";
+import { Send, Mic, MicOff, Loader2, Command, Image, X, Radio, MoreHorizontal, Keyboard, HelpCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { SlashCommandSuggestions } from "./SlashCommandSuggestions";
@@ -129,11 +136,14 @@ export function GrokChatInput({
   // Check if input is a partial slash command
   const isPartialCommand = input.startsWith('/') && !input.includes(' ');
 
-  // Auto-resize textarea
+  // Auto-resize textarea with better scaling
   useEffect(() => {
     if (textareaRef.current) {
       textareaRef.current.style.height = "auto";
-      textareaRef.current.style.height = Math.min(textareaRef.current.scrollHeight, 200) + "px";
+      const scrollHeight = textareaRef.current.scrollHeight;
+      // Min 60px (~2 lines), max 200px (~8 lines) for comfortable multi-line editing
+      const newHeight = Math.min(Math.max(scrollHeight, 60), 200);
+      textareaRef.current.style.height = newHeight + "px";
     }
   }, [input]);
 
@@ -188,6 +198,12 @@ export function GrokChatInput({
         }
         e.preventDefault();
         setShowShortcuts(true);
+      }
+      
+      // Ctrl/Cmd+K for command palette
+      if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+        e.preventDefault();
+        setShowPalette(true);
       }
     };
 
@@ -254,7 +270,7 @@ export function GrokChatInput({
     setInput("");
     setShowSuggestions(false);
     if (textareaRef.current) {
-      textareaRef.current.style.height = "auto";
+      textareaRef.current.style.height = "60px";
     }
   }, [input, isLoading, isCloning, uploadedImage, onSend, onCommandUsed, cloneWebsite]);
 
@@ -320,7 +336,7 @@ export function GrokChatInput({
 
   return (
     <>
-      <div className="relative flex flex-col gap-2 p-3 sm:p-4 bg-card/50 border-t border-border backdrop-blur-sm">
+      <div className="relative flex flex-col gap-2 p-3 bg-card/50 border-t border-border backdrop-blur-sm">
         {/* Inline suggestions */}
         {showInlineSuggestions && !uploadedImage && (
           <InlineSuggestions
@@ -336,12 +352,12 @@ export function GrokChatInput({
             <img 
               src={uploadedImage} 
               alt="Upload preview" 
-              className="max-h-32 rounded-lg border border-border"
+              className="max-h-24 rounded-lg border border-border"
             />
             <Button
               variant="destructive"
               size="icon"
-              className="absolute -top-2 -right-2 h-6 w-6"
+              className="absolute -top-2 -right-2 h-5 w-5"
               onClick={() => setUploadedImage(null)}
             >
               <X className="h-3 w-3" />
@@ -372,6 +388,55 @@ export function GrokChatInput({
             }}
           />
 
+          {/* Tools dropdown - all utilities in one place */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                disabled={isLoading || isAnalyzingImage}
+                className="h-10 w-10 shrink-0"
+                title="Tools"
+              >
+                <MoreHorizontal className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-48 bg-popover">
+              <DropdownMenuItem onClick={() => fileInputRef.current?.click()} className="gap-2">
+                <Image className="h-4 w-4" />
+                Upload Image
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setShowPalette(true)} className="gap-2">
+                <Command className="h-4 w-4" />
+                Command Palette
+                <span className="ml-auto text-xs text-muted-foreground">⌘K</span>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem 
+                onClick={() => {
+                  toggleWakeWordMode();
+                  toast.info(isWakeWordMode ? "Wake word disabled" : "Say 'Hey Grok' to activate");
+                }}
+                className={cn("gap-2", isWakeWordMode && "text-primary")}
+              >
+                <Radio className={cn("h-4 w-4", isWakeWordActivated && "animate-pulse")} />
+                Wake Word {isWakeWordMode ? "On" : "Off"}
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={toggleVoice} className={cn("gap-2", isListening && "text-destructive")}>
+                {isListening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+                {isListening ? "Stop Listening" : "Voice Input"}
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => setShowShortcuts(true)} className="gap-2">
+                <Keyboard className="h-4 w-4" />
+                Keyboard Shortcuts
+                <span className="ml-auto text-xs text-muted-foreground">?</span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          {/* Textarea - larger and auto-scaling */}
           <div className="flex-1 relative min-w-0">
             <Textarea
               ref={textareaRef}
@@ -381,118 +446,40 @@ export function GrokChatInput({
               placeholder={uploadedImage ? "Describe what you want from this design..." : placeholder}
               disabled={isLoading || isAnalyzingImage}
               className={cn(
-                "min-h-[48px] max-h-[150px] sm:max-h-[200px] resize-none pr-12 sm:pr-24 text-base",
+                "min-h-[60px] max-h-[200px] resize-none text-sm leading-relaxed",
                 "bg-background/80 border-border/50 focus:border-primary/50",
-                "transition-all duration-200 touch-manipulation"
+                "transition-all duration-200 touch-manipulation py-3 px-3"
               )}
-              rows={1}
+              rows={2}
             />
             
-            {/* Character count and slash hint */}
-            <div className="absolute bottom-2 right-2 text-xs text-muted-foreground hidden sm:flex items-center gap-2">
-              {input.length === 0 && !uploadedImage && (
-                <span className="text-muted-foreground/50">
-                  Type <kbd className="px-1 py-0.5 bg-muted rounded text-[10px]">/</kbd> for commands
-                </span>
-              )}
-              {input.length > 0 && `${input.length} chars`}
-            </div>
+            {/* Slash hint - inline */}
+            {input.length === 0 && !uploadedImage && (
+              <div className="absolute bottom-2 right-2 text-[10px] text-muted-foreground/50 hidden sm:block">
+                Type <kbd className="px-1 py-0.5 bg-muted rounded text-[9px]">/</kbd> for commands
+              </div>
+            )}
           </div>
 
-          {/* Image upload button */}
-          <Button
-            type="button"
-            variant="outline"
-            size="icon"
-            onClick={() => fileInputRef.current?.click()}
-            disabled={isLoading || isAnalyzingImage}
-            className="h-12 w-12 shrink-0"
-            title="Upload image (Paste also works)"
-          >
-            <Image className="h-5 w-5" />
-          </Button>
-
-          {/* Command palette button */}
-          <Button
-            type="button"
-            variant="outline"
-            size="icon"
-            onClick={() => setShowPalette(true)}
-            disabled={isLoading}
-            className="h-12 w-12 shrink-0 hidden sm:flex"
-            title="Command Palette (Ctrl+K)"
-          >
-            <Command className="h-5 w-5" />
-          </Button>
-
-          {/* Wake word toggle button */}
-          <Button
-            type="button"
-            variant="outline"
-            size="icon"
-            onClick={() => {
-              toggleWakeWordMode();
-              toast.info(isWakeWordMode ? "Wake word disabled" : "Say 'Hey Grok' to activate voice input");
-            }}
-            disabled={isLoading}
-            className={cn(
-              "h-12 w-12 shrink-0 transition-all touch-manipulation hidden sm:flex",
-              isWakeWordMode && "bg-primary/20 border-primary text-primary",
-              isWakeWordActivated && "animate-pulse"
-            )}
-            title="Toggle 'Hey Grok' wake word"
-          >
-            <Radio className="h-5 w-5" />
-          </Button>
-
-          {/* Voice button */}
-          <Button
-            type="button"
-            variant="outline"
-            size="icon"
-            onClick={toggleVoice}
-            disabled={isLoading}
-            className={cn(
-              "h-12 w-12 shrink-0 transition-all touch-manipulation",
-              isListening && "bg-destructive/20 border-destructive text-destructive animate-pulse"
-            )}
-          >
-            {isListening ? (
-              <MicOff className="h-5 w-5" />
-            ) : (
-              <Mic className="h-5 w-5" />
-            )}
-          </Button>
-
-          {/* Send button */}
+          {/* Send button - compact */}
           <Button
             type="button"
             onClick={handleSubmit}
             disabled={(!input.trim() && !uploadedImage) || isLoading || isAnalyzingImage}
-            className="h-12 px-4 sm:px-6 shrink-0 glow-primary touch-manipulation"
+            size="icon"
+            className="h-10 w-10 shrink-0 glow-primary touch-manipulation"
           >
             {isLoading || isAnalyzingImage ? (
-              <Loader2 className="h-5 w-5 animate-spin" />
+              <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
-              <>
-                <Send className="h-5 w-5" />
-                <span className="hidden sm:inline ml-2">Send</span>
-              </>
+              <Send className="h-4 w-4" />
             )}
           </Button>
         </div>
 
-        {/* Keyboard hints */}
-        <div className="flex justify-end text-xs text-muted-foreground hidden md:flex items-center gap-3">
-          <span>
-            <kbd className="px-1.5 py-0.5 rounded bg-muted text-[10px]">Ctrl</kbd>+<kbd className="px-1.5 py-0.5 rounded bg-muted text-[10px]">K</kbd> commands
-          </span>
-          <span>
-            <kbd className="px-1.5 py-0.5 rounded bg-muted text-[10px]">Ctrl</kbd>+<kbd className="px-1.5 py-0.5 rounded bg-muted text-[10px]">Enter</kbd> send
-          </span>
-          <span>
-            <kbd className="px-1.5 py-0.5 rounded bg-muted text-[10px]">?</kbd> help
-          </span>
+        {/* Minimal keyboard hint */}
+        <div className="flex justify-end text-[10px] text-muted-foreground/60 hidden md:block">
+          <kbd className="px-1 py-0.5 rounded bg-muted/50">Ctrl</kbd>+<kbd className="px-1 py-0.5 rounded bg-muted/50">Enter</kbd> to send
         </div>
       </div>
 
@@ -500,7 +487,7 @@ export function GrokChatInput({
       <CommandPalette
         open={showPalette}
         onOpenChange={setShowPalette}
-        onSelectCommand={handleSelectCommand}
+        onSelectCommand={handleSuggestionSelect}
         recentCommands={recentCommands}
         favoriteCommands={favoriteCommands}
       />
@@ -512,7 +499,7 @@ export function GrokChatInput({
       />
 
       {/* Clone Result Panel */}
-      {showCloneResult && cloneResult && (
+      {cloneResult && showCloneResult && (
         <CloneResultPanel
           result={cloneResult}
           currentOriginality={currentOriginality}
@@ -522,9 +509,10 @@ export function GrokChatInput({
             if (onCloneApply) {
               onCloneApply(code);
             } else {
-              onSend(`Apply this cloned design:\n\n${code.slice(0, 500)}...`);
+              onSend(`Apply this cloned structure:\n\`\`\`html\n${code}\n\`\`\``);
             }
             setShowCloneResult(false);
+            resetClone();
           }}
           onClose={() => {
             setShowCloneResult(false);
@@ -534,18 +522,20 @@ export function GrokChatInput({
       )}
 
       {/* Voice Command Overlay */}
-      <VoiceCommandOverlay
-        isListening={isListening || isWakeWordActivated}
-        isActivated={isWakeWordActivated}
-        transcript={input}
-        onClose={() => {
-          setIsListening(false);
-          deactivateWakeWord();
-        }}
-        onCommand={(command) => {
-          processCommand(command);
-        }}
-      />
+      {isWakeWordActivated && (
+        <VoiceCommandOverlay
+          isListening={true}
+          isActivated={isWakeWordActivated}
+          transcript=""
+          onClose={deactivateWakeWord}
+          onCommand={(cmd) => {
+            const wasProcessed = processCommand(cmd);
+            if (!wasProcessed) {
+              setInput(cmd);
+            }
+          }}
+        />
+      )}
     </>
   );
 }

@@ -366,6 +366,9 @@ function WorkbenchContent({ projectId }: WorkbenchProps) {
             isRecovering={isRecovering}
             autoFixAvailable={autoFixAvailable}
             onAttemptRecovery={attemptRecovery}
+            currentContent={previewCode}
+            projectId={project?.id}
+            onContentRestore={(html) => setPreviewCode(html)}
           />
         );
       case 'code':
