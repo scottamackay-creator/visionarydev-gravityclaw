@@ -179,6 +179,45 @@ export type Database = {
         }
         Relationships: []
       }
+      api_keys: {
+        Row: {
+          created_at: string | null
+          expires_at: string | null
+          id: string
+          is_active: boolean | null
+          key_hash: string
+          key_prefix: string
+          last_used_at: string | null
+          name: string
+          permissions: Json | null
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          key_hash: string
+          key_prefix: string
+          last_used_at?: string | null
+          name: string
+          permissions?: Json | null
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          key_hash?: string
+          key_prefix?: string
+          last_used_at?: string | null
+          name?: string
+          permissions?: Json | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       audit_logs: {
         Row: {
           action: string
@@ -2951,6 +2990,17 @@ export type Database = {
         }
         Returns: boolean
       }
+      admin_update_profile_sensitive: {
+        Args: {
+          p_credits_balance?: number
+          p_credits_rollover?: number
+          p_is_lifetime_subscription?: boolean
+          p_subscription_expires_at?: string
+          p_subscription_tier?: string
+          p_user_id: string
+        }
+        Returns: boolean
+      }
       check_rate_limit: {
         Args: {
           p_endpoint: string
@@ -3040,7 +3090,29 @@ export type Database = {
         Args: { p_ip: string; p_user_id: string }
         Returns: undefined
       }
+      update_api_key_usage: { Args: { p_key_hash: string }; Returns: undefined }
+      update_user_profile: {
+        Args: {
+          p_animations_enabled?: boolean
+          p_avatar_url?: string
+          p_display_name?: string
+          p_preferred_language?: string
+          p_skill_level?: string
+          p_sounds_enabled?: boolean
+          p_theme?: string
+          p_user_id: string
+        }
+        Returns: boolean
+      }
       vacuum_stale_sessions: { Args: never; Returns: number }
+      validate_api_key: {
+        Args: { p_key_hash: string }
+        Returns: {
+          key_name: string
+          permissions: Json
+          user_id: string
+        }[]
+      }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"
