@@ -20,6 +20,8 @@ import {
   Plus,
   Zap,
   Crown,
+  Store,
+  Puzzle,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -45,6 +47,7 @@ import { AchievementsPanel } from "@/components/dashboard/AchievementsPanel";
 import { OnboardingModal } from "@/components/onboarding/OnboardingModal";
 import { CreditDisplay } from "@/components/credits/CreditDisplay";
 import { Footer } from "@/components/Footer";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import type { SkillMode } from "@/data/tutorialContent";
 
 interface Project {
@@ -183,6 +186,23 @@ const Dashboard = () => {
             
             {/* Credit Display */}
             <CreditDisplay compact />
+            
+            {/* Quick Links */}
+            <Button variant="ghost" size="sm" asChild className="hidden md:flex gap-1">
+              <Link to="/marketplace">
+                <Store className="w-4 h-4" />
+                <span className="hidden lg:inline">Templates</span>
+              </Link>
+            </Button>
+            <Button variant="ghost" size="sm" asChild className="hidden md:flex gap-1">
+              <Link to="/plugins">
+                <Puzzle className="w-4 h-4" />
+                <span className="hidden lg:inline">Plugins</span>
+              </Link>
+            </Button>
+            
+            {/* Language Switcher */}
+            <LanguageSwitcher />
             
             {/* Upgrade Button */}
             <Button variant="outline" size="sm" asChild className="hidden sm:flex gap-1">

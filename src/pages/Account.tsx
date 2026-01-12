@@ -9,6 +9,7 @@ import { CreditTopUp } from "@/components/credits/CreditTopUp";
 import { UserAnalyticsDashboard } from "@/components/dashboard/UserAnalyticsDashboard";
 import { SubscriptionBadge } from "@/components/ui/subscription-badge";
 import { Footer } from "@/components/Footer";
+import { WhiteLabelSettings } from "@/components/whitelabel/WhiteLabelSettings";
 import {
   ArrowLeft,
   User,
@@ -17,6 +18,7 @@ import {
   Settings,
   Crown,
   BarChart3,
+  Palette,
 } from "lucide-react";
 
 const Account = () => {
@@ -172,6 +174,24 @@ const Account = () => {
                   </div>
                 </CardContent>
               </Card>
+
+              {/* White-Label Settings for Enterprise Users */}
+              {subscriptionTier === 'enterprise' && (
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Palette className="w-5 h-5" />
+                      White-Label Configuration
+                    </CardTitle>
+                    <CardDescription>
+                      Customize branding for your organization
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <WhiteLabelSettings />
+                  </CardContent>
+                </Card>
+              )}
             </TabsContent>
           </Tabs>
         </div>

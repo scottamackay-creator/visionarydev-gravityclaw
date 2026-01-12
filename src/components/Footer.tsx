@@ -14,7 +14,19 @@ export function Footer() {
             </span>
           </div>
           
-          <nav className="flex items-center gap-6">
+          <nav className="flex items-center gap-4 sm:gap-6 flex-wrap justify-center sm:justify-end">
+            <Link 
+              to="/marketplace" 
+              className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+            >
+              Templates
+            </Link>
+            <Link 
+              to="/plugins" 
+              className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+            >
+              Plugins
+            </Link>
             <Link 
               to="/pricing" 
               className="text-sm text-muted-foreground hover:text-foreground transition-colors"
@@ -25,13 +37,13 @@ export function Footer() {
               to="/terms" 
               className="text-sm text-muted-foreground hover:text-foreground transition-colors"
             >
-              Terms of Service
+              Terms
             </Link>
             <Link 
               to="/privacy" 
               className="text-sm text-muted-foreground hover:text-foreground transition-colors"
             >
-              Privacy Policy
+              Privacy
             </Link>
           </nav>
         </div>
