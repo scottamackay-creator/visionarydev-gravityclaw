@@ -230,10 +230,15 @@ export function PreviewPanel({
   ${errorCaptureScript}
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { 
+      height: 100%;
+      overflow: auto;
+    }
     body { 
       font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       line-height: 1.6;
       padding: 20px;
+      min-height: 100%;
     }
   </style>
 </head>
@@ -251,10 +256,15 @@ export function PreviewPanel({
   <title>Preview</title>
   ${errorCaptureScript}
   <style>
+    html, body { 
+      height: 100%;
+      overflow: auto;
+    }
     body { 
       font-family: system-ui, -apple-system, sans-serif;
       padding: 20px;
       white-space: pre-wrap;
+      min-height: 100%;
     }
   </style>
 </head>
