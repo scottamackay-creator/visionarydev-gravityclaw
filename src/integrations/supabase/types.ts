@@ -1139,6 +1139,9 @@ export type Database = {
           login_attempts: number | null
           preferred_language: string | null
           projects_completed: number | null
+          referral_code: string | null
+          referral_credits_earned: number | null
+          referred_by: string | null
           skill_level: string | null
           sounds_enabled: boolean | null
           streak_days: number | null
@@ -1147,6 +1150,7 @@ export type Database = {
             | Database["public"]["Enums"]["subscription_tier"]
             | null
           theme: string | null
+          total_referrals: number | null
           tutorials_completed: string[] | null
           updated_at: string
           user_id: string
@@ -1174,6 +1178,9 @@ export type Database = {
           login_attempts?: number | null
           preferred_language?: string | null
           projects_completed?: number | null
+          referral_code?: string | null
+          referral_credits_earned?: number | null
+          referred_by?: string | null
           skill_level?: string | null
           sounds_enabled?: boolean | null
           streak_days?: number | null
@@ -1182,6 +1189,7 @@ export type Database = {
             | Database["public"]["Enums"]["subscription_tier"]
             | null
           theme?: string | null
+          total_referrals?: number | null
           tutorials_completed?: string[] | null
           updated_at?: string
           user_id: string
@@ -1209,6 +1217,9 @@ export type Database = {
           login_attempts?: number | null
           preferred_language?: string | null
           projects_completed?: number | null
+          referral_code?: string | null
+          referral_credits_earned?: number | null
+          referred_by?: string | null
           skill_level?: string | null
           sounds_enabled?: boolean | null
           streak_days?: number | null
@@ -1217,6 +1228,7 @@ export type Database = {
             | Database["public"]["Enums"]["subscription_tier"]
             | null
           theme?: string | null
+          total_referrals?: number | null
           tutorials_completed?: string[] | null
           updated_at?: string
           user_id?: string
@@ -1891,6 +1903,39 @@ export type Database = {
           updated_at?: string | null
           valid_from?: string | null
           valid_until?: string | null
+        }
+        Relationships: []
+      }
+      referrals: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          credits_awarded: number | null
+          id: string
+          referral_code: string
+          referred_id: string
+          referrer_id: string
+          status: string
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          credits_awarded?: number | null
+          id?: string
+          referral_code: string
+          referred_id: string
+          referrer_id: string
+          status?: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          credits_awarded?: number | null
+          id?: string
+          referral_code?: string
+          referred_id?: string
+          referrer_id?: string
+          status?: string
         }
         Relationships: []
       }
@@ -2960,6 +3005,10 @@ export type Database = {
           p_resource_type?: string
         }
         Returns: string
+      }
+      process_referral: {
+        Args: { p_referral_code: string; p_referred_user_id: string }
+        Returns: number
       }
       recalculate_credit_balances: { Args: never; Returns: number }
       record_solution_outcome: {

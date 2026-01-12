@@ -47,6 +47,7 @@ import { AchievementsPanel } from "@/components/dashboard/AchievementsPanel";
 import { OnboardingModal } from "@/components/onboarding/OnboardingModal";
 import { CreditDisplay } from "@/components/credits/CreditDisplay";
 import { QuickTopUpButton } from "@/components/credits/QuickTopUpButton";
+import { ReferralWidget } from "@/components/referrals/ReferralWidget";
 import { Footer } from "@/components/Footer";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import type { SkillMode } from "@/data/tutorialContent";
@@ -191,6 +192,8 @@ const Dashboard = () => {
             {/* Quick Top-Up Button */}
             <QuickTopUpButton />
             
+            {/* Referral Widget */}
+            <ReferralWidget />
             {/* Quick Links */}
             <Button variant="ghost" size="sm" asChild className="hidden md:flex gap-1">
               <Link to="/marketplace">

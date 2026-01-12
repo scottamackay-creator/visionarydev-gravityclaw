@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
-import { Loader2, Mail, Lock, User, ArrowLeft } from "lucide-react";
+import { Loader2, Mail, Lock, User, ArrowLeft, Gift } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 
 const GoogleIcon = () => (
@@ -22,14 +22,52 @@ const GoogleIcon = () => (
 
 const Auth = () => {
   const navigate = useNavigate();
-  const { signIn, signUp, signInWithGoogle } = useAuth();
+  const [searchParams] = useSearchParams();
+  const { signIn, signUp, signInWithGoogle, user } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [showResetForm, setShowResetForm] = useState(false);
   const [resetEmail, setResetEmail] = useState("");
+  const [referralCode, setReferralCode] = useState("");
 
   const [loginForm, setLoginForm] = useState({ email: "", password: "" });
   const [signupForm, setSignupForm] = useState({ email: "", password: "", displayName: "" });
+
+  // Get referral code from URL
+  useEffect(() => {
+    const ref = searchParams.get("ref");
+    if (ref) {
+      setReferralCode(ref.toUpperCase());
+      // Store in sessionStorage for after signup
+      sessionStorage.setItem("referral_code", ref.toUpperCase());
+    }
+  }, [searchParams]);
+
+  // Process referral after signup
+  useEffect(() => {
+    const processReferral = async () => {
+      const storedCode = sessionStorage.getItem("referral_code");
+      if (user && storedCode) {
+        try {
+          const { data } = await supabase.rpc("process_referral", {
+            p_referral_code: storedCode,
+            p_referred_user_id: user.id,
+          });
+          
+          if (data && data > 0) {
+            toast.success("🎉 Referral bonus applied!", {
+              description: "You received 50 bonus credits!"
+            });
+          }
+          sessionStorage.removeItem("referral_code");
+        } catch (err) {
+          console.error("Failed to process referral:", err);
+        }
+      }
+    };
+    
+    processReferral();
+  }, [user]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -278,6 +316,28 @@ const Auth = () => {
                         minLength={6}
                       />
                     </div>
+                  </div>
+                  
+                  {/* Referral Code Field */}
+                  <div className="space-y-2">
+                    <Label htmlFor="signup-referral" className="text-foreground flex items-center gap-2">
+                      <Gift className="w-4 h-4 text-amber-500" />
+                      Referral Code (optional)
+                    </Label>
+                    <Input
+                      id="signup-referral"
+                      type="text"
+                      placeholder="ABC12345"
+                      value={referralCode}
+                      onChange={(e) => setReferralCode(e.target.value.toUpperCase())}
+                      className="font-mono uppercase bg-background border-border"
+                      maxLength={8}
+                    />
+                    {referralCode && (
+                      <p className="text-xs text-green-600">
+                        Get 50 bonus credits with this referral!
+                      </p>
+                    )}
                   </div>
                 </CardContent>
                 <CardFooter>
