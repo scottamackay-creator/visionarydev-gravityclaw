@@ -850,6 +850,121 @@ export type Database = {
           },
         ]
       }
+      grok_memory_entries: {
+        Row: {
+          content: string
+          created_at: string | null
+          entry_type: Database["public"]["Enums"]["memory_entry_type"]
+          id: string
+          importance: number | null
+          metadata: Json | null
+          project_id: string
+          user_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string | null
+          entry_type: Database["public"]["Enums"]["memory_entry_type"]
+          id?: string
+          importance?: number | null
+          metadata?: Json | null
+          project_id: string
+          user_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string | null
+          entry_type?: Database["public"]["Enums"]["memory_entry_type"]
+          id?: string
+          importance?: number | null
+          metadata?: Json | null
+          project_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "grok_memory_entries_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      grok_project_memory: {
+        Row: {
+          blockers: string[] | null
+          communication_notes: string | null
+          component_inventory: Json | null
+          conversation_summary: string | null
+          created_at: string | null
+          current_phase: string | null
+          established_styles: Json | null
+          feedback_patterns: Json | null
+          id: string
+          key_decisions: Json | null
+          last_summarized_at: string | null
+          milestones: Json | null
+          next_steps: string[] | null
+          project_id: string
+          project_vision: string | null
+          rejected_approaches: Json | null
+          total_message_count: number | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          blockers?: string[] | null
+          communication_notes?: string | null
+          component_inventory?: Json | null
+          conversation_summary?: string | null
+          created_at?: string | null
+          current_phase?: string | null
+          established_styles?: Json | null
+          feedback_patterns?: Json | null
+          id?: string
+          key_decisions?: Json | null
+          last_summarized_at?: string | null
+          milestones?: Json | null
+          next_steps?: string[] | null
+          project_id: string
+          project_vision?: string | null
+          rejected_approaches?: Json | null
+          total_message_count?: number | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          blockers?: string[] | null
+          communication_notes?: string | null
+          component_inventory?: Json | null
+          conversation_summary?: string | null
+          created_at?: string | null
+          current_phase?: string | null
+          established_styles?: Json | null
+          feedback_patterns?: Json | null
+          id?: string
+          key_decisions?: Json | null
+          last_summarized_at?: string | null
+          milestones?: Json | null
+          next_steps?: string[] | null
+          project_id?: string
+          project_vision?: string | null
+          rejected_approaches?: Json | null
+          total_message_count?: number | null
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "grok_project_memory_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: true
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       healing_actions: {
         Row: {
           action_type: string
@@ -2640,6 +2755,7 @@ export type Database = {
         Row: {
           avg_session_length: number | null
           coding_patterns: Json | null
+          common_feedback: Json | null
           common_project_types: Json | null
           communication_style: string | null
           created_at: string
@@ -2653,16 +2769,20 @@ export type Database = {
           preferred_frameworks: Json | null
           preferred_tone: string | null
           preferred_ui_libraries: Json | null
+          project_count: number | null
           response_length_preference: string | null
           strengths: Json | null
           successful_completions: number | null
+          successful_patterns: Json | null
           suggested_challenges: Json | null
+          total_successful_completions: number | null
           updated_at: string
           user_id: string
         }
         Insert: {
           avg_session_length?: number | null
           coding_patterns?: Json | null
+          common_feedback?: Json | null
           common_project_types?: Json | null
           communication_style?: string | null
           created_at?: string
@@ -2676,16 +2796,20 @@ export type Database = {
           preferred_frameworks?: Json | null
           preferred_tone?: string | null
           preferred_ui_libraries?: Json | null
+          project_count?: number | null
           response_length_preference?: string | null
           strengths?: Json | null
           successful_completions?: number | null
+          successful_patterns?: Json | null
           suggested_challenges?: Json | null
+          total_successful_completions?: number | null
           updated_at?: string
           user_id: string
         }
         Update: {
           avg_session_length?: number | null
           coding_patterns?: Json | null
+          common_feedback?: Json | null
           common_project_types?: Json | null
           communication_style?: string | null
           created_at?: string
@@ -2699,10 +2823,13 @@ export type Database = {
           preferred_frameworks?: Json | null
           preferred_tone?: string | null
           preferred_ui_libraries?: Json | null
+          project_count?: number | null
           response_length_preference?: string | null
           strengths?: Json | null
           successful_completions?: number | null
+          successful_patterns?: Json | null
           suggested_challenges?: Json | null
+          total_successful_completions?: number | null
           updated_at?: string
           user_id?: string
         }
@@ -3117,6 +3244,15 @@ export type Database = {
     Enums: {
       app_role: "admin" | "moderator" | "user"
       blocked_entity_type: "ip" | "user"
+      memory_entry_type:
+        | "observation"
+        | "decision"
+        | "user_feedback"
+        | "milestone"
+        | "issue"
+        | "idea"
+        | "design_choice"
+        | "rejection"
       scan_status: "running" | "completed" | "failed"
       security_event_type:
         | "brute_force"
@@ -3257,6 +3393,16 @@ export const Constants = {
     Enums: {
       app_role: ["admin", "moderator", "user"],
       blocked_entity_type: ["ip", "user"],
+      memory_entry_type: [
+        "observation",
+        "decision",
+        "user_feedback",
+        "milestone",
+        "issue",
+        "idea",
+        "design_choice",
+        "rejection",
+      ],
       scan_status: ["running", "completed", "failed"],
       security_event_type: [
         "brute_force",

@@ -123,5 +123,8 @@ verify_jwt = false
 [functions.alert-dispatcher]
 verify_jwt = false
 
+[functions.grok-summarize-memory]
+verify_jwt = false
+
 [functions.api-gateway]
 verify_jwt = false
