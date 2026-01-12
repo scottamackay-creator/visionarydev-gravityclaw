@@ -3240,6 +3240,7 @@ export type Database = {
           user_id: string
         }[]
       }
+      validate_site_name: { Args: { name: string }; Returns: boolean }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"

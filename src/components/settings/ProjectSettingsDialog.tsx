@@ -8,6 +8,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ProjectSecretsPanel } from "./ProjectSecretsPanel";
 import { DomainsPanel } from "./DomainsPanel";
+import { SiteNamePanel } from "./SiteNamePanel";
 import { GitHubPanel } from "./GitHubPanel";
 import { TeamPanel } from "./TeamPanel";
 import { BrandingPanel } from "./BrandingPanel";
@@ -83,7 +84,8 @@ export function ProjectSettingsDialog({
               <ProjectSecretsPanel projectId={projectId} />
             </TabsContent>
 
-            <TabsContent value="domains" className="h-full m-0 mt-4">
+            <TabsContent value="domains" className="h-full m-0 mt-4 space-y-4">
+              <SiteNamePanel projectId={projectId} projectTitle={projectTitle} />
               <DomainsPanel projectId={projectId} />
             </TabsContent>
 
