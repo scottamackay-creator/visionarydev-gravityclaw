@@ -20,6 +20,16 @@ interface CompetitorInsight {
   uniqueElements?: string[];
 }
 
+interface ColorPalette {
+  primary: string;
+  secondary: string;
+  accent: string;
+  background: string;
+  text: string;
+  gradient: string;
+  inspiration: string;
+}
+
 interface ResearchBrief {
   category: string;
   competitors: CompetitorInsight[];
@@ -32,6 +42,7 @@ interface ResearchBrief {
     cost: string;
     difficulty: string;
   }>;
+  colorPalette?: ColorPalette;
   summary: string;
 }
 
@@ -217,10 +228,23 @@ Deno.serve(async (req) => {
     // Stage 3: Use Lovable AI to synthesize everything into a research brief
     let researchBrief: ResearchBrief;
 
+    // Extract color schemes from scraped branding data
+    const competitorColors: string[] = [];
+    scrapedInsights.filter(s => s.success && s.branding).forEach(s => {
+      const branding = s.branding as any;
+      if (branding?.colors) {
+        Object.values(branding.colors).forEach((color: any) => {
+          if (typeof color === 'string' && color.startsWith('#')) {
+            competitorColors.push(color);
+          }
+        });
+      }
+    });
+
     if (lovableKey) {
-      console.log("Synthesizing research with AI...");
+      console.log("Synthesizing research with AI (including unique color palette)...");
       const synthesisPrompt = `
-You are a product strategist. Based on the following research, create a comprehensive brief for building a new ${category} project.
+You are a product strategist AND visual designer. Based on the following research, create a comprehensive brief for building a new ${category} project.
 
 PROJECT IDEA: ${projectIdea}
 
@@ -234,15 +258,33 @@ Content Preview: ${s.markdown?.substring(0, 500) || "N/A"}
 Branding: ${JSON.stringify(s.branding) || "N/A"}
 `).join("\n---\n")}
 
+COMPETITOR COLORS DETECTED: ${competitorColors.join(', ') || 'None detected'}
+
 Create a JSON response with this exact structure:
 {
   "category": "${category}",
-  "competitors": [{"name": "...", "url": "...", "features": ["..."], "designPatterns": ["..."], "uniqueElements": ["..."]}],
+  "competitors": [{"name": "...", "url": "...", "features": ["..."], "designPatterns": ["..."], "colorScheme": "#hex1, #hex2", "uniqueElements": ["..."]}],
   "recommendedFeatures": ["feature 1", "feature 2", ...],
   "designTrends": ["trend 1", "trend 2", ...],
   "uniqueDifferentiators": ["idea 1", "idea 2", ...],
+  "colorPalette": {
+    "primary": "#hex (MUST be different from all competitor colors)",
+    "secondary": "#hex (complementary to primary)",
+    "accent": "#hex (bold pop color for CTAs)",
+    "background": "#hex (dark: #0a-1a range, or light: #f5-ff range)",
+    "text": "#hex (high contrast with background)",
+    "gradient": "linear-gradient(135deg, #hex1, #hex2)",
+    "inspiration": "Brief explanation of why this palette works and how it differentiates"
+  },
   "summary": "A 2-3 sentence summary of the strategy"
 }
+
+CRITICAL COLOR PALETTE RULES:
+1. NEVER use the exact same colors as competitors - always shift hue by at least 30 degrees
+2. Create a UNIQUE palette that stands out in the ${category} space
+3. Consider 2025-2026 color trends: bold gradients, neon accents on dark, muted earth tones, etc.
+4. The palette should reflect the project's personality and target audience
+5. Ensure WCAG AA contrast ratios between text and background
 
 Focus on actionable, specific recommendations that will make this project world-class.`;
 

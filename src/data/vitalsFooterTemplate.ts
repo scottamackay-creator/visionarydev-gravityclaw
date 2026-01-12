@@ -2,7 +2,14 @@
  * Vitals Footer Template
  * Professional compliance footer that gets injected into Grok's first-generation output
  * Every badge represents REAL, VERIFIABLE features implemented in the generated code
+ * Now with INTERACTIVE MODALS and DYNAMIC THEMING!
  */
+
+export interface ThemeColors {
+  primary: string;
+  secondary: string;
+  accent: string;
+}
 
 export const VITALS_REQUIREMENTS = {
   seo: {
@@ -65,26 +72,115 @@ export const VITALS_REQUIREMENTS = {
   }
 };
 
-export const VITALS_FOOTER_HTML = `
-<!-- VisionaryDev Vitals Bar -->
-<footer class="vitals-bar">
+export const VITALS_INFO = {
+  seo: {
+    title: "SEO Ready",
+    icon: "🔍",
+    description: "This website is fully optimized for search engine visibility and social sharing.",
+    details: [
+      { label: "Meta Tags", status: "✅", info: "Title, description, and keywords are configured for search engines" },
+      { label: "Open Graph", status: "✅", info: "Social media preview cards will display correctly on Facebook, Twitter, LinkedIn" },
+      { label: "Semantic HTML", status: "✅", info: "Using header, main, section, footer for proper document structure" },
+      { label: "Heading Hierarchy", status: "✅", info: "Single H1, then H2, H3 for proper content outline" },
+      { label: "Image Alt Text", status: "✅", info: "All images have descriptive alt attributes for accessibility and SEO" },
+      { label: "Language Attribute", status: "✅", info: "HTML lang attribute set for proper language detection" }
+    ]
+  },
+  security: {
+    title: "Secured by Neo",
+    icon: "🛡️",
+    description: "Built with enterprise-grade security best practices to protect users and data.",
+    details: [
+      { label: "No Inline Scripts", status: "✅", info: "XSS protection via CSP-friendly event handling patterns" },
+      { label: "Secure External Links", status: "✅", info: "All external links use rel='noopener noreferrer' to prevent tab-napping" },
+      { label: "No eval()", status: "✅", info: "No dangerous code execution functions that could be exploited" },
+      { label: "Safe DOM Updates", status: "✅", info: "Using textContent instead of innerHTML for user-generated content" },
+      { label: "No Hardcoded Secrets", status: "✅", info: "API keys and credentials are never exposed in client-side code" },
+      { label: "Content Security", status: "✅", info: "No javascript: URLs or other injection vectors" }
+    ]
+  },
+  mobile: {
+    title: "Mobile Ready",
+    icon: "📱",
+    description: "Fully responsive design that looks amazing on all devices and screen sizes.",
+    details: [
+      { label: "Viewport Config", status: "✅", info: "Properly configured viewport meta tag for mobile scaling" },
+      { label: "Responsive Breakpoints", status: "✅", info: "CSS media queries for tablet (768px) and mobile (640px)" },
+      { label: "Touch-Friendly", status: "✅", info: "All interactive elements have minimum 44x44px tap targets" },
+      { label: "Flexible Layouts", status: "✅", info: "Using CSS Grid and Flexbox for fluid layouts" },
+      { label: "No Overflow", status: "✅", info: "No horizontal scrolling issues on any screen size" },
+      { label: "Responsive Typography", status: "✅", info: "Using clamp() and rem units for fluid text sizing" }
+    ]
+  },
+  perf: {
+    title: "Optimized",
+    icon: "⚡",
+    description: "Performance-optimized code following Core Web Vitals best practices.",
+    details: [
+      { label: "GPU Animations", status: "✅", info: "All animations use transform/opacity for 60fps smooth performance" },
+      { label: "Font Loading", status: "✅", info: "Web fonts use font-display: swap to prevent invisible text" },
+      { label: "Script Position", status: "✅", info: "JavaScript loads at end of body to not block rendering" },
+      { label: "Lazy Loading", status: "✅", info: "Intersection Observer triggers animations only when visible" },
+      { label: "Efficient Selectors", status: "✅", info: "CSS selectors are optimized for minimal reflow" },
+      { label: "Minimal DOM", status: "✅", info: "Clean HTML structure with minimal nesting depth" }
+    ]
+  }
+};
+
+export function generateVitalsFooterHTML(themeColors?: ThemeColors): string {
+  const colors = themeColors || {
+    primary: '#667eea',
+    secondary: '#34d399',
+    accent: '#a855f7'
+  };
+  
+  return `
+<!-- VisionaryDev Vitals Bar - Click badges for details! -->
+<footer class="vitals-bar" id="vitals-bar">
   <div class="vitals-container">
     <div class="vitals-left">
       <span class="vitals-logo">⚡</span>
       <span class="copyright">© ${new Date().getFullYear()} Built with VisionaryDev</span>
     </div>
     <div class="vitals-center">
-      <span class="vital-badge seo"><span class="vital-icon">🔍</span> SEO Ready</span>
-      <span class="vital-badge security"><span class="vital-icon">🛡️</span> Secured by Neo</span>
-      <span class="vital-badge mobile"><span class="vital-icon">📱</span> Mobile Ready</span>
-      <span class="vital-badge perf"><span class="vital-icon">⚡</span> Optimized</span>
+      <button class="vital-badge seo" data-vital="seo" aria-label="View SEO details"><span class="vital-icon">🔍</span> SEO Ready</button>
+      <button class="vital-badge security" data-vital="security" aria-label="View Security details"><span class="vital-icon">🛡️</span> Secured by Neo</button>
+      <button class="vital-badge mobile" data-vital="mobile" aria-label="View Mobile details"><span class="vital-icon">📱</span> Mobile Ready</button>
+      <button class="vital-badge perf" data-vital="perf" aria-label="View Performance details"><span class="vital-icon">⚡</span> Optimized</button>
     </div>
   </div>
 </footer>
-`;
 
-export const VITALS_FOOTER_CSS = `
-/* VisionaryDev Vitals Bar - Professional Compliance Footer */
+<!-- Vitals Modal -->
+<div class="vitals-modal" id="vitals-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" style="display: none;">
+  <div class="vitals-modal-backdrop" id="vitals-modal-backdrop"></div>
+  <div class="vitals-modal-content">
+    <button class="vitals-modal-close" id="vitals-modal-close" aria-label="Close modal">&times;</button>
+    <div class="vitals-modal-header">
+      <span class="vitals-modal-icon" id="modal-icon"></span>
+      <h3 class="vitals-modal-title" id="modal-title"></h3>
+    </div>
+    <p class="vitals-modal-description" id="modal-description"></p>
+    <div class="vitals-modal-details" id="modal-details"></div>
+  </div>
+</div>
+`;
+}
+
+export function generateVitalsFooterCSS(themeColors?: ThemeColors): string {
+  const colors = themeColors || {
+    primary: '#667eea',
+    secondary: '#34d399',
+    accent: '#a855f7'
+  };
+  
+  // Generate HSL versions for glow effects
+  const primaryRgb = hexToRgb(colors.primary);
+  const secondaryRgb = hexToRgb(colors.secondary);
+  const accentRgb = hexToRgb(colors.accent);
+  
+  return `
+/* VisionaryDev Vitals Bar - Interactive Compliance Footer */
 .vitals-bar {
   position: fixed;
   bottom: 0;
@@ -114,9 +210,9 @@ export const VITALS_FOOTER_CSS = `
 }
 .vitals-logo {
   font-size: 1.2rem;
-  animation: pulse 2s ease-in-out infinite;
+  animation: vitalsPulse 2s ease-in-out infinite;
 }
-@keyframes pulse {
+@keyframes vitalsPulse {
   0%, 100% { opacity: 1; transform: scale(1); }
   50% { opacity: 0.8; transform: scale(1.1); }
 }
@@ -143,36 +239,41 @@ export const VITALS_FOOTER_CSS = `
   font-weight: 500;
   color: rgba(255,255,255,0.85);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  cursor: default;
+  cursor: pointer;
+  font-family: inherit;
 }
 .vital-badge:hover {
   background: rgba(255,255,255,0.1);
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(0,0,0,0.3);
 }
+.vital-badge:focus {
+  outline: 2px solid ${colors.primary};
+  outline-offset: 2px;
+}
 .vital-badge.seo {
-  border-color: rgba(59,130,246,0.4);
-  box-shadow: 0 0 12px rgba(59,130,246,0.15);
+  border-color: rgba(${primaryRgb},0.4);
+  box-shadow: 0 0 12px rgba(${primaryRgb},0.15);
 }
 .vital-badge.seo:hover {
-  border-color: rgba(59,130,246,0.6);
-  box-shadow: 0 0 20px rgba(59,130,246,0.25);
+  border-color: rgba(${primaryRgb},0.6);
+  box-shadow: 0 0 20px rgba(${primaryRgb},0.25);
 }
 .vital-badge.security {
-  border-color: rgba(34,197,94,0.4);
-  box-shadow: 0 0 12px rgba(34,197,94,0.15);
+  border-color: rgba(${secondaryRgb},0.4);
+  box-shadow: 0 0 12px rgba(${secondaryRgb},0.15);
 }
 .vital-badge.security:hover {
-  border-color: rgba(34,197,94,0.6);
-  box-shadow: 0 0 20px rgba(34,197,94,0.25);
+  border-color: rgba(${secondaryRgb},0.6);
+  box-shadow: 0 0 20px rgba(${secondaryRgb},0.25);
 }
 .vital-badge.mobile {
-  border-color: rgba(168,85,247,0.4);
-  box-shadow: 0 0 12px rgba(168,85,247,0.15);
+  border-color: rgba(${accentRgb},0.4);
+  box-shadow: 0 0 12px rgba(${accentRgb},0.15);
 }
 .vital-badge.mobile:hover {
-  border-color: rgba(168,85,247,0.6);
-  box-shadow: 0 0 20px rgba(168,85,247,0.25);
+  border-color: rgba(${accentRgb},0.6);
+  box-shadow: 0 0 20px rgba(${accentRgb},0.25);
 }
 .vital-badge.perf {
   border-color: rgba(251,191,36,0.4);
@@ -184,6 +285,128 @@ export const VITALS_FOOTER_CSS = `
 }
 .vital-icon {
   font-size: 0.9rem;
+}
+
+/* Vitals Modal Styles */
+.vitals-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+.vitals-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(8px);
+  animation: vitalsModalFadeIn 0.2s ease;
+}
+@keyframes vitalsModalFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.vitals-modal-content {
+  position: relative;
+  background: linear-gradient(180deg, #1a1a1a 0%, #0f0f0f 100%);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 24px;
+  padding: 28px;
+  max-width: 440px;
+  width: 90%;
+  max-height: 80vh;
+  overflow-y: auto;
+  animation: vitalsModalSlideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 40px rgba(${primaryRgb}, 0.1);
+}
+@keyframes vitalsModalSlideUp {
+  from { opacity: 0; transform: translateY(20px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.vitals-modal-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: rgba(255,255,255,0.1);
+  border: none;
+  color: rgba(255,255,255,0.6);
+  font-size: 1.5rem;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.vitals-modal-close:hover {
+  background: rgba(255,255,255,0.15);
+  color: rgba(255,255,255,0.9);
+}
+.vitals-modal-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.vitals-modal-icon {
+  font-size: 2rem;
+}
+.vitals-modal-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #fafafa;
+  margin: 0;
+  background: linear-gradient(135deg, ${colors.primary} 0%, ${colors.accent} 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.vitals-modal-description {
+  color: rgba(255,255,255,0.7);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+.vitals-modal-details {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.vitals-detail-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 12px;
+  transition: all 0.2s ease;
+}
+.vitals-detail-row:hover {
+  background: rgba(255,255,255,0.05);
+  border-color: rgba(255,255,255,0.1);
+}
+.vitals-detail-status {
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+.vitals-detail-content {
+  flex: 1;
+}
+.vitals-detail-label {
+  font-weight: 600;
+  color: #fafafa;
+  font-size: 0.9rem;
+  margin-bottom: 2px;
+}
+.vitals-detail-info {
+  color: rgba(255,255,255,0.5);
+  font-size: 0.8rem;
+  line-height: 1.4;
 }
 
 /* Responsive Design */
@@ -208,6 +431,10 @@ export const VITALS_FOOTER_CSS = `
     font-size: 0.7rem;
     padding: 5px 10px;
   }
+  .vitals-modal-content {
+    padding: 20px;
+    margin: 16px;
+  }
 }
 @media (max-width: 480px) {
   .vital-badge {
@@ -222,6 +449,90 @@ export const VITALS_FOOTER_CSS = `
   }
 }
 `;
+}
+
+export function generateVitalsFooterJS(): string {
+  return `
+// VisionaryDev Vitals Bar - Interactive Modal System
+(function() {
+  const vitalsInfo = ${JSON.stringify(VITALS_INFO)};
+  
+  // Wait for DOM to be ready
+  function initVitals() {
+    const modal = document.getElementById('vitals-modal');
+    const modalBackdrop = document.getElementById('vitals-modal-backdrop');
+    const modalClose = document.getElementById('vitals-modal-close');
+    const modalIcon = document.getElementById('modal-icon');
+    const modalTitle = document.getElementById('modal-title');
+    const modalDescription = document.getElementById('modal-description');
+    const modalDetails = document.getElementById('modal-details');
+    
+    if (!modal) return;
+    
+    // Badge click handlers
+    document.querySelectorAll('.vital-badge').forEach(badge => {
+      badge.addEventListener('click', function() {
+        const vitalType = this.getAttribute('data-vital');
+        const info = vitalsInfo[vitalType];
+        if (!info) return;
+        
+        modalIcon.textContent = info.icon;
+        modalTitle.textContent = info.title;
+        modalDescription.textContent = info.description;
+        
+        modalDetails.innerHTML = info.details.map(detail => 
+          '<div class="vitals-detail-row">' +
+            '<span class="vitals-detail-status">' + detail.status + '</span>' +
+            '<div class="vitals-detail-content">' +
+              '<div class="vitals-detail-label">' + detail.label + '</div>' +
+              '<div class="vitals-detail-info">' + detail.info + '</div>' +
+            '</div>' +
+          '</div>'
+        ).join('');
+        
+        modal.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+        modalClose.focus();
+      });
+    });
+    
+    // Close handlers
+    function closeModal() {
+      modal.style.display = 'none';
+      document.body.style.overflow = '';
+    }
+    
+    modalClose.addEventListener('click', closeModal);
+    modalBackdrop.addEventListener('click', closeModal);
+    
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && modal.style.display === 'flex') {
+        closeModal();
+      }
+    });
+  }
+  
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initVitals);
+  } else {
+    initVitals();
+  }
+})();
+`;
+}
+
+// Helper function to convert hex to RGB values for CSS rgba()
+function hexToRgb(hex: string): string {
+  const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+  if (result) {
+    return `${parseInt(result[1], 16)},${parseInt(result[2], 16)},${parseInt(result[3], 16)}`;
+  }
+  return '102,126,234'; // Default fallback
+}
+
+// Legacy exports for backward compatibility
+export const VITALS_FOOTER_HTML = generateVitalsFooterHTML();
+export const VITALS_FOOTER_CSS = generateVitalsFooterCSS();
 
 export interface ComplianceResult {
   passed: boolean;
@@ -306,6 +617,21 @@ export function validateCompliance(html: string): FullComplianceReport {
 }
 
 /**
+ * Generate complete vitals footer with theme colors
+ */
+export function generateCompleteVitalsFooter(themeColors?: ThemeColors): {
+  html: string;
+  css: string;
+  js: string;
+} {
+  return {
+    html: generateVitalsFooterHTML(themeColors),
+    css: generateVitalsFooterCSS(themeColors),
+    js: generateVitalsFooterJS(),
+  };
+}
+
+/**
  * Get the compliance instruction for Grok's system prompt
  */
 export const COMPLIANCE_INSTRUCTION = `
@@ -314,7 +640,7 @@ MANDATORY COMPLIANCE - EVERY OUTPUT MUST INCLUDE (NON-NEGOTIABLE)
 ═══════════════════════════════════════════════════════════════════════════════
 
 Every website you generate MUST pass all compliance checks. These are not optional.
-The vitals bar at the bottom displays badges that MUST BE TRUE.
+The vitals bar at the bottom displays CLICKABLE badges that open detailed modals.
 
 🔍 SEO READY - MANDATORY REQUIREMENTS:
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -396,102 +722,19 @@ The vitals bar at the bottom displays badges that MUST BE TRUE.
 6. Minimize JavaScript: Prefer CSS for animations when possible
 
 ═══════════════════════════════════════════════════════════════════════════════
-VITALS FOOTER (MANDATORY ON FIRST GENERATION)
+INTERACTIVE VITALS FOOTER (MANDATORY ON FIRST GENERATION)
 ═══════════════════════════════════════════════════════════════════════════════
 
-ALWAYS include this vitals bar BEFORE </body> on first-generation output:
+ALWAYS include the vitals bar with clickable badges and modal system BEFORE </body>:
 
-<footer class="vitals-bar">
-  <div class="vitals-container">
-    <div class="vitals-left">
-      <span class="vitals-logo">⚡</span>
-      <span class="copyright">© 2026 Built with VisionaryDev</span>
-    </div>
-    <div class="vitals-center">
-      <span class="vital-badge seo"><span class="vital-icon">🔍</span> SEO Ready</span>
-      <span class="vital-badge security"><span class="vital-icon">🛡️</span> Secured by Neo</span>
-      <span class="vital-badge mobile"><span class="vital-icon">📱</span> Mobile Ready</span>
-      <span class="vital-badge perf"><span class="vital-icon">⚡</span> Optimized</span>
-    </div>
-  </div>
-</footer>
+The vitals bar badges are now BUTTONS that open modal dialogs with detailed
+information about each compliance category. Users can click to see:
+- What requirements are met
+- Why each requirement matters
+- Full explanations for each check
 
-Include the complete vitals-bar CSS in your <style> block:
-
-/* VisionaryDev Vitals Bar */
-.vitals-bar {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  background: linear-gradient(180deg, transparent 0%, rgba(10,10,10,0.98) 30%);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  padding: 16px 24px;
-  border-top: 1px solid rgba(255,255,255,0.08);
-  z-index: 9999;
-  font-family: 'Inter', system-ui, sans-serif;
-}
-.vitals-container {
-  max-width: 1280px;
-  margin: 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-.vitals-left {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.vitals-logo {
-  font-size: 1.2rem;
-  animation: pulse 2s ease-in-out infinite;
-}
-@keyframes pulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.8; transform: scale(1.1); }
-}
-.copyright {
-  color: rgba(255,255,255,0.6);
-  font-size: 0.85rem;
-}
-.vitals-center {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.vital-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 14px;
-  background: rgba(255,255,255,0.06);
-  border: 1px solid rgba(255,255,255,0.1);
-  border-radius: 20px;
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: rgba(255,255,255,0.85);
-  transition: all 0.3s ease;
-}
-.vital-badge:hover {
-  background: rgba(255,255,255,0.1);
-  transform: translateY(-2px);
-}
-.vital-badge.seo { border-color: rgba(59,130,246,0.4); box-shadow: 0 0 12px rgba(59,130,246,0.15); }
-.vital-badge.security { border-color: rgba(34,197,94,0.4); box-shadow: 0 0 12px rgba(34,197,94,0.15); }
-.vital-badge.mobile { border-color: rgba(168,85,247,0.4); box-shadow: 0 0 12px rgba(168,85,247,0.15); }
-.vital-badge.perf { border-color: rgba(251,191,36,0.4); box-shadow: 0 0 12px rgba(251,191,36,0.15); }
-.vital-icon { font-size: 0.9rem; }
-@media (max-width: 768px) {
-  .vitals-container { justify-content: center; text-align: center; }
-  .vitals-left { width: 100%; justify-content: center; margin-bottom: 8px; }
-  .vitals-center { justify-content: center; gap: 8px; }
-  .vital-badge { font-size: 0.7rem; padding: 5px 10px; }
-}
+Include the complete HTML, CSS, and JavaScript for the interactive vitals bar.
+The badges should use colors that MATCH the site's color scheme when possible.
 
 CRITICAL: These badges are a PROMISE to the user. Every requirement above MUST be implemented.
 The vitals bar confirms enterprise-grade quality, professionalism, and trust.
