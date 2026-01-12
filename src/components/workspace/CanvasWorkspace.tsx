@@ -31,7 +31,7 @@ export function CanvasWorkspace({ children }: CanvasWorkspaceProps) {
     return () => observer.disconnect();
   }, [setCanvasSize]);
 
-  // Detect snap zones during drag
+  // Detect snap zones during drag - ONLY when Shift is held
   useEffect(() => {
     if (!dragState.isDragging) {
       setActiveSnapZone(null);
@@ -39,6 +39,13 @@ export function CanvasWorkspace({ children }: CanvasWorkspaceProps) {
     }
 
     const handleMouseMove = (e: MouseEvent) => {
+      // Only detect snap zones if Shift is held
+      if (!e.shiftKey) {
+        setActiveSnapZone(null);
+        updateSnapZone(null);
+        return;
+      }
+
       if (!containerRef.current) return;
 
       const rect = containerRef.current.getBoundingClientRect();
@@ -47,7 +54,7 @@ export function CanvasWorkspace({ children }: CanvasWorkspaceProps) {
       const width = rect.width;
       const height = rect.height;
 
-      const edgeThreshold = 60; // Pixels from edge to trigger snap zone
+      const edgeThreshold = 60;
       const cornerThreshold = 100;
 
       let zone: SnapZone = null;
@@ -85,13 +92,25 @@ export function CanvasWorkspace({ children }: CanvasWorkspaceProps) {
     return () => document.removeEventListener('mousemove', handleMouseMove);
   }, [dragState.isDragging, updateSnapZone]);
 
+  // Only show snap zones when dragging AND Shift is held
+  const showSnapZones = dragState.isDragging && dragState.shiftHeld;
+
   return (
     <div
       ref={containerRef}
       className="relative flex-1 min-h-0 min-w-0 overflow-hidden bg-muted/20"
     >
-      {/* Snap zone indicators - only visible during drag */}
-      {dragState.isDragging && (
+      {/* Shift hint during drag */}
+      {dragState.isDragging && !dragState.shiftHeld && (
+        <div className="absolute top-2 left-1/2 -translate-x-1/2 z-50 pointer-events-none">
+          <div className="bg-muted/80 backdrop-blur-sm text-muted-foreground text-xs px-3 py-1.5 rounded-full border border-border/50">
+            Hold <kbd className="bg-background px-1.5 py-0.5 rounded text-foreground font-mono mx-1">Shift</kbd> to snap to edges
+          </div>
+        </div>
+      )}
+
+      {/* Snap zone indicators - only visible during drag with Shift held */}
+      {showSnapZones && (
         <>
           {/* Left zone */}
           <div

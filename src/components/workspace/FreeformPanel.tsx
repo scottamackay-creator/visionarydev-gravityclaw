@@ -2,7 +2,7 @@ import React, { useState, useCallback, useRef, useEffect } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Minus, Square, X, Maximize2 } from "lucide-react";
-import { useFreeformWorkspace, type PanelType } from "./FreeformWorkspaceProvider";
+import { useFreeformWorkspace, type PanelType, type ResizeEdge } from "./FreeformWorkspaceProvider";
 
 interface FreeformPanelProps {
   panelId: PanelType;
@@ -15,20 +15,21 @@ export function FreeformPanel({ panelId, title, icon, children }: FreeformPanelP
   const {
     panels,
     movePanel,
-    resizePanel,
+    resizePanelFromEdge,
     bringToFront,
     minimizePanel,
     maximizePanel,
     restorePanel,
     closePanel,
     startDrag,
+    updateShiftHeld,
     endDrag,
-    dragState,
   } = useFreeformWorkspace();
 
   const panelRef = useRef<HTMLDivElement>(null);
-  const [isResizing, setIsResizing] = useState(false);
+  const [resizeEdge, setResizeEdge] = useState<ResizeEdge | null>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const [shiftHeld, setShiftHeld] = useState(false);
   const dragStartPos = useRef({ x: 0, y: 0 });
   const panelStartPos = useRef({ x: 0, y: 0 });
   const panelStartSize = useRef({ width: 0, height: 0 });
@@ -43,26 +44,29 @@ export function FreeformPanel({ panelId, title, icon, children }: FreeformPanelP
     if (isMaximized) return;
     e.preventDefault();
     setIsDragging(true);
+    setShiftHeld(e.shiftKey);
     startDrag(panelId);
+    updateShiftHeld(e.shiftKey);
     bringToFront(panelId);
     dragStartPos.current = { x: e.clientX, y: e.clientY };
     panelStartPos.current = { x, y };
-  }, [panelId, x, y, isMaximized, startDrag, bringToFront]);
+  }, [panelId, x, y, isMaximized, startDrag, updateShiftHeld, bringToFront]);
 
-  // Handle mouse down on resize corner
-  const handleResizeStart = useCallback((e: React.MouseEvent) => {
+  // Handle mouse down on resize edge/corner
+  const handleResizeStart = useCallback((e: React.MouseEvent, edge: ResizeEdge) => {
     if (isMaximized) return;
     e.preventDefault();
     e.stopPropagation();
-    setIsResizing(true);
+    setResizeEdge(edge);
     bringToFront(panelId);
     dragStartPos.current = { x: e.clientX, y: e.clientY };
+    panelStartPos.current = { x, y };
     panelStartSize.current = { width, height };
-  }, [panelId, width, height, isMaximized, bringToFront]);
+  }, [panelId, x, y, width, height, isMaximized, bringToFront]);
 
   // Global mouse move/up handlers
   useEffect(() => {
-    if (!isDragging && !isResizing) return;
+    if (!isDragging && !resizeEdge) return;
 
     const handleMouseMove = (e: MouseEvent) => {
       if (isDragging) {
@@ -71,19 +75,35 @@ export function FreeformPanel({ panelId, title, icon, children }: FreeformPanelP
         const newX = Math.max(0, panelStartPos.current.x + deltaX);
         const newY = Math.max(0, panelStartPos.current.y + deltaY);
         movePanel(panelId, newX, newY);
-      } else if (isResizing) {
+        
+        // Track shift key state during drag
+        if (e.shiftKey !== shiftHeld) {
+          setShiftHeld(e.shiftKey);
+          updateShiftHeld(e.shiftKey);
+        }
+      } else if (resizeEdge) {
         const deltaX = e.clientX - dragStartPos.current.x;
         const deltaY = e.clientY - dragStartPos.current.y;
-        const newWidth = Math.max(200, panelStartSize.current.width + deltaX);
-        const newHeight = Math.max(150, panelStartSize.current.height + deltaY);
-        resizePanel(panelId, newWidth, newHeight);
+        resizePanelFromEdge(
+          panelId,
+          deltaX,
+          deltaY,
+          resizeEdge,
+          panelStartPos.current.x,
+          panelStartPos.current.y,
+          panelStartSize.current.width,
+          panelStartSize.current.height
+        );
       }
     };
 
-    const handleMouseUp = () => {
+    const handleMouseUp = (e: MouseEvent) => {
+      if (isDragging) {
+        endDrag(e.shiftKey);
+      }
       setIsDragging(false);
-      setIsResizing(false);
-      endDrag();
+      setResizeEdge(null);
+      setShiftHeld(false);
     };
 
     document.addEventListener("mousemove", handleMouseMove);
@@ -93,7 +113,7 @@ export function FreeformPanel({ panelId, title, icon, children }: FreeformPanelP
       document.removeEventListener("mousemove", handleMouseMove);
       document.removeEventListener("mouseup", handleMouseUp);
     };
-  }, [isDragging, isResizing, panelId, movePanel, resizePanel, endDrag]);
+  }, [isDragging, resizeEdge, panelId, movePanel, resizePanelFromEdge, endDrag, shiftHeld, updateShiftHeld]);
 
   // Handle double-click to toggle maximize
   const handleDoubleClick = useCallback(() => {
@@ -109,13 +129,27 @@ export function FreeformPanel({ panelId, title, icon, children }: FreeformPanelP
     bringToFront(panelId);
   }, [panelId, bringToFront]);
 
+  // Resize handles configuration
+  const resizeHandles: { edge: ResizeEdge; className: string; cursor: string }[] = [
+    // Edges
+    { edge: 'n', className: 'top-0 left-3 right-3 h-2', cursor: 'n-resize' },
+    { edge: 's', className: 'bottom-0 left-3 right-3 h-2', cursor: 's-resize' },
+    { edge: 'e', className: 'right-0 top-3 bottom-3 w-2', cursor: 'e-resize' },
+    { edge: 'w', className: 'left-0 top-3 bottom-3 w-2', cursor: 'w-resize' },
+    // Corners
+    { edge: 'nw', className: 'top-0 left-0 w-3 h-3', cursor: 'nw-resize' },
+    { edge: 'ne', className: 'top-0 right-0 w-3 h-3', cursor: 'ne-resize' },
+    { edge: 'sw', className: 'bottom-0 left-0 w-3 h-3', cursor: 'sw-resize' },
+    { edge: 'se', className: 'bottom-0 right-0 w-3 h-3', cursor: 'se-resize' },
+  ];
+
   return (
     <div
       ref={panelRef}
       onClick={handlePanelClick}
       className={cn(
         "absolute flex flex-col bg-card border border-border rounded-lg shadow-lg overflow-hidden transition-shadow",
-        (isDragging || isResizing) && "shadow-2xl ring-2 ring-primary/50",
+        (isDragging || resizeEdge) && "shadow-2xl ring-2 ring-primary/50",
         isMaximized && "!rounded-none !border-0",
         isMinimized && "!h-auto"
       )}
@@ -125,7 +159,7 @@ export function FreeformPanel({ panelId, title, icon, children }: FreeformPanelP
         width: isMaximized ? "100%" : width,
         height: isMaximized ? "100%" : isMinimized ? "auto" : height,
         zIndex,
-        transition: (isDragging || isResizing) ? "none" : "box-shadow 0.2s ease",
+        transition: (isDragging || resizeEdge) ? "none" : "box-shadow 0.2s ease",
       }}
     >
       {/* Header - draggable */}
@@ -141,6 +175,9 @@ export function FreeformPanel({ panelId, title, icon, children }: FreeformPanelP
         <div className="flex items-center gap-2 min-w-0">
           <span className="text-muted-foreground">{icon}</span>
           <span className="text-sm font-medium truncate">{title}</span>
+          {isDragging && shiftHeld && (
+            <span className="text-xs text-primary font-medium ml-2">Snap mode</span>
+          )}
         </div>
 
         {/* Window controls */}
@@ -179,26 +216,19 @@ export function FreeformPanel({ panelId, title, icon, children }: FreeformPanelP
         </div>
       )}
 
-      {/* Corner resize grip */}
-      {!isMinimized && !isMaximized && (
+      {/* 8-direction resize handles */}
+      {!isMinimized && !isMaximized && resizeHandles.map(({ edge, className, cursor }) => (
         <div
-          onMouseDown={handleResizeStart}
-          className="absolute bottom-0 right-0 w-4 h-4 cursor-se-resize group"
-        >
-          <svg
-            viewBox="0 0 16 16"
-            className="w-4 h-4 text-muted-foreground/50 group-hover:text-primary transition-colors"
-          >
-            <path
-              d="M14 14L14 8M14 14L8 14M10 14L14 10M14 14L12 14M14 12L14 14"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              fill="none"
-            />
-          </svg>
-        </div>
-      )}
+          key={edge}
+          onMouseDown={(e) => handleResizeStart(e, edge)}
+          className={cn(
+            "absolute opacity-0 hover:opacity-100 transition-opacity z-10",
+            className,
+            edge.length === 2 ? "bg-primary/20 rounded-sm" : "bg-transparent"
+          )}
+          style={{ cursor }}
+        />
+      ))}
     </div>
   );
 }
