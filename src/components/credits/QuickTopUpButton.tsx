@@ -20,6 +20,8 @@ interface QuickTopUpButtonProps {
 const QUICK_PACKS = [
   { name: "Small Pack", credits: 100, price: "$5.50", priceId: "price_1SoYcHF2ucekv9XJT5wgJXO2" },
   { name: "Medium Pack", credits: 500, price: "$22", priceId: "price_1SoYcIF2ucekv9XJekRf2S8F" },
+  { name: "Large Pack", credits: 1500, price: "$55", priceId: "price_1SoYcJF2ucekv9XJKoyc32vG" },
+  { name: "Mega Pack", credits: 5000, price: "$165", priceId: "price_1SoYcLF2ucekv9XJyypbMvKa", popular: true },
 ];
 
 export function QuickTopUpButton({ compact = false }: QuickTopUpButtonProps) {

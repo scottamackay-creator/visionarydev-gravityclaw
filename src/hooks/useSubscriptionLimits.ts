@@ -57,8 +57,8 @@ const SUBSCRIPTION_LIMITS: Record<string, SubscriptionLimits> = {
     // Pricing - $13/mo or $132/year (+10%)
     monthlyPrice: 13,
     annualPrice: 132,
-    stripePriceIdMonthly: "price_starter_monthly",
-    stripePriceIdAnnual: "price_starter_annual",
+    stripePriceIdMonthly: "price_1SoYc7F2ucekv9XJEA623cHN",
+    stripePriceIdAnnual: "price_1SoYc9F2ucekv9XJVgDjL85y",
   },
   pro: {
     maxProjects: 50,
@@ -76,8 +76,8 @@ const SUBSCRIPTION_LIMITS: Record<string, SubscriptionLimits> = {
     // Pricing - $26/mo or $250/year (+10%)
     monthlyPrice: 26,
     annualPrice: 250,
-    stripePriceIdMonthly: "price_pro_monthly",
-    stripePriceIdAnnual: "price_pro_annual",
+    stripePriceIdMonthly: "price_1SoYcBF2ucekv9XJjGI5PfK2",
+    stripePriceIdAnnual: "price_1SoYcCF2ucekv9XJQI13HKHB",
   },
   enterprise: {
     maxProjects: Infinity,
@@ -95,8 +95,8 @@ const SUBSCRIPTION_LIMITS: Record<string, SubscriptionLimits> = {
     // Pricing - $98/mo or $937/year (+10%)
     monthlyPrice: 98,
     annualPrice: 937,
-    stripePriceIdMonthly: "price_enterprise_monthly",
-    stripePriceIdAnnual: "price_enterprise_annual",
+    stripePriceIdMonthly: "price_1SoYcEF2ucekv9XJ8MO600Of",
+    stripePriceIdAnnual: "price_1SoYcGF2ucekv9XJYD0fV8PV",
   },
 };
 
