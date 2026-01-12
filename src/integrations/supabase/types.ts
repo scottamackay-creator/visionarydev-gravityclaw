@@ -218,6 +218,51 @@ export type Database = {
         }
         Relationships: []
       }
+      auto_backups: {
+        Row: {
+          backup_type: string
+          checksum: string | null
+          completed_at: string | null
+          component_count: number | null
+          created_at: string | null
+          error_message: string | null
+          file_count: number | null
+          id: string
+          size_bytes: number | null
+          status: string | null
+          storage_path: string | null
+          version_count: number | null
+        }
+        Insert: {
+          backup_type: string
+          checksum?: string | null
+          completed_at?: string | null
+          component_count?: number | null
+          created_at?: string | null
+          error_message?: string | null
+          file_count?: number | null
+          id?: string
+          size_bytes?: number | null
+          status?: string | null
+          storage_path?: string | null
+          version_count?: number | null
+        }
+        Update: {
+          backup_type?: string
+          checksum?: string | null
+          completed_at?: string | null
+          component_count?: number | null
+          created_at?: string | null
+          error_message?: string | null
+          file_count?: number | null
+          id?: string
+          size_bytes?: number | null
+          status?: string | null
+          storage_path?: string | null
+          version_count?: number | null
+        }
+        Relationships: []
+      }
       blocked_entities: {
         Row: {
           blocked_by: string
@@ -796,6 +841,87 @@ export type Database = {
           status?: string | null
           target?: string
           triggered_by?: string | null
+        }
+        Relationships: []
+      }
+      health_predictions: {
+        Row: {
+          ai_recommendation: string | null
+          confidence_score: number | null
+          created_at: string | null
+          description: string | null
+          id: string
+          predicted_at: string
+          prediction_type: string
+          resolved: boolean | null
+          resolved_at: string | null
+          severity: string | null
+          title: string
+        }
+        Insert: {
+          ai_recommendation?: string | null
+          confidence_score?: number | null
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          predicted_at: string
+          prediction_type: string
+          resolved?: boolean | null
+          resolved_at?: string | null
+          severity?: string | null
+          title: string
+        }
+        Update: {
+          ai_recommendation?: string | null
+          confidence_score?: number | null
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          predicted_at?: string
+          prediction_type?: string
+          resolved?: boolean | null
+          resolved_at?: string | null
+          severity?: string | null
+          title?: string
+        }
+        Relationships: []
+      }
+      living_docs: {
+        Row: {
+          auto_generated: boolean | null
+          content: string | null
+          created_at: string | null
+          description: string | null
+          doc_type: string
+          id: string
+          last_analyzed_at: string | null
+          related_path: string | null
+          title: string
+          updated_at: string | null
+        }
+        Insert: {
+          auto_generated?: boolean | null
+          content?: string | null
+          created_at?: string | null
+          description?: string | null
+          doc_type: string
+          id?: string
+          last_analyzed_at?: string | null
+          related_path?: string | null
+          title: string
+          updated_at?: string | null
+        }
+        Update: {
+          auto_generated?: boolean | null
+          content?: string | null
+          created_at?: string | null
+          description?: string | null
+          doc_type?: string
+          id?: string
+          last_analyzed_at?: string | null
+          related_path?: string | null
+          title?: string
+          updated_at?: string | null
         }
         Relationships: []
       }
@@ -1631,6 +1757,44 @@ export type Database = {
           },
         ]
       }
+      quick_confirmations: {
+        Row: {
+          auto_cancelled: boolean | null
+          change_id: string | null
+          confirmed: boolean | null
+          confirmed_at: string | null
+          created_at: string | null
+          id: string
+          undo_available_until: string | null
+        }
+        Insert: {
+          auto_cancelled?: boolean | null
+          change_id?: string | null
+          confirmed?: boolean | null
+          confirmed_at?: string | null
+          created_at?: string | null
+          id?: string
+          undo_available_until?: string | null
+        }
+        Update: {
+          auto_cancelled?: boolean | null
+          change_id?: string | null
+          confirmed?: boolean | null
+          confirmed_at?: string | null
+          created_at?: string | null
+          id?: string
+          undo_available_until?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quick_confirmations_change_id_fkey"
+            columns: ["change_id"]
+            isOneToOne: false
+            referencedRelation: "control_room_changes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       rate_limits: {
         Row: {
           blocked_until: string | null
@@ -1932,6 +2096,7 @@ export type Database = {
       }
       solution_knowledge: {
         Row: {
+          accepted: boolean | null
           affected_files: string[] | null
           created_at: string
           created_by: string | null
@@ -1939,9 +2104,11 @@ export type Database = {
           id: string
           is_active: boolean
           last_used_at: string | null
+          learned_at: string | null
           problem_category: string
           problem_description: string
           problem_signature: string
+          rejected_reason: string | null
           search_vector: unknown
           solution_code: string | null
           solution_explanation: string
@@ -1949,6 +2116,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          accepted?: boolean | null
           affected_files?: string[] | null
           created_at?: string
           created_by?: string | null
@@ -1956,9 +2124,11 @@ export type Database = {
           id?: string
           is_active?: boolean
           last_used_at?: string | null
+          learned_at?: string | null
           problem_category: string
           problem_description: string
           problem_signature: string
+          rejected_reason?: string | null
           search_vector?: unknown
           solution_code?: string | null
           solution_explanation: string
@@ -1966,6 +2136,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          accepted?: boolean | null
           affected_files?: string[] | null
           created_at?: string
           created_by?: string | null
@@ -1973,9 +2144,11 @@ export type Database = {
           id?: string
           is_active?: boolean
           last_used_at?: string | null
+          learned_at?: string | null
           problem_category?: string
           problem_description?: string
           problem_signature?: string
+          rejected_reason?: string | null
           search_vector?: unknown
           solution_code?: string | null
           solution_explanation?: string
@@ -2277,6 +2450,39 @@ export type Database = {
         }
         Relationships: []
       }
+      user_behavior_patterns: {
+        Row: {
+          anomaly_score: number | null
+          created_at: string | null
+          flagged: boolean | null
+          id: string
+          ip_address: string | null
+          pattern_data: Json | null
+          pattern_type: string
+          user_id: string | null
+        }
+        Insert: {
+          anomaly_score?: number | null
+          created_at?: string | null
+          flagged?: boolean | null
+          id?: string
+          ip_address?: string | null
+          pattern_data?: Json | null
+          pattern_type: string
+          user_id?: string | null
+        }
+        Update: {
+          anomaly_score?: number | null
+          created_at?: string | null
+          flagged?: boolean | null
+          id?: string
+          ip_address?: string | null
+          pattern_data?: Json | null
+          pattern_type?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       user_command_prefs: {
         Row: {
           custom_aliases: Json | null
@@ -2462,6 +2668,45 @@ export type Database = {
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
           user_id?: string
+        }
+        Relationships: []
+      }
+      webhook_configs: {
+        Row: {
+          created_at: string | null
+          events: string[] | null
+          failure_count: number | null
+          id: string
+          is_active: boolean | null
+          last_triggered_at: string | null
+          name: string
+          secret_hash: string | null
+          updated_at: string | null
+          url: string
+        }
+        Insert: {
+          created_at?: string | null
+          events?: string[] | null
+          failure_count?: number | null
+          id?: string
+          is_active?: boolean | null
+          last_triggered_at?: string | null
+          name: string
+          secret_hash?: string | null
+          updated_at?: string | null
+          url: string
+        }
+        Update: {
+          created_at?: string | null
+          events?: string[] | null
+          failure_count?: number | null
+          id?: string
+          is_active?: boolean | null
+          last_triggered_at?: string | null
+          name?: string
+          secret_hash?: string | null
+          updated_at?: string | null
+          url?: string
         }
         Relationships: []
       }
