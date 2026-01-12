@@ -20,7 +20,10 @@ interface DragState {
   isDragging: boolean;
   draggedPanel: PanelType | null;
   snapZone: SnapZone | null;
+  shiftHeld: boolean;
 }
+
+export type ResizeEdge = 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw';
 
 export type SnapZone = 'left' | 'right' | 'top' | 'bottom' | 'center' | 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | null;
 
@@ -33,6 +36,7 @@ interface FreeformWorkspaceContextType {
   setPreset: (preset: LayoutPreset) => void;
   movePanel: (id: PanelType, x: number, y: number) => void;
   resizePanel: (id: PanelType, width: number, height: number) => void;
+  resizePanelFromEdge: (id: PanelType, deltaX: number, deltaY: number, edge: ResizeEdge, startX: number, startY: number, startWidth: number, startHeight: number) => void;
   bringToFront: (id: PanelType) => void;
   minimizePanel: (id: PanelType) => void;
   maximizePanel: (id: PanelType) => void;
@@ -42,7 +46,8 @@ interface FreeformWorkspaceContextType {
   togglePanel: (id: PanelType) => void;
   startDrag: (id: PanelType) => void;
   updateSnapZone: (zone: SnapZone) => void;
-  endDrag: () => void;
+  updateShiftHeld: (held: boolean) => void;
+  endDrag: (shiftHeld?: boolean) => void;
   autoTile: () => void;
   dockPanel: (id: PanelType, zone: SnapZone) => void;
   getVisiblePanels: () => FreeformPanelState[];
@@ -133,6 +138,7 @@ export function FreeformWorkspaceProvider({ children }: { children: React.ReactN
     isDragging: false,
     draggedPanel: null,
     snapZone: null,
+    shiftHeld: false,
   });
 
   // Persist layout changes
@@ -261,6 +267,66 @@ export function FreeformWorkspaceProvider({ children }: { children: React.ReactN
     }));
   }, [canvasSize]);
 
+  const resizePanelFromEdge = useCallback((
+    id: PanelType,
+    deltaX: number,
+    deltaY: number,
+    edge: ResizeEdge,
+    startX: number,
+    startY: number,
+    startWidth: number,
+    startHeight: number
+  ) => {
+    const padding = 8;
+    const minWidth = 200;
+    const minHeight = 150;
+
+    setPanels(prev => prev.map(p => {
+      if (p.id !== id) return p;
+
+      let newX = startX;
+      let newY = startY;
+      let newWidth = startWidth;
+      let newHeight = startHeight;
+
+      // Handle horizontal resizing
+      if (edge.includes('e')) {
+        // East: grow right
+        newWidth = Math.max(minWidth, startWidth + deltaX);
+      }
+      if (edge.includes('w')) {
+        // West: grow left (move x and adjust width)
+        const maxDeltaX = startWidth - minWidth;
+        const clampedDeltaX = Math.min(deltaX, maxDeltaX);
+        newX = startX + clampedDeltaX;
+        newWidth = startWidth - clampedDeltaX;
+      }
+
+      // Handle vertical resizing
+      if (edge.includes('s')) {
+        // South: grow down
+        newHeight = Math.max(minHeight, startHeight + deltaY);
+      }
+      if (edge === 'n' || edge === 'ne' || edge === 'nw') {
+        // North: grow up (move y and adjust height)
+        const maxDeltaY = startHeight - minHeight;
+        const clampedDeltaY = Math.min(deltaY, maxDeltaY);
+        newY = startY + clampedDeltaY;
+        newHeight = startHeight - clampedDeltaY;
+      }
+
+      // Clamp to canvas bounds
+      const maxWidth = canvasSize.width - padding - newX;
+      const maxHeight = canvasSize.height - padding - newY;
+      newWidth = Math.min(newWidth, maxWidth);
+      newHeight = Math.min(newHeight, maxHeight);
+      newX = Math.max(padding, newX);
+      newY = Math.max(padding, newY);
+
+      return { ...p, x: newX, y: newY, width: newWidth, height: newHeight };
+    }));
+  }, [canvasSize]);
+
   const bringToFront = useCallback((id: PanelType) => {
     setPanels(prev => {
       const maxZ = Math.max(...prev.map(p => p.zIndex));
@@ -321,21 +387,26 @@ export function FreeformWorkspaceProvider({ children }: { children: React.ReactN
   }, []);
 
   const startDrag = useCallback((id: PanelType) => {
-    setDragState({ isDragging: true, draggedPanel: id, snapZone: null });
+    setDragState({ isDragging: true, draggedPanel: id, snapZone: null, shiftHeld: false });
   }, []);
 
   const updateSnapZone = useCallback((zone: SnapZone) => {
     setDragState(prev => ({ ...prev, snapZone: zone }));
   }, []);
 
-  const endDrag = useCallback(() => {
+  const updateShiftHeld = useCallback((held: boolean) => {
+    setDragState(prev => ({ ...prev, shiftHeld: held }));
+  }, []);
+
+  const endDrag = useCallback((shiftHeld: boolean = false) => {
     const { draggedPanel, snapZone } = dragState;
     
-    if (draggedPanel && snapZone) {
+    // Only snap if Shift was held during drag
+    if (draggedPanel && snapZone && shiftHeld) {
       dockPanelInternal(draggedPanel, snapZone);
     }
     
-    setDragState({ isDragging: false, draggedPanel: null, snapZone: null });
+    setDragState({ isDragging: false, draggedPanel: null, snapZone: null, shiftHeld: false });
   }, [dragState]);
 
   const dockPanelInternal = useCallback((id: PanelType, zone: SnapZone) => {
@@ -456,6 +527,7 @@ export function FreeformWorkspaceProvider({ children }: { children: React.ReactN
         setPreset,
         movePanel,
         resizePanel,
+        resizePanelFromEdge,
         bringToFront,
         minimizePanel,
         maximizePanel,
@@ -465,6 +537,7 @@ export function FreeformWorkspaceProvider({ children }: { children: React.ReactN
         togglePanel,
         startDrag,
         updateSnapZone,
+        updateShiftHeld,
         endDrag,
         autoTile,
         dockPanel,
