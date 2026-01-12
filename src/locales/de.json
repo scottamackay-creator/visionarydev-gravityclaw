@@ -1,0 +1,99 @@
+{
+  "nav": {
+    "home": "Startseite",
+    "dashboard": "Dashboard",
+    "pricing": "Preise",
+    "marketplace": "Marktplatz",
+    "templates": "Vorlagen",
+    "plugins": "Plugins",
+    "account": "Konto",
+    "signIn": "Anmelden",
+    "signUp": "Registrieren",
+    "signOut": "Abmelden",
+    "upgrade": "Upgrade"
+  },
+  "landing": {
+    "hero": {
+      "title": "Erstelle Beeindruckende Websites mit KI",
+      "subtitle": "Erstelle professionelle Websites in Minuten mit natürlicher Sprache. Keine Programmierung erforderlich.",
+      "cta": "Kostenlos Starten",
+      "demo": "Demo Ansehen",
+      "badge": "KI-Gestützt"
+    },
+    "features": {
+      "title": "Alles Was Du Brauchst",
+      "subtitle": "Leistungsstarke Funktionen um deine Vision zum Leben zu erwecken"
+    },
+    "howItWorks": {
+      "title": "So Funktioniert's",
+      "step1": "Beschreibe Deine Vision",
+      "step2": "KI Erstellt Deine Website",
+      "step3": "Veröffentlichen und Teilen"
+    },
+    "cta": {
+      "title": "Bereit Etwas Erstaunliches zu Erstellen?",
+      "button": "Kostenlos Starten"
+    }
+  },
+  "dashboard": {
+    "welcome": "Willkommen zurück",
+    "projects": "Deine Projekte",
+    "newProject": "Neues Projekt",
+    "noProjects": "Noch keine Projekte",
+    "createFirst": "Erstelle dein erstes Projekt"
+  },
+  "chat": {
+    "placeholder": "Beschreibe was du erstellen möchtest...",
+    "send": "Senden",
+    "thinking": "Denke nach..."
+  },
+  "common": {
+    "loading": "Laden...",
+    "error": "Etwas ist schief gelaufen",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "delete": "Löschen",
+    "edit": "Bearbeiten",
+    "search": "Suchen",
+    "all": "Alle",
+    "free": "Kostenlos",
+    "premium": "Premium"
+  },
+  "marketplace": {
+    "title": "Vorlagen Marktplatz",
+    "subtitle": "Durchsuche Premium-Vorlagen unserer Community",
+    "useTemplate": "Vorlage Verwenden",
+    "preview": "Vorschau",
+    "downloads": "Downloads"
+  },
+  "plugins": {
+    "title": "Plugin Marktplatz",
+    "installed": "Installiert",
+    "browse": "Durchsuchen",
+    "install": "Installieren",
+    "uninstall": "Deinstallieren"
+  },
+  "voice": {
+    "listening": "Höre zu...",
+    "activated": "Sprache aktiviert",
+    "command": "Sag einen Befehl",
+    "wakeWord": "Sage \"Hey Grok\" zum Aktivieren"
+  },
+  "auth": {
+    "signIn": "Anmelden",
+    "signUp": "Registrieren",
+    "email": "E-Mail",
+    "password": "Passwort"
+  },
+  "pricing": {
+    "title": "Einfache, Transparente Preise",
+    "free": "Kostenlos",
+    "pro": "Pro",
+    "enterprise": "Unternehmen"
+  },
+  "footer": {
+    "terms": "AGB",
+    "privacy": "Datenschutz",
+    "copyright": "© 2024 VisionaryDev. Alle Rechte vorbehalten."
+  }
+}

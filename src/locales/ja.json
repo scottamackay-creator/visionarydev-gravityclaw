@@ -1,0 +1,99 @@
+{
+  "nav": {
+    "home": "ホーム",
+    "dashboard": "ダッシュボード",
+    "pricing": "料金",
+    "marketplace": "マーケットプレイス",
+    "templates": "テンプレート",
+    "plugins": "プラグイン",
+    "account": "アカウント",
+    "signIn": "ログイン",
+    "signUp": "登録",
+    "signOut": "ログアウト",
+    "upgrade": "アップグレード"
+  },
+  "landing": {
+    "hero": {
+      "title": "AIで素晴らしいウェブサイトを作成",
+      "subtitle": "自然言語を使って数分でプロフェッショナルなウェブサイトを作成。コーディング不要。",
+      "cta": "無料で始める",
+      "demo": "デモを見る",
+      "badge": "AI搭載"
+    },
+    "features": {
+      "title": "必要なものすべて",
+      "subtitle": "ビジョンを実現するパワフルな機能"
+    },
+    "howItWorks": {
+      "title": "使い方",
+      "step1": "ビジョンを説明",
+      "step2": "AIがサイトを作成",
+      "step3": "公開して共有"
+    },
+    "cta": {
+      "title": "素晴らしいものを作る準備はできましたか?",
+      "button": "無料で始める"
+    }
+  },
+  "dashboard": {
+    "welcome": "おかえりなさい",
+    "projects": "あなたのプロジェクト",
+    "newProject": "新しいプロジェクト",
+    "noProjects": "まだプロジェクトがありません",
+    "createFirst": "最初のプロジェクトを作成"
+  },
+  "chat": {
+    "placeholder": "作りたいものを説明してください...",
+    "send": "送信",
+    "thinking": "考え中..."
+  },
+  "common": {
+    "loading": "読み込み中...",
+    "error": "エラーが発生しました",
+    "save": "保存",
+    "cancel": "キャンセル",
+    "delete": "削除",
+    "edit": "編集",
+    "search": "検索",
+    "all": "すべて",
+    "free": "無料",
+    "premium": "プレミアム"
+  },
+  "marketplace": {
+    "title": "テンプレートマーケットプレイス",
+    "subtitle": "コミュニティのプレミアムテンプレートを閲覧",
+    "useTemplate": "テンプレートを使用",
+    "preview": "プレビュー",
+    "downloads": "ダウンロード数"
+  },
+  "plugins": {
+    "title": "プラグインマーケットプレイス",
+    "installed": "インストール済み",
+    "browse": "閲覧",
+    "install": "インストール",
+    "uninstall": "アンインストール"
+  },
+  "voice": {
+    "listening": "聞いています...",
+    "activated": "音声有効",
+    "command": "コマンドを言ってください",
+    "wakeWord": "\"Hey Grok\"と言って有効化"
+  },
+  "auth": {
+    "signIn": "ログイン",
+    "signUp": "登録",
+    "email": "メール",
+    "password": "パスワード"
+  },
+  "pricing": {
+    "title": "シンプルで透明な料金",
+    "free": "無料",
+    "pro": "プロ",
+    "enterprise": "エンタープライズ"
+  },
+  "footer": {
+    "terms": "利用規約",
+    "privacy": "プライバシー",
+    "copyright": "© 2024 VisionaryDev。すべての権利を保有。"
+  }
+}

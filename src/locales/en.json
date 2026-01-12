@@ -1,0 +1,207 @@
+{
+  "nav": {
+    "home": "Home",
+    "dashboard": "Dashboard",
+    "pricing": "Pricing",
+    "marketplace": "Marketplace",
+    "templates": "Templates",
+    "plugins": "Plugins",
+    "account": "Account",
+    "signIn": "Sign In",
+    "signUp": "Sign Up",
+    "signOut": "Sign Out",
+    "upgrade": "Upgrade"
+  },
+  "landing": {
+    "hero": {
+      "title": "Build Stunning Websites with AI",
+      "subtitle": "Create professional websites in minutes using natural language. No coding required.",
+      "cta": "Start Building Free",
+      "demo": "Watch Demo",
+      "badge": "AI-Powered"
+    },
+    "features": {
+      "title": "Everything You Need",
+      "subtitle": "Powerful features to bring your vision to life",
+      "ai": "AI-Powered Creation",
+      "aiDesc": "Describe your vision, and our AI brings it to life instantly.",
+      "responsive": "Responsive Design",
+      "responsiveDesc": "Beautiful on every device, automatically optimized.",
+      "seo": "SEO Optimized",
+      "seoDesc": "Built-in SEO best practices for maximum visibility.",
+      "voice": "Voice Commands",
+      "voiceDesc": "Build hands-free with natural voice interactions.",
+      "templates": "Premium Templates",
+      "templatesDesc": "Start with beautiful, professionally designed templates.",
+      "whitelabel": "White-Label Ready",
+      "whitelabelDesc": "Customize branding for your clients and agency."
+    },
+    "howItWorks": {
+      "title": "How It Works",
+      "step1": "Describe Your Vision",
+      "step1Desc": "Tell our AI what you want to build in plain English.",
+      "step2": "AI Creates Your Site",
+      "step2Desc": "Watch as your website is generated in real-time.",
+      "step3": "Publish & Share",
+      "step3Desc": "Go live instantly with one click."
+    },
+    "cta": {
+      "title": "Ready to Build Something Amazing?",
+      "subtitle": "Join thousands of creators building with AI.",
+      "button": "Get Started Free"
+    }
+  },
+  "dashboard": {
+    "welcome": "Welcome back",
+    "projects": "Your Projects",
+    "newProject": "New Project",
+    "noProjects": "No projects yet",
+    "createFirst": "Create your first project",
+    "quickStart": "Quick Start",
+    "recentActivity": "Recent Activity",
+    "templates": "Templates",
+    "plugins": "Plugins",
+    "skills": "Skills",
+    "challenges": "Daily Challenges",
+    "suggestions": "Growth Suggestions"
+  },
+  "chat": {
+    "placeholder": "Describe what you want to build...",
+    "send": "Send",
+    "thinking": "Thinking...",
+    "voiceCommand": "Voice Command",
+    "uploadImage": "Upload Image",
+    "pasteImage": "Paste an image",
+    "commands": "Commands"
+  },
+  "common": {
+    "loading": "Loading...",
+    "error": "Something went wrong",
+    "retry": "Try Again",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "view": "View",
+    "search": "Search",
+    "filter": "Filter",
+    "all": "All",
+    "free": "Free",
+    "premium": "Premium",
+    "popular": "Popular",
+    "newest": "Newest",
+    "featured": "Featured",
+    "close": "Close",
+    "confirm": "Confirm",
+    "back": "Back",
+    "next": "Next",
+    "previous": "Previous",
+    "submit": "Submit",
+    "apply": "Apply",
+    "reset": "Reset"
+  },
+  "marketplace": {
+    "title": "Template Marketplace",
+    "subtitle": "Browse premium templates from our community",
+    "featured": "Featured",
+    "trending": "Trending",
+    "newest": "Newest",
+    "useTemplate": "Use Template",
+    "preview": "Preview",
+    "reviews": "Reviews",
+    "downloads": "Downloads",
+    "searchPlaceholder": "Search templates...",
+    "categories": {
+      "all": "All Categories",
+      "business": "Business",
+      "portfolio": "Portfolio",
+      "ecommerce": "E-commerce",
+      "blog": "Blog",
+      "landing": "Landing Page",
+      "saas": "SaaS"
+    },
+    "creator": {
+      "title": "Become a Creator",
+      "subtitle": "Earn money by selling your templates",
+      "submit": "Submit Template",
+      "earnings": "Your Earnings",
+      "analytics": "Analytics"
+    }
+  },
+  "plugins": {
+    "title": "Plugin Marketplace",
+    "subtitle": "Extend your workspace with powerful plugins",
+    "installed": "Installed",
+    "browse": "Browse All",
+    "install": "Install",
+    "uninstall": "Uninstall",
+    "settings": "Settings",
+    "active": "Active",
+    "inactive": "Inactive",
+    "noInstalled": "No plugins installed yet",
+    "browsePlugins": "Browse plugins to extend your workspace"
+  },
+  "whitelabel": {
+    "title": "White-Label Settings",
+    "subtitle": "Customize branding for your platform",
+    "branding": "Branding",
+    "logo": "Logo",
+    "colors": "Brand Colors",
+    "domain": "Custom Domain",
+    "users": "User Management",
+    "preview": "Preview"
+  },
+  "voice": {
+    "listening": "Listening...",
+    "activated": "Voice activated",
+    "command": "Say a command",
+    "wakeWord": "Say \"Hey Grok\" to activate",
+    "tryCommands": "Try saying:",
+    "example1": "Create a landing page",
+    "example2": "Add a contact form",
+    "example3": "Change theme to dark"
+  },
+  "auth": {
+    "signIn": "Sign In",
+    "signUp": "Sign Up",
+    "signOut": "Sign Out",
+    "email": "Email",
+    "password": "Password",
+    "forgotPassword": "Forgot Password?",
+    "noAccount": "Don't have an account?",
+    "hasAccount": "Already have an account?",
+    "orContinueWith": "Or continue with",
+    "google": "Continue with Google",
+    "github": "Continue with GitHub"
+  },
+  "pricing": {
+    "title": "Simple, Transparent Pricing",
+    "subtitle": "Choose the plan that works for you",
+    "free": "Free",
+    "pro": "Pro",
+    "enterprise": "Enterprise",
+    "popular": "Most Popular",
+    "perMonth": "/month",
+    "getStarted": "Get Started",
+    "currentPlan": "Current Plan",
+    "features": "Features"
+  },
+  "account": {
+    "title": "Account Settings",
+    "profile": "Profile",
+    "subscription": "Subscription",
+    "security": "Security",
+    "preferences": "Preferences",
+    "danger": "Danger Zone",
+    "deleteAccount": "Delete Account"
+  },
+  "footer": {
+    "product": "Product",
+    "resources": "Resources",
+    "company": "Company",
+    "legal": "Legal",
+    "terms": "Terms",
+    "privacy": "Privacy",
+    "copyright": "© 2024 VisionaryDev. All rights reserved."
+  }
+}

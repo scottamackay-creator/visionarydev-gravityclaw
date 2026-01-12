@@ -1,0 +1,99 @@
+{
+  "nav": {
+    "home": "홈",
+    "dashboard": "대시보드",
+    "pricing": "가격",
+    "marketplace": "마켓플레이스",
+    "templates": "템플릿",
+    "plugins": "플러그인",
+    "account": "계정",
+    "signIn": "로그인",
+    "signUp": "가입",
+    "signOut": "로그아웃",
+    "upgrade": "업그레이드"
+  },
+  "landing": {
+    "hero": {
+      "title": "AI로 멋진 웹사이트 만들기",
+      "subtitle": "자연어를 사용하여 몇 분 만에 전문적인 웹사이트를 만드세요. 코딩 필요 없음.",
+      "cta": "무료로 시작",
+      "demo": "데모 보기",
+      "badge": "AI 기반"
+    },
+    "features": {
+      "title": "필요한 모든 것",
+      "subtitle": "비전을 실현하는 강력한 기능"
+    },
+    "howItWorks": {
+      "title": "사용 방법",
+      "step1": "비전 설명하기",
+      "step2": "AI가 사이트 생성",
+      "step3": "게시 및 공유"
+    },
+    "cta": {
+      "title": "놀라운 것을 만들 준비가 되셨나요?",
+      "button": "무료로 시작"
+    }
+  },
+  "dashboard": {
+    "welcome": "다시 오신 것을 환영합니다",
+    "projects": "내 프로젝트",
+    "newProject": "새 프로젝트",
+    "noProjects": "아직 프로젝트가 없습니다",
+    "createFirst": "첫 번째 프로젝트 만들기"
+  },
+  "chat": {
+    "placeholder": "만들고 싶은 것을 설명하세요...",
+    "send": "보내기",
+    "thinking": "생각 중..."
+  },
+  "common": {
+    "loading": "로딩 중...",
+    "error": "문제가 발생했습니다",
+    "save": "저장",
+    "cancel": "취소",
+    "delete": "삭제",
+    "edit": "편집",
+    "search": "검색",
+    "all": "전체",
+    "free": "무료",
+    "premium": "프리미엄"
+  },
+  "marketplace": {
+    "title": "템플릿 마켓플레이스",
+    "subtitle": "커뮤니티의 프리미엄 템플릿 둘러보기",
+    "useTemplate": "템플릿 사용",
+    "preview": "미리보기",
+    "downloads": "다운로드"
+  },
+  "plugins": {
+    "title": "플러그인 마켓플레이스",
+    "installed": "설치됨",
+    "browse": "둘러보기",
+    "install": "설치",
+    "uninstall": "제거"
+  },
+  "voice": {
+    "listening": "듣고 있습니다...",
+    "activated": "음성 활성화",
+    "command": "명령을 말하세요",
+    "wakeWord": "\"Hey Grok\"이라고 말해 활성화"
+  },
+  "auth": {
+    "signIn": "로그인",
+    "signUp": "가입",
+    "email": "이메일",
+    "password": "비밀번호"
+  },
+  "pricing": {
+    "title": "간단하고 투명한 가격",
+    "free": "무료",
+    "pro": "프로",
+    "enterprise": "기업"
+  },
+  "footer": {
+    "terms": "이용약관",
+    "privacy": "개인정보",
+    "copyright": "© 2024 VisionaryDev. 모든 권리 보유."
+  }
+}
