@@ -33,11 +33,129 @@ interface RequestBody {
 // ============================================================================
 
 interface IntentClassification {
-  type: 'greeting' | 'vague' | 'project';
+  type: 'greeting' | 'vague' | 'project' | 'approval';
   shouldGenerate: boolean;
   conversationalResponse?: string;
   projectIdea?: string;
+  isApproval?: boolean;
 }
+
+// ============================================================================
+// PLANNING MODE - Ask permission before implementing changes
+// ============================================================================
+
+const PLANNING_MODE_INSTRUCTION = `
+═══════════════════════════════════════════════════════════════════════════════
+🎯 PLANNING MODE (ACTIVE AFTER FIRST GENERATION)
+═══════════════════════════════════════════════════════════════════════════════
+
+CRITICAL: After the initial site generation, you MUST ask permission before making changes.
+
+WORKFLOW:
+1. User requests a change
+2. YOU respond with a PLAN (not code):
+   
+   "I'll make the following changes:
+   
+   **Phase 1: [Component/Section]**
+   - Change X to Y
+   - Add Z element
+   - Modify styling to...
+   
+   **Phase 2: [If applicable]**
+   - Additional changes...
+   
+   **Impact:** [What will change visually]
+   
+   Ready to implement? 👍"
+
+3. WAIT for user approval ("yes", "go", "do it", "👍", etc.)
+4. ONLY THEN output the code
+
+APPROVAL KEYWORDS (proceed with implementation):
+- "yes", "yeah", "yep", "go", "do it", "proceed", "implement", "make it so"
+- "👍", "✅", "sure", "ok", "okay", "sounds good", "perfect", "let's do it"
+- "approved", "confirmed", "go ahead", "looks good", "that works"
+
+NON-APPROVAL (clarify or revise plan):
+- Questions ("what about...?", "can you also...?")
+- Changes to the plan ("actually...", "instead of...")
+- Rejections ("no", "wait", "stop", "not that")
+
+EXCEPTIONS (implement immediately without asking):
+1. First generation (initial site creation)
+2. Explicit urgent requests: "quick fix", "just do it", "immediately"
+3. Tiny tweaks: single color change, typo fix, font size adjustment
+4. User says "skip planning" or "just build"
+5. Bug fixes or error corrections
+
+PLANNING OUTPUT FORMAT:
+"""
+## Proposed Changes
+
+### What I'll Do:
+1. **[Section Name]** - [Brief description of change]
+2. **[Section Name]** - [Brief description of change]
+
+### Preview of Changes:
+- Current: [what exists now]
+- After: [what it will become]
+
+### Phases:
+- Phase 1: [Immediate changes]
+- Phase 2: [Follow-up improvements] (optional)
+
+---
+**Ready to implement?** Just say "go" and I'll build it! 🚀
+"""
+
+Remember: Users want to be INVOLVED, not just watch you work. Be collaborative!
+`;
+
+// Check if user message is an approval of a previous plan
+function isApprovalMessage(message: string): boolean {
+  const lowerMsg = message.toLowerCase().trim();
+  const approvalPatterns = [
+    /^(yes|yeah|yep|yup|y)$/i,
+    /^(go|do it|proceed|implement|build|make it so)$/i,
+    /^(👍|✅|🚀|💪|👌)$/,
+    /^(sure|ok|okay|k)$/i,
+    /^(sounds good|looks good|perfect|great|awesome|that works)$/i,
+    /^(approved|confirmed|go ahead|let's do it|let's go)$/i,
+    /^(implement it|build it|do that|make it happen)$/i,
+  ];
+  
+  return approvalPatterns.some(p => p.test(lowerMsg));
+}
+
+// Check if this should skip planning mode
+function shouldSkipPlanning(message: string): boolean {
+  const lowerMsg = message.toLowerCase();
+  const skipPatterns = [
+    /quick fix/i,
+    /just do it/i,
+    /immediately/i,
+    /skip planning/i,
+    /just build/i,
+    /fix (this|the|that)/i,
+    /^fix /i,
+    /^undo/i,
+    /^revert/i,
+  ];
+  
+  // Tiny tweaks don't need planning
+  const tinyTweakPatterns = [
+    /change (the )?(color|colour) (to|of)/i,
+    /make (it |the )?(font|text) (bigger|smaller|larger)/i,
+    /fix (the |this )?typo/i,
+    /^change .{1,20} to .{1,20}$/i, // Very short change requests
+  ];
+  
+  return skipPatterns.some(p => p.test(lowerMsg)) || 
+         tinyTweakPatterns.some(p => p.test(lowerMsg));
+}
+
+// IntentClassification is the primary interface defined above
 
 function classifyUserIntent(message: string, messageCount: number): IntentClassification {
   const lowerMsg = message.toLowerCase().trim();
@@ -1489,8 +1607,37 @@ Use this information to:
       );
     }
 
-    // Build the messages array with system prompt + personalization + solution context
-    const systemPrompt = PERSONA_SYSTEM_PROMPTS[persona] + personalizationInstructions + solutionContext;
+    // =========================================================================
+    // PLANNING MODE - Add collaborative planning after first generation
+    // =========================================================================
+    
+    // Determine if we're past first generation and should use planning mode
+    const assistantMessages = messages.filter(m => m.role === "assistant");
+    const hasGeneratedBefore = assistantMessages.some(m => 
+      m.content.includes("```html") || m.content.includes("```css")
+    );
+    const lastUserMessage2 = messages.filter(m => m.role === "user").pop();
+    const userMsgContent = lastUserMessage2?.content || "";
+    
+    // Check if user is approving a previous plan
+    const userIsApproving = isApprovalMessage(userMsgContent);
+    
+    // Check if we should skip planning for this request
+    const skipPlanning = shouldSkipPlanning(userMsgContent);
+    
+    // Add planning mode instruction if:
+    // 1. We've generated before (not first gen)
+    // 2. User is NOT approving a plan
+    // 3. Request doesn't qualify for skip
+    // 4. Not in control-room or helper persona
+    let planningModeContext = "";
+    if (hasGeneratedBefore && !userIsApproving && !skipPlanning && 
+        persona !== "control-room" && persona !== "helper" && persona !== "godmode") {
+      planningModeContext = PLANNING_MODE_INSTRUCTION;
+    }
+
+    // Build the messages array with system prompt + personalization + solution context + planning mode
+    const systemPrompt = PERSONA_SYSTEM_PROMPTS[persona] + personalizationInstructions + solutionContext + planningModeContext;
     const grokMessages = [
       { role: "system", content: systemPrompt },
       ...messages,

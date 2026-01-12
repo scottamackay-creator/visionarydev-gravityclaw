@@ -11,6 +11,9 @@ import { GrokChatMessage } from "@/components/chat/GrokChatMessage";
 import { GrokChatInput } from "@/components/chat/GrokChatInput";
 import { ChatThreadList } from "@/components/chat/ChatThreadList";
 import { UndoTimeline } from "@/components/chat/UndoTimeline";
+import { CheckpointIndicator } from "@/components/chat/CheckpointIndicator";
+import { useAutoCheckpoint, type CheckpointStatus } from "@/hooks/useAutoCheckpoint";
+import { useProjectVersions } from "@/hooks/useProjectVersions";
 import { 
   Plus, 
   Sparkles, 
@@ -62,9 +65,41 @@ export function ChatPanel({
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const [showUndoTimeline, setShowUndoTimeline] = useState(false);
 
+  // Auto-checkpoint hook for event-based saves
+  const { 
+    status: checkpointStatus, 
+    updateContent, 
+    createBeforeChangeCheckpoint,
+    triggerManualSave,
+    recentCheckpoints 
+  } = useAutoCheckpoint({ projectId });
+
+  // Version management for reverting
+  const { restoreVersion, versions } = useProjectVersions(projectId);
+
+  // Update checkpoint content when preview changes
+  useEffect(() => {
+    if (currentContent) {
+      updateContent(currentContent);
+    }
+  }, [currentContent, updateContent]);
+
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
+
+  // Handle reverting to a checkpoint
+  const handleRevert = async (checkpointId?: string) => {
+    if (checkpointId) {
+      const version = versions.find(v => v.id === checkpointId);
+      if (version) {
+        await restoreVersion(version);
+      }
+    } else if (versions.length > 0) {
+      // Revert to most recent
+      await restoreVersion(versions[0]);
+    }
+  };
 
   return (
     <div className="flex flex-col h-full min-h-0 w-full min-w-0 overflow-hidden bg-background">
@@ -89,19 +124,31 @@ export function ChatPanel({
             )}
           </div>
           
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="h-7 w-7">
-                <MoreHorizontal className="w-3.5 h-3.5" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-40 bg-popover">
-              <DropdownMenuItem onClick={() => onHistoryOpenChange(true)} className="gap-2 text-xs">
-                <History className="w-3.5 h-3.5" />
-                Chat History
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <div className="flex items-center gap-1">
+            {/* Auto-save checkpoint indicator */}
+            {projectId && (
+              <CheckpointIndicator 
+                status={checkpointStatus}
+                onRevert={handleRevert}
+                onManualSave={triggerManualSave}
+                recentCheckpoints={recentCheckpoints}
+              />
+            )}
+            
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" className="h-7 w-7">
+                  <MoreHorizontal className="w-3.5 h-3.5" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-40 bg-popover">
+                <DropdownMenuItem onClick={() => onHistoryOpenChange(true)} className="gap-2 text-xs">
+                  <History className="w-3.5 h-3.5" />
+                  Chat History
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         </div>
 
         {/* Undo Timeline */}
