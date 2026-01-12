@@ -3,6 +3,30 @@ project_id = "didqlskmpdqtjhlghwir"
 [functions.grok-chat]
 verify_jwt = false
 
+[functions.self-heal]
+verify_jwt = false
+
+[functions.heartbeat]
+verify_jwt = false
+
+[functions.scheduled-security-scan]
+verify_jwt = false
+
+[functions.platform-bootstrap]
+verify_jwt = false
+
+[functions.export-platform]
+verify_jwt = false
+
+[functions.send-alert]
+verify_jwt = false
+
+[functions.consume-credits]
+verify_jwt = false
+
+[functions.claim-daily-bonus]
+verify_jwt = false
+
 [functions.publish-project]
 verify_jwt = false
 

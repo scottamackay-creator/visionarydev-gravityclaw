@@ -179,6 +179,45 @@ export type Database = {
         }
         Relationships: []
       }
+      audit_logs: {
+        Row: {
+          action: string
+          actor_id: string | null
+          actor_ip: string | null
+          actor_role: string | null
+          changes: Json | null
+          created_at: string | null
+          id: string
+          metadata: Json | null
+          resource_id: string | null
+          resource_type: string | null
+        }
+        Insert: {
+          action: string
+          actor_id?: string | null
+          actor_ip?: string | null
+          actor_role?: string | null
+          changes?: Json | null
+          created_at?: string | null
+          id?: string
+          metadata?: Json | null
+          resource_id?: string | null
+          resource_type?: string | null
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          actor_ip?: string | null
+          actor_role?: string | null
+          changes?: Json | null
+          created_at?: string | null
+          id?: string
+          metadata?: Json | null
+          resource_id?: string | null
+          resource_type?: string | null
+        }
+        Relationships: []
+      }
       blocked_entities: {
         Row: {
           blocked_by: string
@@ -676,6 +715,39 @@ export type Database = {
           },
         ]
       }
+      healing_actions: {
+        Row: {
+          action_type: string
+          completed_at: string | null
+          created_at: string | null
+          details: Json | null
+          id: string
+          status: string | null
+          target: string
+          triggered_by: string | null
+        }
+        Insert: {
+          action_type: string
+          completed_at?: string | null
+          created_at?: string | null
+          details?: Json | null
+          id?: string
+          status?: string | null
+          target: string
+          triggered_by?: string | null
+        }
+        Update: {
+          action_type?: string
+          completed_at?: string | null
+          created_at?: string | null
+          details?: Json | null
+          id?: string
+          status?: string | null
+          target?: string
+          triggered_by?: string | null
+        }
+        Relationships: []
+      }
       marketplace_templates: {
         Row: {
           downloads: number | null
@@ -716,6 +788,33 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      platform_config: {
+        Row: {
+          category: string | null
+          description: string | null
+          key: string
+          updated_at: string | null
+          updated_by: string | null
+          value: Json
+        }
+        Insert: {
+          category?: string | null
+          description?: string | null
+          key: string
+          updated_at?: string | null
+          updated_by?: string | null
+          value: Json
+        }
+        Update: {
+          category?: string | null
+          description?: string | null
+          key?: string
+          updated_at?: string | null
+          updated_by?: string | null
+          value?: Json
+        }
+        Relationships: []
       }
       profiles: {
         Row: {
@@ -1355,6 +1454,36 @@ export type Database = {
           },
         ]
       }
+      rate_limits: {
+        Row: {
+          blocked_until: string | null
+          created_at: string | null
+          endpoint: string
+          id: string
+          identifier: string
+          request_count: number | null
+          window_start: string | null
+        }
+        Insert: {
+          blocked_until?: string | null
+          created_at?: string | null
+          endpoint: string
+          id?: string
+          identifier: string
+          request_count?: number | null
+          window_start?: string | null
+        }
+        Update: {
+          blocked_until?: string | null
+          created_at?: string | null
+          endpoint?: string
+          id?: string
+          identifier?: string
+          request_count?: number | null
+          window_start?: string | null
+        }
+        Relationships: []
+      }
       redemption_codes: {
         Row: {
           benefit_value: Json
@@ -1799,6 +1928,42 @@ export type Database = {
           },
         ]
       }
+      system_alerts: {
+        Row: {
+          acknowledged: boolean | null
+          acknowledged_at: string | null
+          acknowledged_by: string | null
+          alert_type: string
+          created_at: string | null
+          details: Json | null
+          id: string
+          message: string
+          severity: string
+        }
+        Insert: {
+          acknowledged?: boolean | null
+          acknowledged_at?: string | null
+          acknowledged_by?: string | null
+          alert_type: string
+          created_at?: string | null
+          details?: Json | null
+          id?: string
+          message: string
+          severity: string
+        }
+        Update: {
+          acknowledged?: boolean | null
+          acknowledged_at?: string | null
+          acknowledged_by?: string | null
+          alert_type?: string
+          created_at?: string | null
+          details?: Json | null
+          id?: string
+          message?: string
+          severity?: string
+        }
+        Relationships: []
+      }
       templates: {
         Row: {
           category: string
@@ -2110,6 +2275,15 @@ export type Database = {
         }
         Returns: boolean
       }
+      check_rate_limit: {
+        Args: {
+          p_endpoint: string
+          p_identifier: string
+          p_max_requests?: number
+          p_window_seconds?: number
+        }
+        Returns: Json
+      }
       claim_daily_bonus: { Args: { p_user_id: string }; Returns: number }
       consume_credits: {
         Args: {
@@ -2119,6 +2293,15 @@ export type Database = {
           p_user_id: string
         }
         Returns: boolean
+      }
+      create_system_alert: {
+        Args: {
+          p_alert_type: string
+          p_details?: Json
+          p_message: string
+          p_severity: string
+        }
+        Returns: string
       }
       has_role: {
         Args: {
@@ -2134,11 +2317,27 @@ export type Database = {
         }
         Returns: boolean
       }
+      log_audit: {
+        Args: {
+          p_action: string
+          p_actor_id?: string
+          p_actor_ip?: string
+          p_actor_role?: string
+          p_changes?: Json
+          p_metadata?: Json
+          p_resource_id?: string
+          p_resource_type?: string
+        }
+        Returns: string
+      }
+      recalculate_credit_balances: { Args: never; Returns: number }
       record_solution_outcome: {
         Args: { p_attempt_id: string; p_feedback?: string; p_worked: boolean }
         Returns: undefined
       }
+      repair_orphaned_records: { Args: never; Returns: number }
       reset_login_attempts: { Args: { p_user_id: string }; Returns: undefined }
+      reset_stuck_deployments: { Args: never; Returns: number }
       search_solutions: {
         Args: {
           category_filter?: string
@@ -2161,6 +2360,7 @@ export type Database = {
         Args: { p_ip: string; p_user_id: string }
         Returns: undefined
       }
+      vacuum_stale_sessions: { Args: never; Returns: number }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"
