@@ -21,6 +21,16 @@ interface PricingTier {
   gradient: string;
 }
 
+// Real Stripe Price IDs
+const STRIPE_PRICES = {
+  starter_monthly: "price_1SoYc7F2ucekv9XJEA623cHN",
+  starter_annual: "price_1SoYc9F2ucekv9XJVgDjL85y",
+  pro_monthly: "price_1SoYcBF2ucekv9XJjGI5PfK2",
+  pro_annual: "price_1SoYcCF2ucekv9XJQI13HKHB",
+  enterprise_monthly: "price_1SoYcEF2ucekv9XJ8MO600Of",
+  enterprise_annual: "price_1SoYcGF2ucekv9XJYD0fV8PV",
+};
+
 const PRICING_TIERS: PricingTier[] = [
   {
     name: "Free",
@@ -44,8 +54,8 @@ const PRICING_TIERS: PricingTier[] = [
   },
   {
     name: "Starter",
-    priceMonthly: 13,
-    priceAnnual: 132,
+    priceMonthly: 12,
+    priceAnnual: 120,
     description: "For creators getting started",
     credits: 150,
     dailyBonus: 3,
@@ -60,13 +70,13 @@ const PRICING_TIERS: PricingTier[] = [
     icon: Zap,
     gradient: "from-blue-500/10 to-cyan-500/10",
     popular: false,
-    priceIdMonthly: "price_starter_monthly",
-    priceIdAnnual: "price_starter_annual"
+    priceIdMonthly: STRIPE_PRICES.starter_monthly,
+    priceIdAnnual: STRIPE_PRICES.starter_annual
   },
   {
     name: "Pro",
-    priceMonthly: 26,
-    priceAnnual: 250,
+    priceMonthly: 24,
+    priceAnnual: 228,
     description: "For professionals and teams",
     credits: 500,
     dailyBonus: 5,
@@ -83,13 +93,13 @@ const PRICING_TIERS: PricingTier[] = [
     icon: Crown,
     gradient: "from-primary/10 to-secondary/10",
     popular: true,
-    priceIdMonthly: "price_pro_monthly",
-    priceIdAnnual: "price_pro_annual"
+    priceIdMonthly: STRIPE_PRICES.pro_monthly,
+    priceIdAnnual: STRIPE_PRICES.pro_annual
   },
   {
     name: "Enterprise",
-    priceMonthly: 98,
-    priceAnnual: 937,
+    priceMonthly: 89,
+    priceAnnual: 852,
     description: "For large organizations",
     credits: 2000,
     dailyBonus: 10,
@@ -106,8 +116,8 @@ const PRICING_TIERS: PricingTier[] = [
     icon: Building,
     gradient: "from-purple-500/10 to-pink-500/10",
     popular: false,
-    priceIdMonthly: "price_enterprise_monthly",
-    priceIdAnnual: "price_enterprise_annual"
+    priceIdMonthly: STRIPE_PRICES.enterprise_monthly,
+    priceIdAnnual: STRIPE_PRICES.enterprise_annual
   },
 ];
 

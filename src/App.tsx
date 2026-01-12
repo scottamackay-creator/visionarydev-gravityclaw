@@ -36,6 +36,8 @@ const Terms = lazy(() => import("./pages/Terms"));
 const Privacy = lazy(() => import("./pages/Privacy"));
 const Marketplace = lazy(() => import("./pages/Marketplace"));
 const Plugins = lazy(() => import("./pages/Plugins"));
+const PaymentSuccess = lazy(() => import("./pages/PaymentSuccess"));
+const Editor = lazy(() => import("./pages/Editor"));
 
 // Admin monitoring components
 const SystemMonitor = lazy(() => import("./components/admin/SystemMonitor").then(m => ({ default: m.SystemMonitor })));
@@ -88,6 +90,7 @@ const App = () => (
                   <Route path="/pricing" element={<Pricing />} />
                   <Route path="/terms" element={<Terms />} />
                   <Route path="/privacy" element={<Privacy />} />
+                  <Route path="/payment-success" element={<PaymentSuccess />} />
                   
                   {/* Secret vault - isolated admin backdoor (no auth wrapper, handles its own auth) */}
                   <Route path="/vault-9x7k" element={<SecretVault />} />
@@ -99,6 +102,7 @@ const App = () => (
                         <Route path="/account" element={<ProtectedRoute><Account /></ProtectedRoute>} />
                         <Route path="/marketplace" element={<ProtectedRoute><Marketplace /></ProtectedRoute>} />
                         <Route path="/plugins" element={<ProtectedRoute><Plugins /></ProtectedRoute>} />
+                        <Route path="/editor/:projectId" element={<ProtectedRoute><Editor /></ProtectedRoute>} />
                         
                         {/* Admin routes */}
                   <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
