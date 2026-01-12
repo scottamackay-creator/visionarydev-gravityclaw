@@ -14,6 +14,7 @@ import {
   Play
 } from "lucide-react";
 import { Footer } from "@/components/Footer";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { motion } from "framer-motion";
 import {
   Accordion,
@@ -110,9 +111,13 @@ const Landing = () => {
               <span className="font-bold text-xl text-foreground">VisionaryDev</span>
             </div>
             <div className="flex items-center gap-3">
+              <Link to="/marketplace">
+                <Button variant="ghost" size="sm" className="hidden sm:inline-flex">Templates</Button>
+              </Link>
               <Link to="/pricing">
                 <Button variant="ghost" size="sm">Pricing</Button>
               </Link>
+              <LanguageSwitcher />
               <Link to="/auth">
                 <Button variant="ghost" size="sm">Sign In</Button>
               </Link>
