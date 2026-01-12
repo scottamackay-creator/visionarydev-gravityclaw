@@ -60,7 +60,7 @@ export function WhiteLabelProvider({ children }: { children: ReactNode }) {
         .from('whitelabel_configs')
         .select('*')
         .eq('owner_id', user.id)
-        .single();
+        .maybeSingle();
       
       if (error && error.code !== 'PGRST116') {
         console.error('Error fetching white-label config:', error);
