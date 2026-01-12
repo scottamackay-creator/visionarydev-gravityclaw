@@ -14,8 +14,10 @@ interface DeployOptions {
 interface DeployResult {
   success: boolean;
   url?: string;
+  subdomainUrl?: string;
   r2Url?: string;
   key?: string;
+  siteName?: string;
   deployedAt?: string;
   error?: string;
 }
@@ -46,11 +48,12 @@ export function useR2Deploy() {
 
       if (result.success) {
         setLastDeployment(result);
+        const displayUrl = result.subdomainUrl || result.url;
         toast.success("Project deployed successfully!", {
-          description: `Available at: ${result.url}`,
+          description: `Available at: ${displayUrl}`,
           action: {
             label: "Open",
-            onClick: () => window.open(result.url, "_blank"),
+            onClick: () => window.open(displayUrl, "_blank"),
           },
         });
       } else {

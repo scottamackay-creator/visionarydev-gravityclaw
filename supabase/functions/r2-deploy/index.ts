@@ -247,7 +247,7 @@ serve(async (req) => {
     // Verify user owns the project
     const { data: project, error: projectError } = await supabase
       .from("projects")
-      .select("id, user_id, title")
+      .select("id, user_id, title, site_name")
       .eq("id", projectId)
       .single();
 
@@ -271,6 +271,7 @@ serve(async (req) => {
     const accessKeyId = Deno.env.get("CLOUDFLARE_R2_ACCESS_KEY_ID");
     const secretAccessKey = Deno.env.get("CLOUDFLARE_R2_SECRET_ACCESS_KEY");
     const r2CustomDomain = Deno.env.get("CLOUDFLARE_R2_CUSTOM_DOMAIN");
+    const subdomainBaseDomain = Deno.env.get("SUBDOMAIN_BASE_DOMAIN") || "visionarydev.pro";
 
     if (!accountId || !bucketName || !accessKeyId || !secretAccessKey) {
       console.error("Missing R2 credentials");
@@ -283,8 +284,9 @@ serve(async (req) => {
     // Build complete HTML
     const completeHtml = buildCompleteHtml(html, css || "", js || "", title || project.title);
 
-    // Generate unique key for the file
-    const key = `sites/${projectId}/index.html`;
+    // Use site_name for subdomain routing if available, otherwise fall back to projectId
+    const siteKey = project.site_name || projectId;
+    const key = `sites/${siteKey}/index.html`;
 
     // Upload to R2 with custom domain
     console.log(`Uploading project ${projectId} to R2...`);
@@ -305,12 +307,23 @@ serve(async (req) => {
       });
     }
 
-    // Update project with published URL - prioritize env custom domain, then request domain, then R2 URL
-    const publishedUrl = r2CustomDomain 
-      ? `https://${r2CustomDomain}/sites/${projectId}/index.html`
-      : customDomain 
-        ? `https://${customDomain}/sites/${projectId}/index.html` 
-        : uploadResult.url;
+    // Determine published URL:
+    // 1. If site_name exists, use subdomain URL (e.g., my-site.visionarydev.pro)
+    // 2. Otherwise fall back to path-based URL
+    let publishedUrl: string;
+    let subdomainUrl: string | undefined;
+    
+    if (project.site_name) {
+      // Subdomain-based URL (primary for sites with site_name)
+      subdomainUrl = `https://${project.site_name}.${subdomainBaseDomain}`;
+      publishedUrl = subdomainUrl;
+    } else if (r2CustomDomain) {
+      publishedUrl = `https://${r2CustomDomain}/sites/${projectId}/index.html`;
+    } else if (customDomain) {
+      publishedUrl = `https://${customDomain}/sites/${projectId}/index.html`;
+    } else {
+      publishedUrl = uploadResult.url!;
+    }
 
     const { error: updateError } = await supabase
       .from("projects")
@@ -332,8 +345,10 @@ serve(async (req) => {
       JSON.stringify({
         success: true,
         url: publishedUrl,
+        subdomainUrl,
         r2Url: uploadResult.url,
         key,
+        siteName: project.site_name,
         deployedAt: new Date().toISOString(),
       }),
       {

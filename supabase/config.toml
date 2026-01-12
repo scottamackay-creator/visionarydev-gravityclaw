@@ -128,3 +128,6 @@ verify_jwt = false
 
 [functions.api-gateway]
 verify_jwt = false
+
+[functions.lookup-site]
+verify_jwt = false
