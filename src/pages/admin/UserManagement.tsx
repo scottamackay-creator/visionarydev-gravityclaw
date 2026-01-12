@@ -111,24 +111,44 @@ export default function UserManagement() {
   }, []);
 
   const updateUserRole = async (userId: string, newRole: AppRole) => {
-    const { error } = await supabase
-      .from("user_roles")
-      .update({ role: newRole })
-      .eq("user_id", userId);
+    try {
+      // Use server-side role management via edge function for defense-in-depth
+      const { data: { session } } = await supabase.auth.getSession();
+      
+      const response = await fetch(
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/manage-user-role`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${session?.access_token}`,
+          },
+          body: JSON.stringify({
+            action: 'update_role',
+            targetUserId: userId,
+            newRole
+          })
+        }
+      );
 
-    if (error) {
-      toast({
-        title: "Error updating role",
-        description: error.message,
-        variant: "destructive",
-      });
-    } else {
+      const result = await response.json();
+      
+      if (!response.ok) {
+        throw new Error(result.error || 'Failed to update role');
+      }
+
       setUsers(users.map(u => 
         u.profile.user_id === userId 
           ? { ...u, role: newRole } 
           : u
       ));
       toast({ title: "Role updated successfully" });
+    } catch (error: any) {
+      toast({
+        title: "Error updating role",
+        description: error.message,
+        variant: "destructive",
+      });
     }
   };
 

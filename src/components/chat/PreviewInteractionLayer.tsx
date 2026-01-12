@@ -175,7 +175,7 @@ export function PreviewInteractionLayer({
           align-items: center;
           gap: 6px;
         `;
-        indicator.innerHTML = '✨ Click to Edit';
+        indicator.textContent = '✨ Click to Edit';
         doc.body.appendChild(indicator);
       } catch (error) {
         console.error('Failed to inject selection script:', error);
