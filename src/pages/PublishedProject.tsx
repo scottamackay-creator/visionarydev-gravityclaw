@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Loader2, AlertCircle, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { buildSafeHtml } from "@/utils/jsSanitizer";
+import { generateBadgeHtml } from "@/components/preview/PoweredByBadge";
 
 export default function PublishedProject() {
   const { projectId } = useParams<{ projectId: string }>();
@@ -23,9 +24,10 @@ export default function PublishedProject() {
       }
 
       try {
+        // Fetch project with branding info
         const { data, error: fetchError } = await supabase
           .from("projects")
-          .select("html_content, css_content, js_content, title, is_published, published_url, user_id")
+          .select("html_content, css_content, js_content, title, is_published, published_url, user_id, site_name, hide_branding")
           .eq("id", projectId)
           .single();
 
@@ -42,6 +44,24 @@ export default function PublishedProject() {
         }
 
         setProjectTitle(data.title || "Published Project");
+
+        // Check if user can hide branding (Pro/Enterprise tier)
+        let canHideBranding = false;
+        if (data.user_id) {
+          const { data: profileData } = await supabase
+            .from("profiles")
+            .select("subscription_tier")
+            .eq("user_id", data.user_id)
+            .single();
+          
+          if (profileData) {
+            canHideBranding = profileData.subscription_tier === "pro" || 
+                             profileData.subscription_tier === "enterprise";
+          }
+        }
+
+        const showBranding = !(canHideBranding && data.hide_branding);
+        const siteName = data.site_name || data.title || "Your Site";
 
         // If there's a storage URL, use it directly via iframe src
         // Storage files are pre-sanitized during publish
@@ -70,7 +90,11 @@ export default function PublishedProject() {
           }
         }
 
-        setHtmlContent(fullHtml);
+        // Inject the branding badge
+        const badgeHtml = generateBadgeHtml(siteName, !showBranding);
+        const htmlWithBadge = fullHtml.replace('</body>', `${badgeHtml}</body>`);
+
+        setHtmlContent(htmlWithBadge);
       } catch (err) {
         console.error("Failed to load project:", err);
         setError("Failed to load project");

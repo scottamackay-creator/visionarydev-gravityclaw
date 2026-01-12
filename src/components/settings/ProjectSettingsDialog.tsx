@@ -10,6 +10,7 @@ import { ProjectSecretsPanel } from "./ProjectSecretsPanel";
 import { DomainsPanel } from "./DomainsPanel";
 import { GitHubPanel } from "./GitHubPanel";
 import { TeamPanel } from "./TeamPanel";
+import { BrandingPanel } from "./BrandingPanel";
 import { AnalyticsDashboard } from "@/components/dashboard/AnalyticsDashboard";
 import { 
   Key, 
@@ -18,6 +19,7 @@ import {
   GitBranch,
   Users,
   BarChart3,
+  Palette,
 } from "lucide-react";
 
 interface ProjectSettingsDialogProps {
@@ -49,7 +51,7 @@ export function ProjectSettingsDialog({
         </DialogHeader>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col min-h-0">
-          <TabsList className="grid w-full grid-cols-5 shrink-0">
+          <TabsList className="grid w-full grid-cols-6 shrink-0">
             <TabsTrigger value="secrets" className="gap-1.5 text-xs">
               <Key className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Secrets</span>
@@ -65,6 +67,10 @@ export function ProjectSettingsDialog({
             <TabsTrigger value="team" className="gap-1.5 text-xs">
               <Users className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Team</span>
+            </TabsTrigger>
+            <TabsTrigger value="branding" className="gap-1.5 text-xs">
+              <Palette className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Branding</span>
             </TabsTrigger>
             <TabsTrigger value="analytics" className="gap-1.5 text-xs">
               <BarChart3 className="w-3.5 h-3.5" />
@@ -87,6 +93,10 @@ export function ProjectSettingsDialog({
 
             <TabsContent value="team" className="h-full m-0 mt-4">
               <TeamPanel projectId={projectId} />
+            </TabsContent>
+
+            <TabsContent value="branding" className="h-full m-0 mt-4">
+              <BrandingPanel projectId={projectId} />
             </TabsContent>
 
             <TabsContent value="analytics" className="h-full m-0 mt-4">

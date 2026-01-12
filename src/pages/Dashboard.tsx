@@ -46,6 +46,7 @@ import { DailyChallenge } from "@/components/dashboard/DailyChallenge";
 import { AchievementsPanel } from "@/components/dashboard/AchievementsPanel";
 import { OnboardingModal } from "@/components/onboarding/OnboardingModal";
 import { CreditDisplay } from "@/components/credits/CreditDisplay";
+import { QuickTopUpButton } from "@/components/credits/QuickTopUpButton";
 import { Footer } from "@/components/Footer";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import type { SkillMode } from "@/data/tutorialContent";
@@ -186,6 +187,9 @@ const Dashboard = () => {
             
             {/* Credit Display */}
             <CreditDisplay compact />
+            
+            {/* Quick Top-Up Button */}
+            <QuickTopUpButton />
             
             {/* Quick Links */}
             <Button variant="ghost" size="sm" asChild className="hidden md:flex gap-1">

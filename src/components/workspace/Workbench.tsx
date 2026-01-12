@@ -14,6 +14,7 @@ import { ConsolePanel } from "./panels/ConsolePanel";
 import { ProjectSettingsDialog } from "@/components/settings/ProjectSettingsDialog";
 import { CollaboratorAvatars } from "@/components/editor/CollaboratorAvatars";
 import { Button } from "@/components/ui/button";
+import { QuickTopUpButton } from "@/components/credits/QuickTopUpButton";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/contexts/AuthContext";
 import { useProjectGrokChat } from "@/hooks/useProjectGrokChat";
@@ -466,6 +467,9 @@ function WorkbenchContent({ projectId }: WorkbenchProps) {
               </Button>
             )
           )}
+
+          {/* Quick Top-Up */}
+          <QuickTopUpButton compact />
 
           {/* Project Settings */}
           {project && (

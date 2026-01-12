@@ -2,15 +2,15 @@ import { useState } from "react";
 import { CheckoutButton } from "./CheckoutButton";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Check, Coins, Zap, Crown, Rocket, Sparkles, Gift } from "lucide-react";
+import { Check, Coins, Zap, Crown, Sparkles, Gift, Building } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 
 interface PricingTier {
   name: string;
   description: string;
-  priceIdMonthly: string;
-  priceIdAnnual: string;
+  priceIdMonthly: string | null;
+  priceIdAnnual: string | null;
   priceMonthly: number;
   priceAnnual: number;
   credits: number;
@@ -24,85 +24,90 @@ interface PricingTier {
 const PRICING_TIERS: PricingTier[] = [
   {
     name: "Free",
-    description: "Get started with AI website building",
-    priceIdMonthly: "",
-    priceIdAnnual: "",
     priceMonthly: 0,
     priceAnnual: 0,
+    description: "Perfect for trying out VisionaryDev",
     credits: 50,
     dailyBonus: 2,
     features: [
       "3 projects",
-      "1 GB storage",
-      "Basic templates",
-      "Community support",
-      "Daily bonus credits",
+      "Basic AI chat",
+      "Community templates",
+      "500MB storage",
+      "VisionaryDev branding"
     ],
     icon: Sparkles,
-    gradient: "from-muted to-muted/50",
+    gradient: "from-slate-500/10 to-slate-600/10",
+    popular: false,
+    priceIdMonthly: null,
+    priceIdAnnual: null
   },
   {
     name: "Starter",
-    description: "Perfect for individuals",
-    priceIdMonthly: "price_1SoYc7F2ucekv9XJEA623cHN",
-    priceIdAnnual: "price_1SoYc9F2ucekv9XJVgDjL85y",
-    priceMonthly: 12,
-    priceAnnual: 120,
+    priceMonthly: 13,
+    priceAnnual: 132,
+    description: "For creators getting started",
     credits: 150,
     dailyBonus: 3,
     features: [
       "10 projects",
-      "5 GB storage",
-      "All free features",
-      "Email support",
-      "Credit rollover (50)",
+      "Advanced AI personas",
+      "Premium templates",
+      "2GB storage",
+      "Custom domains",
+      "Email support"
     ],
     icon: Zap,
-    gradient: "from-blue-500/20 to-cyan-500/20",
+    gradient: "from-blue-500/10 to-cyan-500/10",
+    popular: false,
+    priceIdMonthly: "price_starter_monthly",
+    priceIdAnnual: "price_starter_annual"
   },
   {
     name: "Pro",
-    description: "For professionals",
-    priceIdMonthly: "price_1SoYcBF2ucekv9XJjGI5PfK2",
-    priceIdAnnual: "price_1SoYcCF2ucekv9XJQI13HKHB",
-    priceMonthly: 24,
-    priceAnnual: 228,
+    priceMonthly: 26,
+    priceAnnual: 250,
+    description: "For professionals and teams",
     credits: 500,
     dailyBonus: 5,
     features: [
-      "50 projects",
-      "50 GB storage",
-      "Premium templates",
-      "Priority support",
+      "Unlimited projects",
+      "All AI personas",
+      "All premium templates",
+      "10GB storage",
       "Custom branding",
-      "Credit rollover (200)",
-      "Team members (5)",
+      "API access",
+      "Priority support",
+      "GitHub integration"
     ],
-    popular: true,
     icon: Crown,
-    gradient: "from-primary/20 to-purple-500/20",
+    gradient: "from-primary/10 to-secondary/10",
+    popular: true,
+    priceIdMonthly: "price_pro_monthly",
+    priceIdAnnual: "price_pro_annual"
   },
   {
     name: "Enterprise",
-    description: "For teams and agencies",
-    priceIdMonthly: "price_1SoYcEF2ucekv9XJ8MO600Of",
-    priceIdAnnual: "price_1SoYcGF2ucekv9XJYD0fV8PV",
-    priceMonthly: 89,
-    priceAnnual: 852,
+    priceMonthly: 98,
+    priceAnnual: 937,
+    description: "For large organizations",
     credits: 2000,
     dailyBonus: 10,
     features: [
-      "Unlimited projects",
+      "Everything in Pro",
       "Unlimited storage",
-      "All Pro features",
-      "API access",
+      "SSO/SAML",
       "Dedicated support",
-      "Unlimited credit rollover",
-      "Unlimited team members",
+      "SLA guarantee",
       "Custom integrations",
+      "White-label option",
+      "Training sessions"
     ],
-    icon: Rocket,
-    gradient: "from-amber-500/20 to-orange-500/20",
+    icon: Building,
+    gradient: "from-purple-500/10 to-pink-500/10",
+    popular: false,
+    priceIdMonthly: "price_enterprise_monthly",
+    priceIdAnnual: "price_enterprise_annual"
   },
 ];
 
@@ -111,7 +116,7 @@ const ONE_TIME_PRODUCTS = [
     name: "Template Pack",
     description: "50+ premium templates",
     priceId: "price_1SoYcMF2ucekv9XJT5v0DEe0",
-    price: 39,
+    price: 43,
     features: [
       "50+ premium templates",
       "All categories included",
