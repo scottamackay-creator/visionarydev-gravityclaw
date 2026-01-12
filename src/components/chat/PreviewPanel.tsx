@@ -244,6 +244,12 @@ export function PreviewPanel({
 </head>
 <body>
   ${html}
+  <!-- VisionaryDev Badge -->
+  <div id="vd-badge" style="position:fixed;bottom:8px;right:8px;font-size:10px;opacity:0.6;z-index:9999;text-align:right;font-family:system-ui,-apple-system,sans-serif;color:#666;transition:opacity 0.2s;">
+    <div>© ${new Date().getFullYear()} Your Site</div>
+    <a href="https://visionarydev.pro" target="_blank" rel="noopener noreferrer" style="color:#666;text-decoration:none;">Built with VisionaryDev.pro</a>
+  </div>
+  <style>#vd-badge:hover{opacity:1!important;}#vd-badge a:hover{text-decoration:underline;}</style>
 </body>
 </html>`;
     }
@@ -268,7 +274,15 @@ export function PreviewPanel({
     }
   </style>
 </head>
-<body>${html}</body>
+<body>
+  ${html}
+  <!-- VisionaryDev Badge -->
+  <div id="vd-badge" style="position:fixed;bottom:8px;right:8px;font-size:10px;opacity:0.6;z-index:9999;text-align:right;font-family:system-ui,-apple-system,sans-serif;color:#666;transition:opacity 0.2s;">
+    <div>© ${new Date().getFullYear()} Your Site</div>
+    <a href="https://visionarydev.pro" target="_blank" rel="noopener noreferrer" style="color:#666;text-decoration:none;">Built with VisionaryDev.pro</a>
+  </div>
+  <style>#vd-badge:hover{opacity:1!important;}#vd-badge a:hover{text-decoration:underline;}</style>
+</body>
 </html>`;
   }, []);
 

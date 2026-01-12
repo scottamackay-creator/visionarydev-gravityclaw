@@ -35,7 +35,7 @@ const SUBSCRIPTION_LIMITS: Record<string, SubscriptionLimits> = {
     monthlyCredits: 50,
     dailyBonusCredits: 2,
     maxRollover: 0,
-    // Pricing
+    // Pricing (no change for free)
     monthlyPrice: 0,
     annualPrice: 0,
     stripePriceIdMonthly: "",
@@ -54,9 +54,9 @@ const SUBSCRIPTION_LIMITS: Record<string, SubscriptionLimits> = {
     monthlyCredits: 150,
     dailyBonusCredits: 3,
     maxRollover: 50,
-    // Pricing - $12/mo or $120/year (20% off)
-    monthlyPrice: 12,
-    annualPrice: 120,
+    // Pricing - $13/mo or $132/year (+10%)
+    monthlyPrice: 13,
+    annualPrice: 132,
     stripePriceIdMonthly: "price_starter_monthly",
     stripePriceIdAnnual: "price_starter_annual",
   },
@@ -73,9 +73,9 @@ const SUBSCRIPTION_LIMITS: Record<string, SubscriptionLimits> = {
     monthlyCredits: 500,
     dailyBonusCredits: 5,
     maxRollover: 200,
-    // Pricing - $24/mo or $228/year (20% off)
-    monthlyPrice: 24,
-    annualPrice: 228,
+    // Pricing - $26/mo or $250/year (+10%)
+    monthlyPrice: 26,
+    annualPrice: 250,
     stripePriceIdMonthly: "price_pro_monthly",
     stripePriceIdAnnual: "price_pro_annual",
   },
@@ -92,9 +92,9 @@ const SUBSCRIPTION_LIMITS: Record<string, SubscriptionLimits> = {
     monthlyCredits: 2000,
     dailyBonusCredits: 10,
     maxRollover: Infinity,
-    // Pricing - $89/mo or $852/year (20% off)
-    monthlyPrice: 89,
-    annualPrice: 852,
+    // Pricing - $98/mo or $937/year (+10%)
+    monthlyPrice: 98,
+    annualPrice: 937,
     stripePriceIdMonthly: "price_enterprise_monthly",
     stripePriceIdAnnual: "price_enterprise_annual",
   },

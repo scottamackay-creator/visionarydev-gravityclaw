@@ -1687,6 +1687,7 @@ export type Database = {
           created_at: string
           css_content: string | null
           description: string | null
+          hide_branding: boolean | null
           html_content: string | null
           id: string
           initial_context: Json | null
@@ -1697,6 +1698,7 @@ export type Database = {
           project_context: string | null
           published_at: string | null
           published_url: string | null
+          site_name: string | null
           template_id: string | null
           title: string
           updated_at: string
@@ -1709,6 +1711,7 @@ export type Database = {
           created_at?: string
           css_content?: string | null
           description?: string | null
+          hide_branding?: boolean | null
           html_content?: string | null
           id?: string
           initial_context?: Json | null
@@ -1719,6 +1722,7 @@ export type Database = {
           project_context?: string | null
           published_at?: string | null
           published_url?: string | null
+          site_name?: string | null
           template_id?: string | null
           title: string
           updated_at?: string
@@ -1731,6 +1735,7 @@ export type Database = {
           created_at?: string
           css_content?: string | null
           description?: string | null
+          hide_branding?: boolean | null
           html_content?: string | null
           id?: string
           initial_context?: Json | null
@@ -1741,6 +1746,7 @@ export type Database = {
           project_context?: string | null
           published_at?: string | null
           published_url?: string | null
+          site_name?: string | null
           template_id?: string | null
           title?: string
           updated_at?: string
