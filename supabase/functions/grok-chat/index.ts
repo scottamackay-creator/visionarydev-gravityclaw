@@ -28,6 +28,134 @@ interface RequestBody {
   };
 }
 
+// ============================================================================
+// INTENT CLASSIFICATION - DON'T JUMP THE GUN!
+// ============================================================================
+
+interface IntentClassification {
+  type: 'greeting' | 'vague' | 'project';
+  shouldGenerate: boolean;
+  conversationalResponse?: string;
+  projectIdea?: string;
+}
+
+function classifyUserIntent(message: string, messageCount: number): IntentClassification {
+  const lowerMsg = message.toLowerCase().trim();
+  
+  // Type A: Pure greetings - NEVER generate code
+  const greetings = [
+    'hello', 'hi', 'hey', 'howdy', 'sup', "what's up", 'yo', 'hola',
+    'good morning', 'good afternoon', 'good evening', 'greetings',
+    'how are you', "how's it going", 'nice to meet you'
+  ];
+  
+  if (greetings.some(g => lowerMsg === g || lowerMsg.startsWith(g + ' ') || lowerMsg.startsWith(g + '!'))) {
+    // Check if there's more substance after the greeting
+    const afterGreeting = lowerMsg.replace(/^(hello|hi|hey|howdy|sup|what's up|yo|hola|good morning|good afternoon|good evening|greetings|how are you|how's it going|nice to meet you)[,!.\s]*/i, '').trim();
+    
+    if (!afterGreeting || afterGreeting.length < 10) {
+      return {
+        type: 'greeting',
+        shouldGenerate: false,
+        conversationalResponse: getRandomGreetingResponse()
+      };
+    }
+    // There's substance after greeting, classify the rest
+    message = afterGreeting;
+  }
+  
+  // Type B: Vague ideas - Ask clarifying questions
+  const vaguePatterns = [
+    /^(i want|make me|build me|create) (a |an )?(website|site|app|page)$/i,
+    /^(something|anything) cool$/i,
+    /^(just )?surprise me$/i,
+    /^make it (look )?good$/i,
+    /^build something$/i,
+    /^i need a website$/i,
+    /^can you help( me)?$/i,
+    /^help( me)?$/i,
+  ];
+  
+  if (vaguePatterns.some(p => p.test(lowerMsg))) {
+    return {
+      type: 'vague',
+      shouldGenerate: false,
+      conversationalResponse: getVagueIdeaResponse()
+    };
+  }
+  
+  // Type C: Real project request - Has specific category/industry/purpose
+  const projectIndicators = [
+    // Industries
+    'fitness', 'gym', 'workout', 'restaurant', 'cafe', 'coffee', 'bakery',
+    'portfolio', 'agency', 'consulting', 'law', 'medical', 'dental', 'clinic',
+    'ecommerce', 'shop', 'store', 'saas', 'dashboard', 'analytics', 'crm',
+    'blog', 'news', 'magazine', 'podcast', 'music', 'video', 'streaming',
+    'education', 'course', 'school', 'university', 'tutoring',
+    'real estate', 'property', 'hotel', 'travel', 'booking', 'rental',
+    'social', 'community', 'forum', 'chat', 'dating', 'networking',
+    'finance', 'banking', 'crypto', 'trading', 'investment',
+    'gaming', 'esports', 'entertainment', 'event', 'wedding',
+    'photography', 'design', 'art', 'gallery', 'fashion', 'beauty',
+    'tech', 'startup', 'landing page', 'coming soon', 'waitlist',
+    // Specific types
+    'meditation', 'yoga', 'wellness', 'nutrition', 'recipe', 'food delivery',
+    'pet', 'veterinary', 'car', 'automotive', 'mechanic', 'cleaning',
+    'plumber', 'electrician', 'contractor', 'construction', 'architect'
+  ];
+  
+  const hasProjectIndicator = projectIndicators.some(ind => lowerMsg.includes(ind));
+  const hasActionVerb = /^(build|create|make|design|develop|i want|i need|let's|can you|please)/i.test(lowerMsg);
+  const hasEnoughDetail = lowerMsg.split(/\s+/).length >= 3;
+  
+  if (hasProjectIndicator || (hasActionVerb && hasEnoughDetail)) {
+    return {
+      type: 'project',
+      shouldGenerate: true,
+      projectIdea: message
+    };
+  }
+  
+  // If it's the first message and unclear, ask questions
+  if (messageCount <= 1) {
+    return {
+      type: 'vague',
+      shouldGenerate: false,
+      conversationalResponse: getVagueIdeaResponse()
+    };
+  }
+  
+  // Later in conversation, be more permissive
+  return {
+    type: 'project',
+    shouldGenerate: true,
+    projectIdea: message
+  };
+}
+
+function getRandomGreetingResponse(): string {
+  const responses = [
+    "Hey there! 👋 I'm Grok, your AI design partner. What amazing project should we build together today?",
+    "Hello! 🚀 I'm excited to create something incredible with you. What's your vision?",
+    "Hey! 👋 Ready to build something stunning? Tell me about your project idea!",
+    "Hi there! ✨ I'm here to help you create beautiful websites. What would you like to build?",
+    "Greetings! 🎨 What kind of website or app are you dreaming of? I'd love to hear your ideas!"
+  ];
+  return responses[Math.floor(Math.random() * responses.length)];
+}
+
+function getVagueIdeaResponse(): string {
+  return `Awesome! I'd love to build something amazing for you. 🎨
+
+To create something truly unique and tailored to your vision, tell me a bit more:
+
+1. **What's it for?** (portfolio, business, app, community, etc.)
+2. **What vibe are you going for?** (dark & bold, minimal & clean, colorful & playful, etc.)
+3. **What's the main thing users should do?** (buy something, sign up, explore, connect, etc.)
+
+Even just a quick phrase like "meditation app with calm vibes" or "agency portfolio that's bold and edgy" gives me enough to create something spectacular! ✨`;
+}
+
 // Slash command parsing for Ultra mode
 interface ParsedCommand {
   isCommand: boolean;
@@ -1183,6 +1311,47 @@ If any of these solutions match the user's issue, apply them! Reference the solu
         JSON.stringify({ error: "Missing required fields: messages, persona" }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
+    }
+
+    // =========================================================================
+    // INTENT CLASSIFICATION - Don't generate for greetings!
+    // =========================================================================
+    const lastUserMessage = messages.filter(m => m.role === "user").pop();
+    const userMessageCount = messages.filter(m => m.role === "user").length;
+    
+    if (lastUserMessage && persona !== "control-room" && persona !== "helper") {
+      const intent = classifyUserIntent(lastUserMessage.content, userMessageCount);
+      
+      if (!intent.shouldGenerate && intent.conversationalResponse) {
+        // Return conversational response without generating code
+        const encoder = new TextEncoder();
+        const stream = new ReadableStream({
+          start(controller) {
+            const response = intent.conversationalResponse!;
+            controller.enqueue(encoder.encode(`data: ${JSON.stringify({ content: response })}\n\n`));
+            controller.enqueue(encoder.encode("data: [DONE]\n\n"));
+            controller.close();
+          }
+        });
+        
+        // Save to DB if session exists
+        if (sessionId) {
+          await supabase.from("chat_messages").insert({
+            session_id: sessionId,
+            role: "assistant",
+            content: intent.conversationalResponse,
+          });
+        }
+        
+        return new Response(stream, {
+          headers: {
+            ...corsHeaders,
+            "Content-Type": "text/event-stream",
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+          },
+        });
+      }
     }
 
     // Check subscription tier for persona access
