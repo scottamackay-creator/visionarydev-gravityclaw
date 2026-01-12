@@ -14,7 +14,7 @@ interface Message {
 
 interface RequestBody {
   messages: Message[];
-  persona: "safe" | "friendly" | "mad" | "ultra" | "tutorial" | "beginner" | "pro" | "helper" | "control-room";
+  persona: "safe" | "friendly" | "mad" | "ultra" | "tutorial" | "beginner" | "pro" | "helper" | "control-room" | "godmode";
   sessionId?: string;
   searchSolutions?: boolean; // Whether to search for known solutions first
   context?: {
@@ -64,17 +64,25 @@ function classifyUserIntent(message: string, messageCount: number): IntentClassi
     message = afterGreeting;
   }
   
-  // Type B: Vague ideas - Ask clarifying questions
+  // Issue 8 Fix: Refined vague patterns - more specific to avoid blocking legitimate requests
   const vaguePatterns = [
-    /^(i want|make me|build me|create) (a |an )?(website|site|app|page)$/i,
+    /^(i want|make me|build me|create) (a |an )?(website|site|app|page)$/i, // EXACT match only
     /^(something|anything) cool$/i,
     /^(just )?surprise me$/i,
     /^make it (look )?good$/i,
     /^build something$/i,
     /^i need a website$/i,
-    /^can you help( me)?$/i,
-    /^help( me)?$/i,
+    // Removed "can you help" and "help me" - too broad and blocks legitimate requests
   ];
+  
+  // Issue 8 Fix: If message has more than 5 words, it's probably specific enough
+  if (lowerMsg.split(/\s+/).length > 5) {
+    return {
+      type: 'project',
+      shouldGenerate: true,
+      projectIdea: message
+    };
+  }
   
   if (vaguePatterns.some(p => p.test(lowerMsg))) {
     return {
@@ -848,8 +856,14 @@ The vitals bar at the bottom displays badges that MUST BE TRUE.
 VITALS FOOTER (MANDATORY ON FIRST GENERATION)
 ═══════════════════════════════════════════════════════════════════════════════
 
-ALWAYS include this professional vitals bar BEFORE </body> on first-generation output.
-This shows users their project is built with enterprise-grade standards:
+ALWAYS include a professional VisionaryDev vitals bar BEFORE </body> on first-generation output.
+This shows users their project is built with enterprise-grade standards.
+
+IMPORTANT - DYNAMIC VITALS BAR REQUIREMENTS:
+1. Badge colors MUST match the site's color palette (not hardcoded)
+2. Badges should be clickable BUTTONS that can open modal popups
+3. Style the badges using CSS custom properties derived from the design's primary/accent colors
+4. Use the following structure:
 
 <footer class="vitals-bar">
   <div class="vitals-container">
@@ -858,90 +872,24 @@ This shows users their project is built with enterprise-grade standards:
       <span class="copyright">© 2026 Built with VisionaryDev</span>
     </div>
     <div class="vitals-center">
-      <span class="vital-badge seo"><span class="vital-icon">🔍</span> SEO Ready</span>
-      <span class="vital-badge security"><span class="vital-icon">🛡️</span> Secured by Neo</span>
-      <span class="vital-badge mobile"><span class="vital-icon">📱</span> Mobile Ready</span>
-      <span class="vital-badge perf"><span class="vital-icon">⚡</span> Optimized</span>
+      <button class="vital-badge seo" data-vital="seo"><span class="vital-icon">🔍</span> SEO Ready</button>
+      <button class="vital-badge security" data-vital="security"><span class="vital-icon">🛡️</span> Secured</button>
+      <button class="vital-badge mobile" data-vital="mobile"><span class="vital-icon">📱</span> Mobile Ready</button>
+      <button class="vital-badge perf" data-vital="perf"><span class="vital-icon">⚡</span> Optimized</button>
     </div>
   </div>
 </footer>
 
-Include this vitals-bar CSS in your <style> block:
-
-/* VisionaryDev Vitals Bar */
-.vitals-bar {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  background: linear-gradient(180deg, transparent 0%, rgba(10,10,10,0.98) 30%);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  padding: 16px 24px;
-  border-top: 1px solid rgba(255,255,255,0.08);
-  z-index: 9999;
-  font-family: 'Inter', system-ui, sans-serif;
-}
-.vitals-container {
-  max-width: 1280px;
-  margin: 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-.vitals-left {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.vitals-logo {
-  font-size: 1.2rem;
-  animation: pulse 2s ease-in-out infinite;
-}
-@keyframes pulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.8; transform: scale(1.1); }
-}
-.copyright {
-  color: rgba(255,255,255,0.6);
-  font-size: 0.85rem;
-}
-.vitals-center {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.vital-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 14px;
-  background: rgba(255,255,255,0.06);
-  border: 1px solid rgba(255,255,255,0.1);
-  border-radius: 20px;
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: rgba(255,255,255,0.85);
-  transition: all 0.3s ease;
-}
-.vital-badge:hover {
-  background: rgba(255,255,255,0.1);
-  transform: translateY(-2px);
-}
-.vital-badge.seo { border-color: rgba(59,130,246,0.4); box-shadow: 0 0 12px rgba(59,130,246,0.15); }
-.vital-badge.security { border-color: rgba(34,197,94,0.4); box-shadow: 0 0 12px rgba(34,197,94,0.15); }
-.vital-badge.mobile { border-color: rgba(168,85,247,0.4); box-shadow: 0 0 12px rgba(168,85,247,0.15); }
-.vital-badge.perf { border-color: rgba(251,191,36,0.4); box-shadow: 0 0 12px rgba(251,191,36,0.15); }
-.vital-icon { font-size: 0.9rem; }
-@media (max-width: 768px) {
-  .vitals-container { justify-content: center; text-align: center; }
-  .vitals-left { width: 100%; justify-content: center; margin-bottom: 8px; }
-  .vitals-center { justify-content: center; gap: 8px; }
-  .vital-badge { font-size: 0.7rem; padding: 5px 10px; }
-}
+Apply these CSS rules using the site's PRIMARY color (replace #667eea with actual primary):
+.vitals-bar { position: fixed; bottom: 0; left: 0; right: 0; background: linear-gradient(180deg, transparent 0%, rgba(10,10,10,0.98) 30%); backdrop-filter: blur(12px); padding: 16px 24px; border-top: 1px solid rgba(255,255,255,0.08); z-index: 9999; }
+.vitals-container { max-width: 1280px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.vitals-left { display: flex; align-items: center; gap: 8px; }
+.vitals-logo { font-size: 1.2rem; animation: pulse 2s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.8; transform: scale(1.1); } }
+.copyright { color: rgba(255,255,255,0.6); font-size: 0.85rem; }
+.vitals-center { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.vital-badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; background: rgba(255,255,255,0.06); border: 1px solid rgba(var(--primary-rgb), 0.4); border-radius: 20px; font-size: 0.75rem; font-weight: 500; color: rgba(255,255,255,0.85); transition: all 0.3s ease; cursor: pointer; box-shadow: 0 0 12px rgba(var(--primary-rgb), 0.15); }
+.vital-badge:hover { background: rgba(255,255,255,0.1); transform: translateY(-2px); box-shadow: 0 0 20px rgba(var(--primary-rgb), 0.25); }
 
 CRITICAL: These badges are a PROMISE. Every requirement above MUST be implemented.
 Only omit the vitals bar if user explicitly requests no footer.
@@ -1226,6 +1174,63 @@ const PERSONA_TIERS: Record<string, string[]> = {
   enterprise: ["tutorial", "beginner", "pro", "mad", "helper", "control-room", "ultra", "godmode"],
 };
 
+// Issue 5 Fix: Explicit temperature control per persona for consistent output
+const PERSONA_TEMPERATURES: Record<string, number> = {
+  tutorial: 0.6,       // More consistent for learning
+  beginner: 0.65,      // Slightly more variety
+  pro: 0.7,            // Balanced
+  mad: 0.8,            // Creative but not chaotic
+  ultra: 0.7,          // Precision with creativity
+  helper: 0.5,         // Very consistent for support
+  'control-room': 0.4, // Maximum precision for code changes
+  godmode: 0.85,       // High creativity for admin
+  safe: 0.5,           // Consistent
+  friendly: 0.65,      // Balanced
+};
+
+// Issue 6 Fix: User-friendly error categorization
+interface ErrorInfo {
+  message: string;
+  suggestion: string;
+  retryAfter?: number;
+}
+
+function categorizeError(error: Error | null, statusCode?: number): ErrorInfo {
+  if (statusCode === 429) {
+    return {
+      message: "I'm a bit overwhelmed right now!",
+      suggestion: "Try again in a minute, or simplify your request.",
+      retryAfter: 60
+    };
+  }
+  if (statusCode === 503 || statusCode === 502) {
+    return {
+      message: "AI service is temporarily busy.",
+      suggestion: "This usually resolves in 30 seconds. Try again shortly!",
+      retryAfter: 30
+    };
+  }
+  if (statusCode === 500) {
+    return {
+      message: "Something went wrong on the AI side.",
+      suggestion: "Try rephrasing your request or breaking it into smaller steps.",
+      retryAfter: 10
+    };
+  }
+  if (error?.message?.includes('timeout') || error?.message?.includes('Timeout')) {
+    return {
+      message: "Your request was too complex for me to handle quickly.",
+      suggestion: "Try breaking it into smaller steps, or ask for one section at a time.",
+      retryAfter: 5
+    };
+  }
+  // Default
+  return {
+    message: "Something went wrong on my end.",
+    suggestion: "Try refreshing and sending your message again."
+  };
+}
+
 // Add godmode to persona prompts
 PERSONA_SYSTEM_PROMPTS['godmode'] = GODMODE_PERSONA;
 
@@ -1266,7 +1271,22 @@ Deno.serve(async (req) => {
 
     // Parse request body
     const body: RequestBody = await req.json();
-    const { messages, persona, sessionId, searchSolutions = true } = body;
+    let { messages, persona, sessionId, searchSolutions = true } = body;
+
+    // Issue 7 Fix: Double-verify admin status for godmode persona
+    if (persona === 'godmode') {
+      const { data: adminCheck } = await supabase
+        .from('user_roles')
+        .select('role')
+        .eq('user_id', userId)
+        .eq('role', 'admin')
+        .maybeSingle();
+      
+      if (!adminCheck) {
+        console.warn(`Godmode attempt blocked for non-admin: ${userId}`);
+        persona = 'pro'; // Downgrade to pro persona
+      }
+    }
 
     // Search for known solutions if enabled
     let solutionContext = "";
@@ -1487,18 +1507,24 @@ Use this information to:
         model: "grok-4-fast",
         messages: grokMessages,
         stream: true,
-        temperature: persona === "mad" ? 0.9 : persona === "friendly" ? 0.7 : 0.5,
-        max_tokens: 8192, // Increased for more detailed designs
+        // Issue 5 Fix: Use explicit temperature per persona
+        temperature: PERSONA_TEMPERATURES[persona] || 0.7,
+        max_tokens: 8192,
       }),
     });
 
     if (!grokResponse.ok) {
-      // Log detailed error server-side only
+      // Issue 6 Fix: Better error categorization for users
       const errorText = await grokResponse.text();
       console.error("Grok API error:", errorText);
-      // Return generic error to client - never expose third-party API details
+      const errorInfo = categorizeError(null, grokResponse.status);
       return new Response(
-        JSON.stringify({ error: "Chat service temporarily unavailable. Please try again.", code: "CHAT_ERROR" }),
+        JSON.stringify({ 
+          error: errorInfo.message, 
+          suggestion: errorInfo.suggestion,
+          code: "CHAT_ERROR",
+          retryAfter: errorInfo.retryAfter
+        }),
         { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
@@ -1571,11 +1597,15 @@ Use this information to:
       },
     });
   } catch (error) {
-    // Log detailed error server-side only
+    // Issue 6 Fix: Better error messages for users
     console.error("Error:", error);
-    // Return generic error to client - never expose internal details
+    const errorInfo = categorizeError(error instanceof Error ? error : null, 500);
     return new Response(
-      JSON.stringify({ error: "An error occurred. Please try again.", code: "INTERNAL_ERROR" }),
+      JSON.stringify({ 
+        error: errorInfo.message, 
+        suggestion: errorInfo.suggestion,
+        code: "INTERNAL_ERROR" 
+      }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }
