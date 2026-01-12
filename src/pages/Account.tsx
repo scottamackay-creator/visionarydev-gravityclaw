@@ -10,6 +10,7 @@ import { UserAnalyticsDashboard } from "@/components/dashboard/UserAnalyticsDash
 import { SubscriptionBadge } from "@/components/ui/subscription-badge";
 import { Footer } from "@/components/Footer";
 import { WhiteLabelSettings } from "@/components/whitelabel/WhiteLabelSettings";
+import { ReferralPanel } from "@/components/referrals/ReferralPanel";
 import {
   ArrowLeft,
   User,
@@ -19,6 +20,7 @@ import {
   Crown,
   BarChart3,
   Palette,
+  Gift,
 } from "lucide-react";
 
 const Account = () => {
@@ -64,7 +66,7 @@ const Account = () => {
           </div>
 
           <Tabs defaultValue="analytics" className="space-y-6">
-            <TabsList className="grid w-full grid-cols-5">
+            <TabsList className="grid w-full grid-cols-6">
               <TabsTrigger value="analytics" className="gap-2">
                 <BarChart3 className="w-4 h-4" />
                 <span className="hidden sm:inline">Analytics</span>
@@ -72,6 +74,10 @@ const Account = () => {
               <TabsTrigger value="credits" className="gap-2">
                 <CreditCard className="w-4 h-4" />
                 <span className="hidden sm:inline">Credits</span>
+              </TabsTrigger>
+              <TabsTrigger value="referrals" className="gap-2">
+                <Gift className="w-4 h-4" />
+                <span className="hidden sm:inline">Referrals</span>
               </TabsTrigger>
               <TabsTrigger value="subscription" className="gap-2">
                 <Crown className="w-4 h-4" />
@@ -98,6 +104,11 @@ const Account = () => {
                 <CreditDisplay showClaimButton />
                 <CreditTopUp />
               </div>
+            </TabsContent>
+
+            {/* Referrals Tab */}
+            <TabsContent value="referrals">
+              <ReferralPanel />
             </TabsContent>
 
             {/* Subscription Tab */}
