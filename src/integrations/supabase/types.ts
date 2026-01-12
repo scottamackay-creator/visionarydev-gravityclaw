@@ -524,6 +524,66 @@ export type Database = {
           },
         ]
       }
+      credit_packs: {
+        Row: {
+          created_at: string
+          credits: number
+          id: string
+          is_active: boolean | null
+          name: string
+          price_cents: number
+          stripe_price_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          credits: number
+          id?: string
+          is_active?: boolean | null
+          name: string
+          price_cents: number
+          stripe_price_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          credits?: number
+          id?: string
+          is_active?: boolean | null
+          name?: string
+          price_cents?: number
+          stripe_price_id?: string | null
+        }
+        Relationships: []
+      }
+      credit_transactions: {
+        Row: {
+          amount: number
+          created_at: string
+          description: string | null
+          id: string
+          metadata: Json | null
+          type: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          description?: string | null
+          id?: string
+          metadata?: Json | null
+          type: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          description?: string | null
+          id?: string
+          metadata?: Json | null
+          type?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       daily_challenges: {
         Row: {
           challenge_date: string
@@ -662,13 +722,18 @@ export type Database = {
           animations_enabled: boolean | null
           avatar_url: string | null
           badges: string[] | null
+          billing_cycle_start: string | null
           created_at: string
+          credits_balance: number | null
+          credits_rollover: number | null
+          credits_used_this_month: number | null
           display_name: string | null
           figma_access_token: string | null
           figma_connected_at: string | null
           id: string
           is_lifetime_subscription: boolean | null
           last_active_at: string | null
+          last_daily_bonus: string | null
           last_failed_login: string | null
           level: number | null
           locked_until: string | null
@@ -691,13 +756,18 @@ export type Database = {
           animations_enabled?: boolean | null
           avatar_url?: string | null
           badges?: string[] | null
+          billing_cycle_start?: string | null
           created_at?: string
+          credits_balance?: number | null
+          credits_rollover?: number | null
+          credits_used_this_month?: number | null
           display_name?: string | null
           figma_access_token?: string | null
           figma_connected_at?: string | null
           id?: string
           is_lifetime_subscription?: boolean | null
           last_active_at?: string | null
+          last_daily_bonus?: string | null
           last_failed_login?: string | null
           level?: number | null
           locked_until?: string | null
@@ -720,13 +790,18 @@ export type Database = {
           animations_enabled?: boolean | null
           avatar_url?: string | null
           badges?: string[] | null
+          billing_cycle_start?: string | null
           created_at?: string
+          credits_balance?: number | null
+          credits_rollover?: number | null
+          credits_used_this_month?: number | null
           display_name?: string | null
           figma_access_token?: string | null
           figma_connected_at?: string | null
           id?: string
           is_lifetime_subscription?: boolean | null
           last_active_at?: string | null
+          last_daily_bonus?: string | null
           last_failed_login?: string | null
           level?: number | null
           locked_until?: string | null
@@ -2025,6 +2100,26 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      add_credits: {
+        Args: {
+          p_amount: number
+          p_description?: string
+          p_metadata?: Json
+          p_type: string
+          p_user_id: string
+        }
+        Returns: boolean
+      }
+      claim_daily_bonus: { Args: { p_user_id: string }; Returns: number }
+      consume_credits: {
+        Args: {
+          p_amount: number
+          p_description?: string
+          p_metadata?: Json
+          p_user_id: string
+        }
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
