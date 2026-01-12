@@ -34,6 +34,8 @@ const Pricing = lazy(() => import("./pages/Pricing"));
 const Account = lazy(() => import("./pages/Account"));
 const Terms = lazy(() => import("./pages/Terms"));
 const Privacy = lazy(() => import("./pages/Privacy"));
+const Marketplace = lazy(() => import("./pages/Marketplace"));
+const Plugins = lazy(() => import("./pages/Plugins"));
 
 // Admin monitoring components
 const SystemMonitor = lazy(() => import("./components/admin/SystemMonitor").then(m => ({ default: m.SystemMonitor })));

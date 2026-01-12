@@ -18,6 +18,8 @@ import { useTranslation } from '@/contexts/LanguageContext';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 
+import type { Json } from '@/integrations/supabase/types';
+
 interface Plugin {
   id: string;
   slug: string;
@@ -28,8 +30,7 @@ interface Plugin {
   is_official: boolean | null;
   installs_count: number;
   rating: number | null;
-  manifest: Record<string, unknown> | null;
-  };
+  manifest: Json | null;
 }
 
 interface InstalledPlugin {
@@ -46,6 +47,7 @@ const iconMap: Record<string, React.ReactNode> = {
   FileText: <FileText className="h-6 w-6" />,
   Sparkles: <Sparkles className="h-6 w-6" />,
   Smile: <Smile className="h-6 w-6" />,
+};
 
 export default function Plugins() {
   const { t } = useTranslation();
