@@ -100,6 +100,49 @@ function detectCategory(text: string): string {
   return "general";
 }
 
+// Issue 3 Fix: Algorithmic fallback palette generation instead of hardcoded values
+function hashString(str: string): number {
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) {
+    hash = ((hash << 5) - hash) + str.charCodeAt(i);
+    hash = hash & hash;
+  }
+  return Math.abs(hash);
+}
+
+function hslToHex(h: number, s: number, l: number): string {
+  s /= 100;
+  l /= 100;
+  const a = s * Math.min(l, 1 - l);
+  const f = (n: number) => {
+    const k = (n + h / 30) % 12;
+    const color = l - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
+    return Math.round(255 * color).toString(16).padStart(2, '0');
+  };
+  return `#${f(0)}${f(8)}${f(4)}`;
+}
+
+function generateFallbackPalette(projectIdea: string): ColorPalette {
+  const hash = hashString(projectIdea);
+  const hue = hash % 360;
+  const secondaryHue = (hue + 30) % 360;
+  const accentHue = (hue + 180) % 360;
+  
+  const primary = hslToHex(hue, 70, 50);
+  const secondary = hslToHex(secondaryHue, 65, 45);
+  const accent = hslToHex(accentHue, 80, 55);
+  
+  return {
+    primary,
+    secondary,
+    accent,
+    background: "#0a0a0a",
+    text: "#fafafa",
+    gradient: `linear-gradient(135deg, ${primary} 0%, ${hslToHex((hue + 60) % 360, 75, 45)} 100%)`,
+    inspiration: `Algorithmically generated unique palette based on project concept (hue: ${hue}°)`
+  };
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -319,17 +362,29 @@ Focus on actionable, specific recommendations that will make this project world-
       }
     }
 
-    // Fallback if AI synthesis failed
+    // Fallback if AI synthesis failed - now with algorithmic unique palette
     if (!researchBrief!) {
       researchBrief = {
         category,
-        competitors: competitorUrls.map(url => ({
-          name: new URL(url).hostname.replace("www.", ""),
-          url,
-          features: [],
-          designPatterns: ["Modern dark theme", "Glassmorphism", "Micro-interactions"],
-          uniqueElements: [],
-        })),
+        competitors: competitorUrls.map(url => {
+          try {
+            return {
+              name: new URL(url).hostname.replace("www.", ""),
+              url,
+              features: [],
+              designPatterns: ["Modern dark theme", "Glassmorphism", "Micro-interactions"],
+              uniqueElements: [],
+            };
+          } catch {
+            return {
+              name: url.substring(0, 30),
+              url,
+              features: [],
+              designPatterns: ["Modern dark theme", "Glassmorphism", "Micro-interactions"],
+              uniqueElements: [],
+            };
+          }
+        }),
         recommendedFeatures: [
           "User authentication with social login",
           "Responsive mobile-first design",
@@ -349,6 +404,8 @@ Focus on actionable, specific recommendations that will make this project world-
           "Unique animation sequences",
           "Innovative navigation patterns",
         ],
+        // Issue 3 Fix: Use algorithmic palette instead of hardcoded colors
+        colorPalette: generateFallbackPalette(projectIdea),
         suggestedAPIs: API_RECOMMENDATIONS[category] || API_RECOMMENDATIONS.default,
         summary: `Based on current trends in the ${category} space, focusing on premium design with modern UI patterns will help this project stand out.`,
       };

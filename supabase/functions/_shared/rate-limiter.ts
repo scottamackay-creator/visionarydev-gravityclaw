@@ -15,9 +15,10 @@ export interface RateLimitConfig {
   enterprise: { requests_per_minute: number; ai_requests_per_hour: number };
 }
 
+// Issue 4 Fix: Increased free tier limits for better UX
 const DEFAULT_LIMITS: RateLimitConfig = {
-  free: { requests_per_minute: 10, ai_requests_per_hour: 20 },
-  starter: { requests_per_minute: 30, ai_requests_per_hour: 100 },
+  free: { requests_per_minute: 15, ai_requests_per_hour: 50 },      // Was 10/20
+  starter: { requests_per_minute: 30, ai_requests_per_hour: 150 },  // Was 30/100
   pro: { requests_per_minute: 60, ai_requests_per_hour: 500 },
   enterprise: { requests_per_minute: 120, ai_requests_per_hour: 2000 },
 };
