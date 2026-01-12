@@ -16,9 +16,10 @@ interface QuickTopUpButtonProps {
   compact?: boolean;
 }
 
+// Real Stripe Price IDs from credit_packs table
 const QUICK_PACKS = [
-  { name: "Small Pack", credits: 100, price: "$5.50", priceId: "price_small_pack" },
-  { name: "Medium Pack", credits: 500, price: "$22", priceId: "price_medium_pack" },
+  { name: "Small Pack", credits: 100, price: "$5.50", priceId: "price_1SoYcHF2ucekv9XJT5wgJXO2" },
+  { name: "Medium Pack", credits: 500, price: "$22", priceId: "price_1SoYcIF2ucekv9XJekRf2S8F" },
 ];
 
 export function QuickTopUpButton({ compact = false }: QuickTopUpButtonProps) {
@@ -35,10 +36,21 @@ export function QuickTopUpButton({ compact = false }: QuickTopUpButtonProps) {
         return;
       }
 
-      // For now, redirect to account page with credits section
-      // In production, this would call create-checkout edge function
-      toast.info("Redirecting to purchase...");
-      navigate("/account?tab=credits");
+      // Call create-checkout edge function
+      const { data, error } = await supabase.functions.invoke('create-checkout', {
+        body: {
+          priceId: pack.priceId,
+          mode: 'payment',
+          quantity: 1,
+        }
+      });
+
+      if (error) throw error;
+
+      if (data?.url) {
+        window.open(data.url, '_blank');
+        toast.success("Checkout opened in new tab");
+      }
     } catch (error) {
       console.error("Purchase error:", error);
       toast.error("Failed to start purchase");
