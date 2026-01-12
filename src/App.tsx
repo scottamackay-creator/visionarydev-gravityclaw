@@ -31,6 +31,11 @@ const Account = lazy(() => import("./pages/Account"));
 const Terms = lazy(() => import("./pages/Terms"));
 const Privacy = lazy(() => import("./pages/Privacy"));
 
+// Admin monitoring components
+const SystemMonitor = lazy(() => import("./components/admin/SystemMonitor").then(m => ({ default: m.SystemMonitor })));
+const AlertCenter = lazy(() => import("./components/admin/AlertCenter").then(m => ({ default: m.AlertCenter })));
+const AuditViewer = lazy(() => import("./components/admin/AuditViewer").then(m => ({ default: m.AuditViewer })));
+
 // Secret vault - isolated admin environment (obfuscated route)
 const SecretVault = lazy(() => import("./pages/admin/SecretVault"));
 
@@ -92,6 +97,9 @@ const App = () => (
                   <Route path="/admin/security" element={<AdminRoute><SecurityDashboard /></AdminRoute>} />
                   <Route path="/admin/control-room" element={<AdminRoute><ControlRoom /></AdminRoute>} />
                   <Route path="/admin/redemption-codes" element={<AdminRoute><RedemptionCodes /></AdminRoute>} />
+                  <Route path="/admin/system" element={<AdminRoute><SystemMonitor /></AdminRoute>} />
+                  <Route path="/admin/alerts" element={<AdminRoute><AlertCenter /></AdminRoute>} />
+                  <Route path="/admin/audit" element={<AdminRoute><AuditViewer /></AdminRoute>} />
                   
                   {/* Catch-all */}
                   <Route path="*" element={<NotFound />} />

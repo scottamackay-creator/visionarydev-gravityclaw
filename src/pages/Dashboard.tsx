@@ -19,6 +19,7 @@ import {
   Pencil,
   Plus,
   Zap,
+  Crown,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -42,6 +43,8 @@ import { XPProgressBar } from "@/components/dashboard/XPProgressBar";
 import { DailyChallenge } from "@/components/dashboard/DailyChallenge";
 import { AchievementsPanel } from "@/components/dashboard/AchievementsPanel";
 import { OnboardingModal } from "@/components/onboarding/OnboardingModal";
+import { CreditDisplay } from "@/components/credits/CreditDisplay";
+import { Footer } from "@/components/Footer";
 import type { SkillMode } from "@/data/tutorialContent";
 
 interface Project {
@@ -177,6 +180,17 @@ const Dashboard = () => {
             <div className="flex items-center gap-2 sm:gap-4">
             {/* XP Progress Bar */}
             <XPProgressBar compact className="hidden sm:flex" />
+            
+            {/* Credit Display */}
+            <CreditDisplay compact />
+            
+            {/* Upgrade Button */}
+            <Button variant="outline" size="sm" asChild className="hidden sm:flex gap-1">
+              <Link to="/pricing">
+                <Crown className="w-4 h-4" />
+                <span className="hidden md:inline">Upgrade</span>
+              </Link>
+            </Button>
             
             {isAdmin && (
               <Button variant="outline" size="icon" asChild className="h-10 w-10">
@@ -407,6 +421,9 @@ const Dashboard = () => {
           });
         }}
       />
+      
+      {/* Footer */}
+      <Footer />
     </div>
   );
 };

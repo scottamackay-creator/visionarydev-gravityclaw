@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/contexts/AuthContext";
 import { 
   Users, 
@@ -11,7 +12,10 @@ import {
   ArrowRight,
   Shield,
   Terminal,
-  Ticket
+  Ticket,
+  Activity,
+  Bell,
+  FileText
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -20,6 +24,7 @@ interface Stats {
   totalUsers: number;
   totalProjects: number;
   enterpriseUsers: number;
+  unacknowledgedAlerts: number;
   proUsers: number;
 }
 
@@ -30,6 +35,7 @@ export default function AdminDashboard() {
     totalProjects: 0,
     enterpriseUsers: 0,
     proUsers: 0,
+    unacknowledgedAlerts: 0,
   });
   const [loading, setLoading] = useState(true);
 
@@ -57,6 +63,16 @@ export default function AdminDashboard() {
 
         if (!projectsError && count !== null) {
           setStats(prev => ({ ...prev, totalProjects: count }));
+        }
+
+        // Fetch unacknowledged alerts count
+        const { count: alertCount, error: alertsError } = await supabase
+          .from("system_alerts")
+          .select("*", { count: 'exact', head: true })
+          .eq("acknowledged", false);
+
+        if (!alertsError && alertCount !== null) {
+          setStats(prev => ({ ...prev, unacknowledgedAlerts: alertCount }));
         }
       } catch (error) {
         console.error("Error fetching stats:", error);
@@ -248,6 +264,74 @@ export default function AdminDashboard() {
               <Button asChild variant="outline" className="gap-2 border-purple-500/50 text-purple-500 hover:bg-purple-500/10">
                 <Link to="/admin/redemption-codes">
                   Manage Codes
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
+
+          {/* System Monitor */}
+          <Card className="border-border/50 hover:border-cyan-500/50 transition-colors">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Activity className="w-5 h-5 text-cyan-500" />
+                System Monitor
+              </CardTitle>
+              <CardDescription>
+                Real-time platform health and performance
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button asChild variant="outline" className="gap-2 border-cyan-500/50 text-cyan-500 hover:bg-cyan-500/10">
+                <Link to="/admin/system">
+                  View Health
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
+
+          {/* Alerts Center */}
+          <Card className="border-border/50 hover:border-red-500/50 transition-colors">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Bell className="w-5 h-5 text-red-500" />
+                Alerts Center
+                {stats.unacknowledgedAlerts > 0 && (
+                  <Badge variant="destructive" className="ml-2">
+                    {stats.unacknowledgedAlerts}
+                  </Badge>
+                )}
+              </CardTitle>
+              <CardDescription>
+                System alerts and notifications
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button asChild variant="outline" className="gap-2 border-red-500/50 text-red-500 hover:bg-red-500/10">
+                <Link to="/admin/alerts">
+                  View Alerts
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
+
+          {/* Audit Logs */}
+          <Card className="border-border/50 hover:border-blue-500/50 transition-colors">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <FileText className="w-5 h-5 text-blue-500" />
+                Audit Logs
+              </CardTitle>
+              <CardDescription>
+                Browse all system activity logs
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button asChild variant="outline" className="gap-2 border-blue-500/50 text-blue-500 hover:bg-blue-500/10">
+                <Link to="/admin/audit">
+                  View Logs
                   <ArrowRight className="w-4 h-4" />
                 </Link>
               </Button>
