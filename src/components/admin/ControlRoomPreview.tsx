@@ -1,16 +1,10 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { 
-  Eye, 
   Code, 
   GitCompare, 
-  Check, 
-  X, 
   AlertTriangle, 
   Radio, 
   RefreshCw,
-  Smartphone,
-  Tablet,
-  Monitor,
   MousePointer2,
   Maximize2,
   Minimize2,
@@ -38,7 +32,7 @@ interface ControlRoomPreviewProps {
   onVisualEdit?: (selector: string, description: string) => void;
 }
 
-type PreviewTab = 'live' | 'diff' | 'code' | 'validation';
+type PreviewTab = 'live' | 'diff' | 'code';
 type PreviewMode = 'app' | 'code';
 
 // Map component paths to app routes
@@ -161,87 +155,6 @@ function DiffView({ before, after }: { before: string; after: string }) {
   );
 }
 
-function ValidationPanel({ result, isValidating }: { result: ValidationResult | null; isValidating?: boolean }) {
-  if (isValidating) {
-    return (
-      <div className="p-4 text-center text-muted-foreground">
-        <Loader2 className="h-6 w-6 animate-spin mx-auto mb-2" />
-        <div>Validating changes...</div>
-      </div>
-    );
-  }
-
-  if (!result) {
-    return (
-      <div className="p-4 text-center text-muted-foreground">
-        No validation results yet
-      </div>
-    );
-  }
-
-  const checks = [
-    { name: 'Syntax Check', passed: result.syntax.passed, message: result.syntax.message },
-    { name: 'Security Check', passed: result.security.passed, findings: result.security.findings },
-    { name: 'Dependency Check', passed: result.dependencies.passed, affected: result.dependencies.affected },
-  ];
-
-  return (
-    <div className="p-4 space-y-3">
-      <div className="flex items-center gap-2 mb-4">
-        <span className="font-medium">Validation Results</span>
-        {result.overall ? (
-          <Badge className="bg-green-500">All Passed</Badge>
-        ) : (
-          <Badge variant="destructive">Issues Found</Badge>
-        )}
-      </div>
-
-      {checks.map((check, idx) => (
-        <div
-          key={idx}
-          className={cn(
-            'p-3 rounded-lg border',
-            check.passed ? 'border-green-500/30 bg-green-500/5' : 'border-destructive/30 bg-destructive/5'
-          )}
-        >
-          <div className="flex items-center gap-2">
-            {check.passed ? (
-              <Check className="h-4 w-4 text-green-500" />
-            ) : (
-              <X className="h-4 w-4 text-destructive" />
-            )}
-            <span className="font-medium">{check.name}</span>
-          </div>
-          {check.message && (
-            <p className="text-sm text-muted-foreground mt-1">{check.message}</p>
-          )}
-          {check.findings && check.findings.length > 0 && (
-            <div className="mt-2 space-y-1">
-              {check.findings.map((finding, i) => (
-                <div key={i} className="text-sm text-destructive flex items-center gap-1">
-                  <AlertTriangle className="h-3 w-3" />
-                  {finding}
-                </div>
-              ))}
-            </div>
-          )}
-          {check.affected && check.affected.length > 0 && (
-            <div className="mt-2">
-              <p className="text-xs text-muted-foreground mb-1">Affected components:</p>
-              <div className="flex flex-wrap gap-1">
-                {check.affected.map((path, i) => (
-                  <Badge key={i} variant="outline" className="text-xs">
-                    {path.split('/').pop()}
-                  </Badge>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-      ))}
-    </div>
-  );
-}
 
 export function ControlRoomPreview({
   beforeCode,
@@ -459,13 +372,6 @@ export function ControlRoomPreview({
                 <Code className="h-3 w-3" />
                 Code
               </TabsTrigger>
-              <TabsTrigger value="validation" className="h-6 px-2 text-xs gap-1">
-                <Check className="h-3 w-3" />
-                Validate
-                {validationResult && !validationResult.overall && (
-                  <span className="h-1.5 w-1.5 bg-destructive rounded-full" />
-                )}
-              </TabsTrigger>
             </TabsList>
           </Tabs>
 
@@ -654,12 +560,6 @@ export function ControlRoomPreview({
           </ScrollArea>
         )}
 
-        {/* Validation */}
-        {activeTab === 'validation' && (
-          <ScrollArea className="h-full">
-            <ValidationPanel result={validationResult} isValidating={isValidating} />
-          </ScrollArea>
-        )}
       </div>
     </div>
   );
