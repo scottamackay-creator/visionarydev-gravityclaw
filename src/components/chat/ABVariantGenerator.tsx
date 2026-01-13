@@ -15,7 +15,20 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import DOMPurify from "dompurify";
 
+// Configure DOMPurify to allow safe HTML for previews
+const sanitizeHtml = (html: string, css: string = "") => {
+  const sanitizedHtml = DOMPurify.sanitize(html, {
+    ALLOWED_TAGS: ['div', 'p', 'span', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'section', 'article', 'header', 'footer', 'nav', 'button', 'a', 'img', 'ul', 'ol', 'li', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'form', 'input', 'label', 'textarea', 'select', 'option', 'br', 'hr', 'strong', 'em', 'b', 'i', 'u', 'small', 'svg', 'path', 'circle', 'rect', 'line', 'polyline', 'polygon'],
+    ALLOWED_ATTR: ['class', 'style', 'href', 'src', 'alt', 'title', 'id', 'name', 'type', 'value', 'placeholder', 'disabled', 'readonly', 'checked', 'width', 'height', 'viewBox', 'fill', 'stroke', 'stroke-width', 'd', 'cx', 'cy', 'r', 'x', 'y', 'x1', 'y1', 'x2', 'y2', 'points', 'xmlns'],
+    FORBID_TAGS: ['script', 'iframe', 'object', 'embed', 'base', 'meta', 'link'],
+    FORBID_ATTR: ['onerror', 'onload', 'onclick', 'onmouseover', 'onfocus', 'onblur', 'onchange', 'onsubmit', 'onkeydown', 'onkeyup', 'onkeypress'],
+  });
+  // CSS is less risky but we still sanitize to remove any potential javascript: URLs
+  const sanitizedCss = css.replace(/javascript:/gi, '').replace(/expression\(/gi, '');
+  return `<style>${sanitizedCss}</style>${sanitizedHtml}`;
+};
 interface Variant {
   name: string;
   description: string;
@@ -58,11 +71,24 @@ export function ABVariantGenerator({
     setSelectedVariant(null);
 
     try {
+      // Import supabase client to get auth token
+      const { supabase } = await import('@/integrations/supabase/client');
+      const { data: { session } } = await supabase.auth.getSession();
+      
+      if (!session) {
+        toast.error("Please log in to generate variants");
+        setLoading(false);
+        return;
+      }
+
       const response = await fetch(
         'https://didqlskmpdqtjhlghwir.supabase.co/functions/v1/ab-variants',
         {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${session.access_token}`,
+          },
           body: JSON.stringify({
             html: originalHtml,
             css: originalCss,
@@ -72,14 +98,17 @@ export function ABVariantGenerator({
         }
       );
 
-      if (!response.ok) throw new Error('Failed to generate variants');
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.error || 'Failed to generate variants');
+      }
 
       const data = await response.json();
       setVariants(data.variants || []);
       toast.success(`Generated ${data.variants?.length || 0} variants!`);
     } catch (error) {
       console.error('Variant generation error:', error);
-      toast.error("Failed to generate variants. Please try again.");
+      toast.error(error instanceof Error ? error.message : "Failed to generate variants. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -175,7 +204,7 @@ export function ABVariantGenerator({
                     <div 
                       className="w-full h-full overflow-auto p-4"
                       dangerouslySetInnerHTML={{ 
-                        __html: `<style>${originalCss}</style>${originalHtml}` 
+                        __html: sanitizeHtml(originalHtml, originalCss) 
                       }}
                     />
                   </div>
@@ -208,7 +237,7 @@ export function ABVariantGenerator({
                       <div 
                         className="w-full h-full overflow-auto p-4"
                         dangerouslySetInnerHTML={{ 
-                          __html: `<style>${variant.css}</style>${variant.html}` 
+                          __html: sanitizeHtml(variant.html, variant.css) 
                         }}
                       />
                     </div>

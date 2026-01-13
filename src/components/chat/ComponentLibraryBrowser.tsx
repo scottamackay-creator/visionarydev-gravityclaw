@@ -21,6 +21,19 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import DOMPurify from "dompurify";
+
+// Configure DOMPurify to allow safe HTML for component previews
+const sanitizeHtml = (html: string, css: string = "") => {
+  const sanitizedHtml = DOMPurify.sanitize(html, {
+    ALLOWED_TAGS: ['div', 'p', 'span', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'section', 'article', 'header', 'footer', 'nav', 'button', 'a', 'img', 'ul', 'ol', 'li', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'form', 'input', 'label', 'textarea', 'select', 'option', 'br', 'hr', 'strong', 'em', 'b', 'i', 'u', 'small', 'svg', 'path', 'circle', 'rect', 'line', 'polyline', 'polygon'],
+    ALLOWED_ATTR: ['class', 'style', 'href', 'src', 'alt', 'title', 'id', 'name', 'type', 'value', 'placeholder', 'disabled', 'readonly', 'checked', 'width', 'height', 'viewBox', 'fill', 'stroke', 'stroke-width', 'd', 'cx', 'cy', 'r', 'x', 'y', 'x1', 'y1', 'x2', 'y2', 'points', 'xmlns'],
+    FORBID_TAGS: ['script', 'iframe', 'object', 'embed', 'base', 'meta', 'link'],
+    FORBID_ATTR: ['onerror', 'onload', 'onclick', 'onmouseover', 'onfocus', 'onblur', 'onchange', 'onsubmit', 'onkeydown', 'onkeyup', 'onkeypress'],
+  });
+  const sanitizedCss = css.replace(/javascript:/gi, '').replace(/expression\(/gi, '');
+  return `<style>${sanitizedCss}</style>${sanitizedHtml}`;
+};
 
 interface ComponentTemplate {
   id: string;
@@ -219,7 +232,7 @@ ${component.css_template || ''}
                           className="w-full h-full transform scale-[0.3] origin-top-left"
                           style={{ width: '333%', height: '333%' }}
                           dangerouslySetInnerHTML={{ 
-                            __html: `<style>${component.css_template || ''}</style>${component.html_template}` 
+                            __html: sanitizeHtml(component.html_template, component.css_template || '') 
                           }}
                         />
                       </div>
@@ -294,7 +307,7 @@ ${component.css_template || ''}
               <div 
                 className="bg-background border border-border rounded-lg p-4 overflow-auto"
                 dangerouslySetInnerHTML={{ 
-                  __html: `<style>${previewComponent.css_template || ''}</style>${previewComponent.html_template}` 
+                  __html: sanitizeHtml(previewComponent.html_template, previewComponent.css_template || '') 
                 }}
               />
               <div className="flex gap-2 justify-end">
