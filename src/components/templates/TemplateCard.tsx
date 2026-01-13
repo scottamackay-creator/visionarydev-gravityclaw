@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Eye, Download, Star, Crown } from "lucide-react";
 import { type Template } from "@/data/starterTemplates";
 import { cn } from "@/lib/utils";
+import DOMPurify from "dompurify";
 
 interface TemplateCardProps {
   template: Template;
@@ -25,8 +26,10 @@ export function TemplateCard({ template, onPreview, onUse }: TemplateCardProps) 
           <div className="w-full h-full flex items-center justify-center">
             <div 
               className="text-4xl font-bold text-muted-foreground/20"
-              dangerouslySetInnerHTML={{ __html: template.htmlContent?.slice(0, 100) || template.name.charAt(0) }}
-            />
+            >
+              {/* Use safe text content instead of dangerouslySetInnerHTML */}
+              {template.name.charAt(0).toUpperCase()}
+            </div>
           </div>
         )}
 

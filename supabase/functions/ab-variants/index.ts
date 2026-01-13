@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -12,17 +13,90 @@ interface VariantRequest {
   count?: number;
 }
 
+// Basic server-side HTML sanitization
+function sanitizeHtml(html: string): string {
+  if (!html) return '';
+  
+  // Remove script tags and their content
+  let sanitized = html.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '');
+  
+  // Remove event handlers
+  sanitized = sanitized.replace(/\s*on\w+\s*=\s*["'][^"']*["']/gi, '');
+  sanitized = sanitized.replace(/\s*on\w+\s*=\s*[^\s>]+/gi, '');
+  
+  // Remove javascript: URLs
+  sanitized = sanitized.replace(/javascript:/gi, '');
+  
+  // Remove iframe, object, embed, base, meta, link tags
+  sanitized = sanitized.replace(/<(iframe|object|embed|base|meta|link)\b[^>]*>/gi, '');
+  sanitized = sanitized.replace(/<\/(iframe|object|embed|base|meta|link)>/gi, '');
+  
+  return sanitized;
+}
+
+function sanitizeCss(css: string): string {
+  if (!css) return '';
+  
+  // Remove javascript: and expression() from CSS
+  let sanitized = css.replace(/javascript:/gi, '');
+  sanitized = sanitized.replace(/expression\s*\(/gi, '');
+  sanitized = sanitized.replace(/@import/gi, '');
+  
+  return sanitized;
+}
+
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
 
   try {
+    // Verify authentication
+    const authHeader = req.headers.get('Authorization');
+    if (!authHeader) {
+      return new Response(
+        JSON.stringify({ error: 'Authentication required' }),
+        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // Verify the user's JWT token
+    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+    const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
+    
+    const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+      global: { headers: { Authorization: authHeader } }
+    });
+
+    const { data: { user }, error: authError } = await supabase.auth.getUser();
+    
+    if (authError || !user) {
+      return new Response(
+        JSON.stringify({ error: 'Invalid or expired authentication token' }),
+        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
     const { html, css, variantType = 'all', count = 3 }: VariantRequest = await req.json();
 
     if (!html) {
       return new Response(
         JSON.stringify({ error: 'HTML is required' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // Validate and limit input sizes to prevent abuse
+    if (html.length > 50000) {
+      return new Response(
+        JSON.stringify({ error: 'HTML content too large (max 50KB)' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    if (css && css.length > 50000) {
+      return new Response(
+        JSON.stringify({ error: 'CSS content too large (max 50KB)' }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
@@ -86,6 +160,8 @@ Always respond with a JSON array of variants in this format:
   ]
 }
 
+IMPORTANT: Do NOT include any script tags, inline event handlers (onclick, onerror, etc.), or javascript: URLs in your HTML or CSS output. Only use pure HTML and CSS for styling.
+
 Ensure each variant:
 - Is fully functional and complete
 - Maintains the same content/purpose
@@ -138,14 +214,21 @@ ${variantPrompts[variantType] || variantPrompts.all}`
       }));
     }
 
+    // Sanitize all variant HTML and CSS server-side before returning
+    const sanitizedVariants = variants.map((variant: { name: string; description: string; hypothesis: string; html: string; css: string }) => ({
+      ...variant,
+      html: sanitizeHtml(variant.html),
+      css: sanitizeCss(variant.css),
+    }));
+
     return new Response(
       JSON.stringify({
         success: true,
         variantType,
-        original: { html, css },
-        variants,
-        count: variants.length,
-        message: `Generated ${variants.length} ${variantType} variants`,
+        original: { html: sanitizeHtml(html), css: sanitizeCss(css) },
+        variants: sanitizedVariants,
+        count: sanitizedVariants.length,
+        message: `Generated ${sanitizedVariants.length} ${variantType} variants`,
       }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
