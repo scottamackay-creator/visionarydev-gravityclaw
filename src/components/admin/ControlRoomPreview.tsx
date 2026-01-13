@@ -359,16 +359,48 @@ export function ControlRoomPreview({
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
-  if (!beforeCode && !afterCode) {
-    return (
-      <div className="h-full flex items-center justify-center text-muted-foreground bg-card">
-        <div className="text-center space-y-2">
-          <Eye className="h-12 w-12 mx-auto opacity-50" />
-          <p>Select a component and make changes to preview</p>
-        </div>
+  // Generate a welcome preview when no code is available
+  const welcomeHtml = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Control Room Preview</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  ${ERROR_CAPTURE_SCRIPT}
+</head>
+<body class="bg-zinc-950 text-white min-h-screen flex items-center justify-center">
+  <div class="text-center p-8 max-w-lg">
+    <div class="mb-6">
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center mb-4">
+        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+        </svg>
       </div>
-    );
-  }
+      <h1 class="text-2xl font-bold mb-2">Live Preview Ready</h1>
+      <p class="text-zinc-400">Select a component from the left panel, then use the chat to make modifications.</p>
+    </div>
+    <div class="grid grid-cols-3 gap-3 text-xs">
+      <div class="p-3 rounded-lg bg-zinc-900 border border-zinc-800">
+        <div class="text-violet-400 font-medium mb-1">1. Select</div>
+        <div class="text-zinc-500">Pick a component</div>
+      </div>
+      <div class="p-3 rounded-lg bg-zinc-900 border border-zinc-800">
+        <div class="text-fuchsia-400 font-medium mb-1">2. Chat</div>
+        <div class="text-zinc-500">Describe changes</div>
+      </div>
+      <div class="p-3 rounded-lg bg-zinc-900 border border-zinc-800">
+        <div class="text-pink-400 font-medium mb-1">3. Deploy</div>
+        <div class="text-zinc-500">Push to live</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>`;
+
+  // Use welcome HTML if no code available
+  const displayCode = liveCode || welcomeHtml;
 
   return (
     <div 
@@ -517,7 +549,7 @@ export function ControlRoomPreview({
                 <iframe
                   ref={iframeRef}
                   key={refreshKey}
-                  srcDoc={buildPreviewHtml(liveCode)}
+                  srcDoc={buildPreviewHtml(displayCode)}
                   className="w-full h-full border-0 bg-white"
                   title="Live Preview"
                   sandbox="allow-scripts allow-same-origin"
@@ -546,7 +578,7 @@ export function ControlRoomPreview({
         {activeTab === 'code' && (
           <ScrollArea className="h-full">
             <pre className="p-4 font-mono text-xs whitespace-pre-wrap">
-              {liveCode || beforeCode}
+              {displayCode}
             </pre>
           </ScrollArea>
         )}
