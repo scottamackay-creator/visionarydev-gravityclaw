@@ -50,6 +50,7 @@ import { QuickTopUpButton } from "@/components/credits/QuickTopUpButton";
 import { ReferralWidget } from "@/components/referrals/ReferralWidget";
 import { Footer } from "@/components/Footer";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { AdminOnly } from "@/components/auth/AdminOnly";
 import type { SkillMode } from "@/data/tutorialContent";
 
 interface Project {
@@ -219,13 +220,13 @@ const Dashboard = () => {
               </Link>
             </Button>
             
-            {isAdmin && (
-              <Button variant="outline" size="icon" asChild className="h-10 w-10">
+            <AdminOnly>
+              <Button variant="outline" size="icon" asChild className="h-10 w-10" title="Admin Panel">
                 <Link to="/admin">
                   <Shield className="w-4 h-4" />
                 </Link>
               </Button>
-            )}
+            </AdminOnly>
             <div className="flex items-center gap-2">
               <SubscriptionBadge tier={subscriptionTier} isLifetime={isLifetime} size="sm" />
               <span className="text-sm text-muted-foreground hidden md:block truncate max-w-[150px]">
