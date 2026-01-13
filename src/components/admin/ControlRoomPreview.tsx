@@ -39,6 +39,27 @@ interface ControlRoomPreviewProps {
 }
 
 type PreviewTab = 'live' | 'diff' | 'code' | 'validation';
+type PreviewMode = 'app' | 'code';
+
+// Map component paths to app routes
+const getRouteFromPath = (componentPath: string): string => {
+  const pathMap: Record<string, string> = {
+    'src/pages/Dashboard.tsx': '/dashboard',
+    'src/pages/ChatBuilder.tsx': '/chat',
+    'src/pages/Auth.tsx': '/auth',
+    'src/pages/Landing.tsx': '/',
+    'src/pages/Pricing.tsx': '/pricing',
+    'src/pages/Account.tsx': '/account',
+    'src/pages/Editor.tsx': '/editor',
+    'src/pages/Marketplace.tsx': '/marketplace',
+    'src/pages/admin/AdminDashboard.tsx': '/admin',
+    'src/pages/admin/ControlRoom.tsx': '/admin/control-room',
+    'src/pages/admin/SecurityDashboard.tsx': '/admin/security',
+    'src/pages/admin/UserManagement.tsx': '/admin/users',
+    'src/pages/admin/DevLab.tsx': '/admin/dev-lab',
+  };
+  return pathMap[componentPath] || '/';
+};
 
 // Error capture script for iframe
 const ERROR_CAPTURE_SCRIPT = `
@@ -234,6 +255,7 @@ export function ControlRoomPreview({
   onVisualEdit,
 }: ControlRoomPreviewProps) {
   const [activeTab, setActiveTab] = useState<PreviewTab>('live');
+  const [previewMode, setPreviewMode] = useState<PreviewMode>('app');
   const [deviceType, setDeviceType] = useState<DeviceType>('desktop');
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [visualEditMode, setVisualEditMode] = useState(false);
@@ -242,6 +264,11 @@ export function ControlRoomPreview({
   const [refreshKey, setRefreshKey] = useState(0);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+
+  // Get the live app URL for the selected component
+  const liveAppUrl = componentPath 
+    ? `${window.location.origin}${getRouteFromPath(componentPath)}`
+    : window.location.origin;
 
   const { isConnected, changeCount, resetChangeCount } = useRealtimeFileSync({
     filePaths: componentPath ? [componentPath] : undefined,
@@ -534,31 +561,72 @@ export function ControlRoomPreview({
       <div className="flex-1 overflow-hidden">
         {/* Live Preview */}
         {activeTab === 'live' && (
-          <div className="h-full flex items-center justify-center p-4 bg-zinc-950/50 overflow-auto">
-            <DeviceFrame device={deviceType} showFrame={deviceType !== 'desktop'}>
-              <div className="relative w-full h-full">
-                {previewError && (
-                  <div className="absolute top-0 left-0 right-0 bg-destructive/90 text-destructive-foreground text-xs p-2 z-10">
-                    <AlertTriangle className="h-3 w-3 inline mr-1" />
-                    {previewError}
-                  </div>
-                )}
-                {visualEditMode && (
-                  <div className="absolute top-0 left-0 right-0 bg-primary/90 text-primary-foreground text-xs p-1.5 z-10 text-center">
-                    <MousePointer2 className="h-3 w-3 inline mr-1" />
-                    Click any element to edit
-                  </div>
-                )}
-                <iframe
-                  ref={iframeRef}
-                  key={refreshKey}
-                  srcDoc={buildPreviewHtml(displayCode)}
-                  className="w-full h-full border-0 bg-white"
-                  title="Live Preview"
-                  sandbox="allow-scripts allow-same-origin"
-                />
+          <div className="h-full flex flex-col bg-zinc-950/50">
+            {/* Mode toggle bar */}
+            <div className="flex items-center gap-2 px-3 py-1.5 border-b border-border/50 bg-background/30">
+              <span className="text-[10px] text-muted-foreground uppercase tracking-wider">Preview:</span>
+              <div className="flex items-center gap-1 bg-background/50 rounded p-0.5">
+                <Button
+                  variant={previewMode === 'app' ? 'secondary' : 'ghost'}
+                  size="sm"
+                  onClick={() => setPreviewMode('app')}
+                  className="h-5 px-2 text-[10px]"
+                >
+                  Live App
+                </Button>
+                <Button
+                  variant={previewMode === 'code' ? 'secondary' : 'ghost'}
+                  size="sm"
+                  onClick={() => setPreviewMode('code')}
+                  className="h-5 px-2 text-[10px]"
+                >
+                  Code Render
+                </Button>
               </div>
-            </DeviceFrame>
+              {previewMode === 'app' && (
+                <span className="text-[10px] text-muted-foreground ml-auto truncate max-w-[200px]">
+                  {componentPath ? getRouteFromPath(componentPath) : '/'}
+                </span>
+              )}
+            </div>
+            
+            {/* Preview content */}
+            <div className="flex-1 flex items-center justify-center p-4 overflow-auto">
+              <DeviceFrame device={deviceType} showFrame={deviceType !== 'desktop'}>
+                <div className="relative w-full h-full">
+                  {previewError && (
+                    <div className="absolute top-0 left-0 right-0 bg-destructive/90 text-destructive-foreground text-xs p-2 z-10">
+                      <AlertTriangle className="h-3 w-3 inline mr-1" />
+                      {previewError}
+                    </div>
+                  )}
+                  {visualEditMode && (
+                    <div className="absolute top-0 left-0 right-0 bg-primary/90 text-primary-foreground text-xs p-1.5 z-10 text-center">
+                      <MousePointer2 className="h-3 w-3 inline mr-1" />
+                      Click any element to edit
+                    </div>
+                  )}
+                  {previewMode === 'app' ? (
+                    <iframe
+                      ref={iframeRef}
+                      key={`app-${refreshKey}`}
+                      src={liveAppUrl}
+                      className="w-full h-full border-0 bg-background"
+                      title="Live App Preview"
+                    />
+                  ) : (
+                    <iframe
+                      ref={iframeRef}
+                      key={`code-${refreshKey}`}
+                      srcDoc={buildPreviewHtml(displayCode)}
+                      className="w-full h-full border-0 bg-white"
+                      title="Code Preview"
+                      sandbox="allow-scripts allow-same-origin"
+                    />
+                  )}
+                </div>
+              </DeviceFrame>
+            </div>
           </div>
         )}
 
