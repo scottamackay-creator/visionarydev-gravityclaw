@@ -10,6 +10,24 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { AdminCommandSuggestions } from './AdminCommandSuggestions';
 
+interface ReviewModeData {
+  analysis: {
+    whatYouAskedFor: string;
+    currentBehavior: string;
+    risks: string[];
+    safetyScore: 'high' | 'medium' | 'low';
+  };
+  originalOption: {
+    description: string;
+    code: string;
+  };
+  suggestedOption?: {
+    description: string;
+    code: string;
+    whyBetter: string;
+  };
+}
+
 interface Message {
   id: string;
   role: 'user' | 'assistant' | 'system';
@@ -19,6 +37,7 @@ interface Message {
     after: string;
     reasoning: string;
   };
+  reviewMode?: ReviewModeData;
 }
 
 interface ControlRoomChatProps {
@@ -38,6 +57,7 @@ export function ControlRoomChat({
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [lastChange, setLastChange] = useState<{ before: string; after: string } | null>(null);
+  const [pendingReview, setPendingReview] = useState<{ messageId: string; data: ReviewModeData } | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   
   // Command autocomplete state
@@ -68,11 +88,13 @@ export function ControlRoomChat({
         {
           id: 'system-1',
           role: 'system',
-          content: `🚀 **Grok Ultra** activated for: **${selectedComponent.component_name}**\n\nPath: \`${selectedComponent.component_path}\`\n\n${selectedComponent.is_critical ? '⚠️ This is a critical component. Changes will require extra validation.' : ''}\n\nTry commands like \`/fix\`, \`/improve\`, \`/a11y\`, or describe changes naturally.`,
+          content: `🚀 **Grok Ultra** activated for: **${selectedComponent.component_name}**\n\nPath: \`${selectedComponent.component_path}\`\n\nTry commands like \`/fix\`, \`/improve\`, \`/a11y\`, or describe changes naturally.`,
         },
       ]);
+      setPendingReview(null);
     } else {
       setMessages([]);
+      setPendingReview(null);
     }
   }, [selectedComponent]);
 
@@ -122,11 +144,11 @@ export function ControlRoomChat({
     setLoading(true);
 
     try {
-      // Call grok-chat with ULTRA mode
+      // Call grok-chat with control-room persona
       const { data, error } = await supabase.functions.invoke('grok-chat', {
         body: {
-          message: input,
-          persona: 'ultra', // Use Ultra mode by default
+          messages: [{ role: 'user', content: input }],
+          persona: 'control-room',
           context: {
             componentPath: selectedComponent.component_path,
             componentName: selectedComponent.component_name,
@@ -135,24 +157,57 @@ export function ControlRoomChat({
             currentCode: componentCode,
             mode: 'control-room',
           },
-          searchSolutions: true, // Always search solution knowledge
+          searchSolutions: true,
         },
       });
 
       if (error) throw error;
 
+      // Parse the streamed response content
+      let responseContent = '';
+      let parsedData: {
+        reviewMode?: boolean;
+        response?: string;
+        analysis?: ReviewModeData['analysis'];
+        originalOption?: ReviewModeData['originalOption'];
+        suggestedOption?: ReviewModeData['suggestedOption'];
+        codeChanges?: { before: string; after: string; reasoning: string };
+      } | null = null;
+
+      // The response might be in data.response or data itself (from streaming)
+      responseContent = data?.response || data?.message || '';
+
+      // Try to extract JSON from the response content
+      const jsonMatch = responseContent.match(/```json\s*([\s\S]*?)```/);
+      if (jsonMatch) {
+        try {
+          parsedData = JSON.parse(jsonMatch[1]);
+        } catch {
+          // JSON parsing failed, use as plain text
+        }
+      }
+
       const assistantMessage: Message = {
         id: `assistant-${Date.now()}`,
         role: 'assistant',
-        content: data.response || data.message,
+        content: parsedData?.response || responseContent.replace(/```json[\s\S]*?```/g, '').trim() || 'Changes analyzed.',
       };
 
-      // Check if response contains code changes
-      if (data.codeChanges) {
-        assistantMessage.codeChanges = data.codeChanges;
-        // Store for potential revert
-        setLastChange({ before: componentCode, after: data.codeChanges.after });
-        onCodeChange(data.codeChanges.after, input, data.codeChanges.reasoning);
+      // Check if response contains review mode for critical components
+      if (parsedData?.reviewMode && parsedData.analysis && parsedData.originalOption) {
+        const reviewData: ReviewModeData = {
+          analysis: parsedData.analysis,
+          originalOption: parsedData.originalOption,
+          suggestedOption: parsedData.suggestedOption,
+        };
+        assistantMessage.reviewMode = reviewData;
+        setPendingReview({ messageId: assistantMessage.id, data: reviewData });
+      }
+      // Check if response contains direct code changes
+      else if (parsedData?.codeChanges) {
+        assistantMessage.codeChanges = parsedData.codeChanges;
+        setLastChange({ before: componentCode, after: parsedData.codeChanges.after });
+        onCodeChange(parsedData.codeChanges.after, input, parsedData.codeChanges.reasoning);
       }
 
       setMessages((prev) => [...prev, assistantMessage]);
@@ -200,6 +255,30 @@ export function ControlRoomChat({
       e.preventDefault();
       handleSubmit();
     }
+  };
+
+  // Handle review mode choices
+  const handleReviewChoice = (choice: 'original' | 'suggested') => {
+    if (!pendingReview || !componentCode) return;
+    
+    const { data } = pendingReview;
+    const codeToApply = choice === 'original' ? data.originalOption.code : data.suggestedOption?.code;
+    const description = choice === 'original' ? data.originalOption.description : data.suggestedOption?.description;
+    
+    if (codeToApply) {
+      setLastChange({ before: componentCode, after: codeToApply });
+      onCodeChange(codeToApply, `Applied ${choice} version`, description || 'User selected option');
+      toast.success(`Applied ${choice === 'original' ? 'your original' : "Grok's suggested"} changes`);
+    }
+    
+    setPendingReview(null);
+    
+    // Add confirmation message
+    setMessages(prev => [...prev, {
+      id: `system-choice-${Date.now()}`,
+      role: 'system',
+      content: `✅ Applied **${choice === 'original' ? 'your original request' : "Grok's suggestion"}**`,
+    }]);
   };
 
   if (!selectedComponent) {
@@ -279,6 +358,69 @@ export function ControlRoomChat({
                   <p className="text-xs text-muted-foreground">
                     {message.codeChanges.reasoning}
                   </p>
+                </div>
+              )}
+              {/* Critical Component Review Mode UI */}
+              {message.reviewMode && pendingReview?.messageId === message.id && (
+                <div className="mt-4 pt-4 border-t border-border space-y-4">
+                  <div className="flex items-center gap-2">
+                    <Badge variant="outline" className="text-amber-500 border-amber-500">
+                      🔍 Critical Review
+                    </Badge>
+                    <Badge 
+                      variant="outline" 
+                      className={cn(
+                        message.reviewMode.analysis.safetyScore === 'high' ? 'text-destructive border-destructive' :
+                        message.reviewMode.analysis.safetyScore === 'medium' ? 'text-amber-500 border-amber-500' :
+                        'text-green-500 border-green-500'
+                      )}
+                    >
+                      Risk: {message.reviewMode.analysis.safetyScore}
+                    </Badge>
+                  </div>
+                  
+                  <div className="space-y-2 text-sm">
+                    <p><strong>What you asked for:</strong> {message.reviewMode.analysis.whatYouAskedFor}</p>
+                    <p><strong>Current behavior:</strong> {message.reviewMode.analysis.currentBehavior}</p>
+                    {message.reviewMode.analysis.risks.length > 0 && (
+                      <div>
+                        <strong>Potential risks:</strong>
+                        <ul className="list-disc list-inside text-muted-foreground ml-2">
+                          {message.reviewMode.analysis.risks.map((risk, i) => (
+                            <li key={i}>{risk}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+
+                  {message.reviewMode.suggestedOption && (
+                    <div className="p-3 rounded-lg bg-primary/5 border border-primary/20">
+                      <p className="text-sm font-medium text-primary mb-1">Grok's Suggestion:</p>
+                      <p className="text-xs text-muted-foreground">{message.reviewMode.suggestedOption.whyBetter}</p>
+                    </div>
+                  )}
+
+                  <div className="flex gap-2">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => handleReviewChoice('original')}
+                      className="flex-1"
+                    >
+                      Use My Original
+                    </Button>
+                    {message.reviewMode.suggestedOption && (
+                      <Button
+                        size="sm"
+                        variant="default"
+                        onClick={() => handleReviewChoice('suggested')}
+                        className="flex-1"
+                      >
+                        Use Grok's Version
+                      </Button>
+                    )}
+                  </div>
                 </div>
               )}
             </div>

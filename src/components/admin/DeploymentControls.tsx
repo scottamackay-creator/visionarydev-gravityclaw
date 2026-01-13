@@ -1,19 +1,7 @@
-import { useState } from 'react';
-import { Play, Pause, RotateCcw, Rocket, Shield, CheckCircle, XCircle, Loader2 } from 'lucide-react';
+import { Pause, RotateCcw, Rocket, Shield, CheckCircle, XCircle, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from '@/components/ui/alert-dialog';
 import { cn } from '@/lib/utils';
 import { ValidationResult } from '@/hooks/useChangeValidation';
 
@@ -173,47 +161,16 @@ export function DeploymentControls({
             Stage
           </Button>
 
-          {isCritical ? (
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <Button
-                  variant="default"
-                  size="sm"
-                  className="flex-1"
-                  disabled={!canDeploy}
-                >
-                  <Rocket className="h-4 w-4 mr-2" />
-                  Deploy
-                </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Deploy Critical Component?</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    You are about to deploy changes to <strong>{componentName}</strong>, which is marked as a critical component.
-                    This action may affect core functionality. Are you sure you want to proceed?
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Cancel</AlertDialogCancel>
-                  <AlertDialogAction onClick={onDeploy}>
-                    Yes, Deploy
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
-          ) : (
-            <Button
-              variant="default"
-              size="sm"
-              className="flex-1"
-              onClick={onDeploy}
-              disabled={!canDeploy}
-            >
-              <Rocket className="h-4 w-4 mr-2" />
-              Deploy
-            </Button>
-          )}
+          <Button
+            variant="default"
+            size="sm"
+            className="flex-1"
+            onClick={onDeploy}
+            disabled={!canDeploy}
+          >
+            <Rocket className="h-4 w-4 mr-2" />
+            Deploy
+          </Button>
         </div>
 
         {/* Reset Button */}
