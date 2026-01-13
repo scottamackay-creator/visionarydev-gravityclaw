@@ -122,25 +122,32 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         return;
       }
 
-      setLoading(true);
       try {
         await Promise.all([
           fetchProfile(nextSession.user.id),
           fetchRole(nextSession.user.id),
         ]);
+      } catch (err) {
+        console.error("Error hydrating auth:", err);
       } finally {
         if (isMounted) setLoading(false);
       }
     };
 
+    // Set up auth state listener
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange(async (_event, nextSession) => {
-      await hydrateFromSession(nextSession);
+    } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      // Don't await here - just trigger hydration
+      hydrateFromSession(nextSession);
     });
 
-    supabase.auth.getSession().then(async ({ data: { session } }) => {
-      await hydrateFromSession(session);
+    // Check for existing session
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      hydrateFromSession(session);
+    }).catch((err) => {
+      console.error("Error getting session:", err);
+      if (isMounted) setLoading(false);
     });
 
     return () => {
