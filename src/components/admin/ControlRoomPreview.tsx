@@ -419,7 +419,10 @@ export function ControlRoomPreview({
               <TabsTrigger value="live" className="h-6 px-2 text-xs gap-1">
                 <Radio className="h-3 w-3" />
                 Live
-                {isConnected && <span className="h-1.5 w-1.5 bg-green-500 rounded-full animate-pulse" />}
+                <span className={cn(
+                  "h-1.5 w-1.5 rounded-full transition-opacity",
+                  isConnected ? "bg-green-500 animate-pulse opacity-100" : "opacity-0"
+                )} />
               </TabsTrigger>
               <TabsTrigger value="diff" className="h-6 px-2 text-xs gap-1">
                 <GitCompare className="h-3 w-3" />
