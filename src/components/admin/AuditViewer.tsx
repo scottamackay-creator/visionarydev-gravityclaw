@@ -1,14 +1,20 @@
 import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import {
+  Activity,
+  ArrowLeft,
+  Bell,
   FileText,
   Search,
   Download,
   RefreshCw,
+  Shield,
+  Terminal,
   User,
   Calendar,
   Filter,
@@ -118,6 +124,51 @@ export function AuditViewer() {
 
   return (
     <div className="space-y-6">
+      {/* Navigation Header */}
+      <header className="sticky top-0 z-50 bg-background/95 backdrop-blur-md border-b border-border -mx-6 px-6 -mt-6 pt-6 pb-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <Button variant="ghost" size="sm" asChild>
+              <Link to="/admin">
+                <ArrowLeft className="w-4 h-4 mr-2" />
+                Admin
+              </Link>
+            </Button>
+            <span className="text-muted-foreground">/</span>
+            <div className="flex items-center gap-2">
+              <FileText className="w-5 h-5 text-primary" />
+              <span className="font-semibold">Audit Logs</span>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button variant="ghost" size="sm" asChild>
+              <Link to="/admin/control-room">
+                <Terminal className="w-4 h-4 mr-1" />
+                Control Room
+              </Link>
+            </Button>
+            <Button variant="ghost" size="sm" asChild>
+              <Link to="/admin/system">
+                <Activity className="w-4 h-4 mr-1" />
+                System
+              </Link>
+            </Button>
+            <Button variant="ghost" size="sm" asChild>
+              <Link to="/admin/security">
+                <Shield className="w-4 h-4 mr-1" />
+                Security
+              </Link>
+            </Button>
+            <Button variant="ghost" size="sm" asChild>
+              <Link to="/admin/alerts">
+                <Bell className="w-4 h-4 mr-1" />
+                Alerts
+              </Link>
+            </Button>
+          </div>
+        </div>
+      </header>
+
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
