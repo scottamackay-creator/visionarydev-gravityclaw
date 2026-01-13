@@ -125,6 +125,164 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_project_files: {
+        Row: {
+          content: string | null
+          created_at: string
+          file_name: string
+          file_path: string
+          file_type: string
+          id: string
+          is_entry_point: boolean | null
+          project_id: string
+          updated_at: string
+        }
+        Insert: {
+          content?: string | null
+          created_at?: string
+          file_name: string
+          file_path: string
+          file_type?: string
+          id?: string
+          is_entry_point?: boolean | null
+          project_id: string
+          updated_at?: string
+        }
+        Update: {
+          content?: string | null
+          created_at?: string
+          file_name?: string
+          file_path?: string
+          file_type?: string
+          id?: string
+          is_entry_point?: boolean | null
+          project_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admin_project_files_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "admin_projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      admin_project_versions: {
+        Row: {
+          created_at: string
+          css_content: string | null
+          description: string | null
+          html_content: string | null
+          id: string
+          js_content: string | null
+          project_id: string
+          version_name: string | null
+          version_number: number
+        }
+        Insert: {
+          created_at?: string
+          css_content?: string | null
+          description?: string | null
+          html_content?: string | null
+          id?: string
+          js_content?: string | null
+          project_id: string
+          version_name?: string | null
+          version_number: number
+        }
+        Update: {
+          created_at?: string
+          css_content?: string | null
+          description?: string | null
+          html_content?: string | null
+          id?: string
+          js_content?: string | null
+          project_id?: string
+          version_name?: string | null
+          version_number?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admin_project_versions_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "admin_projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      admin_projects: {
+        Row: {
+          admin_id: string
+          chat_session_id: string | null
+          created_at: string
+          css_content: string | null
+          custom_domain: string | null
+          deploy_target: Database["public"]["Enums"]["deploy_target"] | null
+          description: string | null
+          health_score: number | null
+          html_content: string | null
+          id: string
+          is_published: boolean | null
+          js_content: string | null
+          last_health_check: string | null
+          project_type: Database["public"]["Enums"]["admin_project_type"] | null
+          published_url: string | null
+          status: Database["public"]["Enums"]["admin_project_status"] | null
+          thumbnail_url: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          admin_id: string
+          chat_session_id?: string | null
+          created_at?: string
+          css_content?: string | null
+          custom_domain?: string | null
+          deploy_target?: Database["public"]["Enums"]["deploy_target"] | null
+          description?: string | null
+          health_score?: number | null
+          html_content?: string | null
+          id?: string
+          is_published?: boolean | null
+          js_content?: string | null
+          last_health_check?: string | null
+          project_type?:
+            | Database["public"]["Enums"]["admin_project_type"]
+            | null
+          published_url?: string | null
+          status?: Database["public"]["Enums"]["admin_project_status"] | null
+          thumbnail_url?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          admin_id?: string
+          chat_session_id?: string | null
+          created_at?: string
+          css_content?: string | null
+          custom_domain?: string | null
+          deploy_target?: Database["public"]["Enums"]["deploy_target"] | null
+          description?: string | null
+          health_score?: number | null
+          html_content?: string | null
+          id?: string
+          is_published?: boolean | null
+          js_content?: string | null
+          last_health_check?: string | null
+          project_type?:
+            | Database["public"]["Enums"]["admin_project_type"]
+            | null
+          published_url?: string | null
+          status?: Database["public"]["Enums"]["admin_project_status"] | null
+          thumbnail_url?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       admin_templates: {
         Row: {
           admin_id: string
@@ -3243,8 +3401,21 @@ export type Database = {
       validate_site_name: { Args: { name: string }; Returns: boolean }
     }
     Enums: {
+      admin_project_status:
+        | "draft"
+        | "building"
+        | "review"
+        | "live"
+        | "archived"
+      admin_project_type:
+        | "site"
+        | "component"
+        | "experiment"
+        | "template"
+        | "campaign"
       app_role: "admin" | "moderator" | "user"
       blocked_entity_type: "ip" | "user"
+      deploy_target: "r2" | "supabase_storage" | "self_host" | "custom_domain"
       memory_entry_type:
         | "observation"
         | "decision"
@@ -3392,8 +3563,17 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      admin_project_status: ["draft", "building", "review", "live", "archived"],
+      admin_project_type: [
+        "site",
+        "component",
+        "experiment",
+        "template",
+        "campaign",
+      ],
       app_role: ["admin", "moderator", "user"],
       blocked_entity_type: ["ip", "user"],
+      deploy_target: ["r2", "supabase_storage", "self_host", "custom_domain"],
       memory_entry_type: [
         "observation",
         "decision",
