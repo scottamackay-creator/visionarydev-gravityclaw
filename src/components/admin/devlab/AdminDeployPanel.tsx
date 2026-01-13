@@ -103,28 +103,12 @@ export function AdminDeployPanel({ project, onUpdateProject }: AdminDeployPanelP
       return;
     }
 
-    if (deployTarget === "r2" || deployTarget === "supabase_storage") {
-      const result = await deploy({
-        projectId: project.id,
-        html: project.html_content,
-        css: project.css_content,
-        js: project.js_content,
-        title: project.title,
-        customDomain: deployTarget === "custom_domain" ? customDomain : undefined,
-      });
-
-      if (result.success && result.url) {
-        await onUpdateProject(project.id, {
-          is_published: true,
-          published_url: result.url,
-          status: "live",
-          deploy_target: deployTarget,
-        });
+    if (deployTarget === "custom_domain") {
+      // Deploy to R2 with custom domain
+      if (!customDomain) {
+        toast.error("Please enter a custom domain");
+        return;
       }
-    }
-
-    if (customDomain && deployTarget !== "r2" && deployTarget !== "supabase_storage" && deployTarget !== "self_host") {
-      // First deploy to R2, then set up custom domain
       const result = await deploy({
         projectId: project.id,
         html: project.html_content,
@@ -143,6 +127,25 @@ export function AdminDeployPanel({ project, onUpdateProject }: AdminDeployPanelP
           deploy_target: deployTarget,
         });
       }
+      return;
+    }
+
+    // Deploy to R2 or Supabase Storage
+    const result = await deploy({
+      projectId: project.id,
+      html: project.html_content,
+      css: project.css_content,
+      js: project.js_content,
+      title: project.title,
+    });
+
+    if (result.success && result.url) {
+      await onUpdateProject(project.id, {
+        is_published: true,
+        published_url: result.url,
+        status: "live",
+        deploy_target: deployTarget,
+      });
     }
   };
 
