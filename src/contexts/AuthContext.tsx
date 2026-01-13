@@ -72,56 +72,81 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const { data, error } = await supabase
       .from("user_roles")
       .select("role")
-      .eq("user_id", userId)
-      .maybeSingle();
+      .eq("user_id", userId);
 
-    if (!error && data) {
-      setRole(data.role as AppRole);
+    if (error) return;
+
+    const roles = (data ?? []).map((r) => r.role as AppRole);
+
+    // Prefer the most privileged role if multiple are present
+    if (roles.includes("admin")) {
+      setRole("admin");
+      return;
     }
+    if (roles.includes("moderator")) {
+      setRole("moderator");
+      return;
+    }
+    if (roles.includes("user")) {
+      setRole("user");
+      return;
+    }
+
+    setRole(null);
   };
 
   const refreshAuth = async () => {
-    if (user) {
+    if (!user) return;
+
+    setLoading(true);
+    try {
       await Promise.all([fetchProfile(user.id), fetchRole(user.id)]);
+    } finally {
+      setLoading(false);
     }
   };
 
   useEffect(() => {
-    // Set up auth state listener FIRST
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (event, session) => {
-        setSession(session);
-        setUser(session?.user ?? null);
+    let isMounted = true;
 
-        if (session?.user) {
-          // Use setTimeout to avoid blocking the auth state change
-          setTimeout(() => {
-            fetchProfile(session.user.id);
-            fetchRole(session.user.id);
-          }, 0);
-        } else {
-          setProfile(null);
-          setRole(null);
-        }
+    const hydrateFromSession = async (nextSession: Session | null) => {
+      if (!isMounted) return;
 
+      setSession(nextSession);
+      setUser(nextSession?.user ?? null);
+
+      if (!nextSession?.user) {
+        setProfile(null);
+        setRole(null);
         setLoading(false);
+        return;
       }
-    );
 
-    // THEN check for existing session
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      setUser(session?.user ?? null);
-      
-      if (session?.user) {
-        fetchProfile(session.user.id);
-        fetchRole(session.user.id);
+      setLoading(true);
+      try {
+        await Promise.all([
+          fetchProfile(nextSession.user.id),
+          fetchRole(nextSession.user.id),
+        ]);
+      } finally {
+        if (isMounted) setLoading(false);
       }
-      
-      setLoading(false);
+    };
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange(async (_event, nextSession) => {
+      await hydrateFromSession(nextSession);
     });
 
-    return () => subscription.unsubscribe();
+    supabase.auth.getSession().then(async ({ data: { session } }) => {
+      await hydrateFromSession(session);
+    });
+
+    return () => {
+      isMounted = false;
+      subscription.unsubscribe();
+    };
   }, []);
 
   const signUp = async (email: string, password: string, displayName?: string) => {
