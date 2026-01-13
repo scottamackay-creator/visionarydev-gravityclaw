@@ -8,18 +8,19 @@ const Pricing = () => {
     <div className="min-h-screen bg-background">
       {/* Header */}
       <header className="sticky top-0 z-50 bg-background/80 backdrop-blur-md border-b border-border">
-        <div className="container mx-auto px-4 h-16 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2">
+        <div className="container mx-auto px-4 h-16 flex items-center justify-between gap-2">
+          <Link to="/" className="flex items-center gap-2 shrink-0">
             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-secondary flex items-center justify-center">
               <span className="text-primary-foreground font-bold text-sm">V</span>
             </div>
-            <span className="font-bold text-lg text-foreground">VisionaryDev.Pro</span>
+            <span className="font-bold text-lg text-foreground hidden sm:inline">VisionaryDev.Pro</span>
           </Link>
           
-          <Button variant="ghost" asChild>
+          <Button variant="ghost" asChild className="shrink-0">
             <Link to="/dashboard" className="gap-2">
               <ArrowLeft className="w-4 h-4" />
-              Back to Dashboard
+              <span className="hidden sm:inline">Back to Dashboard</span>
+              <span className="sm:hidden">Back</span>
             </Link>
           </Button>
         </div>

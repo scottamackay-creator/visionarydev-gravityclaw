@@ -30,18 +30,19 @@ const Account = () => {
     <div className="min-h-screen bg-background">
       {/* Header */}
       <header className="sticky top-0 z-50 bg-background/80 backdrop-blur-md border-b border-border">
-        <div className="container mx-auto px-4 h-16 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2">
+        <div className="container mx-auto px-4 h-16 flex items-center justify-between gap-2">
+          <Link to="/" className="flex items-center gap-2 shrink-0">
             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-secondary flex items-center justify-center">
               <span className="text-primary-foreground font-bold text-sm">V</span>
             </div>
-            <span className="font-bold text-lg text-foreground">VisionaryDev.Pro</span>
+            <span className="font-bold text-lg text-foreground hidden sm:inline">VisionaryDev.Pro</span>
           </Link>
           
-          <Button variant="ghost" asChild>
+          <Button variant="ghost" asChild className="shrink-0">
             <Link to="/dashboard" className="gap-2">
               <ArrowLeft className="w-4 h-4" />
-              Back to Dashboard
+              <span className="hidden sm:inline">Back to Dashboard</span>
+              <span className="sm:hidden">Back</span>
             </Link>
           </Button>
         </div>
@@ -66,28 +67,28 @@ const Account = () => {
           </div>
 
           <Tabs defaultValue="analytics" className="space-y-6">
-            <TabsList className="grid w-full grid-cols-6">
-              <TabsTrigger value="analytics" className="gap-2">
+            <TabsList className="flex w-full overflow-x-auto scrollbar-hide">
+              <TabsTrigger value="analytics" className="gap-2 shrink-0">
                 <BarChart3 className="w-4 h-4" />
                 <span className="hidden sm:inline">Analytics</span>
               </TabsTrigger>
-              <TabsTrigger value="credits" className="gap-2">
+              <TabsTrigger value="credits" className="gap-2 shrink-0">
                 <CreditCard className="w-4 h-4" />
                 <span className="hidden sm:inline">Credits</span>
               </TabsTrigger>
-              <TabsTrigger value="referrals" className="gap-2">
+              <TabsTrigger value="referrals" className="gap-2 shrink-0">
                 <Gift className="w-4 h-4" />
                 <span className="hidden sm:inline">Referrals</span>
               </TabsTrigger>
-              <TabsTrigger value="subscription" className="gap-2">
+              <TabsTrigger value="subscription" className="gap-2 shrink-0">
                 <Crown className="w-4 h-4" />
                 <span className="hidden sm:inline">Plan</span>
               </TabsTrigger>
-              <TabsTrigger value="history" className="gap-2">
+              <TabsTrigger value="history" className="gap-2 shrink-0">
                 <History className="w-4 h-4" />
                 <span className="hidden sm:inline">History</span>
               </TabsTrigger>
-              <TabsTrigger value="settings" className="gap-2">
+              <TabsTrigger value="settings" className="gap-2 shrink-0">
                 <Settings className="w-4 h-4" />
                 <span className="hidden sm:inline">Settings</span>
               </TabsTrigger>

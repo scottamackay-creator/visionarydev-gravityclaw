@@ -110,18 +110,20 @@ const Landing = () => {
               </div>
               <span className="font-bold text-xl text-foreground">VisionaryDev.Pro</span>
             </div>
-            <div className="flex items-center gap-3">
-              <Link to="/marketplace">
+            <div className="flex items-center gap-2 sm:gap-3 overflow-x-auto scrollbar-hide max-w-[calc(100vw-180px)] sm:max-w-none">
+              <Link to="/marketplace" className="shrink-0">
                 <Button variant="ghost" size="sm" className="hidden sm:inline-flex">Templates</Button>
               </Link>
-              <Link to="/pricing">
+              <Link to="/pricing" className="shrink-0">
                 <Button variant="ghost" size="sm">Pricing</Button>
               </Link>
-              <LanguageSwitcher />
-              <Link to="/auth">
+              <div className="shrink-0">
+                <LanguageSwitcher />
+              </div>
+              <Link to="/auth" className="shrink-0">
                 <Button variant="ghost" size="sm">Sign In</Button>
               </Link>
-              <Link to="/auth">
+              <Link to="/auth" className="shrink-0">
                 <Button size="sm" className="bg-primary hover:bg-primary/90">
                   Get Started
                   <ArrowRight className="w-4 h-4 ml-1" />

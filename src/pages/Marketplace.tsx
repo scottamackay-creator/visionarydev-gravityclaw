@@ -176,23 +176,23 @@ export default function Marketplace() {
     <div className="min-h-screen bg-background">
       {/* Header */}
       <header className="border-b border-border bg-card/50 backdrop-blur-sm sticky top-0 z-40">
-        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-4">
+        <div className="container mx-auto px-4 py-4 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 sm:gap-4 shrink-0">
             <Link to="/dashboard">
               <Button variant="ghost" size="sm">
                 <ChevronLeft className="h-4 w-4 mr-1" />
-                Back
+                <span className="hidden sm:inline">Back</span>
               </Button>
             </Link>
-            <h1 className="text-xl font-bold">{t('marketplace.title')}</h1>
+            <h1 className="text-lg sm:text-xl font-bold">{t('marketplace.title')}</h1>
           </div>
           
-          <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm">
+          <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide">
+            <Button variant="outline" size="sm" className="shrink-0 whitespace-nowrap">
               Submit Template
             </Button>
             {user && (
-              <Button variant="outline" size="sm">
+              <Button variant="outline" size="sm" className="shrink-0 whitespace-nowrap">
                 My Purchases
               </Button>
             )}

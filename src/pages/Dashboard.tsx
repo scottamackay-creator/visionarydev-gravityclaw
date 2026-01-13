@@ -183,60 +183,73 @@ const Dashboard = () => {
             <span className="font-bold text-base sm:text-lg text-foreground hidden sm:inline">VisionaryDev.Pro</span>
           </Link>
 
-            <div className="flex items-center gap-2 sm:gap-4">
-            {/* XP Progress Bar */}
-            <XPProgressBar compact className="hidden sm:flex" />
-            
-            {/* Credit Display */}
-            <CreditDisplay compact />
-            
-            {/* Quick Top-Up Button */}
-            <QuickTopUpButton />
-            
-            {/* Referral Widget */}
-            <ReferralWidget />
-            {/* Quick Links */}
-            <Button variant="ghost" size="sm" asChild className="hidden md:flex gap-1">
-              <Link to="/marketplace">
-                <Store className="w-4 h-4" />
-                <span className="hidden lg:inline">Templates</span>
-              </Link>
-            </Button>
-            <Button variant="ghost" size="sm" asChild className="hidden md:flex gap-1">
-              <Link to="/plugins">
-                <Puzzle className="w-4 h-4" />
-                <span className="hidden lg:inline">Plugins</span>
-              </Link>
-            </Button>
-            
-            {/* Language Switcher */}
-            <LanguageSwitcher />
-            
-            {/* Upgrade Button */}
-            <Button variant="outline" size="sm" asChild className="hidden sm:flex gap-1">
-              <Link to="/pricing">
-                <Crown className="w-4 h-4" />
-                <span className="hidden md:inline">Upgrade</span>
-              </Link>
-            </Button>
-            
-            <AdminOnly>
-              <Button variant="outline" size="icon" asChild className="h-10 w-10" title="Admin Panel">
-                <Link to="/admin">
-                  <Shield className="w-4 h-4" />
+            <div className="flex items-center gap-2 sm:gap-3 overflow-x-auto scrollbar-hide flex-1 justify-end">
+              {/* XP Progress Bar */}
+              <div className="shrink-0 hidden sm:flex">
+                <XPProgressBar compact />
+              </div>
+              
+              {/* Credit Display */}
+              <div className="shrink-0">
+                <CreditDisplay compact />
+              </div>
+              
+              {/* Quick Top-Up Button */}
+              <div className="shrink-0">
+                <QuickTopUpButton />
+              </div>
+              
+              {/* Referral Widget */}
+              <div className="shrink-0">
+                <ReferralWidget />
+              </div>
+              
+              {/* Quick Links */}
+              <Button variant="ghost" size="sm" asChild className="hidden md:flex gap-1 shrink-0">
+                <Link to="/marketplace">
+                  <Store className="w-4 h-4" />
+                  <span className="hidden lg:inline">Templates</span>
                 </Link>
               </Button>
-            </AdminOnly>
-            <div className="flex items-center gap-2">
-              <SubscriptionBadge tier={subscriptionTier} isLifetime={isLifetime} size="sm" />
-              <span className="text-sm text-muted-foreground hidden md:block truncate max-w-[150px]">
-                {profile?.display_name || user?.email}
-              </span>
+              <Button variant="ghost" size="sm" asChild className="hidden md:flex gap-1 shrink-0">
+                <Link to="/plugins">
+                  <Puzzle className="w-4 h-4" />
+                  <span className="hidden lg:inline">Plugins</span>
+                </Link>
+              </Button>
+              
+              {/* Language Switcher */}
+              <div className="shrink-0">
+                <LanguageSwitcher />
+              </div>
+              
+              {/* Upgrade Button */}
+              <Button variant="outline" size="sm" asChild className="hidden sm:flex gap-1 shrink-0">
+                <Link to="/pricing">
+                  <Crown className="w-4 h-4" />
+                  <span className="hidden md:inline">Upgrade</span>
+                </Link>
+              </Button>
+              
+              <AdminOnly>
+                <Button variant="outline" size="icon" asChild className="h-10 w-10 shrink-0" title="Admin Panel">
+                  <Link to="/admin">
+                    <Shield className="w-4 h-4" />
+                  </Link>
+                </Button>
+              </AdminOnly>
+              
+              <div className="flex items-center gap-2 shrink-0">
+                <SubscriptionBadge tier={subscriptionTier} isLifetime={isLifetime} size="sm" />
+                <span className="text-sm text-muted-foreground hidden md:block truncate max-w-[150px]">
+                  {profile?.display_name || user?.email}
+                </span>
+              </div>
+              
+              <Button variant="outline" size="icon" onClick={handleSignOut} className="h-10 w-10 shrink-0">
+                <LogOut className="w-4 h-4" />
+              </Button>
             </div>
-            <Button variant="outline" size="icon" onClick={handleSignOut} className="h-10 w-10">
-              <LogOut className="w-4 h-4" />
-            </Button>
-          </div>
         </div>
       </header>
 
