@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useCallback, useEffect, useRef } from "react";
 
-export type PanelType = 'chat' | 'preview' | 'code' | 'editor' | 'components' | 'console';
+export type PanelType = 'chat' | 'preview' | 'code' | 'editor' | 'components' | 'console' | 'canvas';
 
 export type LayoutPreset = 'default' | 'focused' | 'coder' | 'designer' | 'research';
 
@@ -74,6 +74,7 @@ function getDefaultPanels(preset: LayoutPreset, canvasWidth: number, canvasHeigh
         { id: 'editor', x: 100, y: 100, width: 600, height: 400, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
         { id: 'components', x: 100, y: 100, width: 300, height: 400, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
         { id: 'console', x: 100, y: 100, width: 500, height: 200, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
+        { id: 'canvas', x: 100, y: 100, width: 700, height: 500, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
       ];
     case 'coder':
       return [
@@ -83,6 +84,7 @@ function getDefaultPanels(preset: LayoutPreset, canvasWidth: number, canvasHeigh
         { id: 'code', x: 100, y: 100, width: 400, height: 300, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
         { id: 'components', x: 100, y: 100, width: 300, height: 400, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
         { id: 'console', x: 100, y: 100, width: 500, height: 200, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
+        { id: 'canvas', x: 100, y: 100, width: 700, height: 500, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
       ];
     case 'designer':
       return [
@@ -92,6 +94,7 @@ function getDefaultPanels(preset: LayoutPreset, canvasWidth: number, canvasHeigh
         { id: 'code', x: 100, y: 100, width: 400, height: 300, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
         { id: 'editor', x: 100, y: 100, width: 600, height: 400, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
         { id: 'console', x: 100, y: 100, width: 500, height: 200, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
+        { id: 'canvas', x: 100, y: 100, width: 700, height: 500, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
       ];
     case 'research':
       return [
@@ -101,6 +104,7 @@ function getDefaultPanels(preset: LayoutPreset, canvasWidth: number, canvasHeigh
         { id: 'editor', x: 100, y: 100, width: 600, height: 400, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
         { id: 'components', x: 100, y: 100, width: 300, height: 400, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
         { id: 'console', x: 100, y: 100, width: 500, height: 200, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
+        { id: 'canvas', x: 100, y: 100, width: 700, height: 500, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
       ];
     default: // 'default'
       return [
@@ -110,6 +114,7 @@ function getDefaultPanels(preset: LayoutPreset, canvasWidth: number, canvasHeigh
         { id: 'editor', x: 100, y: 100, width: 600, height: 400, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
         { id: 'components', x: 100, y: 100, width: 300, height: 400, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
         { id: 'console', x: 100, y: 100, width: 500, height: 200, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
+        { id: 'canvas', x: 100, y: 100, width: 700, height: 500, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
       ];
   }
 }

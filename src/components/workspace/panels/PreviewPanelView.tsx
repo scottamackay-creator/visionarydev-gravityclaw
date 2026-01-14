@@ -1,8 +1,11 @@
 import { PreviewPanel } from "@/components/chat/PreviewPanel";
 import { DeviceFrame, type DeviceType } from "@/components/preview/DeviceFrame";
 import { VisualEditOverlay } from "@/components/visual-editor/VisualEditOverlay";
+import { CommentThread, type Comment } from "@/components/collaboration/CommentThread";
 import { useState, useCallback, useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { MessageCircle, X } from "lucide-react";
 
 interface PreviewPanelViewProps {
   code?: string;
@@ -50,6 +53,8 @@ export function PreviewPanelView({
 }: PreviewPanelViewProps) {
   const [selectedElement, setSelectedElement] = useState<SelectedElement | null>(null);
   const [isTransitioning, setIsTransitioning] = useState(false);
+  const [showComments, setShowComments] = useState(false);
+  const [comments, setComments] = useState<Comment[]>([]);
   const previousCode = useRef<string | undefined>(code);
 
   // Smooth transition when code changes
@@ -85,6 +90,28 @@ export function PreviewPanelView({
     setSelectedElement(null);
   }, [onVisualEdit, onFeedback]);
 
+  const handleAddComment = useCallback((content: string, parentId?: string) => {
+    const newComment: Comment = {
+      id: Date.now().toString(),
+      userId: 'current-user',
+      userName: 'You',
+      content,
+      createdAt: new Date().toISOString(),
+      parentId,
+    };
+    setComments(prev => [...prev, newComment]);
+  }, []);
+
+  const handleResolveComment = useCallback((commentId: string) => {
+    setComments(prev => prev.map(c => 
+      c.id === commentId ? { ...c, resolved: true } : c
+    ));
+  }, []);
+
+  const handleDeleteComment = useCallback((commentId: string) => {
+    setComments(prev => prev.filter(c => c.id !== commentId && c.parentId !== commentId));
+  }, []);
+
   return (
     <div className={cn(
       "h-full relative transition-opacity duration-150",
@@ -112,6 +139,30 @@ export function PreviewPanelView({
         onClose={() => setSelectedElement(null)}
         onEdit={handleVisualEdit}
       />
+
+      {/* Comments Toggle Button */}
+      <Button
+        variant={showComments ? "secondary" : "ghost"}
+        size="icon"
+        className="absolute top-2 right-2 z-10 h-8 w-8"
+        onClick={() => setShowComments(!showComments)}
+        aria-label={showComments ? "Hide comments" : "Show comments"}
+      >
+        {showComments ? <X className="w-4 h-4" /> : <MessageCircle className="w-4 h-4" />}
+      </Button>
+
+      {/* Comments Panel */}
+      {showComments && (
+        <div className="absolute top-12 right-2 z-10 w-80 max-h-[60%] overflow-hidden rounded-lg border border-border bg-card shadow-lg">
+          <CommentThread
+            comments={comments}
+            onAddComment={handleAddComment}
+            onResolve={handleResolveComment}
+            onDelete={handleDeleteComment}
+            currentUserId="current-user"
+          />
+        </div>
+      )}
     </div>
   );
 }
