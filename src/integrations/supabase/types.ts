@@ -337,6 +337,90 @@ export type Database = {
         }
         Relationships: []
       }
+      affiliate_payouts: {
+        Row: {
+          affiliate_id: string
+          amount_cents: number
+          created_at: string | null
+          id: string
+          payout_method: string | null
+          payout_reference: string | null
+          processed_at: string | null
+          status: string | null
+        }
+        Insert: {
+          affiliate_id: string
+          amount_cents: number
+          created_at?: string | null
+          id?: string
+          payout_method?: string | null
+          payout_reference?: string | null
+          processed_at?: string | null
+          status?: string | null
+        }
+        Update: {
+          affiliate_id?: string
+          amount_cents?: number
+          created_at?: string | null
+          id?: string
+          payout_method?: string | null
+          payout_reference?: string | null
+          processed_at?: string | null
+          status?: string | null
+        }
+        Relationships: []
+      }
+      affiliate_referrals: {
+        Row: {
+          affiliate_id: string
+          commission_earned_cents: number | null
+          commission_paid_cents: number | null
+          commission_rate: number | null
+          converted_at: string | null
+          created_at: string | null
+          first_click_at: string | null
+          id: string
+          metadata: Json | null
+          paid_at: string | null
+          referral_code: string
+          referred_user_id: string | null
+          status: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          affiliate_id: string
+          commission_earned_cents?: number | null
+          commission_paid_cents?: number | null
+          commission_rate?: number | null
+          converted_at?: string | null
+          created_at?: string | null
+          first_click_at?: string | null
+          id?: string
+          metadata?: Json | null
+          paid_at?: string | null
+          referral_code: string
+          referred_user_id?: string | null
+          status?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          affiliate_id?: string
+          commission_earned_cents?: number | null
+          commission_paid_cents?: number | null
+          commission_rate?: number | null
+          converted_at?: string | null
+          created_at?: string | null
+          first_click_at?: string | null
+          id?: string
+          metadata?: Json | null
+          paid_at?: string | null
+          referral_code?: string
+          referred_user_id?: string | null
+          status?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       api_keys: {
         Row: {
           created_at: string | null
@@ -2384,6 +2468,93 @@ export type Database = {
         }
         Relationships: []
       }
+      plugin_registry: {
+        Row: {
+          author_id: string
+          author_name: string | null
+          banner_url: string | null
+          category: string
+          created_at: string | null
+          description: string | null
+          documentation_url: string | null
+          icon_url: string | null
+          id: string
+          install_count: number | null
+          is_featured: boolean | null
+          is_free: boolean | null
+          is_published: boolean | null
+          is_verified: boolean | null
+          long_description: string | null
+          manifest: Json | null
+          name: string
+          permissions: Json | null
+          price_cents: number | null
+          rating_avg: number | null
+          rating_count: number | null
+          repository_url: string | null
+          slug: string
+          tags: string[] | null
+          updated_at: string | null
+          version: string | null
+        }
+        Insert: {
+          author_id: string
+          author_name?: string | null
+          banner_url?: string | null
+          category: string
+          created_at?: string | null
+          description?: string | null
+          documentation_url?: string | null
+          icon_url?: string | null
+          id?: string
+          install_count?: number | null
+          is_featured?: boolean | null
+          is_free?: boolean | null
+          is_published?: boolean | null
+          is_verified?: boolean | null
+          long_description?: string | null
+          manifest?: Json | null
+          name: string
+          permissions?: Json | null
+          price_cents?: number | null
+          rating_avg?: number | null
+          rating_count?: number | null
+          repository_url?: string | null
+          slug: string
+          tags?: string[] | null
+          updated_at?: string | null
+          version?: string | null
+        }
+        Update: {
+          author_id?: string
+          author_name?: string | null
+          banner_url?: string | null
+          category?: string
+          created_at?: string | null
+          description?: string | null
+          documentation_url?: string | null
+          icon_url?: string | null
+          id?: string
+          install_count?: number | null
+          is_featured?: boolean | null
+          is_free?: boolean | null
+          is_published?: boolean | null
+          is_verified?: boolean | null
+          long_description?: string | null
+          manifest?: Json | null
+          name?: string
+          permissions?: Json | null
+          price_cents?: number | null
+          rating_avg?: number | null
+          rating_count?: number | null
+          repository_url?: string | null
+          slug?: string
+          tags?: string[] | null
+          updated_at?: string | null
+          version?: string | null
+        }
+        Relationships: []
+      }
       plugins: {
         Row: {
           author_id: string | null
@@ -2636,6 +2807,126 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "project_assets_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      project_branches: {
+        Row: {
+          base_version_id: string | null
+          created_at: string | null
+          created_by: string
+          description: string | null
+          id: string
+          is_default: boolean | null
+          is_protected: boolean | null
+          name: string
+          parent_branch_id: string | null
+          project_id: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          base_version_id?: string | null
+          created_at?: string | null
+          created_by: string
+          description?: string | null
+          id?: string
+          is_default?: boolean | null
+          is_protected?: boolean | null
+          name: string
+          parent_branch_id?: string | null
+          project_id?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          base_version_id?: string | null
+          created_at?: string | null
+          created_by?: string
+          description?: string | null
+          id?: string
+          is_default?: boolean | null
+          is_protected?: boolean | null
+          name?: string
+          parent_branch_id?: string | null
+          project_id?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_branches_parent_branch_id_fkey"
+            columns: ["parent_branch_id"]
+            isOneToOne: false
+            referencedRelation: "project_branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "project_branches_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      project_comments: {
+        Row: {
+          content: string
+          created_at: string | null
+          element_selector: string | null
+          id: string
+          parent_id: string | null
+          position: Json | null
+          project_id: string | null
+          resolved: boolean | null
+          resolved_at: string | null
+          resolved_by: string | null
+          thread_id: string | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string | null
+          element_selector?: string | null
+          id?: string
+          parent_id?: string | null
+          position?: Json | null
+          project_id?: string | null
+          resolved?: boolean | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          thread_id?: string | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string | null
+          element_selector?: string | null
+          id?: string
+          parent_id?: string | null
+          position?: Json | null
+          project_id?: string | null
+          resolved?: boolean | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          thread_id?: string | null
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_comments_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "project_comments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "project_comments_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
             referencedRelation: "projects"
@@ -3746,6 +4037,36 @@ export type Database = {
           id?: string
           message?: string
           severity?: string
+        }
+        Relationships: []
+      }
+      team_permissions: {
+        Row: {
+          expires_at: string | null
+          granted_at: string | null
+          granted_by: string
+          id: string
+          permission: string
+          team_id: string
+          user_id: string
+        }
+        Insert: {
+          expires_at?: string | null
+          granted_at?: string | null
+          granted_by: string
+          id?: string
+          permission: string
+          team_id: string
+          user_id: string
+        }
+        Update: {
+          expires_at?: string | null
+          granted_at?: string | null
+          granted_by?: string
+          id?: string
+          permission?: string
+          team_id?: string
+          user_id?: string
         }
         Relationships: []
       }
