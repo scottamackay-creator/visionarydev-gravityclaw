@@ -294,7 +294,17 @@ export function useAdminWelcome(config: Partial<AdminWelcomeConfig> = {}) {
 
     const generate = async () => {
       setLoading(true);
+      
+      // Ensure minimum 2 second loading display for smooth UX
+      const startTime = Date.now();
       const message = await generateWelcome();
+      const elapsed = Date.now() - startTime;
+      const minDelay = 2000; // 2 seconds minimum
+      
+      if (elapsed < minDelay) {
+        await new Promise(resolve => setTimeout(resolve, minDelay - elapsed));
+      }
+      
       setWelcomeMessage(message);
       setLoading(false);
       setLastGreetingTime(new Date());
