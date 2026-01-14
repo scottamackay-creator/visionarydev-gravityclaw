@@ -173,8 +173,10 @@ const Landing = () => {
             </motion.div>
             
             {/* Headline */}
-            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-slate-800 dark:text-foreground mb-6 leading-tight">
-              Build Stunning Apps at{" "}
+            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold mb-6 leading-tight">
+              <span className="text-slate-900 dark:text-foreground">Build </span>
+              <span className="text-gradient-stunning">Stunning </span>
+              <span className="text-slate-900 dark:text-foreground">Apps at </span>
               <span className="text-gradient-hero">Warp Speed</span>
             </h1>
             
