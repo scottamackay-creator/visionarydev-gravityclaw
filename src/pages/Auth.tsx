@@ -10,6 +10,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import { Loader2, Mail, Lock, User, ArrowLeft, Gift } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { BackgroundEffects } from "@/components/ui/background-effects";
 
 const GoogleIcon = () => (
   <svg className="w-5 h-5" viewBox="0 0 24 24">
@@ -140,13 +142,15 @@ const Auth = () => {
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-4 relative overflow-hidden">
       {/* Background decoration */}
-      <div className="absolute inset-0">
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/10 rounded-full blur-3xl" />
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-secondary/10 rounded-full blur-3xl" />
+      <BackgroundEffects variant="subtle" />
+
+      {/* Theme toggle in corner */}
+      <div className="absolute top-4 right-4 z-20">
+        <ThemeToggle />
       </div>
 
       <div className="relative z-10 w-full max-w-md">
-        <Card className="border-border/50 bg-card/80 backdrop-blur-sm">
+        <Card className="border-border bg-card/95 backdrop-blur-sm">
           <CardHeader className="text-center">
             <div className="flex items-center justify-center gap-2 mb-2">
               <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-primary to-secondary flex items-center justify-center">
@@ -205,7 +209,7 @@ const Auth = () => {
                         placeholder="you@example.com"
                         value={loginForm.email}
                         onChange={(e) => setLoginForm({ ...loginForm, email: e.target.value })}
-                        className="pl-10 bg-background border-border"
+                        className="pl-10 bg-background border-border focus:ring-primary focus:border-primary"
                         required
                       />
                     </div>
@@ -220,7 +224,7 @@ const Auth = () => {
                         placeholder="••••••••"
                         value={loginForm.password}
                         onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })}
-                        className="pl-10 bg-background border-border"
+                        className="pl-10 bg-background border-border focus:ring-primary focus:border-primary"
                         required
                       />
                     </div>
@@ -282,7 +286,7 @@ const Auth = () => {
                         placeholder="Your name"
                         value={signupForm.displayName}
                         onChange={(e) => setSignupForm({ ...signupForm, displayName: e.target.value })}
-                        className="pl-10 bg-background border-border"
+                        className="pl-10 bg-background border-border focus:ring-primary focus:border-primary"
                       />
                     </div>
                   </div>
@@ -296,7 +300,7 @@ const Auth = () => {
                         placeholder="you@example.com"
                         value={signupForm.email}
                         onChange={(e) => setSignupForm({ ...signupForm, email: e.target.value })}
-                        className="pl-10 bg-background border-border"
+                        className="pl-10 bg-background border-border focus:ring-primary focus:border-primary"
                         required
                       />
                     </div>
@@ -311,7 +315,7 @@ const Auth = () => {
                         placeholder="••••••••"
                         value={signupForm.password}
                         onChange={(e) => setSignupForm({ ...signupForm, password: e.target.value })}
-                        className="pl-10 bg-background border-border"
+                        className="pl-10 bg-background border-border focus:ring-primary focus:border-primary"
                         required
                         minLength={6}
                       />
@@ -321,7 +325,7 @@ const Auth = () => {
                   {/* Referral Code Field */}
                   <div className="space-y-2">
                     <Label htmlFor="signup-referral" className="text-foreground flex items-center gap-2">
-                      <Gift className="w-4 h-4 text-amber-500" />
+                      <Gift className="w-4 h-4 text-accent" />
                       Referral Code (optional)
                     </Label>
                     <Input
@@ -330,11 +334,11 @@ const Auth = () => {
                       placeholder="ABC12345"
                       value={referralCode}
                       onChange={(e) => setReferralCode(e.target.value.toUpperCase())}
-                      className="font-mono uppercase bg-background border-border"
+                      className="font-mono uppercase bg-background border-border focus:ring-primary focus:border-primary"
                       maxLength={8}
                     />
                     {referralCode && (
-                      <p className="text-xs text-green-600">
+                      <p className="text-xs text-primary">
                         Get 50 bonus credits with this referral!
                       </p>
                     )}
@@ -354,7 +358,7 @@ const Auth = () => {
         {/* Password Reset Modal */}
         {showResetForm && (
           <div className="fixed inset-0 bg-background/80 backdrop-blur-sm flex items-center justify-center z-50">
-            <Card className="w-full max-w-md border-border/50 bg-card">
+            <Card className="w-full max-w-md border-border bg-card">
               <form onSubmit={handlePasswordReset}>
                 <CardHeader>
                   <button
@@ -380,7 +384,7 @@ const Auth = () => {
                         placeholder="you@example.com"
                         value={resetEmail}
                         onChange={(e) => setResetEmail(e.target.value)}
-                        className="pl-10 bg-background border-border"
+                        className="pl-10 bg-background border-border focus:ring-primary focus:border-primary"
                         required
                       />
                     </div>
