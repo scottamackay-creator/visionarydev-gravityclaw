@@ -136,8 +136,8 @@ export function useGrokChat(options: UseGrokChatOptions = {}) {
     }
   }, []);
 
-  // Send a message to Grok
-  const sendMessage = useCallback(async (content: string, persona: SkillMode) => {
+  // Send a message to Grok with optional model selection
+  const sendMessage = useCallback(async (content: string, persona: SkillMode, model?: string) => {
     if (!content.trim()) return;
 
     // Ensure we have a session
@@ -206,6 +206,7 @@ export function useGrokChat(options: UseGrokChatOptions = {}) {
             messages: apiMessages,
             persona,
             sessionId,
+            model: model || undefined, // Pass selected model to edge function
           }),
           signal: abortControllerRef.current.signal,
         }
