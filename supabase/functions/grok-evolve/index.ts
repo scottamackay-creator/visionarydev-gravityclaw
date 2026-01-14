@@ -147,14 +147,17 @@ async function performEvolution(supabase: any) {
       console.log(`[Evolution ${evolutionId}] Deprecated ${patternsToDeprecate.length} patterns`);
     }
 
-    // 7. Query web for latest trends (using Lovable AI Gateway)
+    // 7. Query web for latest trends (using Lovable AI Gateway with timeout)
     let webTrends: string[] = [];
     try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 30000);
+
       const trendResponse = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "X-Lovable-Project-Id": Deno.env.get("PROJECT_ID") || "",
+          "X-Lovable-Project-Id": Deno.env.get("PROJECT_ID") || Deno.env.get("SUPABASE_PROJECT_ID") || "",
         },
         body: JSON.stringify({
           model: "perplexity/sonar",
@@ -164,7 +167,10 @@ async function performEvolution(supabase: any) {
           }],
           max_tokens: 500,
         }),
+        signal: controller.signal,
       });
+
+      clearTimeout(timeoutId);
 
       if (trendResponse.ok) {
         const trendData = await trendResponse.json();
@@ -184,7 +190,8 @@ async function performEvolution(supabase: any) {
         console.log(`[Evolution ${evolutionId}] Integrated web trends`);
       }
     } catch (error) {
-      console.log(`[Evolution ${evolutionId}] Web trend fetch skipped:`, error);
+      const errMsg = error instanceof Error && error.name === "AbortError" ? "timeout" : error;
+      console.log(`[Evolution ${evolutionId}] Web trend fetch skipped:`, errMsg);
     }
 
     // 8. Calculate new version tag
@@ -253,8 +260,28 @@ async function performEvolution(supabase: any) {
 }
 
 async function getEvolutionStatus(supabase: any) {
-  // Get evolution stats
-  const { data: stats } = await supabase.rpc("get_grok_evolution_stats");
+  // Get evolution stats via direct query (RPC may not exist)
+  let stats: Record<string, unknown> = {};
+  try {
+    const { count: evolutionCount } = await supabase
+      .from("grok_evolution_log")
+      .select("*", { count: "exact", head: true });
+    
+    const { data: latestEvolution } = await supabase
+      .from("grok_evolution_log")
+      .select("version_tag, created_at")
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    
+    stats = {
+      total_evolutions: evolutionCount || 0,
+      current_version: latestEvolution?.version_tag || "2.0.0",
+      last_evolution_at: latestEvolution?.created_at || null,
+    };
+  } catch (e) {
+    console.log("Evolution stats query failed, using defaults");
+  }
 
   // Get recent evolutions
   const { data: recentEvolutions } = await supabase
@@ -287,7 +314,7 @@ async function getEvolutionStatus(supabase: any) {
 
   return new Response(
     JSON.stringify({
-      stats: stats?.[0] || {},
+      stats,
       recentEvolutions: recentEvolutions || [],
       memoryCounts,
       patternCounts,
@@ -349,10 +376,26 @@ async function queryMemory(
 
   if (error) throw error;
 
-  // Update access counts
+  // Update access counts directly instead of using RPC
   const ids = (memories || []).map((m: { id: string }) => m.id);
   if (ids.length > 0) {
-    await supabase.rpc("query_grok_memory", { search_key: data.key || null });
+    try {
+      await supabase
+        .from("grok_memory")
+        .update({ 
+          accessed_count: supabase.sql`accessed_count + 1`,
+          last_accessed_at: new Date().toISOString() 
+        })
+        .in("id", ids);
+    } catch (e) {
+      // Fallback: update one by one if batch fails
+      for (const id of ids) {
+        await supabase
+          .from("grok_memory")
+          .update({ last_accessed_at: new Date().toISOString() })
+          .eq("id", id);
+      }
+    }
   }
 
   return new Response(

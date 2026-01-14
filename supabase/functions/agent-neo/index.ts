@@ -84,17 +84,16 @@ Deno.serve(async (req) => {
     // Service client for admin operations - cast to any to avoid type issues
     const adminClient: any = createClient(supabaseUrl, supabaseServiceKey);
 
-    // Verify JWT and check admin role
-    const token = authHeader.replace("Bearer ", "");
-    const { data: claimsData, error: claimsError } = await userClient.auth.getClaims(token);
-    if (claimsError || !claimsData?.claims) {
+    // Verify user session via standard getUser
+    const { data: { user }, error: userError } = await userClient.auth.getUser();
+    if (userError || !user) {
       return new Response(
         JSON.stringify({ error: "Unauthorized" }),
         { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
-    const userId = claimsData.claims.sub as string;
+    const userId = user.id;
 
     // Check if user is admin
     const { data: roleData } = await adminClient
@@ -284,20 +283,22 @@ async function performSecurityScan(supabase: any, triggeredBy: string) {
 }
 
 async function analyzeWithGrok(data: Record<string, unknown>): Promise<string> {
-  const grokApiKey = Deno.env.get("GROK_API_KEY");
-  if (!grokApiKey) {
-    return "⚠️ Grok API not configured. Manual analysis required.";
-  }
-
+  const projectId = Deno.env.get("PROJECT_ID") || Deno.env.get("SUPABASE_PROJECT_ID") || "";
+  
   try {
-    const response = await fetch("https://api.x.ai/v1/chat/completions", {
+    // Use AbortController for timeout (30 seconds)
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 30000);
+
+    // Use Lovable AI Gateway instead of hardcoded Grok API
+    const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "Authorization": `Bearer ${grokApiKey}`,
+        "X-Lovable-Project-Id": projectId,
       },
       body: JSON.stringify({
-        model: "grok-4-fast",
+        model: "google/gemini-2.5-flash",
         messages: [
           { role: "system", content: NEO_SYSTEM_PROMPT },
           { 
@@ -308,17 +309,24 @@ async function analyzeWithGrok(data: Record<string, unknown>): Promise<string> {
         temperature: 0.3,
         max_tokens: 1024,
       }),
+      signal: controller.signal,
     });
 
+    clearTimeout(timeoutId);
+
     if (!response.ok) {
-      console.error("Grok API error:", await response.text());
+      console.error("AI Gateway error:", await response.text());
       return "⚠️ AI analysis unavailable. Review findings manually.";
     }
 
     const result = await response.json();
     return result.choices?.[0]?.message?.content || "Analysis complete. Review findings.";
   } catch (error) {
-    console.error("Grok analysis error:", error);
+    if (error instanceof Error && error.name === "AbortError") {
+      console.error("AI analysis timeout");
+      return "⚠️ AI analysis timed out. Review findings manually.";
+    }
+    console.error("AI analysis error:", error);
     return "⚠️ AI analysis failed. Review findings manually.";
   }
 }

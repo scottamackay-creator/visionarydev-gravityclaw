@@ -150,6 +150,9 @@ export function useGrokLearning() {
     return 'simple';
   }, []);
 
+  // Getter function instead of ref.current in return (refs don't trigger re-renders)
+  const getCurrentIterations = useCallback(() => iterationCount.current, []);
+
   return {
     startSession,
     incrementIteration,
@@ -158,6 +161,6 @@ export function useGrokLearning() {
     trackModification,
     detectPromptCategory,
     detectComplexity,
-    currentIterations: iterationCount.current,
+    getCurrentIterations,
   };
 }
