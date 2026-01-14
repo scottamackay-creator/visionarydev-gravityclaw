@@ -238,13 +238,13 @@ const Landing = () => {
       </section>
 
       {/* Features Grid */}
-      <section className="py-20 px-4 bg-muted/30">
+      <section className="py-20 px-4 bg-background">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-12">
             <h2 className="text-3xl sm:text-4xl font-bold text-foreground mb-4">
               Everything You Need to Build
             </h2>
-            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+            <p className="text-lg text-foreground/70 max-w-2xl mx-auto">
               Powerful features that make creating websites and apps a breeze
             </p>
           </div>
@@ -258,13 +258,13 @@ const Landing = () => {
                 transition={{ duration: 0.5, delay: index * 0.1 }}
                 viewport={{ once: true }}
               >
-                <Card className="h-full bg-card/50 border-border/50 hover:border-primary/50 transition-colors">
+                <Card className="h-full bg-card border border-border shadow-md hover:shadow-lg hover:border-primary/50 transition-all">
                   <CardContent className="p-6">
-                    <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center mb-4">
+                    <div className="w-12 h-12 rounded-lg bg-primary/15 flex items-center justify-center mb-4">
                       <feature.icon className="w-6 h-6 text-primary" />
                     </div>
                     <h3 className="text-lg font-semibold text-foreground mb-2">{feature.title}</h3>
-                    <p className="text-muted-foreground">{feature.description}</p>
+                    <p className="text-foreground/70">{feature.description}</p>
                   </CardContent>
                 </Card>
               </motion.div>
@@ -274,13 +274,13 @@ const Landing = () => {
       </section>
 
       {/* How It Works */}
-      <section className="py-20 px-4">
+      <section className="py-20 px-4 bg-muted/50 border-y border-border">
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-12">
             <h2 className="text-3xl sm:text-4xl font-bold text-foreground mb-4">
               How It Works
             </h2>
-            <p className="text-lg text-muted-foreground">
+            <p className="text-lg text-foreground/70">
               Three simple steps to bring your ideas to life
             </p>
           </div>
@@ -297,7 +297,7 @@ const Landing = () => {
               >
                 <div className="text-6xl font-bold text-gradient mb-4">{step.number}</div>
                 <h3 className="text-xl font-semibold text-foreground mb-2">{step.title}</h3>
-                <p className="text-muted-foreground">{step.description}</p>
+                <p className="text-foreground/70">{step.description}</p>
               </motion.div>
             ))}
           </div>
@@ -305,18 +305,18 @@ const Landing = () => {
       </section>
 
       {/* Pricing CTA */}
-      <section className="py-20 px-4 bg-muted/30">
+      <section className="py-20 px-4 bg-gradient-to-br from-slate-900 to-slate-800">
         <div className="max-w-4xl mx-auto text-center">
-          <h2 className="text-3xl sm:text-4xl font-bold text-foreground mb-4">
+          <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4">
             Simple, Transparent Pricing
           </h2>
-          <p className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto">
+          <p className="text-lg text-slate-300 mb-8 max-w-2xl mx-auto">
             Start free, upgrade when you're ready. No hidden fees, cancel anytime.
           </p>
           
           <div className="flex flex-wrap justify-center gap-4 mb-8">
             {["Unlimited AI chats", "Custom domains", "Analytics dashboard", "Priority support"].map((feature) => (
-              <div key={feature} className="flex items-center gap-2 text-muted-foreground">
+              <div key={feature} className="flex items-center gap-2 text-slate-300">
                 <Check className="w-4 h-4 text-secondary" />
                 <span>{feature}</span>
               </div>
@@ -357,16 +357,16 @@ const Landing = () => {
       </section>
 
       {/* Final CTA */}
-      <section className="py-20 px-4 bg-hero-gradient">
+      <section className="py-20 px-4 bg-gradient-to-r from-primary to-secondary">
         <div className="max-w-4xl mx-auto text-center">
-          <h2 className="text-3xl sm:text-4xl font-bold text-foreground mb-4">
+          <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4">
             Ready to Build Something Amazing?
           </h2>
-          <p className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto">
+          <p className="text-lg text-white/90 mb-8 max-w-2xl mx-auto">
             Join thousands of creators who are building the future with VisionaryDev.Pro.
           </p>
           <Link to="/auth">
-            <Button size="lg" className="bg-primary hover:bg-primary/90 glow-primary text-lg px-10">
+            <Button size="lg" className="bg-white text-primary hover:bg-white/90 text-lg px-10">
               Get Started Free
               <Sparkles className="w-5 h-5 ml-2" />
             </Button>
