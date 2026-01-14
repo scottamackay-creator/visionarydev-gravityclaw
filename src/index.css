@@ -56,41 +56,41 @@
   }
 
   :root {
-    /* Light mode - InventHub inspired clean theme */
-    --background: 210 20% 98%;
-    --foreground: 220 25% 12%;
+    /* Light mode - Clean professional theme */
+    --background: 220 15% 97%;
+    --foreground: 220 25% 15%;
 
-    --card: 210 15% 96%;
-    --card-foreground: 220 25% 12%;
+    --card: 0 0% 100%;
+    --card-foreground: 220 25% 15%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 220 25% 12%;
+    --popover-foreground: 220 25% 15%;
 
-    /* Primary - Cyan/Teal accent */
+    /* Primary - Cyan/Teal accent matching InventHub */
     --primary: 187 100% 42%;
     --primary-foreground: 0 0% 100%;
 
-    /* Secondary - Slightly darker cyan */
+    /* Secondary - Darker cyan */
     --secondary: 187 80% 35%;
     --secondary-foreground: 0 0% 100%;
 
-    --muted: 210 15% 92%;
+    --muted: 220 15% 92%;
     --muted-foreground: 220 15% 45%;
 
-    /* Accent - Warm amber for highlights */
-    --accent: 40 95% 50%;
-    --accent-foreground: 220 25% 12%;
+    /* Accent - Yellow/Amber for highlights like InventHub stats */
+    --accent: 45 100% 50%;
+    --accent-foreground: 220 25% 10%;
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 210 15% 88%;
-    --input: 210 15% 88%;
+    --border: 220 15% 88%;
+    --input: 220 15% 88%;
     --ring: 187 100% 42%;
 
     --radius: 0.75rem;
 
-    /* Custom gradient colors */
+    /* Custom gradient colors - cyan tones */
     --gradient-start: 187 100% 45%;
     --gradient-mid: 190 90% 40%;
     --gradient-end: 195 80% 35%;
@@ -104,13 +104,13 @@
     --persona-friendly: 160 70% 40%;
     --persona-mad: 280 80% 55%;
 
-    --sidebar-background: 210 15% 96%;
-    --sidebar-foreground: 220 25% 12%;
+    --sidebar-background: 220 20% 96%;
+    --sidebar-foreground: 220 25% 15%;
     --sidebar-primary: 187 100% 42%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 187 30% 92%;
     --sidebar-accent-foreground: 187 80% 30%;
-    --sidebar-border: 210 15% 88%;
+    --sidebar-border: 220 15% 88%;
     --sidebar-ring: 187 100% 42%;
   }
 
@@ -289,23 +289,20 @@
     );
   }
 
-  /* Landing hero gradient - vibrant teal */
+  /* Landing hero gradient - subtle gradient for light, dark navy for dark */
   .bg-landing-gradient {
     background: linear-gradient(
       180deg,
-      hsl(187 70% 58%) 0%,
-      hsl(190 65% 52%) 30%,
-      hsl(193 62% 48%) 60%,
-      hsl(196 58% 45%) 100%
+      hsl(200 20% 96%) 0%,
+      hsl(200 15% 92%) 100%
     );
   }
 
   .dark .bg-landing-gradient {
     background: linear-gradient(
       180deg,
-      hsl(187 50% 25%) 0%,
-      hsl(195 45% 20%) 50%,
-      hsl(200 40% 15%) 100%
+      hsl(220 30% 8%) 0%,
+      hsl(220 28% 11%) 100%
     );
   }
 
