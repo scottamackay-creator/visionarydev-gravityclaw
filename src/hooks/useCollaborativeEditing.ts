@@ -74,7 +74,7 @@ export function useCollaborativeEditing({
 
     const op: Operation = {
       ...operation,
-      id: `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+      id: `${Date.now()}-${Math.random().toString(36).substring(2, 11)}`,
       userId: user.id,
       timestamp: Date.now(),
     };

@@ -64,7 +64,7 @@ export function useContextWindow(config: Partial<ContextWindowConfig> = {}) {
     priority?: number,
     metadata?: Record<string, unknown>
   ): string => {
-    const id = `ctx_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+    const id = `ctx_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
     const tokens = estimateTokens(content);
     const basePriority = fullConfig.priorityWeights[type];
     

@@ -22,6 +22,7 @@ import {
   Crown,
   Store,
   Puzzle,
+  Users,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -215,6 +216,12 @@ const Dashboard = () => {
                 <Link to="/plugins">
                   <Puzzle className="w-4 h-4" />
                   <span className="hidden lg:inline">Plugins</span>
+                </Link>
+              </Button>
+              <Button variant="ghost" size="sm" asChild className="hidden md:flex gap-1 shrink-0">
+                <Link to="/affiliates">
+                  <Users className="w-4 h-4" />
+                  <span className="hidden lg:inline">Affiliates</span>
                 </Link>
               </Button>
               

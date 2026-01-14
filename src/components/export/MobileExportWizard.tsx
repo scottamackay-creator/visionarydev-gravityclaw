@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import {
   Dialog,
@@ -15,14 +15,13 @@ import {
 import {
   Smartphone,
   Apple,
-  Chrome,
+  Globe,
   Download,
   Check,
   ArrowRight,
   ArrowLeft,
   Loader2,
   Package,
-  Settings,
   Image,
   Bell,
   MapPin,
@@ -194,7 +193,7 @@ export function MobileExportWizard({
                 <h3 className="font-medium">Choose Export Target</h3>
                 <div className="grid grid-cols-2 gap-4">
                   {[
-                    { id: 'pwa' as const, label: 'Progressive Web App', icon: Chrome, desc: 'Installable from browser' },
+                    { id: 'pwa' as const, label: 'Progressive Web App', icon: Globe, desc: 'Installable from browser' },
                     { id: 'ios' as const, label: 'iOS App', icon: Apple, desc: 'For App Store' },
                     { id: 'android' as const, label: 'Android App', icon: Smartphone, desc: 'For Play Store' },
                     { id: 'both' as const, label: 'Both Platforms', icon: Package, desc: 'iOS + Android' },
