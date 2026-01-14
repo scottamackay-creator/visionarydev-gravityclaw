@@ -15,6 +15,8 @@ import {
 } from "lucide-react";
 import { Footer } from "@/components/Footer";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { BackgroundEffects } from "@/components/ui/background-effects";
 import { motion } from "framer-motion";
 import {
   Accordion,
@@ -97,11 +99,22 @@ const faqs = [
   }
 ];
 
+// Animation variants for scroll effects
+const fadeUpVariant = {
+  hidden: { opacity: 0, y: 30 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.5 } }
+};
+
+const staggerContainer = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.1 } }
+};
+
 const Landing = () => {
   return (
     <div className="min-h-screen bg-background">
-      {/* Navigation */}
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-lg border-b border-border">
+      {/* Navigation - Transparent on hero */}
+      <nav className="fixed top-0 left-0 right-0 z-50 bg-background/60 dark:bg-background/80 backdrop-blur-lg border-b border-border/50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <div className="flex items-center gap-2">
@@ -120,6 +133,9 @@ const Landing = () => {
               <div className="shrink-0">
                 <LanguageSwitcher />
               </div>
+              <div className="shrink-0">
+                <ThemeToggle />
+              </div>
               <Link to="/auth" className="shrink-0">
                 <Button variant="ghost" size="sm">Sign In</Button>
               </Link>
@@ -135,11 +151,9 @@ const Landing = () => {
       </nav>
 
       {/* Hero Section */}
-      <section className="relative pt-32 pb-20 px-4 overflow-hidden">
+      <section className="relative min-h-screen pt-32 pb-20 px-4 overflow-hidden bg-landing-gradient">
         {/* Background Effects */}
-        <div className="absolute inset-0 bg-hero-gradient opacity-50" />
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/20 rounded-full blur-3xl animate-pulse-slow" />
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-secondary/20 rounded-full blur-3xl animate-pulse-slow" />
+        <BackgroundEffects variant="hero" />
         
         <div className="relative z-10 max-w-5xl mx-auto text-center">
           <motion.div
@@ -147,36 +161,45 @@ const Landing = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
           >
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 mb-6">
-              <Sparkles className="w-4 h-4 text-primary" />
-              <span className="text-sm text-primary font-medium">AI-Powered Creation Platform</span>
-            </div>
+            {/* Glass badge */}
+            <motion.div 
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/20 dark:bg-white/10 border border-white/30 dark:border-white/20 mb-6 backdrop-blur-sm"
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 0.2 }}
+            >
+              <Sparkles className="w-4 h-4 text-white dark:text-primary" />
+              <span className="text-sm text-white dark:text-foreground font-medium">AI-Powered Creation Platform</span>
+            </motion.div>
             
-            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-foreground mb-6 leading-tight">
+            {/* Headline */}
+            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-slate-800 dark:text-foreground mb-6 leading-tight">
               Build Stunning Apps at{" "}
-              <span className="text-gradient">Warp Speed</span>
+              <span className="text-gradient-hero">Warp Speed</span>
             </h1>
             
-            <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto mb-8">
+            {/* Subtitle */}
+            <p className="text-lg sm:text-xl text-slate-700 dark:text-muted-foreground max-w-2xl mx-auto mb-8">
               Transform your ideas into reality with AI. No coding required. 
               Just describe what you want, and watch the magic happen.
             </p>
             
+            {/* CTA Buttons */}
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link to="/auth">
-                <Button size="lg" className="bg-primary hover:bg-primary/90 glow-primary text-lg px-8">
+                <Button size="lg" className="bg-primary hover:bg-primary/90 text-primary-foreground glow-primary text-lg px-8">
                   Start Creating Free
                   <ArrowRight className="w-5 h-5 ml-2" />
                 </Button>
               </Link>
-              <Button size="lg" variant="outline" className="text-lg px-8">
+              <Button size="lg" variant="outline" className="bg-white/80 dark:bg-card/80 hover:bg-white dark:hover:bg-card border-white/50 dark:border-border text-slate-700 dark:text-foreground text-lg px-8 backdrop-blur-sm">
                 <Play className="w-5 h-5 mr-2" />
                 Watch Demo
               </Button>
             </div>
           </motion.div>
 
-          {/* Hero Visual */}
+          {/* Hero Visual - Chat Mockup */}
           <motion.div
             initial={{ opacity: 0, y: 50 }}
             animate={{ opacity: 1, y: 0 }}
@@ -185,26 +208,31 @@ const Landing = () => {
           >
             <div className="relative mx-auto max-w-4xl">
               <div className="absolute -inset-4 bg-gradient-to-r from-primary/20 via-secondary/20 to-primary/20 rounded-2xl blur-2xl" />
-              <div className="relative bg-card border border-border rounded-xl shadow-2xl overflow-hidden">
-                <div className="flex items-center gap-2 px-4 py-3 bg-muted/50 border-b border-border">
+              
+              {/* Cream/off-white chat mockup matching reference */}
+              <div className="relative bg-[#f8f6f0] dark:bg-card rounded-xl shadow-2xl overflow-hidden border border-[#e5e2da] dark:border-border">
+                {/* Window chrome */}
+                <div className="flex items-center gap-2 px-4 py-3 bg-[#f0ede5] dark:bg-muted border-b border-[#e5e2da] dark:border-border">
                   <div className="flex gap-1.5">
-                    <div className="w-3 h-3 rounded-full bg-destructive/60" />
-                    <div className="w-3 h-3 rounded-full bg-yellow-500/60" />
-                    <div className="w-3 h-3 rounded-full bg-green-500/60" />
+                    <div className="w-3 h-3 rounded-full bg-red-400" />
+                    <div className="w-3 h-3 rounded-full bg-yellow-400" />
+                    <div className="w-3 h-3 rounded-full bg-green-400" />
                   </div>
-                  <span className="text-sm text-muted-foreground">VisionaryDev.Pro Chat</span>
+                  <span className="text-sm text-slate-600 dark:text-muted-foreground">VisionaryDev.Pro Chat</span>
                 </div>
+                
+                {/* Chat content */}
                 <div className="p-6 space-y-4">
                   <div className="flex gap-3">
                     <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center shrink-0">
                       <Bot className="w-4 h-4 text-primary" />
                     </div>
-                    <div className="bg-muted rounded-lg px-4 py-3 max-w-md">
-                      <p className="text-sm text-foreground">Welcome! What would you like to create today?</p>
+                    <div className="bg-white dark:bg-muted rounded-lg px-4 py-3 max-w-md shadow-sm">
+                      <p className="text-sm text-slate-700 dark:text-foreground">Welcome! What would you like to create today?</p>
                     </div>
                   </div>
                   <div className="flex gap-3 justify-end">
-                    <div className="bg-primary rounded-lg px-4 py-3 max-w-md">
+                    <div className="bg-primary rounded-lg px-4 py-3 max-w-md shadow-sm">
                       <p className="text-sm text-primary-foreground">Build me a modern SaaS landing page with pricing</p>
                     </div>
                   </div>
@@ -212,8 +240,8 @@ const Landing = () => {
                     <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center shrink-0">
                       <Bot className="w-4 h-4 text-primary" />
                     </div>
-                    <div className="bg-muted rounded-lg px-4 py-3 max-w-md">
-                      <p className="text-sm text-foreground">Creating your landing page now... ✨</p>
+                    <div className="bg-white dark:bg-muted rounded-lg px-4 py-3 max-w-md shadow-sm">
+                      <p className="text-sm text-slate-700 dark:text-foreground">Creating your landing page now... ✨</p>
                       <div className="flex gap-1 mt-2">
                         <div className="w-2 h-2 rounded-full bg-primary animate-bounce" style={{ animationDelay: "0ms" }} />
                         <div className="w-2 h-2 rounded-full bg-primary animate-bounce" style={{ animationDelay: "150ms" }} />
@@ -233,80 +261,92 @@ const Landing = () => {
           animate={{ y: [0, 10, 0] }}
           transition={{ repeat: Infinity, duration: 2 }}
         >
-          <ChevronDown className="w-6 h-6 text-muted-foreground" />
+          <ChevronDown className="w-6 h-6 text-white/70 dark:text-muted-foreground" />
         </motion.div>
       </section>
 
       {/* Features Grid */}
       <section className="py-20 px-4 bg-background">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-12">
+        <motion.div 
+          className="max-w-6xl mx-auto"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-100px" }}
+          variants={staggerContainer}
+        >
+          <motion.div className="text-center mb-12" variants={fadeUpVariant}>
             <h2 className="text-3xl sm:text-4xl font-bold text-foreground mb-4">
               Everything You Need to Build
             </h2>
-            <p className="text-lg text-foreground/70 max-w-2xl mx-auto">
+            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
               Powerful features that make creating websites and apps a breeze
             </p>
-          </div>
+          </motion.div>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {features.map((feature, index) => (
               <motion.div
                 key={feature.title}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-                viewport={{ once: true }}
+                variants={fadeUpVariant}
               >
-                <Card className="h-full bg-card border border-border shadow-md hover:shadow-lg hover:border-primary/50 transition-all">
+                <Card className="h-full bg-card border border-border shadow-md hover:shadow-lg hover:border-primary/50 transition-all group">
                   <CardContent className="p-6">
-                    <div className="w-12 h-12 rounded-lg bg-primary/15 flex items-center justify-center mb-4">
+                    <div className="w-12 h-12 rounded-lg bg-primary/15 flex items-center justify-center mb-4 group-hover:bg-primary/25 transition-colors">
                       <feature.icon className="w-6 h-6 text-primary" />
                     </div>
                     <h3 className="text-lg font-semibold text-foreground mb-2">{feature.title}</h3>
-                    <p className="text-foreground/70">{feature.description}</p>
+                    <p className="text-muted-foreground">{feature.description}</p>
                   </CardContent>
                 </Card>
               </motion.div>
             ))}
           </div>
-        </div>
+        </motion.div>
       </section>
 
       {/* How It Works */}
       <section className="py-20 px-4 bg-muted/50 border-y border-border">
-        <div className="max-w-5xl mx-auto">
-          <div className="text-center mb-12">
+        <motion.div 
+          className="max-w-5xl mx-auto"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-100px" }}
+          variants={staggerContainer}
+        >
+          <motion.div className="text-center mb-12" variants={fadeUpVariant}>
             <h2 className="text-3xl sm:text-4xl font-bold text-foreground mb-4">
               How It Works
             </h2>
-            <p className="text-lg text-foreground/70">
+            <p className="text-lg text-muted-foreground">
               Three simple steps to bring your ideas to life
             </p>
-          </div>
+          </motion.div>
 
           <div className="grid md:grid-cols-3 gap-8">
             {steps.map((step, index) => (
               <motion.div
                 key={step.number}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: index * 0.2 }}
-                viewport={{ once: true }}
+                variants={fadeUpVariant}
                 className="text-center"
               >
                 <div className="text-6xl font-bold text-gradient mb-4">{step.number}</div>
                 <h3 className="text-xl font-semibold text-foreground mb-2">{step.title}</h3>
-                <p className="text-foreground/70">{step.description}</p>
+                <p className="text-muted-foreground">{step.description}</p>
               </motion.div>
             ))}
           </div>
-        </div>
+        </motion.div>
       </section>
 
       {/* Pricing CTA */}
-      <section className="py-20 px-4 bg-gradient-to-br from-slate-900 to-slate-800">
-        <div className="max-w-4xl mx-auto text-center">
+      <section className="py-20 px-4 bg-gradient-to-br from-slate-900 to-slate-800 dark:from-slate-950 dark:to-slate-900">
+        <motion.div 
+          className="max-w-4xl mx-auto text-center"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true }}
+          variants={fadeUpVariant}
+        >
           <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4">
             Simple, Transparent Pricing
           </h2>
@@ -317,52 +357,66 @@ const Landing = () => {
           <div className="flex flex-wrap justify-center gap-4 mb-8">
             {["Unlimited AI chats", "Custom domains", "Analytics dashboard", "Priority support"].map((feature) => (
               <div key={feature} className="flex items-center gap-2 text-slate-300">
-                <Check className="w-4 h-4 text-secondary" />
+                <Check className="w-4 h-4 text-primary" />
                 <span>{feature}</span>
               </div>
             ))}
           </div>
 
           <Link to="/pricing">
-            <Button size="lg" className="bg-primary hover:bg-primary/90 text-lg px-8">
+            <Button size="lg" className="bg-primary hover:bg-primary/90 text-primary-foreground text-lg px-8">
               View Pricing Plans
               <ArrowRight className="w-5 h-5 ml-2" />
             </Button>
           </Link>
-        </div>
+        </motion.div>
       </section>
 
       {/* FAQ */}
-      <section className="py-20 px-4">
-        <div className="max-w-3xl mx-auto">
-          <div className="text-center mb-12">
+      <section className="py-20 px-4 bg-background">
+        <motion.div 
+          className="max-w-3xl mx-auto"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true }}
+          variants={staggerContainer}
+        >
+          <motion.div className="text-center mb-12" variants={fadeUpVariant}>
             <h2 className="text-3xl sm:text-4xl font-bold text-foreground mb-4">
               Frequently Asked Questions
             </h2>
-          </div>
+          </motion.div>
 
           <Accordion type="single" collapsible className="space-y-4">
             {faqs.map((faq, index) => (
-              <AccordionItem key={index} value={`item-${index}`} className="bg-card border border-border rounded-lg px-6">
-                <AccordionTrigger className="text-left text-foreground hover:no-underline">
-                  {faq.question}
-                </AccordionTrigger>
-                <AccordionContent className="text-muted-foreground">
-                  {faq.answer}
-                </AccordionContent>
-              </AccordionItem>
+              <motion.div key={index} variants={fadeUpVariant}>
+                <AccordionItem value={`item-${index}`} className="bg-card border border-border rounded-lg px-6">
+                  <AccordionTrigger className="text-left text-foreground hover:no-underline">
+                    {faq.question}
+                  </AccordionTrigger>
+                  <AccordionContent className="text-muted-foreground">
+                    {faq.answer}
+                  </AccordionContent>
+                </AccordionItem>
+              </motion.div>
             ))}
           </Accordion>
-        </div>
+        </motion.div>
       </section>
 
       {/* Final CTA */}
       <section className="py-20 px-4 bg-gradient-to-r from-primary to-secondary">
-        <div className="max-w-4xl mx-auto text-center">
-          <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4">
+        <motion.div 
+          className="max-w-4xl mx-auto text-center"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true }}
+          variants={fadeUpVariant}
+        >
+          <h2 className="text-3xl sm:text-4xl font-bold text-primary-foreground mb-4">
             Ready to Build Something Amazing?
           </h2>
-          <p className="text-lg text-white/90 mb-8 max-w-2xl mx-auto">
+          <p className="text-lg text-primary-foreground/90 mb-8 max-w-2xl mx-auto">
             Join thousands of creators who are building the future with VisionaryDev.Pro.
           </p>
           <Link to="/auth">
@@ -371,7 +425,7 @@ const Landing = () => {
               <Sparkles className="w-5 h-5 ml-2" />
             </Button>
           </Link>
-        </div>
+        </motion.div>
       </section>
 
       <Footer />
