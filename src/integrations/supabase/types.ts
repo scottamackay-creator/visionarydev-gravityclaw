@@ -766,7 +766,9 @@ export type Database = {
       }
       component_library: {
         Row: {
+          best_use_cases: string[] | null
           category: string
+          common_modifications: Json | null
           created_at: string | null
           css_template: string | null
           description: string | null
@@ -775,12 +777,16 @@ export type Database = {
           is_featured: boolean | null
           js_template: string | null
           name: string
+          pairs_well_with: string[] | null
           preview_image: string | null
+          success_metrics: Json | null
           tags: string[] | null
           usage_count: number | null
         }
         Insert: {
+          best_use_cases?: string[] | null
           category: string
+          common_modifications?: Json | null
           created_at?: string | null
           css_template?: string | null
           description?: string | null
@@ -789,12 +795,16 @@ export type Database = {
           is_featured?: boolean | null
           js_template?: string | null
           name: string
+          pairs_well_with?: string[] | null
           preview_image?: string | null
+          success_metrics?: Json | null
           tags?: string[] | null
           usage_count?: number | null
         }
         Update: {
+          best_use_cases?: string[] | null
           category?: string
+          common_modifications?: Json | null
           created_at?: string | null
           css_template?: string | null
           description?: string | null
@@ -803,7 +813,9 @@ export type Database = {
           is_featured?: boolean | null
           js_template?: string | null
           name?: string
+          pairs_well_with?: string[] | null
           preview_image?: string | null
+          success_metrics?: Json | null
           tags?: string[] | null
           usage_count?: number | null
         }
@@ -1074,6 +1086,81 @@ export type Database = {
           },
         ]
       }
+      grok_changelog_awareness: {
+        Row: {
+          affects_from_date: string | null
+          breaking_changes: string[] | null
+          deprecations: string[] | null
+          discovered_at: string | null
+          framework: string
+          id: string
+          migration_patterns: Json | null
+          new_features: string[] | null
+          version: string
+        }
+        Insert: {
+          affects_from_date?: string | null
+          breaking_changes?: string[] | null
+          deprecations?: string[] | null
+          discovered_at?: string | null
+          framework: string
+          id?: string
+          migration_patterns?: Json | null
+          new_features?: string[] | null
+          version: string
+        }
+        Update: {
+          affects_from_date?: string | null
+          breaking_changes?: string[] | null
+          deprecations?: string[] | null
+          discovered_at?: string | null
+          framework?: string
+          id?: string
+          migration_patterns?: Json | null
+          new_features?: string[] | null
+          version?: string
+        }
+        Relationships: []
+      }
+      grok_daily_insights: {
+        Row: {
+          common_issues: Json | null
+          created_at: string | null
+          id: string
+          insight_date: string | null
+          patterns_deprecated: number | null
+          patterns_discovered: number | null
+          patterns_promoted: number | null
+          top_patterns: Json | null
+          total_interactions: number | null
+          trending_categories: Json | null
+        }
+        Insert: {
+          common_issues?: Json | null
+          created_at?: string | null
+          id?: string
+          insight_date?: string | null
+          patterns_deprecated?: number | null
+          patterns_discovered?: number | null
+          patterns_promoted?: number | null
+          top_patterns?: Json | null
+          total_interactions?: number | null
+          trending_categories?: Json | null
+        }
+        Update: {
+          common_issues?: Json | null
+          created_at?: string | null
+          id?: string
+          insight_date?: string | null
+          patterns_deprecated?: number | null
+          patterns_discovered?: number | null
+          patterns_promoted?: number | null
+          top_patterns?: Json | null
+          total_interactions?: number | null
+          trending_categories?: Json | null
+        }
+        Relationships: []
+      }
       grok_interaction_outcomes: {
         Row: {
           adjustment_notes: string | null
@@ -1142,6 +1229,68 @@ export type Database = {
           },
         ]
       }
+      grok_learning_signals: {
+        Row: {
+          created_at: string | null
+          id: string
+          iterations_needed: number | null
+          learning_weight: number | null
+          modification_type: string | null
+          outcome_positive: boolean | null
+          pattern_category: string | null
+          pattern_fingerprint: string | null
+          pattern_tags: string[] | null
+          prompt_category: string | null
+          prompt_complexity: string | null
+          signal_type: string
+          source_project_id: string | null
+          source_user_id: string | null
+          time_to_satisfaction: number | null
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          iterations_needed?: number | null
+          learning_weight?: number | null
+          modification_type?: string | null
+          outcome_positive?: boolean | null
+          pattern_category?: string | null
+          pattern_fingerprint?: string | null
+          pattern_tags?: string[] | null
+          prompt_category?: string | null
+          prompt_complexity?: string | null
+          signal_type: string
+          source_project_id?: string | null
+          source_user_id?: string | null
+          time_to_satisfaction?: number | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          iterations_needed?: number | null
+          learning_weight?: number | null
+          modification_type?: string | null
+          outcome_positive?: boolean | null
+          pattern_category?: string | null
+          pattern_fingerprint?: string | null
+          pattern_tags?: string[] | null
+          prompt_category?: string | null
+          prompt_complexity?: string | null
+          signal_type?: string
+          source_project_id?: string | null
+          source_user_id?: string | null
+          time_to_satisfaction?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "grok_learning_signals_source_project_id_fkey"
+            columns: ["source_project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       grok_memory_entries: {
         Row: {
           content: string
@@ -1183,6 +1332,42 @@ export type Database = {
           },
         ]
       }
+      grok_milestones: {
+        Row: {
+          achieved_at: string | null
+          celebrated: boolean | null
+          celebration_type: string | null
+          id: string
+          metadata: Json | null
+          milestone_description: string | null
+          milestone_name: string
+          milestone_type: string
+          user_id: string | null
+        }
+        Insert: {
+          achieved_at?: string | null
+          celebrated?: boolean | null
+          celebration_type?: string | null
+          id?: string
+          metadata?: Json | null
+          milestone_description?: string | null
+          milestone_name: string
+          milestone_type: string
+          user_id?: string | null
+        }
+        Update: {
+          achieved_at?: string | null
+          celebrated?: boolean | null
+          celebration_type?: string | null
+          id?: string
+          metadata?: Json | null
+          milestone_description?: string | null
+          milestone_name?: string
+          milestone_type?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       grok_observations: {
         Row: {
           acknowledged: boolean | null
@@ -1222,6 +1407,66 @@ export type Database = {
           surfaced_at?: string | null
           title?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      grok_pattern_success: {
+        Row: {
+          acceptance_count: number | null
+          avg_iterations: number | null
+          first_seen_at: string | null
+          id: string
+          is_deprecated: boolean | null
+          is_promoted: boolean | null
+          last_used_at: string | null
+          min_uses_for_promotion: number | null
+          modification_count: number | null
+          pattern_category: string
+          pattern_code_template: string | null
+          pattern_fingerprint: string
+          pattern_name: string | null
+          rejection_count: number | null
+          success_rate: number | null
+          total_uses: number | null
+          updated_at: string | null
+        }
+        Insert: {
+          acceptance_count?: number | null
+          avg_iterations?: number | null
+          first_seen_at?: string | null
+          id?: string
+          is_deprecated?: boolean | null
+          is_promoted?: boolean | null
+          last_used_at?: string | null
+          min_uses_for_promotion?: number | null
+          modification_count?: number | null
+          pattern_category: string
+          pattern_code_template?: string | null
+          pattern_fingerprint: string
+          pattern_name?: string | null
+          rejection_count?: number | null
+          success_rate?: number | null
+          total_uses?: number | null
+          updated_at?: string | null
+        }
+        Update: {
+          acceptance_count?: number | null
+          avg_iterations?: number | null
+          first_seen_at?: string | null
+          id?: string
+          is_deprecated?: boolean | null
+          is_promoted?: boolean | null
+          last_used_at?: string | null
+          min_uses_for_promotion?: number | null
+          modification_count?: number | null
+          pattern_category?: string
+          pattern_code_template?: string | null
+          pattern_fingerprint?: string
+          pattern_name?: string | null
+          rejection_count?: number | null
+          success_rate?: number | null
+          total_uses?: number | null
+          updated_at?: string | null
         }
         Relationships: []
       }
@@ -1275,6 +1520,65 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      grok_project_context: {
+        Row: {
+          active_file: string | null
+          component_map: Json | null
+          created_at: string | null
+          dependency_graph: Json | null
+          design_system_summary: string | null
+          established_patterns: string[] | null
+          file_structure: Json | null
+          id: string
+          known_issues: string[] | null
+          last_analyzed_at: string | null
+          project_id: string | null
+          recent_changes: Json | null
+          updated_at: string | null
+          user_id: string | null
+        }
+        Insert: {
+          active_file?: string | null
+          component_map?: Json | null
+          created_at?: string | null
+          dependency_graph?: Json | null
+          design_system_summary?: string | null
+          established_patterns?: string[] | null
+          file_structure?: Json | null
+          id?: string
+          known_issues?: string[] | null
+          last_analyzed_at?: string | null
+          project_id?: string | null
+          recent_changes?: Json | null
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          active_file?: string | null
+          component_map?: Json | null
+          created_at?: string | null
+          dependency_graph?: Json | null
+          design_system_summary?: string | null
+          established_patterns?: string[] | null
+          file_structure?: Json | null
+          id?: string
+          known_issues?: string[] | null
+          last_analyzed_at?: string | null
+          project_id?: string | null
+          recent_changes?: Json | null
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "grok_project_context_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       grok_project_memory: {
         Row: {
@@ -1349,6 +1653,176 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      grok_quality_checks: {
+        Row: {
+          accessibility_score: number | null
+          auto_fixable_count: number | null
+          best_practices_score: number | null
+          check_duration_ms: number | null
+          checked_at: string | null
+          fixed_count: number | null
+          id: string
+          issues: Json | null
+          mobile_score: number | null
+          overall_score: number | null
+          performance_score: number | null
+          project_id: string | null
+          seo_score: number | null
+          suggestions: Json | null
+          warnings: Json | null
+        }
+        Insert: {
+          accessibility_score?: number | null
+          auto_fixable_count?: number | null
+          best_practices_score?: number | null
+          check_duration_ms?: number | null
+          checked_at?: string | null
+          fixed_count?: number | null
+          id?: string
+          issues?: Json | null
+          mobile_score?: number | null
+          overall_score?: number | null
+          performance_score?: number | null
+          project_id?: string | null
+          seo_score?: number | null
+          suggestions?: Json | null
+          warnings?: Json | null
+        }
+        Update: {
+          accessibility_score?: number | null
+          auto_fixable_count?: number | null
+          best_practices_score?: number | null
+          check_duration_ms?: number | null
+          checked_at?: string | null
+          fixed_count?: number | null
+          id?: string
+          issues?: Json | null
+          mobile_score?: number | null
+          overall_score?: number | null
+          performance_score?: number | null
+          project_id?: string | null
+          seo_score?: number | null
+          suggestions?: Json | null
+          warnings?: Json | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "grok_quality_checks_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      grok_reference_library: {
+        Row: {
+          categories: string[] | null
+          code_patterns: Json | null
+          created_at: string | null
+          frameworks: string[] | null
+          helpfulness_score: number | null
+          id: string
+          is_outdated: boolean | null
+          key_concepts: string[] | null
+          last_verified: string | null
+          retrieval_count: number | null
+          skill_level: string | null
+          source_last_updated: string | null
+          source_name: string
+          source_type: string | null
+          source_url: string | null
+          summary: string
+          topic: string
+          updated_at: string | null
+        }
+        Insert: {
+          categories?: string[] | null
+          code_patterns?: Json | null
+          created_at?: string | null
+          frameworks?: string[] | null
+          helpfulness_score?: number | null
+          id?: string
+          is_outdated?: boolean | null
+          key_concepts?: string[] | null
+          last_verified?: string | null
+          retrieval_count?: number | null
+          skill_level?: string | null
+          source_last_updated?: string | null
+          source_name: string
+          source_type?: string | null
+          source_url?: string | null
+          summary: string
+          topic: string
+          updated_at?: string | null
+        }
+        Update: {
+          categories?: string[] | null
+          code_patterns?: Json | null
+          created_at?: string | null
+          frameworks?: string[] | null
+          helpfulness_score?: number | null
+          id?: string
+          is_outdated?: boolean | null
+          key_concepts?: string[] | null
+          last_verified?: string | null
+          retrieval_count?: number | null
+          skill_level?: string | null
+          source_last_updated?: string | null
+          source_name?: string
+          source_type?: string | null
+          source_url?: string | null
+          summary?: string
+          topic?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      grok_sharing_permissions: {
+        Row: {
+          can_duplicate: boolean | null
+          can_edit: boolean | null
+          can_view: boolean | null
+          created_at: string | null
+          id: string
+          owner_id: string | null
+          resource_id: string
+          resource_type: string
+          shared_with_users: string[] | null
+          shared_with_workspaces: string[] | null
+          updated_at: string | null
+          visibility: string
+        }
+        Insert: {
+          can_duplicate?: boolean | null
+          can_edit?: boolean | null
+          can_view?: boolean | null
+          created_at?: string | null
+          id?: string
+          owner_id?: string | null
+          resource_id: string
+          resource_type: string
+          shared_with_users?: string[] | null
+          shared_with_workspaces?: string[] | null
+          updated_at?: string | null
+          visibility?: string
+        }
+        Update: {
+          can_duplicate?: boolean | null
+          can_edit?: boolean | null
+          can_view?: boolean | null
+          created_at?: string | null
+          id?: string
+          owner_id?: string | null
+          resource_id?: string
+          resource_type?: string
+          shared_with_users?: string[] | null
+          shared_with_workspaces?: string[] | null
+          updated_at?: string | null
+          visibility?: string
+        }
+        Relationships: []
       }
       healing_actions: {
         Row: {
@@ -2729,12 +3203,17 @@ export type Database = {
         Row: {
           accepted: boolean | null
           affected_files: string[] | null
+          community_votes: number | null
+          context_requirements: Json | null
           created_at: string
           created_by: string | null
+          downvotes: number | null
+          expert_verified: boolean | null
           failure_count: number
           id: string
           is_active: boolean
           last_used_at: string | null
+          last_verified_at: string | null
           learned_at: string | null
           problem_category: string
           problem_description: string
@@ -2743,18 +3222,26 @@ export type Database = {
           search_vector: unknown
           solution_code: string | null
           solution_explanation: string
+          source_pattern_id: string | null
+          source_type: string | null
           success_count: number
           updated_at: string
+          upvotes: number | null
         }
         Insert: {
           accepted?: boolean | null
           affected_files?: string[] | null
+          community_votes?: number | null
+          context_requirements?: Json | null
           created_at?: string
           created_by?: string | null
+          downvotes?: number | null
+          expert_verified?: boolean | null
           failure_count?: number
           id?: string
           is_active?: boolean
           last_used_at?: string | null
+          last_verified_at?: string | null
           learned_at?: string | null
           problem_category: string
           problem_description: string
@@ -2763,18 +3250,26 @@ export type Database = {
           search_vector?: unknown
           solution_code?: string | null
           solution_explanation: string
+          source_pattern_id?: string | null
+          source_type?: string | null
           success_count?: number
           updated_at?: string
+          upvotes?: number | null
         }
         Update: {
           accepted?: boolean | null
           affected_files?: string[] | null
+          community_votes?: number | null
+          context_requirements?: Json | null
           created_at?: string
           created_by?: string | null
+          downvotes?: number | null
+          expert_verified?: boolean | null
           failure_count?: number
           id?: string
           is_active?: boolean
           last_used_at?: string | null
+          last_verified_at?: string | null
           learned_at?: string | null
           problem_category?: string
           problem_description?: string
@@ -2783,8 +3278,11 @@ export type Database = {
           search_vector?: unknown
           solution_code?: string | null
           solution_explanation?: string
+          source_pattern_id?: string | null
+          source_type?: string | null
           success_count?: number
           updated_at?: string
+          upvotes?: number | null
         }
         Relationships: []
       }
@@ -3190,6 +3688,7 @@ export type Database = {
         Row: {
           avg_rounds_to_acceptance: number | null
           avg_session_length: number | null
+          celebration_preferences: Json | null
           coding_patterns: Json | null
           common_feedback: Json | null
           common_project_types: Json | null
@@ -3197,23 +3696,34 @@ export type Database = {
           created_at: string
           current_skill_score: number | null
           design_preferences: Json | null
+          favorite_celebration: string | null
+          first_met_at: string | null
+          frustration_indicators: Json | null
           frustration_sensitivity: number | null
           growth_velocity: number | null
           id: string
           improvement_areas: Json | null
           interaction_count: number | null
+          interaction_milestones: Json | null
+          last_frustration_detected_at: string | null
           last_topics: Json | null
           learning_preferences: Json | null
+          mood_history: Json | null
+          nickname: string | null
           preferred_frameworks: Json | null
+          preferred_greeting_style: string | null
           preferred_response_mode: string | null
           preferred_tone: string | null
           preferred_ui_libraries: Json | null
           project_count: number | null
+          relationship_stage: string | null
           response_length_preference: string | null
           strengths: Json | null
           successful_completions: number | null
           successful_patterns: Json | null
           suggested_challenges: Json | null
+          total_hours_together: number | null
+          total_projects_together: number | null
           total_successful_completions: number | null
           updated_at: string
           user_id: string
@@ -3221,6 +3731,7 @@ export type Database = {
         Insert: {
           avg_rounds_to_acceptance?: number | null
           avg_session_length?: number | null
+          celebration_preferences?: Json | null
           coding_patterns?: Json | null
           common_feedback?: Json | null
           common_project_types?: Json | null
@@ -3228,23 +3739,34 @@ export type Database = {
           created_at?: string
           current_skill_score?: number | null
           design_preferences?: Json | null
+          favorite_celebration?: string | null
+          first_met_at?: string | null
+          frustration_indicators?: Json | null
           frustration_sensitivity?: number | null
           growth_velocity?: number | null
           id?: string
           improvement_areas?: Json | null
           interaction_count?: number | null
+          interaction_milestones?: Json | null
+          last_frustration_detected_at?: string | null
           last_topics?: Json | null
           learning_preferences?: Json | null
+          mood_history?: Json | null
+          nickname?: string | null
           preferred_frameworks?: Json | null
+          preferred_greeting_style?: string | null
           preferred_response_mode?: string | null
           preferred_tone?: string | null
           preferred_ui_libraries?: Json | null
           project_count?: number | null
+          relationship_stage?: string | null
           response_length_preference?: string | null
           strengths?: Json | null
           successful_completions?: number | null
           successful_patterns?: Json | null
           suggested_challenges?: Json | null
+          total_hours_together?: number | null
+          total_projects_together?: number | null
           total_successful_completions?: number | null
           updated_at?: string
           user_id: string
@@ -3252,6 +3774,7 @@ export type Database = {
         Update: {
           avg_rounds_to_acceptance?: number | null
           avg_session_length?: number | null
+          celebration_preferences?: Json | null
           coding_patterns?: Json | null
           common_feedback?: Json | null
           common_project_types?: Json | null
@@ -3259,23 +3782,34 @@ export type Database = {
           created_at?: string
           current_skill_score?: number | null
           design_preferences?: Json | null
+          favorite_celebration?: string | null
+          first_met_at?: string | null
+          frustration_indicators?: Json | null
           frustration_sensitivity?: number | null
           growth_velocity?: number | null
           id?: string
           improvement_areas?: Json | null
           interaction_count?: number | null
+          interaction_milestones?: Json | null
+          last_frustration_detected_at?: string | null
           last_topics?: Json | null
           learning_preferences?: Json | null
+          mood_history?: Json | null
+          nickname?: string | null
           preferred_frameworks?: Json | null
+          preferred_greeting_style?: string | null
           preferred_response_mode?: string | null
           preferred_tone?: string | null
           preferred_ui_libraries?: Json | null
           project_count?: number | null
+          relationship_stage?: string | null
           response_length_preference?: string | null
           strengths?: Json | null
           successful_completions?: number | null
           successful_patterns?: Json | null
           suggested_challenges?: Json | null
+          total_hours_together?: number | null
+          total_projects_together?: number | null
           total_successful_completions?: number | null
           updated_at?: string
           user_id?: string
