@@ -4483,6 +4483,14 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_workspace_member: {
+        Args: { p_user_id: string; p_workspace_id: string }
+        Returns: boolean
+      }
+      is_workspace_owner: {
+        Args: { p_user_id: string; p_workspace_id: string }
+        Returns: boolean
+      }
       log_audit: {
         Args: {
           p_action: string
