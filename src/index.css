@@ -271,7 +271,7 @@
     );
   }
 
-  /* Stunning gradient - vibrant cyan with glow */
+  /* Stunning gradient - vibrant cyan with static glow (GPU optimized) */
   .text-gradient-stunning {
     @apply bg-clip-text text-transparent;
     background-image: linear-gradient(
@@ -280,8 +280,11 @@
       hsl(280 90% 65%) 50%,
       hsl(320 85% 60%) 100%
     );
-    filter: drop-shadow(0 0 20px hsl(187 100% 50% / 0.5));
-    animation: stunning-glow 3s ease-in-out infinite;
+    text-shadow: 
+      0 0 20px hsl(187 100% 50% / 0.4),
+      0 0 40px hsl(280 90% 65% / 0.3),
+      0 0 60px hsl(320 85% 60% / 0.2);
+    will-change: auto;
   }
 
   .dark .text-gradient-stunning {
@@ -291,15 +294,18 @@
       hsl(280 85% 70%) 50%,
       hsl(320 80% 65%) 100%
     );
-    filter: drop-shadow(0 0 30px hsl(187 100% 55% / 0.6));
+    text-shadow: 
+      0 0 25px hsl(187 100% 55% / 0.5),
+      0 0 50px hsl(280 85% 70% / 0.4),
+      0 0 80px hsl(320 80% 65% / 0.3);
   }
 
-  @keyframes stunning-glow {
-    0%, 100% {
-      filter: drop-shadow(0 0 20px hsl(187 100% 50% / 0.5));
-    }
-    50% {
-      filter: drop-shadow(0 0 35px hsl(280 90% 65% / 0.7));
+  /* Respect user's motion preferences */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
     }
   }
 
