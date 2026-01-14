@@ -40,6 +40,9 @@ const Plugins = lazy(() => import("./pages/Plugins"));
 const PaymentSuccess = lazy(() => import("./pages/PaymentSuccess"));
 const Editor = lazy(() => import("./pages/Editor"));
 
+// New feature pages
+const AffiliateDashboard = lazy(() => import("./components/affiliates/AffiliateDashboard").then(m => ({ default: m.AffiliateDashboard })));
+
 // Admin monitoring components
 const SystemMonitor = lazy(() => import("./components/admin/SystemMonitor").then(m => ({ default: m.SystemMonitor })));
 const AlertCenter = lazy(() => import("./components/admin/AlertCenter").then(m => ({ default: m.AlertCenter })));
@@ -104,6 +107,7 @@ const App = () => (
                         <Route path="/marketplace" element={<ProtectedRoute><Marketplace /></ProtectedRoute>} />
                         <Route path="/plugins" element={<ProtectedRoute><Plugins /></ProtectedRoute>} />
                         <Route path="/editor/:projectId" element={<ProtectedRoute><Editor /></ProtectedRoute>} />
+                        <Route path="/affiliates" element={<ProtectedRoute><AffiliateDashboard /></ProtectedRoute>} />
                         
                         {/* Admin routes */}
                   <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />

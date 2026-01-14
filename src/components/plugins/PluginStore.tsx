@@ -13,7 +13,6 @@ import {
   Code2,
   Plug,
   TrendingUp,
-  Clock,
   Users
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -40,13 +39,17 @@ interface Plugin {
   tags: string[];
 }
 
-const CATEGORY_ICONS: Record<string, React.ReactNode> = {
-  'integrations': <Plug className="h-4 w-4" />,
-  'ui-components': <Palette className="h-4 w-4" />,
-  'ai-extensions': <Zap className="h-4 w-4" />,
-  'analytics': <BarChart3 className="h-4 w-4" />,
-  'security': <Shield className="h-4 w-4" />,
-  'developer-tools': <Code2 className="h-4 w-4" />
+// Category icons used in CATEGORIES array below
+const getCategoryIcon = (category: string): React.ReactNode => {
+  const icons: Record<string, React.ReactNode> = {
+    'integrations': <Plug className="h-4 w-4" />,
+    'ui-components': <Palette className="h-4 w-4" />,
+    'ai-extensions': <Zap className="h-4 w-4" />,
+    'analytics': <BarChart3 className="h-4 w-4" />,
+    'security': <Shield className="h-4 w-4" />,
+    'developer-tools': <Code2 className="h-4 w-4" />
+  };
+  return icons[category] || <Plug className="h-4 w-4" />;
 };
 
 const MOCK_PLUGINS: Plugin[] = [
