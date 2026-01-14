@@ -546,6 +546,7 @@ export type Database = {
           created_at: string
           id: string
           role: string
+          search_vector: unknown
           session_id: string
           web_citations: Json | null
         }
@@ -554,6 +555,7 @@ export type Database = {
           created_at?: string
           id?: string
           role: string
+          search_vector?: unknown
           session_id: string
           web_citations?: Json | null
         }
@@ -562,6 +564,7 @@ export type Database = {
           created_at?: string
           id?: string
           role?: string
+          search_vector?: unknown
           session_id?: string
           web_citations?: Json | null
         }
@@ -580,9 +583,12 @@ export type Database = {
           chat_mode: string | null
           created_at: string
           id: string
+          is_admin_session: boolean | null
+          is_pinned: boolean | null
           persona: string
           project_id: string | null
           session_type: string | null
+          tags: string[] | null
           title: string | null
           updated_at: string
           user_id: string
@@ -591,9 +597,12 @@ export type Database = {
           chat_mode?: string | null
           created_at?: string
           id?: string
+          is_admin_session?: boolean | null
+          is_pinned?: boolean | null
           persona?: string
           project_id?: string | null
           session_type?: string | null
+          tags?: string[] | null
           title?: string | null
           updated_at?: string
           user_id: string
@@ -602,9 +611,12 @@ export type Database = {
           chat_mode?: string | null
           created_at?: string
           id?: string
+          is_admin_session?: boolean | null
+          is_pinned?: boolean | null
           persona?: string
           project_id?: string | null
           session_type?: string | null
+          tags?: string[] | null
           title?: string | null
           updated_at?: string
           user_id?: string
@@ -4524,6 +4536,18 @@ export type Database = {
       repair_orphaned_records: { Args: never; Returns: number }
       reset_login_attempts: { Args: { p_user_id: string }; Returns: undefined }
       reset_stuck_deployments: { Args: never; Returns: number }
+      search_chat_history: {
+        Args: { p_limit?: number; p_query: string; p_user_id: string }
+        Returns: {
+          content: string
+          created_at: string
+          message_id: string
+          relevance: number
+          role: string
+          session_id: string
+          session_title: string
+        }[]
+      }
       search_solutions: {
         Args: {
           category_filter?: string

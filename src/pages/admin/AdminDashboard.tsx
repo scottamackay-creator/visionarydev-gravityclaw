@@ -15,10 +15,12 @@ import {
   Ticket,
   Activity,
   Bell,
-  FileText
+  FileText,
+  MessageSquare
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { AdminGrokChat } from "@/components/admin/AdminGrokChat";
 
 interface Stats {
   totalUsers: number;
@@ -140,6 +142,9 @@ export default function AdminDashboard() {
       </header>
 
       <main className="container mx-auto px-4 py-8">
+        {/* Grok Partner Chat - Always at top */}
+        <AdminGrokChat className="mb-8" />
+        
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-foreground">Admin Dashboard</h1>
           <p className="text-muted-foreground">
