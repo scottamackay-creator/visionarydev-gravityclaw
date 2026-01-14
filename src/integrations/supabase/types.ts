@@ -577,6 +577,7 @@ export type Database = {
       }
       chat_sessions: {
         Row: {
+          chat_mode: string | null
           created_at: string
           id: string
           persona: string
@@ -587,6 +588,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          chat_mode?: string | null
           created_at?: string
           id?: string
           persona?: string
@@ -597,6 +599,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          chat_mode?: string | null
           created_at?: string
           id?: string
           persona?: string
@@ -656,8 +659,11 @@ export type Database = {
       }
       command_history: {
         Row: {
+          affected_elements: Json | null
           after_state: Json | null
+          ai_description: string | null
           before_state: Json | null
+          change_type: string | null
           command: string
           command_type: string
           description: string | null
@@ -667,8 +673,11 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          affected_elements?: Json | null
           after_state?: Json | null
+          ai_description?: string | null
           before_state?: Json | null
+          change_type?: string | null
           command: string
           command_type: string
           description?: string | null
@@ -678,8 +687,11 @@ export type Database = {
           user_id: string
         }
         Update: {
+          affected_elements?: Json | null
           after_state?: Json | null
+          ai_description?: string | null
           before_state?: Json | null
+          change_type?: string | null
           command?: string
           command_type?: string
           description?: string | null
@@ -2849,27 +2861,36 @@ export type Database = {
       user_command_prefs: {
         Row: {
           custom_aliases: Json | null
+          default_chat_mode: string | null
           favorite_commands: string[] | null
+          grok_speaks_enabled: boolean | null
           id: string
           recent_commands: Json | null
           updated_at: string | null
           user_id: string
+          voice_mode_enabled: boolean | null
         }
         Insert: {
           custom_aliases?: Json | null
+          default_chat_mode?: string | null
           favorite_commands?: string[] | null
+          grok_speaks_enabled?: boolean | null
           id?: string
           recent_commands?: Json | null
           updated_at?: string | null
           user_id: string
+          voice_mode_enabled?: boolean | null
         }
         Update: {
           custom_aliases?: Json | null
+          default_chat_mode?: string | null
           favorite_commands?: string[] | null
+          grok_speaks_enabled?: boolean | null
           id?: string
           recent_commands?: Json | null
           updated_at?: string | null
           user_id?: string
+          voice_mode_enabled?: boolean | null
         }
         Relationships: []
       }

@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTheme } from '@/contexts/ThemeContext';
 import { toast } from 'sonner';
+import type { ChatMode } from '@/components/chat/ChatModeToggle';
 
 interface VoiceCommand {
   patterns: RegExp[];
@@ -9,11 +10,19 @@ interface VoiceCommand {
   description: string;
 }
 
-export function useVoiceCommands() {
+interface UseVoiceCommandsOptions {
+  onModeChange?: (mode: ChatMode) => void;
+  onOpenRewind?: () => void;
+  currentMode?: ChatMode;
+}
+
+export function useVoiceCommands(options: UseVoiceCommandsOptions = {}) {
   const navigate = useNavigate();
   const { setTheme } = useTheme();
+  const { onModeChange, onOpenRewind, currentMode } = options;
   
   const commands: VoiceCommand[] = [
+    // Navigation commands
     {
       patterns: [
         /go to (?:the )?dashboard/i,
@@ -63,6 +72,7 @@ export function useVoiceCommands() {
       },
       description: 'Open plugin marketplace',
     },
+    // Theme commands
     {
       patterns: [
         /change theme to dark/i,
@@ -89,6 +99,7 @@ export function useVoiceCommands() {
       },
       description: 'Switch to light theme',
     },
+    // Account commands
     {
       patterns: [
         /go to (?:my )?account/i,
@@ -136,6 +147,74 @@ export function useVoiceCommands() {
         toast.success('Ready to create a new project');
       },
       description: 'Create new project',
+    },
+    // Chat mode commands
+    {
+      patterns: [
+        /switch to (?:chat|brainstorm) mode/i,
+        /brainstorm mode/i,
+        /let'?s brainstorm/i,
+        /let'?s think/i,
+        /planning mode/i,
+      ],
+      action: () => {
+        if (onModeChange && currentMode !== 'chat') {
+          onModeChange('chat');
+          toast.success('Switched to brainstorm mode');
+        }
+      },
+      description: 'Switch to brainstorm mode',
+    },
+    {
+      patterns: [
+        /switch to (?:create|build) mode/i,
+        /create mode/i,
+        /build mode/i,
+        /let'?s build/i,
+        /let'?s code/i,
+        /time to (?:build|code)/i,
+      ],
+      action: () => {
+        if (onModeChange && currentMode !== 'create') {
+          onModeChange('create');
+          toast.success('Switched to create mode');
+        }
+      },
+      description: 'Switch to create mode',
+    },
+    {
+      patterns: [
+        /toggle mode/i,
+        /switch modes?/i,
+        /change mode/i,
+      ],
+      action: () => {
+        if (onModeChange) {
+          const newMode = currentMode === 'chat' ? 'create' : 'chat';
+          onModeChange(newMode);
+          toast.success(`Switched to ${newMode} mode`);
+        }
+      },
+      description: 'Toggle between modes',
+    },
+    // Undo/Rewind commands
+    {
+      patterns: [
+        /undo (?:that|it|last|the last)/i,
+        /undo last change/i,
+        /go back/i,
+        /revert (?:that|it|changes?)/i,
+        /show (?:undo|changes|history)/i,
+        /what did you change/i,
+        /open rewind/i,
+      ],
+      action: () => {
+        if (onOpenRewind) {
+          onOpenRewind();
+          toast.success('Opening rewind panel');
+        }
+      },
+      description: 'Open rewind panel',
     },
   ];
   
