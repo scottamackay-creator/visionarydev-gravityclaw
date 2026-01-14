@@ -49,12 +49,15 @@ interface ChangeEntry {
   affected_elements?: Json | null;
 }
 
-interface GrokRewindPanelProps {
+export interface GrokRewindPanelProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  changes: ChangeEntry[];
-  loading: boolean;
-  onUndo: (changeId: string) => Promise<void>;
+  // Either provide projectId (and we load data internally)
+  projectId?: string;
+  // Or provide the data externally
+  changes?: ChangeEntry[];
+  loading?: boolean;
+  onUndo?: (changeId: string) => Promise<void>;
   onPreview?: (change: ChangeEntry) => void;
   onClearHistory?: () => void;
   grokSpeaksEnabled?: boolean;
@@ -79,31 +82,65 @@ const CHANGE_TYPE_COLORS: Record<string, string> = {
 export function GrokRewindPanel({
   open,
   onOpenChange,
-  changes,
-  loading,
-  onUndo,
+  projectId,
+  changes: externalChanges,
+  loading: externalLoading,
+  onUndo: externalOnUndo,
   onPreview,
   onClearHistory,
   grokSpeaksEnabled = true,
 }: GrokRewindPanelProps) {
   const [undoingId, setUndoingId] = useState<string | null>(null);
   const [previewingId, setPreviewingId] = useState<string | null>(null);
+  const [internalChanges, setInternalChanges] = useState<ChangeEntry[]>([]);
+  const [internalLoading, setInternalLoading] = useState(false);
   const { speak, isSpeaking, stop } = useSpeechSynthesis();
 
-  const handleUndo = useCallback(
-    async (change: ChangeEntry) => {
-      setUndoingId(change.id);
-      try {
-        await onUndo(change.id);
-        if (grokSpeaksEnabled) {
-          speak(`Undid: ${change.ai_description || change.description || change.command}`);
-        }
-      } finally {
-        setUndoingId(null);
+  // Use external data if provided, otherwise use internal state
+  const changes = externalChanges ?? internalChanges;
+  const loading = externalLoading ?? internalLoading;
+
+  // Load changes when panel opens and we have a projectId
+  useEffect(() => {
+    if (open && projectId && !externalChanges) {
+      loadChanges();
+    }
+  }, [open, projectId]);
+
+  const loadChanges = async () => {
+    if (!projectId) return;
+    setInternalLoading(true);
+    try {
+      const { supabase } = await import("@/integrations/supabase/client");
+      const { data, error } = await supabase
+        .from("command_history")
+        .select("*")
+        .eq("project_id", projectId)
+        .order("executed_at", { ascending: false })
+        .limit(20);
+
+      if (error) throw error;
+      setInternalChanges((data as ChangeEntry[]) || []);
+    } catch (err) {
+      console.error("Failed to load changes:", err);
+    } finally {
+      setInternalLoading(false);
+    }
+  };
+
+  const handleUndo = useCallback(async (change: ChangeEntry) => {
+    setUndoingId(change.id);
+    try {
+      if (externalOnUndo) {
+        await externalOnUndo(change.id);
       }
-    },
-    [onUndo, grokSpeaksEnabled, speak]
-  );
+      if (grokSpeaksEnabled) {
+        speak(`Undid: ${change.ai_description || change.description || change.command}`);
+      }
+    } finally {
+      setUndoingId(null);
+    }
+  }, [externalOnUndo, grokSpeaksEnabled, speak]);
 
   const handleSpeakChanges = useCallback(() => {
     if (changes.length === 0) {

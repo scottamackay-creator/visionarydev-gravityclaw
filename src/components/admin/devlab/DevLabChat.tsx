@@ -15,14 +15,20 @@ import {
   Check,
   Bot,
   User,
+  RotateCcw,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useGrokChat } from "@/hooks/useGrokChat";
 import { motion, AnimatePresence } from "framer-motion";
+import { ChatModeToggle, type ChatMode } from "@/components/chat/ChatModeToggle";
+import { GrokRewindPanel } from "@/components/chat/GrokRewindPanel";
+import { ModeSpecificActions } from "@/components/chat/ModeSpecificActions";
+import { useChatModeShortcuts } from "@/hooks/useChatModeShortcuts";
 
 interface DevLabChatProps {
   onCodeGenerated?: (code: { html: string; css: string; js: string }) => void;
   projectContext?: string;
+  projectId?: string;
 }
 
 const QUICK_COMMANDS = [
@@ -32,9 +38,11 @@ const QUICK_COMMANDS = [
   { icon: Zap, label: "Clone site", command: "/godclone " },
 ];
 
-export function DevLabChat({ onCodeGenerated, projectContext }: DevLabChatProps) {
+export function DevLabChat({ onCodeGenerated, projectContext, projectId }: DevLabChatProps) {
   const [input, setInput] = useState("");
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [chatMode, setChatMode] = useState<ChatMode>("create");
+  const [showRewindPanel, setShowRewindPanel] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -46,6 +54,13 @@ export function DevLabChat({ onCodeGenerated, projectContext }: DevLabChatProps)
     stopStreaming,
   } = useGrokChat({
     onError: (error) => console.error("Chat error:", error),
+  });
+
+  // Mode keyboard shortcuts
+  const { pulseToggle } = useChatModeShortcuts({
+    mode: chatMode,
+    onModeChange: setChatMode,
+    onOpenRewind: () => setShowRewindPanel(true),
   });
 
   // Auto-scroll to bottom
@@ -129,11 +144,33 @@ export function DevLabChat({ onCodeGenerated, projectContext }: DevLabChatProps)
             <p className="text-xs text-muted-foreground">Godmode enabled</p>
           </div>
         </div>
-        <Badge variant="secondary" className="text-xs">
-          <Sparkles className="w-3 h-3 mr-1" />
-          Admin Power
-        </Badge>
+        <div className="flex items-center gap-2">
+          <ChatModeToggle 
+            mode={chatMode} 
+            onModeChange={setChatMode}
+            pulse={pulseToggle}
+            showShortcutHint={false}
+          />
+          {projectId && (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-7 w-7"
+              onClick={() => setShowRewindPanel(true)}
+              title="Smart Undo (Ctrl+Shift+R)"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+            </Button>
+          )}
+          <Badge variant="secondary" className="text-xs">
+            <Sparkles className="w-3 h-3 mr-1" />
+            Admin Power
+          </Badge>
+        </div>
       </div>
+
+      {/* Mode-specific actions */}
+      <ModeSpecificActions mode={chatMode} onActionSelect={(action) => setInput(action)} />
 
       {/* Quick Commands */}
       <div className="flex gap-2 p-3 border-b overflow-x-auto">
@@ -280,6 +317,15 @@ export function DevLabChat({ onCodeGenerated, projectContext }: DevLabChatProps)
           </div>
         </div>
       </div>
+
+      {/* Grok Rewind Panel */}
+      {projectId && (
+        <GrokRewindPanel
+          open={showRewindPanel}
+          onOpenChange={setShowRewindPanel}
+          projectId={projectId}
+        />
+      )}
     </div>
   );
 }

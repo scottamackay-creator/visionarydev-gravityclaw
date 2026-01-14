@@ -193,15 +193,18 @@ Provide a wireframe outline with user journey.`,
   },
 ];
 
-interface QuickPlanGeneratorProps {
-  onSelectPlan: (prompt: string) => void;
+export interface QuickPlanGeneratorProps {
+  onSelectPlan?: (prompt: string) => void;
+  onSelectTemplate?: (prompt: string) => void; // Alias for onSelectPlan
   className?: string;
 }
 
 export function QuickPlanGenerator({
   onSelectPlan,
+  onSelectTemplate,
   className,
 }: QuickPlanGeneratorProps) {
+  const handleSelect = onSelectPlan || onSelectTemplate || (() => {});
   return (
     <TooltipProvider>
       <Card
@@ -238,7 +241,7 @@ export function QuickPlanGenerator({
                       "hover:bg-amber-500/10 hover:text-amber-600 dark:hover:text-amber-400",
                       "border border-transparent hover:border-amber-500/20"
                     )}
-                    onClick={() => onSelectPlan(template.prompt)}
+                    onClick={() => handleSelect(template.prompt)}
                   >
                     <template.icon className="w-4 h-4" />
                     <span className="text-[10px] leading-tight text-center">

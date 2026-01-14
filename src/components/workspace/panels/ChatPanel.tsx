@@ -273,10 +273,18 @@ export function ChatPanel({
         </div>
       )}
 
+      {/* Mode-specific actions */}
+      <ModeSpecificActions mode={chatMode} onActionSelect={(action) => handleSendWithCheckpoint(action)} />
+
+      {/* Quick Plan Generator (Chat mode only) */}
+      {chatMode === "chat" && messages.length === 0 && (
+        <QuickPlanGenerator onSelectTemplate={(prompt) => handleSendWithCheckpoint(prompt)} />
+      )}
+
       {/* Messages */}
       <ScrollArea className="chat-scrollarea flex-1 min-h-0 min-w-0 overflow-hidden">
         <div className="px-2 py-2 space-y-2 min-w-0 w-full max-w-full overflow-hidden">
-          {messages.length === 0 ? (
+          {messages.length === 0 && chatMode === "create" ? (
             <div className="flex flex-col items-center justify-center py-6 text-center">
               <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center mb-3">
                 <Sparkles className="w-6 h-6 text-primary" />
@@ -307,11 +315,20 @@ export function ChatPanel({
         </div>
       </ScrollArea>
 
+      {/* Grok Rewind Panel */}
+      {projectId && (
+        <GrokRewindPanel
+          open={showRewindPanel}
+          onOpenChange={setShowRewindPanel}
+          projectId={projectId}
+        />
+      )}
+
       <div className="shrink-0">
         <GrokChatInput 
           onSend={handleSendWithCheckpoint} 
           isLoading={isLoading} 
-          placeholder="Ask Grok to help you build..." 
+          placeholder={chatMode === "chat" ? "Let's brainstorm ideas..." : "Ask Grok to help you build..."} 
           currentContent={currentContent}
           showInlineSuggestions={messages.length > 0}
         />

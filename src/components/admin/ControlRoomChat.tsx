@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
-import { Send, Loader2, Sparkles, AlertTriangle, FileCode, Undo2, Zap } from 'lucide-react';
+import { Send, Loader2, Sparkles, AlertTriangle, FileCode, Undo2, Zap, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -9,6 +9,9 @@ import { SiteComponent } from '@/hooks/useSiteComponents';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { AdminCommandSuggestions } from './AdminCommandSuggestions';
+import { ChatModeToggle, type ChatMode } from '@/components/chat/ChatModeToggle';
+import { GrokRewindPanel } from '@/components/chat/GrokRewindPanel';
+import { useChatModeShortcuts } from '@/hooks/useChatModeShortcuts';
 
 interface ReviewModeData {
   analysis: {
@@ -45,6 +48,7 @@ interface ControlRoomChatProps {
   componentCode: string | null;
   onCodeChange: (code: string, prompt: string, reasoning: string) => void;
   isProcessing?: boolean;
+  projectId?: string;
 }
 
 export function ControlRoomChat({
@@ -52,17 +56,27 @@ export function ControlRoomChat({
   componentCode,
   onCodeChange,
   isProcessing,
+  projectId,
 }: ControlRoomChatProps) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [lastChange, setLastChange] = useState<{ before: string; after: string } | null>(null);
   const [pendingReview, setPendingReview] = useState<{ messageId: string; data: ReviewModeData } | null>(null);
+  const [chatMode, setChatMode] = useState<ChatMode>("create");
+  const [showRewindPanel, setShowRewindPanel] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   
   // Command autocomplete state
   const [showCommands, setShowCommands] = useState(false);
   const [selectedCommandIndex, setSelectedCommandIndex] = useState(0);
+
+  // Mode keyboard shortcuts
+  const { pulseToggle } = useChatModeShortcuts({
+    mode: chatMode,
+    onModeChange: setChatMode,
+    onOpenRewind: () => setShowRewindPanel(true),
+  });
   
   // Show command suggestions when typing /
   useEffect(() => {
@@ -309,17 +323,36 @@ export function ControlRoomChat({
             </Badge>
           )}
         </div>
-        {lastChange && (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={handleQuickRevert}
-            className="text-muted-foreground hover:text-foreground"
-          >
-            <Undo2 className="h-3 w-3 mr-1" />
-            Undo
-          </Button>
-        )}
+        <div className="flex items-center gap-2">
+          <ChatModeToggle 
+            mode={chatMode} 
+            onModeChange={setChatMode}
+            pulse={pulseToggle}
+            showShortcutHint={false}
+          />
+          {projectId && (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-7 w-7"
+              onClick={() => setShowRewindPanel(true)}
+              title="Smart Undo (Ctrl+Shift+R)"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+            </Button>
+          )}
+          {lastChange && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleQuickRevert}
+              className="text-muted-foreground hover:text-foreground"
+            >
+              <Undo2 className="h-3 w-3 mr-1" />
+              Undo
+            </Button>
+          )}
+        </div>
       </div>
 
       {/* Messages */}
@@ -464,6 +497,15 @@ export function ControlRoomChat({
           </Button>
         </div>
       </div>
+
+      {/* Grok Rewind Panel */}
+      {projectId && (
+        <GrokRewindPanel
+          open={showRewindPanel}
+          onOpenChange={setShowRewindPanel}
+          projectId={projectId}
+        />
+      )}
     </div>
   );
 }

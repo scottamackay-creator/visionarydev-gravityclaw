@@ -104,23 +104,26 @@ const CREATE_MODE_ACTIONS: QuickAction[] = [
   },
 ];
 
-interface ModeSpecificActionsProps {
+export interface ModeSpecificActionsProps {
   mode: ChatMode;
-  onSelectAction: (prompt: string) => void;
+  onSelectAction?: (prompt: string) => void;
+  onActionSelect?: (prompt: string) => void; // Alias for onSelectAction
   className?: string;
 }
 
 export function ModeSpecificActions({
   mode,
   onSelectAction,
+  onActionSelect,
   className,
 }: ModeSpecificActionsProps) {
   const actions = mode === "chat" ? CHAT_MODE_ACTIONS : CREATE_MODE_ACTIONS;
+  const handleSelect = onSelectAction || onActionSelect || (() => {});
   const accentColor = mode === "chat" ? "amber" : "primary";
 
   return (
     <TooltipProvider>
-      <div className={cn("flex items-center gap-1 overflow-x-auto pb-1", className)}>
+      <div className={cn("flex items-center gap-1 overflow-x-auto px-3 py-1.5 border-b border-border/30", className)}>
         {actions.map((action) => (
           <Tooltip key={action.id}>
             <TooltipTrigger asChild>
@@ -133,7 +136,7 @@ export function ModeSpecificActions({
                     ? "hover:bg-amber-500/10 hover:text-amber-600 dark:hover:text-amber-400"
                     : "hover:bg-primary/10 hover:text-primary"
                 )}
-                onClick={() => onSelectAction(action.prompt)}
+                onClick={() => handleSelect(action.prompt)}
               >
                 <action.icon className="w-3 h-3" />
                 <span className="hidden sm:inline">{action.label}</span>
