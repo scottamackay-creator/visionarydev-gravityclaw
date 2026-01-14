@@ -75,7 +75,6 @@ export function ChatPanel({
   const [showUndoTimeline, setShowUndoTimeline] = useState(false);
   const [chatMode, setChatMode] = useState<ChatMode>("create");
   const [showRewindPanel, setShowRewindPanel] = useState(false);
-  const [showUndoTimeline, setShowUndoTimeline] = useState(false);
 
   // Auto-checkpoint hook for event-based saves
   const { 
