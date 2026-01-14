@@ -177,7 +177,7 @@ const Landing = () => {
               <span className="text-slate-900 dark:text-foreground">Build </span>
               <span className="text-gradient-stunning">Stunning </span>
               <span className="text-slate-900 dark:text-foreground">Apps at </span>
-              <span className="text-gradient-hero">Warp Speed</span>
+              <span className="text-gradient-hero whitespace-nowrap">Warp Speed</span>
             </h1>
             
             {/* Subtitle */}
