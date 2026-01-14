@@ -10,6 +10,23 @@ interface EvolutionRequest {
   data?: Record<string, unknown>;
 }
 
+interface LearningSignal {
+  id: string;
+  signal_type: string;
+  outcome_positive: boolean | null;
+  created_at: string;
+}
+
+interface PatternStats {
+  id: string;
+  pattern_fingerprint: string;
+  pattern_category: string;
+  total_uses: number;
+  success_rate: number;
+  is_promoted: boolean;
+  is_deprecated: boolean;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -63,27 +80,7 @@ async function performEvolution(supabase: any) {
       .from("grok_memory")
       .select("value")
       .eq("key", "evolution_config")
-      .single();
-
-    const config = configData?.value || {
-      min_success_rate_for_promotion: 0.9,
-      max_failure_rate_for_deprecation: 0.3,
-      min_uses_for_promotion: 10,
-    };
-
-async function performEvolution(supabase: ReturnType<typeof createClient>) {
-  const evolutionId = crypto.randomUUID();
-  const startTime = Date.now();
-
-  console.log(`[Evolution ${evolutionId}] Starting evolution cycle...`);
-
-  try {
-    // 1. Get evolution config from memory
-    const { data: configData } = await supabase
-      .from("grok_memory")
-      .select("value")
-      .eq("key", "evolution_config")
-      .single();
+      .maybeSingle();
 
     const config = configData?.value || {
       min_success_rate_for_promotion: 0.9,
