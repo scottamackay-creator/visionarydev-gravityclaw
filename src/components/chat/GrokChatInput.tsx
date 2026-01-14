@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from "react";
-import { Send, Mic, MicOff, Loader2, Command, Image, X, Radio, MoreHorizontal, Keyboard, HelpCircle } from "lucide-react";
+import { Send, Mic, MicOff, Loader2, Command, Image, X, Radio, MoreHorizontal, Keyboard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -17,6 +17,7 @@ import { KeyboardShortcutsHelp } from "./KeyboardShortcutsHelp";
 import { InlineSuggestions } from "./InlineSuggestions";
 import { CloneResultPanel } from "./CloneResultPanel";
 import { VoiceCommandOverlay } from "@/components/voice/VoiceCommandOverlay";
+import { ModelSelector, AVAILABLE_MODELS } from "./ModelSelector";
 import { parseSlashCommand, commandToPrompt } from "@/utils/slashCommands";
 import { supabase } from "@/integrations/supabase/client";
 import { useVoiceWakeWord } from "@/hooks/useVoiceWakeWord";
@@ -24,7 +25,7 @@ import { useVoiceCommands } from "@/hooks/useVoiceCommands";
 import { useCloneWebsite } from "@/hooks/useCloneWebsite";
 
 interface GrokChatInputProps {
-  onSend: (message: string, imageData?: string) => void;
+  onSend: (message: string, imageData?: string, model?: string) => void;
   isLoading?: boolean;
   placeholder?: string;
   recentCommands?: string[];
@@ -33,6 +34,8 @@ interface GrokChatInputProps {
   currentContent?: string;
   showInlineSuggestions?: boolean;
   onCloneApply?: (code: string) => void;
+  showModelSelector?: boolean;
+  defaultModel?: string;
 }
 
 export function GrokChatInput({ 
@@ -45,6 +48,8 @@ export function GrokChatInput({
   currentContent = "",
   showInlineSuggestions = true,
   onCloneApply,
+  showModelSelector = true,
+  defaultModel = AVAILABLE_MODELS[0].id,
 }: GrokChatInputProps) {
   const [input, setInput] = useState("");
   const [isListening, setIsListening] = useState(false);
@@ -55,6 +60,7 @@ export function GrokChatInput({
   const [uploadedImage, setUploadedImage] = useState<string | null>(null);
   const [isAnalyzingImage, setIsAnalyzingImage] = useState(false);
   const [showCloneResult, setShowCloneResult] = useState(false);
+  const [selectedModel, setSelectedModel] = useState(defaultModel);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -230,7 +236,7 @@ export function GrokChatInput({
 
         // Send the analysis result as the message
         const imagePrompt = `[IMAGE ANALYSIS]\n${data.description}\n\nUser request: ${trimmed || "Recreate this design"}`;
-        onSend(imagePrompt, uploadedImage);
+        onSend(imagePrompt, uploadedImage, selectedModel);
         setUploadedImage(null);
       } catch (err) {
         toast.error("Failed to analyze image. Please try again.");
@@ -261,9 +267,9 @@ export function GrokChatInput({
       if (parsed) {
         onCommandUsed?.(parsed.command);
         const enhancedPrompt = commandToPrompt(parsed);
-        onSend(enhancedPrompt);
+        onSend(enhancedPrompt, undefined, selectedModel);
       } else {
-        onSend(trimmed);
+        onSend(trimmed, undefined, selectedModel);
       }
     }
     
@@ -272,7 +278,7 @@ export function GrokChatInput({
     if (textareaRef.current) {
       textareaRef.current.style.height = "60px";
     }
-  }, [input, isLoading, isCloning, uploadedImage, onSend, onCommandUsed, cloneWebsite]);
+  }, [input, isLoading, isCloning, uploadedImage, onSend, onCommandUsed, cloneWebsite, selectedModel]);
 
   const handleSuggestionSelect = useCallback((command: string) => {
     setInput(command);
@@ -460,6 +466,15 @@ export function GrokChatInput({
               </div>
             )}
           </div>
+
+          {/* Model Selector */}
+          {showModelSelector && (
+            <ModelSelector
+              value={selectedModel}
+              onChange={setSelectedModel}
+              compact
+            />
+          )}
 
           {/* Send button - compact */}
           <Button
