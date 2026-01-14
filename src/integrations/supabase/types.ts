@@ -1020,6 +1020,74 @@ export type Database = {
           },
         ]
       }
+      grok_interaction_outcomes: {
+        Row: {
+          adjustment_notes: string | null
+          assumptions_made: Json | null
+          build_readiness: number | null
+          clarity_score: number | null
+          confidence_score: number | null
+          created_at: string | null
+          detected_intent: string
+          grok_action: string
+          id: string
+          modifications_requested: Json | null
+          option_selected: number | null
+          options_presented: number | null
+          rounds_to_acceptance: number | null
+          session_id: string | null
+          user_id: string
+          user_response: string | null
+          was_prediction_correct: boolean | null
+        }
+        Insert: {
+          adjustment_notes?: string | null
+          assumptions_made?: Json | null
+          build_readiness?: number | null
+          clarity_score?: number | null
+          confidence_score?: number | null
+          created_at?: string | null
+          detected_intent: string
+          grok_action: string
+          id?: string
+          modifications_requested?: Json | null
+          option_selected?: number | null
+          options_presented?: number | null
+          rounds_to_acceptance?: number | null
+          session_id?: string | null
+          user_id: string
+          user_response?: string | null
+          was_prediction_correct?: boolean | null
+        }
+        Update: {
+          adjustment_notes?: string | null
+          assumptions_made?: Json | null
+          build_readiness?: number | null
+          clarity_score?: number | null
+          confidence_score?: number | null
+          created_at?: string | null
+          detected_intent?: string
+          grok_action?: string
+          id?: string
+          modifications_requested?: Json | null
+          option_selected?: number | null
+          options_presented?: number | null
+          rounds_to_acceptance?: number | null
+          session_id?: string | null
+          user_id?: string
+          user_response?: string | null
+          was_prediction_correct?: boolean | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "grok_interaction_outcomes_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "chat_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       grok_memory_entries: {
         Row: {
           content: string
@@ -1060,6 +1128,99 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      grok_observations: {
+        Row: {
+          acknowledged: boolean | null
+          context: Json | null
+          created_at: string | null
+          description: string | null
+          id: string
+          observation_type: string
+          priority: number | null
+          surfaced: boolean | null
+          surfaced_at: string | null
+          title: string
+          user_id: string
+        }
+        Insert: {
+          acknowledged?: boolean | null
+          context?: Json | null
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          observation_type: string
+          priority?: number | null
+          surfaced?: boolean | null
+          surfaced_at?: string | null
+          title: string
+          user_id: string
+        }
+        Update: {
+          acknowledged?: boolean | null
+          context?: Json | null
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          observation_type?: string
+          priority?: number | null
+          surfaced?: boolean | null
+          surfaced_at?: string | null
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      grok_presence_state: {
+        Row: {
+          completed_tasks: Json | null
+          conversation_mood: string | null
+          created_at: string | null
+          current_room: string | null
+          greeting_style: string | null
+          id: string
+          last_conversation_topic: string | null
+          last_seen_at: string | null
+          nickname: string | null
+          pending_observations: Json | null
+          session_duration_minutes: number | null
+          unresolved_issues: Json | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          completed_tasks?: Json | null
+          conversation_mood?: string | null
+          created_at?: string | null
+          current_room?: string | null
+          greeting_style?: string | null
+          id?: string
+          last_conversation_topic?: string | null
+          last_seen_at?: string | null
+          nickname?: string | null
+          pending_observations?: Json | null
+          session_duration_minutes?: number | null
+          unresolved_issues?: Json | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          completed_tasks?: Json | null
+          conversation_mood?: string | null
+          created_at?: string | null
+          current_room?: string | null
+          greeting_style?: string | null
+          id?: string
+          last_conversation_topic?: string | null
+          last_seen_at?: string | null
+          nickname?: string | null
+          pending_observations?: Json | null
+          session_duration_minutes?: number | null
+          unresolved_issues?: Json | null
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
       }
       grok_project_memory: {
         Row: {
@@ -2932,6 +3093,7 @@ export type Database = {
       }
       user_grok_profiles: {
         Row: {
+          avg_rounds_to_acceptance: number | null
           avg_session_length: number | null
           coding_patterns: Json | null
           common_feedback: Json | null
@@ -2940,12 +3102,15 @@ export type Database = {
           created_at: string
           current_skill_score: number | null
           design_preferences: Json | null
+          frustration_sensitivity: number | null
           growth_velocity: number | null
           id: string
           improvement_areas: Json | null
           interaction_count: number | null
           last_topics: Json | null
+          learning_preferences: Json | null
           preferred_frameworks: Json | null
+          preferred_response_mode: string | null
           preferred_tone: string | null
           preferred_ui_libraries: Json | null
           project_count: number | null
@@ -2959,6 +3124,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          avg_rounds_to_acceptance?: number | null
           avg_session_length?: number | null
           coding_patterns?: Json | null
           common_feedback?: Json | null
@@ -2967,12 +3133,15 @@ export type Database = {
           created_at?: string
           current_skill_score?: number | null
           design_preferences?: Json | null
+          frustration_sensitivity?: number | null
           growth_velocity?: number | null
           id?: string
           improvement_areas?: Json | null
           interaction_count?: number | null
           last_topics?: Json | null
+          learning_preferences?: Json | null
           preferred_frameworks?: Json | null
+          preferred_response_mode?: string | null
           preferred_tone?: string | null
           preferred_ui_libraries?: Json | null
           project_count?: number | null
@@ -2986,6 +3155,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          avg_rounds_to_acceptance?: number | null
           avg_session_length?: number | null
           coding_patterns?: Json | null
           common_feedback?: Json | null
@@ -2994,12 +3164,15 @@ export type Database = {
           created_at?: string
           current_skill_score?: number | null
           design_preferences?: Json | null
+          frustration_sensitivity?: number | null
           growth_velocity?: number | null
           id?: string
           improvement_areas?: Json | null
           interaction_count?: number | null
           last_topics?: Json | null
+          learning_preferences?: Json | null
           preferred_frameworks?: Json | null
+          preferred_response_mode?: string | null
           preferred_tone?: string | null
           preferred_ui_libraries?: Json | null
           project_count?: number | null
