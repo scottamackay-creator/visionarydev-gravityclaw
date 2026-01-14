@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -12,6 +12,7 @@ import { Loader2, Mail, Lock, User, ArrowLeft, Gift } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { BackgroundEffects } from "@/components/ui/background-effects";
+import { checkRateLimit, resetRateLimit, formatRetryTime } from "@/utils/rateLimiter";
 
 const GoogleIcon = () => (
   <svg className="w-5 h-5" viewBox="0 0 24 24">
@@ -73,6 +74,21 @@ const Auth = () => {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    // Rate limit check for login attempts
+    const rateLimitResult = checkRateLimit(`login:${loginForm.email}`, {
+      maxAttempts: 5,
+      windowMs: 60000,
+      blockDurationMs: 300000,
+    });
+    
+    if (!rateLimitResult.allowed) {
+      toast.error("Too many login attempts", {
+        description: `Please try again in ${formatRetryTime(rateLimitResult.retryAfterMs || 60000)}`,
+      });
+      return;
+    }
+    
     setIsLoading(true);
 
     const { error } = await signIn(loginForm.email, loginForm.password);
@@ -80,6 +96,8 @@ const Auth = () => {
     if (error) {
       toast.error("Login failed", { description: error.message });
     } else {
+      // Reset rate limit on successful login
+      resetRateLimit(`login:${loginForm.email}`);
       toast.success("Welcome back!");
       navigate("/dashboard");
     }
@@ -99,6 +117,21 @@ const Auth = () => {
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    // Rate limit check for signup attempts
+    const rateLimitResult = checkRateLimit('signup', {
+      maxAttempts: 3,
+      windowMs: 60000,
+      blockDurationMs: 600000, // 10 minute block
+    });
+    
+    if (!rateLimitResult.allowed) {
+      toast.error("Too many signup attempts", {
+        description: `Please try again in ${formatRetryTime(rateLimitResult.retryAfterMs || 60000)}`,
+      });
+      return;
+    }
+    
     setIsLoading(true);
 
     const { error } = await signUp(signupForm.email, signupForm.password, signupForm.displayName);
@@ -117,6 +150,20 @@ const Auth = () => {
     e.preventDefault();
     if (!resetEmail) {
       toast.error("Please enter your email address");
+      return;
+    }
+    
+    // Rate limit check for password reset attempts
+    const rateLimitResult = checkRateLimit(`password-reset:${resetEmail}`, {
+      maxAttempts: 3,
+      windowMs: 300000, // 5 minute window
+      blockDurationMs: 900000, // 15 minute block
+    });
+    
+    if (!rateLimitResult.allowed) {
+      toast.error("Too many reset attempts", {
+        description: `Please try again in ${formatRetryTime(rateLimitResult.retryAfterMs || 60000)}`,
+      });
       return;
     }
     

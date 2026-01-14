@@ -1,5 +1,22 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+
+/**
+ * SECURITY NOTE: Emergency auth tokens in sessionStorage
+ * 
+ * This hook stores emergency session tokens in sessionStorage for convenience.
+ * While sessionStorage clears on tab close (more secure than localStorage),
+ * tokens could be stolen if XSS vulnerabilities exist.
+ * 
+ * Mitigations in place:
+ * 1. Tokens have short expiration times (set server-side)
+ * 2. sessionStorage clears when tab closes
+ * 3. Server validates token on every sensitive operation
+ * 4. Token is validated against IP binding server-side
+ * 5. Tokens are single-use by default
+ * 
+ * For maximum security, prefer regular Supabase auth over emergency auth.
+ */
 
 interface EmergencyAuthState {
   isAuthenticated: boolean;

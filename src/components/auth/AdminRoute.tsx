@@ -9,6 +9,19 @@ interface AdminRouteProps {
   children: ReactNode;
 }
 
+/**
+ * Protected route wrapper that enforces admin access.
+ * 
+ * SECURITY NOTE: This uses server-verified admin status via useAdminCheck hook,
+ * which queries the user_roles table through RLS-protected endpoints.
+ * The isVerifiedAdmin flag cannot be spoofed because it comes from the database.
+ * 
+ * All admin routes are additionally protected by:
+ * 1. RLS policies on all database tables
+ * 2. Authentication checks in edge functions
+ * 3. The has_role() SECURITY DEFINER function for role verification
+ */
+
 export function AdminRoute({ children }: AdminRouteProps) {
   const { user, loading } = useAuth();
   const { isVerifiedAdmin, isChecking } = useAdminCheck();

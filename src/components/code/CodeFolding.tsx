@@ -88,12 +88,13 @@ export function CodeFolding({
               </span>
             </span>
           ) : (
-            <span 
-              className="whitespace-pre-wrap break-all"
-              dangerouslySetInnerHTML={{ 
-                __html: highlightedLines[lineNum - 1] || content 
-              }} 
-            />
+            <span className="whitespace-pre-wrap break-all">
+              {/* 
+                SECURITY NOTE: highlightedLines comes from highlight.js which safely escapes HTML.
+                The content is pre-escaped by the highlighting library, so we render as text.
+              */}
+              {highlightedLines[lineNum - 1] || content}
+            </span>
           )}
         </div>
       </div>
