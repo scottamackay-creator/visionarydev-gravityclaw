@@ -657,6 +657,60 @@ export type Database = {
           },
         ]
       }
+      code_snippets: {
+        Row: {
+          category: string | null
+          code: string
+          created_at: string | null
+          description: string | null
+          id: string
+          is_favorite: boolean | null
+          is_public: boolean | null
+          language: string
+          last_used_at: string | null
+          name: string
+          shared_with: string[] | null
+          tags: string[] | null
+          updated_at: string | null
+          usage_count: number | null
+          user_id: string
+        }
+        Insert: {
+          category?: string | null
+          code: string
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          is_favorite?: boolean | null
+          is_public?: boolean | null
+          language?: string
+          last_used_at?: string | null
+          name: string
+          shared_with?: string[] | null
+          tags?: string[] | null
+          updated_at?: string | null
+          usage_count?: number | null
+          user_id: string
+        }
+        Update: {
+          category?: string | null
+          code?: string
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          is_favorite?: boolean | null
+          is_public?: boolean | null
+          language?: string
+          last_used_at?: string | null
+          name?: string
+          shared_with?: string[] | null
+          tags?: string[] | null
+          updated_at?: string | null
+          usage_count?: number | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       command_history: {
         Row: {
           affected_elements: Json | null
@@ -2578,6 +2632,47 @@ export type Database = {
             columns: ["project_id"]
             isOneToOne: false
             referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      snippet_share_links: {
+        Row: {
+          allow_duplicate: boolean | null
+          allow_edit: boolean | null
+          created_at: string | null
+          expires_at: string | null
+          id: string
+          share_token: string
+          snippet_id: string
+          view_count: number | null
+        }
+        Insert: {
+          allow_duplicate?: boolean | null
+          allow_edit?: boolean | null
+          created_at?: string | null
+          expires_at?: string | null
+          id?: string
+          share_token?: string
+          snippet_id: string
+          view_count?: number | null
+        }
+        Update: {
+          allow_duplicate?: boolean | null
+          allow_edit?: boolean | null
+          created_at?: string | null
+          expires_at?: string | null
+          id?: string
+          share_token?: string
+          snippet_id?: string
+          view_count?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "snippet_share_links_snippet_id_fkey"
+            columns: ["snippet_id"]
+            isOneToOne: false
+            referencedRelation: "code_snippets"
             referencedColumns: ["id"]
           },
         ]
