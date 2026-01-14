@@ -188,14 +188,24 @@ export function useGrokFeedback() {
         },
       });
 
+      // Get current frustration count and increment
+      const { data: profile } = await supabase
+        .from('user_grok_profiles')
+        .select('frustration_count')
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+      const currentCount = profile?.frustration_count || 0;
+
       // Update user profile frustration count
       await supabase
         .from('user_grok_profiles')
-        .update({
-          frustration_count: supabase.rpc('increment_frustration'),
+        .upsert({
+          user_id: user.id,
+          frustration_count: currentCount + 1,
           last_frustration_detected_at: new Date().toISOString(),
-        })
-        .eq('user_id', user.id);
+          updated_at: new Date().toISOString(),
+        }, { onConflict: 'user_id' });
     } catch (error) {
       console.error('Failed to track frustration:', error);
     }
