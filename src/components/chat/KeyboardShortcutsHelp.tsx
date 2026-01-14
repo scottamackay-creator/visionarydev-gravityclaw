@@ -28,23 +28,38 @@ const shortcuts = [
     ],
   },
   {
-    category: "Chat",
+    category: "Code Folding",
     items: [
-      { keys: ["Ctrl", "Enter"], description: "Send message" },
-      { keys: ["/"], description: "Start slash command" },
-      { keys: ["↑", "↓"], description: "Navigate command suggestions" },
-      { keys: ["Enter"], description: "Select command" },
-      { keys: ["Esc"], description: "Close suggestions" },
+      { keys: ["Ctrl", "Shift", "["], description: "Fold region" },
+      { keys: ["Ctrl", "Shift", "]"], description: "Unfold region" },
+      { keys: ["Ctrl", "K", "0"], description: "Fold all" },
+      { keys: ["Ctrl", "K", "J"], description: "Unfold all" },
+      { keys: ["Ctrl", "."], description: "Toggle fold at cursor" },
     ],
   },
   {
-    category: "Editor",
+    category: "Focus Mode",
     items: [
-      { keys: ["Ctrl", "E"], description: "Toggle code editor" },
-      { keys: ["Ctrl", "P"], description: "Preview modes" },
-      { keys: ["Ctrl", "B"], description: "Toggle sidebar" },
-      { keys: ["Ctrl", "/"], description: "Toggle comments" },
-      { keys: ["F11"], description: "Fullscreen preview" },
+      { keys: ["F11"], description: "Toggle focus mode" },
+      { keys: ["Ctrl", "Shift", "F"], description: "Toggle focus mode (alt)" },
+      { keys: ["Esc"], description: "Exit focus mode" },
+    ],
+  },
+  {
+    category: "Snippets",
+    items: [
+      { keys: ["Ctrl", "Shift", "S"], description: "Open snippets library" },
+      { keys: ["Ctrl", "Shift", "N"], description: "New snippet from selection" },
+      { keys: ["Ctrl", "I"], description: "Quick insert snippet" },
+    ],
+  },
+  {
+    category: "Diff & Compare",
+    items: [
+      { keys: ["N"], description: "Next difference" },
+      { keys: ["P"], description: "Previous difference" },
+      { keys: ["Ctrl", "D"], description: "Toggle diff view" },
+      { keys: ["Ctrl", "Shift", "V"], description: "Compare versions" },
     ],
   },
   {
@@ -53,6 +68,8 @@ const shortcuts = [
       { keys: ["Ctrl", "1"], description: "Go to chat panel" },
       { keys: ["Ctrl", "2"], description: "Go to code panel" },
       { keys: ["Ctrl", "3"], description: "Go to preview panel" },
+      { keys: ["Ctrl", "G"], description: "Go to line" },
+      { keys: ["Ctrl", "F"], description: "Find in code" },
     ],
   },
 ];
