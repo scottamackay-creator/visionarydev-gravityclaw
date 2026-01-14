@@ -261,13 +261,13 @@
     );
   }
 
-  /* Hero text gradient - teal to warm yellow */
+  /* Hero text gradient - violet to purple */
   .text-gradient-hero {
     @apply bg-clip-text text-transparent;
     background-image: linear-gradient(
       90deg,
-      hsl(187 70% 45%) 0%,
-      hsl(45 80% 55%) 100%
+      hsl(270 70% 60%) 0%,
+      hsl(290 80% 70%) 100%
     );
   }
 
