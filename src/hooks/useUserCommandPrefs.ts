@@ -6,12 +6,18 @@ interface CommandPrefs {
   favorite_commands: string[];
   recent_commands: string[];
   custom_aliases: Record<string, string>;
+  default_chat_mode: 'chat' | 'create';
+  voice_mode_enabled: boolean;
+  grok_speaks_enabled: boolean;
 }
 
 const DEFAULT_PREFS: CommandPrefs = {
   favorite_commands: [],
   recent_commands: [],
   custom_aliases: {},
+  default_chat_mode: 'create',
+  voice_mode_enabled: true,
+  grok_speaks_enabled: true,
 };
 
 export function useUserCommandPrefs() {
@@ -39,6 +45,9 @@ export function useUserCommandPrefs() {
             favorite_commands: data.favorite_commands || [],
             recent_commands: (data.recent_commands as string[]) || [],
             custom_aliases: (data.custom_aliases as Record<string, string>) || {},
+            default_chat_mode: (data.default_chat_mode as 'chat' | 'create') || 'create',
+            voice_mode_enabled: data.voice_mode_enabled ?? true,
+            grok_speaks_enabled: data.grok_speaks_enabled ?? true,
           });
         }
       } catch (error) {
@@ -66,6 +75,9 @@ export function useUserCommandPrefs() {
           favorite_commands: updatedPrefs.favorite_commands,
           recent_commands: updatedPrefs.recent_commands,
           custom_aliases: updatedPrefs.custom_aliases,
+          default_chat_mode: updatedPrefs.default_chat_mode,
+          voice_mode_enabled: updatedPrefs.voice_mode_enabled,
+          grok_speaks_enabled: updatedPrefs.grok_speaks_enabled,
           updated_at: new Date().toISOString(),
         }, {
           onConflict: 'user_id',

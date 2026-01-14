@@ -12,8 +12,14 @@ import { GrokChatInput } from "@/components/chat/GrokChatInput";
 import { ChatThreadList } from "@/components/chat/ChatThreadList";
 import { UndoTimeline } from "@/components/chat/UndoTimeline";
 import { CheckpointIndicator } from "@/components/chat/CheckpointIndicator";
+import { ChatModeToggle, type ChatMode } from "@/components/chat/ChatModeToggle";
+import { QuickPlanGenerator } from "@/components/chat/QuickPlanGenerator";
+import { ModeSpecificActions } from "@/components/chat/ModeSpecificActions";
+import { GrokRewindPanel } from "@/components/chat/GrokRewindPanel";
 import { useAutoCheckpoint } from "@/hooks/useAutoCheckpoint";
 import { useProjectVersions } from "@/hooks/useProjectVersions";
+import { useChatModeShortcuts } from "@/hooks/useChatModeShortcuts";
+import { useCommandHistory } from "@/hooks/useCommandHistory";
 import { toast } from "sonner";
 import { 
   Plus, 
@@ -25,6 +31,7 @@ import {
   MoreHorizontal,
   History,
   Undo2,
+  RotateCcw,
 } from "lucide-react";
 import type { SkillMode } from "@/components/chat/SkillModeSelector";
 
@@ -66,6 +73,9 @@ export function ChatPanel({
 }: ChatPanelProps) {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const [showUndoTimeline, setShowUndoTimeline] = useState(false);
+  const [chatMode, setChatMode] = useState<ChatMode>("create");
+  const [showRewindPanel, setShowRewindPanel] = useState(false);
+  const [showUndoTimeline, setShowUndoTimeline] = useState(false);
 
   // Auto-checkpoint hook for event-based saves
   const { 
@@ -78,6 +88,16 @@ export function ChatPanel({
 
   // Version management for reverting
   const { restoreVersion, versions } = useProjectVersions(projectId);
+
+  // Command history for rewind panel
+  const { history: commandHistory, loading: historyLoading, loadHistory, undo: undoCommand, clearHistory } = useCommandHistory({ projectId });
+
+  // Mode keyboard shortcuts
+  const { pulseToggle } = useChatModeShortcuts({
+    mode: chatMode,
+    onModeChange: setChatMode,
+    onOpenRewind: () => setShowRewindPanel(true),
+  });
 
   // Update checkpoint content when preview changes
   useEffect(() => {
@@ -129,6 +149,17 @@ export function ChatPanel({
             </Button>
             {projectId && (
               <Button 
+                onClick={() => setShowRewindPanel(true)} 
+                size="sm" 
+                variant="ghost" 
+                className="gap-1.5 h-7 text-xs px-2"
+                title="Smart Undo (Ctrl+Shift+R)"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+              </Button>
+            )}
+            {projectId && (
+              <Button 
                 onClick={() => setShowUndoTimeline(!showUndoTimeline)} 
                 size="sm" 
                 variant={showUndoTimeline ? "secondary" : "ghost"} 
@@ -141,6 +172,13 @@ export function ChatPanel({
           </div>
           
           <div className="flex items-center gap-1">
+            {/* Chat Mode Toggle */}
+            <ChatModeToggle 
+              mode={chatMode} 
+              onModeChange={setChatMode}
+              pulse={pulseToggle}
+              showShortcutHint={false}
+            />
             {/* Auto-save checkpoint indicator */}
             {projectId && (
               <CheckpointIndicator 

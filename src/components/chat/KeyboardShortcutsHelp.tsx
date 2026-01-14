@@ -19,6 +19,15 @@ const shortcuts = [
     ],
   },
   {
+    category: "Mode Toggle",
+    items: [
+      { keys: ["Ctrl", "Shift", "M"], description: "Toggle Chat/Create mode" },
+      { keys: ["Ctrl", "Shift", "C"], description: "Switch to Create mode" },
+      { keys: ["Ctrl", "Shift", "B"], description: "Switch to Brainstorm mode" },
+      { keys: ["Ctrl", "Shift", "R"], description: "Open Rewind panel" },
+    ],
+  },
+  {
     category: "Chat",
     items: [
       { keys: ["Ctrl", "Enter"], description: "Send message" },
