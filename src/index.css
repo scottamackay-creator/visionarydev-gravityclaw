@@ -56,119 +56,119 @@
   }
 
   :root {
-    /* Light mode - Vibrant Teal Theme */
-    --background: 180 20% 98%;
-    --foreground: 200 25% 10%;
+    /* Light mode - InventHub inspired clean theme */
+    --background: 210 20% 98%;
+    --foreground: 220 25% 12%;
 
-    --card: 180 15% 96%;
-    --card-foreground: 200 25% 10%;
+    --card: 210 15% 96%;
+    --card-foreground: 220 25% 12%;
 
-    --popover: 180 15% 96%;
-    --popover-foreground: 200 25% 10%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 220 25% 12%;
 
-    /* Primary - Vibrant Teal */
-    --primary: 187 70% 45%;
+    /* Primary - Cyan/Teal accent */
+    --primary: 187 100% 42%;
     --primary-foreground: 0 0% 100%;
 
-    /* Secondary - Deeper teal */
-    --secondary: 175 65% 38%;
+    /* Secondary - Slightly darker cyan */
+    --secondary: 187 80% 35%;
     --secondary-foreground: 0 0% 100%;
 
-    --muted: 180 15% 92%;
-    --muted-foreground: 200 20% 35%;
+    --muted: 210 15% 92%;
+    --muted-foreground: 220 15% 45%;
 
-    /* Accent - Warm yellow for highlights */
-    --accent: 45 80% 55%;
-    --accent-foreground: 200 25% 10%;
+    /* Accent - Warm amber for highlights */
+    --accent: 40 95% 50%;
+    --accent-foreground: 220 25% 12%;
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 180 15% 85%;
-    --input: 180 15% 85%;
-    --ring: 187 70% 45%;
+    --border: 210 15% 88%;
+    --input: 210 15% 88%;
+    --ring: 187 100% 42%;
 
     --radius: 0.75rem;
 
     /* Custom gradient colors */
-    --gradient-start: 187 70% 55%;
-    --gradient-mid: 190 65% 50%;
-    --gradient-end: 195 60% 45%;
+    --gradient-start: 187 100% 45%;
+    --gradient-mid: 190 90% 40%;
+    --gradient-end: 195 80% 35%;
     
     /* Glow colors */
-    --glow-primary: 187 70% 45%;
-    --glow-secondary: 175 65% 38%;
+    --glow-primary: 187 100% 42%;
+    --glow-secondary: 187 80% 35%;
 
     /* Persona colors - Light mode */
-    --persona-safe: 187 70% 45%;
-    --persona-friendly: 175 65% 38%;
+    --persona-safe: 187 100% 42%;
+    --persona-friendly: 160 70% 40%;
     --persona-mad: 280 80% 55%;
 
-    --sidebar-background: 180 15% 96%;
-    --sidebar-foreground: 200 25% 10%;
-    --sidebar-primary: 187 70% 45%;
+    --sidebar-background: 210 15% 96%;
+    --sidebar-foreground: 220 25% 12%;
+    --sidebar-primary: 187 100% 42%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 175 40% 90%;
-    --sidebar-accent-foreground: 175 65% 25%;
-    --sidebar-border: 180 15% 85%;
-    --sidebar-ring: 187 70% 45%;
+    --sidebar-accent: 187 30% 92%;
+    --sidebar-accent-foreground: 187 80% 30%;
+    --sidebar-border: 210 15% 88%;
+    --sidebar-ring: 187 100% 42%;
   }
 
   .dark {
-    /* Dark mode - Deep slate with teal accents */
-    --background: 220 25% 8%;
-    --foreground: 180 20% 95%;
+    /* Dark mode - InventHub inspired deep navy theme */
+    --background: 220 30% 7%;
+    --foreground: 210 20% 92%;
 
-    --card: 220 25% 10%;
-    --card-foreground: 180 20% 95%;
+    --card: 220 28% 11%;
+    --card-foreground: 210 20% 92%;
 
-    --popover: 220 25% 10%;
-    --popover-foreground: 180 20% 95%;
+    --popover: 220 28% 11%;
+    --popover-foreground: 210 20% 92%;
 
-    /* Primary - Brighter teal for dark mode */
-    --primary: 187 75% 50%;
-    --primary-foreground: 220 25% 8%;
+    /* Primary - Bright cyan/teal */
+    --primary: 187 100% 45%;
+    --primary-foreground: 220 30% 7%;
 
-    /* Secondary - Vibrant teal */
-    --secondary: 175 70% 45%;
-    --secondary-foreground: 220 25% 8%;
+    /* Secondary - Vibrant cyan */
+    --secondary: 187 85% 40%;
+    --secondary-foreground: 220 30% 7%;
 
-    --muted: 220 20% 14%;
-    --muted-foreground: 180 15% 60%;
+    --muted: 220 25% 15%;
+    --muted-foreground: 210 15% 55%;
 
-    /* Accent - Warm yellow */
-    --accent: 45 75% 50%;
-    --accent-foreground: 220 25% 10%;
+    /* Accent - Amber/Yellow */
+    --accent: 40 95% 50%;
+    --accent-foreground: 220 30% 7%;
 
-    --destructive: 0 62% 50%;
+    --destructive: 0 72% 55%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 220 20% 18%;
-    --input: 220 20% 18%;
-    --ring: 187 75% 50%;
+    --border: 220 25% 16%;
+    --input: 220 25% 16%;
+    --ring: 187 100% 45%;
 
-    /* Custom gradient colors - darker for dark mode */
-    --gradient-start: 187 60% 25%;
-    --gradient-mid: 195 55% 20%;
-    --gradient-end: 200 50% 18%;
+    /* Custom gradient colors */
+    --gradient-start: 187 80% 30%;
+    --gradient-mid: 195 70% 25%;
+    --gradient-end: 200 60% 20%;
 
     /* Glow colors */
-    --glow-primary: 187 75% 50%;
-    --glow-secondary: 175 70% 45%;
+    --glow-primary: 187 100% 45%;
+    --glow-secondary: 187 85% 40%;
 
     /* Persona colors */
-    --persona-safe: 187 75% 50%;
-    --persona-friendly: 175 70% 45%;
+    --persona-safe: 187 100% 45%;
+    --persona-friendly: 160 70% 45%;
     --persona-mad: 280 80% 60%;
 
-    --sidebar-background: 220 25% 10%;
-    --sidebar-foreground: 180 20% 95%;
-    --sidebar-primary: 187 75% 50%;
-    --sidebar-primary-foreground: 220 25% 8%;
-    --sidebar-accent: 187 40% 18%;
-    --sidebar-accent-foreground: 187 60% 75%;
-    --sidebar-border: 220 20% 18%;
-    --sidebar-ring: 187 75% 50%;
+    --sidebar-background: 220 28% 11%;
+    --sidebar-foreground: 210 20% 92%;
+    --sidebar-primary: 187 100% 45%;
+    --sidebar-primary-foreground: 220 30% 7%;
+    --sidebar-accent: 187 50% 18%;
+    --sidebar-accent-foreground: 187 80% 70%;
+    --sidebar-border: 220 25% 16%;
+    --sidebar-ring: 187 100% 45%;
   }
 }
 
