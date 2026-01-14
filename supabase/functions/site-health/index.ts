@@ -81,12 +81,11 @@ serve(async (req) => {
       };
     }
 
-    // Check auth service
+    // Check auth service - use profiles table which always exists
     const authStart = Date.now();
     try {
-      // Just verify we can access auth-related tables
       const { error } = await supabase
-        .from('user_roles')
+        .from('profiles')
         .select('id')
         .limit(1);
       
@@ -123,14 +122,17 @@ serve(async (req) => {
       environment: Deno.env.get('SUPABASE_URL')?.includes('localhost') ? 'local' : 'production',
     };
 
-    // Get recent error count
-    const { count: recentErrors } = await supabase
-      .from('security_events')
-      .select('*', { count: 'exact', head: true })
-      .gte('created_at', new Date(Date.now() - 60 * 60 * 1000).toISOString())
-      .in('severity', ['high', 'critical']);
-
-    result.details.recentSecurityEvents = recentErrors || 0;
+    // Get recent security events if table exists
+    try {
+      const { count: recentErrors } = await supabase
+        .from('security_events')
+        .select('*', { count: 'exact', head: true })
+        .gte('created_at', new Date(Date.now() - 60 * 60 * 1000).toISOString())
+        .in('severity', ['high', 'critical']);
+      result.details.recentSecurityEvents = recentErrors || 0;
+    } catch {
+      result.details.recentSecurityEvents = 0;
+    }
 
     return new Response(
       JSON.stringify(result),
