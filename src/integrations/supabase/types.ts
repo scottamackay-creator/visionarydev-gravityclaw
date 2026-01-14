@@ -1122,6 +1122,51 @@ export type Database = {
         }
         Relationships: []
       }
+      grok_commands: {
+        Row: {
+          category: string
+          command: string
+          created_at: string | null
+          description: string
+          handler_config: Json | null
+          handler_type: string | null
+          id: string
+          is_admin_only: boolean | null
+          is_enabled: boolean | null
+          updated_at: string | null
+          usage_count: number | null
+          usage_example: string | null
+        }
+        Insert: {
+          category?: string
+          command: string
+          created_at?: string | null
+          description: string
+          handler_config?: Json | null
+          handler_type?: string | null
+          id?: string
+          is_admin_only?: boolean | null
+          is_enabled?: boolean | null
+          updated_at?: string | null
+          usage_count?: number | null
+          usage_example?: string | null
+        }
+        Update: {
+          category?: string
+          command?: string
+          created_at?: string | null
+          description?: string
+          handler_config?: Json | null
+          handler_type?: string | null
+          id?: string
+          is_admin_only?: boolean | null
+          is_enabled?: boolean | null
+          updated_at?: string | null
+          usage_count?: number | null
+          usage_example?: string | null
+        }
+        Relationships: []
+      }
       grok_daily_insights: {
         Row: {
           common_issues: Json | null
@@ -1158,6 +1203,51 @@ export type Database = {
           top_patterns?: Json | null
           total_interactions?: number | null
           trending_categories?: Json | null
+        }
+        Relationships: []
+      }
+      grok_evolution_log: {
+        Row: {
+          after_state: Json | null
+          before_state: Json | null
+          created_at: string | null
+          evolution_type: string
+          id: string
+          interaction_count_at_evolution: number | null
+          patterns_deprecated: number | null
+          patterns_promoted: number | null
+          success_metrics: Json | null
+          trigger: string
+          version_tag: string | null
+          web_trends_integrated: number | null
+        }
+        Insert: {
+          after_state?: Json | null
+          before_state?: Json | null
+          created_at?: string | null
+          evolution_type: string
+          id?: string
+          interaction_count_at_evolution?: number | null
+          patterns_deprecated?: number | null
+          patterns_promoted?: number | null
+          success_metrics?: Json | null
+          trigger?: string
+          version_tag?: string | null
+          web_trends_integrated?: number | null
+        }
+        Update: {
+          after_state?: Json | null
+          before_state?: Json | null
+          created_at?: string | null
+          evolution_type?: string
+          id?: string
+          interaction_count_at_evolution?: number | null
+          patterns_deprecated?: number | null
+          patterns_promoted?: number | null
+          success_metrics?: Json | null
+          trigger?: string
+          version_tag?: string | null
+          web_trends_integrated?: number | null
         }
         Relationships: []
       }
@@ -1290,6 +1380,51 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      grok_memory: {
+        Row: {
+          accessed_count: number | null
+          category: string
+          created_at: string | null
+          id: string
+          importance: number | null
+          is_active: boolean | null
+          key: string
+          last_accessed_at: string | null
+          source: string | null
+          updated_at: string | null
+          value: Json
+          version: number | null
+        }
+        Insert: {
+          accessed_count?: number | null
+          category?: string
+          created_at?: string | null
+          id?: string
+          importance?: number | null
+          is_active?: boolean | null
+          key: string
+          last_accessed_at?: string | null
+          source?: string | null
+          updated_at?: string | null
+          value: Json
+          version?: number | null
+        }
+        Update: {
+          accessed_count?: number | null
+          category?: string
+          created_at?: string | null
+          id?: string
+          importance?: number | null
+          is_active?: boolean | null
+          key?: string
+          last_accessed_at?: string | null
+          source?: string | null
+          updated_at?: string | null
+          value?: Json
+          version?: number | null
+        }
+        Relationships: []
       }
       grok_memory_entries: {
         Row: {
@@ -1821,6 +1956,165 @@ export type Database = {
           shared_with_workspaces?: string[] | null
           updated_at?: string | null
           visibility?: string
+        }
+        Relationships: []
+      }
+      grok_templates: {
+        Row: {
+          category: string
+          created_at: string | null
+          created_by: string | null
+          css_template: string | null
+          customization_options: Json | null
+          description: string | null
+          features: string[] | null
+          html_template: string
+          id: string
+          is_featured: boolean | null
+          is_premium: boolean | null
+          js_template: string | null
+          name: string
+          preview_image: string | null
+          rating: number | null
+          slug: string
+          subcategory: string | null
+          updated_at: string | null
+          usage_count: number | null
+        }
+        Insert: {
+          category: string
+          created_at?: string | null
+          created_by?: string | null
+          css_template?: string | null
+          customization_options?: Json | null
+          description?: string | null
+          features?: string[] | null
+          html_template: string
+          id?: string
+          is_featured?: boolean | null
+          is_premium?: boolean | null
+          js_template?: string | null
+          name: string
+          preview_image?: string | null
+          rating?: number | null
+          slug: string
+          subcategory?: string | null
+          updated_at?: string | null
+          usage_count?: number | null
+        }
+        Update: {
+          category?: string
+          created_at?: string | null
+          created_by?: string | null
+          css_template?: string | null
+          customization_options?: Json | null
+          description?: string | null
+          features?: string[] | null
+          html_template?: string
+          id?: string
+          is_featured?: boolean | null
+          is_premium?: boolean | null
+          js_template?: string | null
+          name?: string
+          preview_image?: string | null
+          rating?: number | null
+          slug?: string
+          subcategory?: string | null
+          updated_at?: string | null
+          usage_count?: number | null
+        }
+        Relationships: []
+      }
+      grok_user_feedback: {
+        Row: {
+          comment: string | null
+          context: Json | null
+          created_at: string | null
+          feedback_type: string
+          id: string
+          message_id: string | null
+          rating: number | null
+          session_id: string | null
+          user_id: string | null
+        }
+        Insert: {
+          comment?: string | null
+          context?: Json | null
+          created_at?: string | null
+          feedback_type: string
+          id?: string
+          message_id?: string | null
+          rating?: number | null
+          session_id?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          comment?: string | null
+          context?: Json | null
+          created_at?: string | null
+          feedback_type?: string
+          id?: string
+          message_id?: string | null
+          rating?: number | null
+          session_id?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      grok_web_knowledge: {
+        Row: {
+          category: string
+          code_snippets: Json | null
+          created_at: string | null
+          expires_at: string | null
+          frameworks: string[] | null
+          id: string
+          is_outdated: boolean | null
+          key_insights: string[] | null
+          last_verified_at: string | null
+          relevance_score: number | null
+          source_name: string | null
+          source_url: string | null
+          summary: string
+          topic: string
+          updated_at: string | null
+          usage_count: number | null
+        }
+        Insert: {
+          category: string
+          code_snippets?: Json | null
+          created_at?: string | null
+          expires_at?: string | null
+          frameworks?: string[] | null
+          id?: string
+          is_outdated?: boolean | null
+          key_insights?: string[] | null
+          last_verified_at?: string | null
+          relevance_score?: number | null
+          source_name?: string | null
+          source_url?: string | null
+          summary: string
+          topic: string
+          updated_at?: string | null
+          usage_count?: number | null
+        }
+        Update: {
+          category?: string
+          code_snippets?: Json | null
+          created_at?: string | null
+          expires_at?: string | null
+          frameworks?: string[] | null
+          id?: string
+          is_outdated?: boolean | null
+          key_insights?: string[] | null
+          last_verified_at?: string | null
+          relevance_score?: number | null
+          source_name?: string | null
+          source_url?: string | null
+          summary?: string
+          topic?: string
+          updated_at?: string | null
+          usage_count?: number | null
         }
         Relationships: []
       }
@@ -3698,6 +3992,7 @@ export type Database = {
           design_preferences: Json | null
           favorite_celebration: string | null
           first_met_at: string | null
+          frustration_count: number | null
           frustration_indicators: Json | null
           frustration_sensitivity: number | null
           growth_velocity: number | null
@@ -3708,16 +4003,20 @@ export type Database = {
           last_frustration_detected_at: string | null
           last_topics: Json | null
           learning_preferences: Json | null
+          learning_style: string | null
+          mentorship_level: string | null
           mood_history: Json | null
           nickname: string | null
           preferred_frameworks: Json | null
           preferred_greeting_style: string | null
           preferred_response_mode: string | null
+          preferred_template_categories: string[] | null
           preferred_tone: string | null
           preferred_ui_libraries: Json | null
           project_count: number | null
           relationship_stage: string | null
           response_length_preference: string | null
+          revenue_goals: Json | null
           strengths: Json | null
           successful_completions: number | null
           successful_patterns: Json | null
@@ -3741,6 +4040,7 @@ export type Database = {
           design_preferences?: Json | null
           favorite_celebration?: string | null
           first_met_at?: string | null
+          frustration_count?: number | null
           frustration_indicators?: Json | null
           frustration_sensitivity?: number | null
           growth_velocity?: number | null
@@ -3751,16 +4051,20 @@ export type Database = {
           last_frustration_detected_at?: string | null
           last_topics?: Json | null
           learning_preferences?: Json | null
+          learning_style?: string | null
+          mentorship_level?: string | null
           mood_history?: Json | null
           nickname?: string | null
           preferred_frameworks?: Json | null
           preferred_greeting_style?: string | null
           preferred_response_mode?: string | null
+          preferred_template_categories?: string[] | null
           preferred_tone?: string | null
           preferred_ui_libraries?: Json | null
           project_count?: number | null
           relationship_stage?: string | null
           response_length_preference?: string | null
+          revenue_goals?: Json | null
           strengths?: Json | null
           successful_completions?: number | null
           successful_patterns?: Json | null
@@ -3784,6 +4088,7 @@ export type Database = {
           design_preferences?: Json | null
           favorite_celebration?: string | null
           first_met_at?: string | null
+          frustration_count?: number | null
           frustration_indicators?: Json | null
           frustration_sensitivity?: number | null
           growth_velocity?: number | null
@@ -3794,16 +4099,20 @@ export type Database = {
           last_frustration_detected_at?: string | null
           last_topics?: Json | null
           learning_preferences?: Json | null
+          learning_style?: string | null
+          mentorship_level?: string | null
           mood_history?: Json | null
           nickname?: string | null
           preferred_frameworks?: Json | null
           preferred_greeting_style?: string | null
           preferred_response_mode?: string | null
+          preferred_template_categories?: string[] | null
           preferred_tone?: string | null
           preferred_ui_libraries?: Json | null
           project_count?: number | null
           relationship_stage?: string | null
           response_length_preference?: string | null
+          revenue_goals?: Json | null
           strengths?: Json | null
           successful_completions?: number | null
           successful_patterns?: Json | null
@@ -4137,6 +4446,17 @@ export type Database = {
         }
         Returns: string
       }
+      get_grok_evolution_stats: {
+        Args: never
+        Returns: {
+          current_version: string
+          last_evolution_at: string
+          patterns_deprecated: number
+          patterns_promoted: number
+          total_evolutions: number
+          web_trends_integrated: number
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -4167,6 +4487,34 @@ export type Database = {
       process_referral: {
         Args: { p_referral_code: string; p_referred_user_id: string }
         Returns: number
+      }
+      query_grok_memory: {
+        Args: {
+          min_importance?: number
+          result_limit?: number
+          search_category?: string
+          search_key?: string
+        }
+        Returns: {
+          accessed_count: number | null
+          category: string
+          created_at: string | null
+          id: string
+          importance: number | null
+          is_active: boolean | null
+          key: string
+          last_accessed_at: string | null
+          source: string | null
+          updated_at: string | null
+          value: Json
+          version: number | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "grok_memory"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
       recalculate_credit_balances: { Args: never; Returns: number }
       record_solution_outcome: {
