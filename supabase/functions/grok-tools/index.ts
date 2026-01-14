@@ -1,4 +1,3 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
@@ -147,7 +146,7 @@ Provide:
   },
 
   // Check accessibility
-  check_accessibility: async (params: { html: string }): Promise<ToolResult> => {
+  check_accessibility: (params: { html: string }): ToolResult => {
     try {
       const issues: string[] = [];
       const html = params.html;
@@ -225,7 +224,7 @@ Provide:
   },
 
   // Validate HTML
-  validate_html: async (params: { html: string }): Promise<ToolResult> => {
+  validate_html: (params: { html: string }): ToolResult => {
     try {
       const errors: string[] = [];
       const warnings: string[] = [];
@@ -305,7 +304,7 @@ Provide:
   },
 
   // Optimize images (placeholder - would need actual image processing)
-  optimize_images: async (params: { imageUrls: string[] }): Promise<ToolResult> => {
+  optimize_images: (params: { imageUrls: string[] }): ToolResult => {
     try {
       const recommendations = params.imageUrls.map(url => ({
         url,
@@ -392,7 +391,7 @@ function getA11yFix(issue: string): string {
   return fixes[issue] || "Review and fix this accessibility issue";
 }
 
-serve(async (req) => {
+Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }

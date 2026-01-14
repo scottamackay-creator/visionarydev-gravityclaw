@@ -29,6 +29,7 @@ Deno.serve(async (req) => {
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    // deno-lint-ignore no-explicit-any
     const supabase: any = createClient(supabaseUrl, supabaseServiceKey);
 
     const body: ScaffoldRequest = await req.json();
@@ -59,8 +60,9 @@ Deno.serve(async (req) => {
   }
 });
 
+// deno-lint-ignore no-explicit-any
 async function generateScaffold(
-  supabase: any,
+  _supabase: any,
   params: ScaffoldRequest
 ): Promise<Response> {
   const { framework = "react", projectType = "dashboard" } = params;
@@ -123,6 +125,7 @@ Make the code production-ready with proper TypeScript, Tailwind CSS, and modern 
   );
 }
 
+// deno-lint-ignore no-explicit-any
 async function generateMVP(
   supabase: any,
   params: ScaffoldRequest
@@ -197,11 +200,12 @@ Include:
   );
 }
 
+// deno-lint-ignore no-explicit-any
 async function getTemplate(
   supabase: any,
   params: ScaffoldRequest
 ): Promise<Response> {
-  const { templateSlug, customizations = {} } = params;
+  const { templateSlug, customizations } = params;
 
   if (!templateSlug) {
     // Return list of templates
@@ -240,10 +244,10 @@ async function getTemplate(
 
   // Apply customizations if provided
   let finalHtml = template.html_template;
-  let finalCss = template.css_template || "";
-  let finalJs = template.js_template || "";
+  const finalCss = template.css_template || "";
+  const finalJs = template.js_template || "";
 
-  if (Object.keys(customizations).length > 0) {
+  if (customizations && Object.keys(customizations).length > 0) {
     // Use AI to apply customizations
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",

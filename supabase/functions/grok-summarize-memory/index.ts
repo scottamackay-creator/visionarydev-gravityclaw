@@ -132,15 +132,7 @@ Deno.serve(async (req: Request) => {
       ? `\n\nIMPORTANT NOTES:\n${memoryEntries.map(e => `[${e.entry_type}] ${e.content}`).join("\n")}`
       : "";
 
-    // Call Grok to generate summary
-    const grokApiKey = Deno.env.get("GROK_API_KEY");
-    if (!grokApiKey) {
-      return new Response(
-        JSON.stringify({ error: "Grok API key not configured" }),
-        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
-
+    // Call AI to generate summary using Lovable AI Gateway
     const summaryPrompt = `You are a project memory summarizer. Analyze this conversation history from a web design project and create a comprehensive summary that captures:
 
 1. **Project Vision**: What the user is building (high-level goal)
@@ -159,19 +151,18 @@ ${entriesText}
 
 Create a structured summary that a future AI can use to continue this project seamlessly. Be concise but comprehensive. Focus on actionable insights.`;
 
-    const grokResponse = await fetch("https://api.x.ai/v1/chat/completions", {
+    const grokResponse = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "Authorization": `Bearer ${grokApiKey}`,
+        "X-Lovable-Project-Id": Deno.env.get("SUPABASE_PROJECT_ID") || "",
       },
       body: JSON.stringify({
-        model: "grok-4-fast",
+        model: "google/gemini-2.5-flash",
         messages: [
           { role: "system", content: "You are an expert at summarizing project conversations. Create clear, actionable summaries that preserve context." },
           { role: "user", content: summaryPrompt },
         ],
-        temperature: 0.3,
         max_tokens: 2000,
       }),
     });
@@ -208,19 +199,18 @@ Return a JSON object with these fields:
 
 Only return valid JSON, no other text.`;
 
-    const extractionResponse = await fetch("https://api.x.ai/v1/chat/completions", {
+    const extractionResponse = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "Authorization": `Bearer ${grokApiKey}`,
+        "X-Lovable-Project-Id": Deno.env.get("SUPABASE_PROJECT_ID") || "",
       },
       body: JSON.stringify({
-        model: "grok-4-fast",
+        model: "google/gemini-2.5-flash",
         messages: [
           { role: "system", content: "You extract structured data from text. Return only valid JSON." },
           { role: "user", content: extractionPrompt },
         ],
-        temperature: 0.1,
         max_tokens: 500,
       }),
     });
