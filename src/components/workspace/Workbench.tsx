@@ -13,6 +13,9 @@ import { ComponentsPanel } from "./panels/ComponentsPanel";
 import { ConsolePanel } from "./panels/ConsolePanel";
 import { ProjectSettingsDialog } from "@/components/settings/ProjectSettingsDialog";
 import { CollaboratorAvatars } from "@/components/editor/CollaboratorAvatars";
+import { CanvasEditor, type CanvasElement } from "@/components/visual-editor/CanvasEditor";
+import { LiveCursors, useCursorBroadcast } from "@/components/collaboration/LiveCursors";
+import { MobileExportWizard } from "@/components/export/MobileExportWizard";
 import { Button } from "@/components/ui/button";
 import { QuickTopUpButton } from "@/components/credits/QuickTopUpButton";
 import { Input } from "@/components/ui/input";
@@ -42,11 +45,14 @@ import {
   Users,
   Palette,
   MousePointer2,
+  Smartphone,
+  PenTool,
 } from "lucide-react";
 import { EnhancedThemeEditor } from "@/components/theme/EnhancedThemeEditor";
 import { DeviceSelector, type DeviceType } from "@/components/preview/DeviceFrame";
 import { toast } from "sonner";
 import { usePreviewCode } from "@/hooks/usePreviewCode";
+import { supabase } from "@/integrations/supabase/client";
 
 const PANEL_INFO: Record<PanelType, { title: string; icon: React.ReactNode }> = {
   preview: { title: 'Preview', icon: <Eye className="w-3.5 h-3.5" /> },
@@ -55,6 +61,7 @@ const PANEL_INFO: Record<PanelType, { title: string; icon: React.ReactNode }> = 
   editor: { title: 'Editor', icon: <FileCode className="w-3.5 h-3.5" /> },
   components: { title: 'Components', icon: <Puzzle className="w-3.5 h-3.5" /> },
   console: { title: 'Console', icon: <Terminal className="w-3.5 h-3.5" /> },
+  canvas: { title: 'Canvas', icon: <PenTool className="w-3.5 h-3.5" /> },
 };
 
 interface WorkbenchProps {
@@ -77,6 +84,9 @@ function WorkbenchContent({ projectId }: WorkbenchProps) {
   const [greetingSent, setGreetingSent] = useState(false);
   const [consoleMessages, setConsoleMessages] = useState<Array<{type: string; message: string; timestamp: Date}>>([]);
   const [useMonacoEditor, setUseMonacoEditor] = useState(true);
+  const [exportWizardOpen, setExportWizardOpen] = useState(false);
+  const [canvasElements, setCanvasElements] = useState<CanvasElement[]>([]);
+  const [selectedCanvasElement, setSelectedCanvasElement] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const {
@@ -148,10 +158,23 @@ function WorkbenchContent({ projectId }: WorkbenchProps) {
   });
 
   // Real-time collaboration
-  const { collaborators, isConnected } = useRealtimePresence({
+  const { collaborators, isConnected, updateCursor } = useRealtimePresence({
     projectId: project?.id || null,
     enabled: !!project?.id,
   });
+
+  // Broadcast cursor position
+  useCursorBroadcast((pos) => updateCursor(pos), 50);
+
+  // Convert collaborators to cursor format for LiveCursors
+  const cursors = collaborators.map(c => ({
+    id: c.id,
+    name: c.displayName || c.email?.split('@')[0] || 'User',
+    color: c.color,
+    x: c.cursor?.x || 0,
+    y: c.cursor?.y || 0,
+    lastSeen: c.lastSeen,
+  }));
 
   const loadSessionsRef = useRef(loadSessions);
   loadSessionsRef.current = loadSessions;
@@ -271,6 +294,17 @@ function WorkbenchContent({ projectId }: WorkbenchProps) {
     setConsoleMessages(prev => [...prev.slice(-99), { type, message, timestamp: new Date() }]);
   }, []);
 
+  const handleMobileExport = async (config: any, target: string) => {
+    const response = await supabase.functions.invoke('export-platform', {
+      body: { projectId: project?.id, config, target }
+    });
+    if (response.error) {
+      toast.error(`Export failed: ${response.error.message}`);
+      throw response.error;
+    }
+    toast.success(`${target.toUpperCase()} export complete!`);
+  };
+
   if (loadingProject) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
@@ -347,6 +381,15 @@ function WorkbenchContent({ projectId }: WorkbenchProps) {
         return <ComponentsPanel onAddComponent={handleSend} />;
       case 'console':
         return <ConsolePanel logs={consoleMessages} onClear={() => setConsoleMessages([])} />;
+      case 'canvas':
+        return (
+          <CanvasEditor
+            elements={canvasElements}
+            onElementsChange={setCanvasElements}
+            selectedId={selectedCanvasElement}
+            onSelectElement={setSelectedCanvasElement}
+          />
+        );
       default:
         return null;
     }
@@ -435,6 +478,20 @@ function WorkbenchContent({ projectId }: WorkbenchProps) {
             <Palette className="w-4 h-4" />
             <span className="hidden sm:inline">Theme</span>
           </Button>
+
+          {/* Mobile Export */}
+          {project && (
+            <Button 
+              variant="outline" 
+              size="sm" 
+              className="h-8 gap-1.5 text-xs"
+              onClick={() => setExportWizardOpen(true)}
+              aria-label="Export to mobile"
+            >
+              <Smartphone className="w-3.5 h-3.5" />
+              <span className="hidden lg:inline">Export</span>
+            </Button>
+          )}
           
           {/* Health Status */}
           {project && (
@@ -511,6 +568,14 @@ function WorkbenchContent({ projectId }: WorkbenchProps) {
         projectPreview={displayCode}
       />
 
+      {/* Mobile Export Wizard */}
+      <MobileExportWizard
+        open={exportWizardOpen}
+        onOpenChange={setExportWizardOpen}
+        projectName={project?.title || 'My App'}
+        onExport={handleMobileExport}
+      />
+
       {/* Freeform Canvas Workspace */}
       <CanvasWorkspace>
         {visiblePanels.map((panel) => {
@@ -527,6 +592,9 @@ function WorkbenchContent({ projectId }: WorkbenchProps) {
           );
         })}
       </CanvasWorkspace>
+
+      {/* Live Cursors for collaboration */}
+      {cursors.length > 0 && <LiveCursors cursors={cursors} showLabels />}
     </div>
   );
 }
