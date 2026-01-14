@@ -81,13 +81,11 @@ serve(async (req) => {
       };
     }
 
-    // Check auth service - use profiles table which always exists
+    // Check auth service - verify auth.users table is accessible
     const authStart = Date.now();
     try {
-      const { error } = await supabase
-        .from('profiles')
-        .select('id')
-        .limit(1);
+      // Use admin API to verify auth service is responding
+      const { data: { users }, error } = await supabase.auth.admin.listUsers({ perPage: 1 });
       
       result.checks.auth = {
         status: !error,

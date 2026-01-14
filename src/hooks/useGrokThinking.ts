@@ -64,6 +64,12 @@ export function useGrokThinking(showThinkingProcess: boolean = false) {
   }, []);
 
   const startPhase = useCallback((phase: ThinkingPhase, action?: string) => {
+    // Always clear existing interval first to prevent memory leaks
+    if (intervalRef.current) {
+      clearInterval(intervalRef.current);
+      intervalRef.current = null;
+    }
+
     if (phase === 'idle') {
       setState({
         phase: 'idle',
@@ -71,10 +77,6 @@ export function useGrokThinking(showThinkingProcess: boolean = false) {
         progress: 0,
         showThinking: showThinkingProcess,
       });
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-        intervalRef.current = null;
-      }
       return;
     }
 
@@ -89,12 +91,8 @@ export function useGrokThinking(showThinkingProcess: boolean = false) {
       showThinking: showThinkingProcess,
     });
 
-    // Cycle through thoughts
+    // Cycle through thoughts - interval already cleared above
     if (showThinkingProcess && messages.length > 1) {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-      }
-      
       intervalRef.current = setInterval(() => {
         thoughtIndexRef.current = (thoughtIndexRef.current + 1) % messages.length;
         setState(prev => ({
