@@ -418,6 +418,7 @@ function WorkbenchContent({ projectId }: WorkbenchProps) {
             size="sm" 
             className="h-8 gap-1.5 text-xs"
             onClick={() => setVisualEditMode(!visualEditMode)}
+            aria-label={visualEditMode ? "Disable visual editing" : "Enable visual editing"}
           >
             <MousePointer2 className="w-4 h-4" />
             <span className="hidden sm:inline">Edit</span>
@@ -429,6 +430,7 @@ function WorkbenchContent({ projectId }: WorkbenchProps) {
             size="sm" 
             className="h-8 gap-1.5 text-xs"
             onClick={() => setThemeEditorOpen(true)}
+            aria-label="Open theme editor"
           >
             <Palette className="w-4 h-4" />
             <span className="hidden sm:inline">Theme</span>
@@ -478,6 +480,7 @@ function WorkbenchContent({ projectId }: WorkbenchProps) {
               size="icon" 
               className="h-8 w-8"
               onClick={() => setSettingsOpen(true)}
+              aria-label="Project settings"
             >
               <Settings className="w-4 h-4" />
             </Button>

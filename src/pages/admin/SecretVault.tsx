@@ -31,11 +31,8 @@ export default function SecretVault() {
 
   // Check for existing valid session on mount
   useEffect(() => {
-    const hasSession = validateSession();
+    validateSession();
     setInitialized(true);
-    
-    // Log access attempt (doesn't require auth)
-    console.log('[SecretVault] Access attempt at', new Date().toISOString());
   }, [validateSession]);
 
   // Don't render until we've checked for existing session

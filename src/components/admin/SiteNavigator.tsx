@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import React, { useState, forwardRef } from 'react';
 import { ChevronRight, ChevronDown, File, Folder, AlertTriangle, Clock } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
@@ -51,43 +51,46 @@ interface ComponentItemProps {
   onClick: () => void;
 }
 
-function ComponentItem({ component, isSelected, onClick }: ComponentItemProps) {
-  const isRecent = new Date(component.last_modified).getTime() > Date.now() - 24 * 60 * 60 * 1000;
+const ComponentItem = forwardRef<HTMLButtonElement, ComponentItemProps>(
+  function ComponentItem({ component, isSelected, onClick }, ref) {
+    const isRecent = new Date(component.last_modified).getTime() > Date.now() - 24 * 60 * 60 * 1000;
 
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <button
-          onClick={onClick}
-          className={cn(
-            'flex items-center gap-2 w-full px-2 py-1.5 rounded-md text-sm transition-colors text-left',
-            isSelected ? 'bg-primary/10 text-primary' : 'hover:bg-muted/50'
-          )}
-        >
-          <File className="h-4 w-4 shrink-0" />
-          <span className="truncate flex-1">{component.component_name}</span>
-          {component.is_critical && (
-            <AlertTriangle className="h-3 w-3 text-amber-500 shrink-0" />
-          )}
-          {isRecent && (
-            <Clock className="h-3 w-3 text-blue-500 shrink-0" />
-          )}
-        </button>
-      </TooltipTrigger>
-      <TooltipContent side="right" className="max-w-xs">
-        <div className="space-y-1">
-          <p className="font-medium">{component.component_path}</p>
-          {component.description && (
-            <p className="text-xs text-muted-foreground">{component.description}</p>
-          )}
-          {component.is_critical && (
-            <p className="text-xs text-amber-500">⚠️ Critical component - requires extra review</p>
-          )}
-        </div>
-      </TooltipContent>
-    </Tooltip>
-  );
-}
+    return (
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <button
+            ref={ref}
+            onClick={onClick}
+            className={cn(
+              'flex items-center gap-2 w-full px-2 py-1.5 rounded-md text-sm transition-colors text-left',
+              isSelected ? 'bg-primary/10 text-primary' : 'hover:bg-muted/50'
+            )}
+          >
+            <File className="h-4 w-4 shrink-0" />
+            <span className="truncate flex-1">{component.component_name}</span>
+            {component.is_critical && (
+              <AlertTriangle className="h-3 w-3 text-amber-500 shrink-0" />
+            )}
+            {isRecent && (
+              <Clock className="h-3 w-3 text-blue-500 shrink-0" />
+            )}
+          </button>
+        </TooltipTrigger>
+        <TooltipContent side="right" className="max-w-xs">
+          <div className="space-y-1">
+            <p className="font-medium">{component.component_path}</p>
+            {component.description && (
+              <p className="text-xs text-muted-foreground">{component.description}</p>
+            )}
+            {component.is_critical && (
+              <p className="text-xs text-amber-500">⚠️ Critical component - requires extra review</p>
+            )}
+          </div>
+        </TooltipContent>
+      </Tooltip>
+    );
+  }
+);
 
 export function SiteNavigator({
   groupedComponents,

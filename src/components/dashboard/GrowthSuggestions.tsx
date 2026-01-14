@@ -1,3 +1,4 @@
+import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -49,7 +50,8 @@ interface SuggestionCardProps {
   compact?: boolean;
 }
 
-function SuggestionCard({ suggestion, onAction, compact }: SuggestionCardProps) {
+const SuggestionCard = React.forwardRef<HTMLDivElement, SuggestionCardProps>(
+  function SuggestionCard({ suggestion, onAction, compact }, ref) {
   const navigate = useNavigate();
   const Icon = iconMap[suggestion.icon];
 
@@ -63,6 +65,7 @@ function SuggestionCard({ suggestion, onAction, compact }: SuggestionCardProps) 
   if (compact) {
     return (
       <div 
+        ref={ref}
         className={cn(
           "flex items-center gap-3 p-3 rounded-lg border transition-all duration-200",
           "hover:bg-accent/50 cursor-pointer group",
@@ -88,7 +91,7 @@ function SuggestionCard({ suggestion, onAction, compact }: SuggestionCardProps) 
   }
 
   return (
-    <Card className={cn(
+    <Card ref={ref as React.Ref<HTMLDivElement>} className={cn(
       "transition-all duration-300 hover:shadow-md",
       suggestion.priority === 'high' && "border-primary/30 bg-gradient-to-br from-primary/5 to-transparent"
     )}>
@@ -133,7 +136,7 @@ function SuggestionCard({ suggestion, onAction, compact }: SuggestionCardProps) 
       </CardContent>
     </Card>
   );
-}
+});
 
 interface GrowthSuggestionsProps {
   className?: string;

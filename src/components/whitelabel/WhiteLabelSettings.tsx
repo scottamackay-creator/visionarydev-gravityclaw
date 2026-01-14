@@ -237,7 +237,7 @@ export function WhiteLabelSettings() {
               >
                 <div className="flex items-center gap-3 mb-4">
                   {logoUrl ? (
-                    <img src={logoUrl} alt="Logo" className="h-8" />
+                    <img src={logoUrl} alt={`${brandName || 'Brand'} logo`} className="h-8" />
                   ) : (
                     <div 
                       className="w-8 h-8 rounded-lg flex items-center justify-center text-white font-bold"
