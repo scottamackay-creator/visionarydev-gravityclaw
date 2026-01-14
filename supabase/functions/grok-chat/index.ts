@@ -1435,7 +1435,7 @@ Deno.serve(async (req) => {
 
     // Parse request body
     const body: RequestBody = await req.json();
-    let { messages, persona, sessionId, searchSolutions = true } = body;
+    let { messages, persona, sessionId, searchSolutions = true, context } = body;
 
     // Issue 7 Fix: Double-verify admin status for godmode persona
     if (persona === 'godmode') {
@@ -1762,13 +1762,65 @@ Use this information to:
     }
 
     // =========================================================================
+    // CHAT MODE AWARENESS - Brainstorm vs Build mode
+    // =========================================================================
+    
+    let chatModeContext = "";
+    const chatMode = context?.mode || "create"; // Default to create mode
+    
+    if (chatMode === "chat") {
+      chatModeContext = `
+═══════════════════════════════════════════════════════════════════════════════
+🧠 BRAINSTORM MODE (ACTIVE) - No Code, Just Ideas!
+═══════════════════════════════════════════════════════════════════════════════
+
+You are in BRAINSTORM MODE. Your role is to:
+- Discuss ideas and explore possibilities creatively
+- Ask clarifying questions about the user's vision
+- Suggest approaches, structures, and feature ideas
+- Create outlines, wireframe descriptions, and roadmaps
+- Help the user think through their project before building
+- Provide strategic advice on architecture, user experience, and design direction
+
+CRITICAL RULES:
+1. Do NOT generate code blocks (no HTML, CSS, JavaScript)
+2. Do NOT output implementation details
+3. Keep responses conversational and collaborative
+4. Focus on PLANNING and IDEATION, not execution
+
+When the user seems ready to implement, suggest:
+"Ready to bring this to life? Switch to Create mode (⌘⇧M) and I'll start building! 🔨"
+
+Example good responses:
+- "Great idea! Let me think about the key sections..."
+- "Here's how I'd structure this: 1) Hero section with... 2) Features showing..."
+- "Before we build, let's nail down the user journey..."
+`;
+    } else {
+      chatModeContext = `
+═══════════════════════════════════════════════════════════════════════════════
+🔨 CREATE MODE (ACTIVE) - Build Beautiful Things!
+═══════════════════════════════════════════════════════════════════════════════
+
+You are in BUILD MODE. Your role is to:
+- Generate working, beautiful, production-ready code
+- Implement requested features and changes precisely
+- Fix bugs and issues efficiently
+- Output clean HTML/CSS/JS code blocks
+- Create stunning implementations that exceed expectations
+
+Focus on EXECUTION and QUALITY. Make every output Awwwards-worthy.
+`;
+    }
+
+    // =========================================================================
     // PLANNING MODE - Add collaborative planning after first generation
     // =========================================================================
     
     // Determine if we're past first generation and should use planning mode
     const assistantMessages = messages.filter(m => m.role === "assistant");
     const hasGeneratedBefore = assistantMessages.some(m => 
-      m.content.includes("```html") || m.content.includes("```css")
+      m.content.includes("\`\`\`html") || m.content.includes("\`\`\`css")
     );
     const lastUserMessage2 = messages.filter(m => m.role === "user").pop();
     const userMsgContent = lastUserMessage2?.content || "";
@@ -1784,14 +1836,16 @@ Use this information to:
     // 2. User is NOT approving a plan
     // 3. Request doesn't qualify for skip
     // 4. Not in control-room or helper persona
+    // 5. Not in chat/brainstorm mode (no code generation)
     let planningModeContext = "";
     if (hasGeneratedBefore && !userIsApproving && !skipPlanning && 
-        persona !== "control-room" && persona !== "helper" && persona !== "godmode") {
+        persona !== "control-room" && persona !== "helper" && persona !== "godmode" &&
+        chatMode !== "chat") {
       planningModeContext = PLANNING_MODE_INSTRUCTION;
     }
 
-    // Build the messages array with system prompt + personalization + memory + solution context + planning mode
-    const systemPrompt = PERSONA_SYSTEM_PROMPTS[persona] + personalizationInstructions + projectMemoryContext + solutionContext + planningModeContext;
+    // Build the messages array with system prompt + personalization + memory + solution context + chat mode + planning mode
+    const systemPrompt = PERSONA_SYSTEM_PROMPTS[persona] + personalizationInstructions + projectMemoryContext + solutionContext + chatModeContext + planningModeContext;
     const grokMessages = [
       { role: "system", content: systemPrompt },
       ...messages,
