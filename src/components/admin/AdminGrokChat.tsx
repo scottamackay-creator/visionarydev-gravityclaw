@@ -16,7 +16,8 @@ import {
   Save,
   Mic,
   MicOff,
-  Volume2
+  Volume2,
+  Settings2
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -27,6 +28,7 @@ import { useAdminGrokChat } from "@/hooks/useAdminGrokChat";
 import { GrokThinkingIndicator } from "@/components/chat/GrokThinkingIndicator";
 import { useGrokThinking } from "@/hooks/useGrokThinking";
 import { AdminChatHistory } from "./AdminChatHistory";
+import { AdminWelcomeMessage } from "./AdminWelcomeMessage";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import {
   Tooltip,
@@ -34,8 +36,17 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useAdminVoiceInput } from "@/hooks/useAdminVoiceInput";
 import { useSpeechSynthesis } from "@/hooks/useSpeechSynthesis";
+import { useAdminWelcome, PersonalityMode } from "@/hooks/useAdminWelcome";
 import { toast } from "sonner";
 
 interface AdminGrokChatProps {
@@ -53,6 +64,8 @@ export function AdminGrokChat({ className }: AdminGrokChatProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const [input, setInput] = useState("");
+  const [showWelcome, setShowWelcome] = useState(true);
+  const [personalityMode, setPersonalityMode] = useState<PersonalityMode>('friendly');
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   
@@ -71,6 +84,20 @@ export function AdminGrokChat({ className }: AdminGrokChatProps) {
   } = useAdminGrokChat();
   
   const { isThinking, phase, thoughts, progress } = useGrokThinking(isLoading);
+  
+  // Admin welcome hook
+  const {
+    welcomeMessage,
+    loading: welcomeLoading,
+    regenerateWelcome,
+    setPersonalityMode: savePersonalityMode,
+  } = useAdminWelcome({
+    personalityMode,
+    includeJokes: personalityMode !== 'professional',
+    includeStatus: true,
+    includeSecurity: true,
+    includeObservations: true,
+  });
   
   // Voice input hook
   const {
@@ -280,6 +307,45 @@ export function AdminGrokChat({ className }: AdminGrokChatProps) {
                       </Tooltip>
                     )}
                     <div className="flex-1" />
+                    
+                    {/* Personality Mode Selector */}
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="sm" className="gap-2">
+                          <Settings2 className="w-4 h-4" />
+                          <span className="text-xs capitalize hidden sm:inline">{personalityMode}</span>
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuLabel>Grok Personality</DropdownMenuLabel>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem onClick={() => {
+                          setPersonalityMode('professional');
+                          savePersonalityMode('professional');
+                        }}>
+                          💼 Professional - Straight status, minimal flair
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => {
+                          setPersonalityMode('friendly');
+                          savePersonalityMode('friendly');
+                        }}>
+                          😊 Friendly - Balanced mix of info & personality
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => {
+                          setPersonalityMode('quirky');
+                          savePersonalityMode('quirky');
+                        }}>
+                          🎭 Quirky - Maximum humor & playful banter
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => {
+                          setPersonalityMode('supportive');
+                          savePersonalityMode('supportive');
+                        }}>
+                          💙 Supportive - Encouraging & motivational
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                    
                     <div className="flex gap-1">
                       {QUICK_COMMANDS.map((cmd) => (
                         <Tooltip key={cmd.label}>
@@ -305,7 +371,20 @@ export function AdminGrokChat({ className }: AdminGrokChatProps) {
                   {/* Messages */}
                   <ScrollArea className="h-[300px] px-4" ref={scrollRef}>
                     <div className="py-4 space-y-4">
-                      {messages.length === 0 && (
+                      {/* Welcome Message */}
+                      {showWelcome && welcomeMessage && messages.length === 0 && (
+                        <AdminWelcomeMessage
+                          message={welcomeMessage}
+                          onDismiss={() => setShowWelcome(false)}
+                          onRefresh={async () => {
+                            await regenerateWelcome();
+                            toast.success("Refreshed greeting!");
+                          }}
+                        />
+                      )}
+                      
+                      {/* Empty state when no welcome and no messages */}
+                      {(!showWelcome || !welcomeMessage) && messages.length === 0 && (
                         <div className="text-center py-8">
                           <Sparkles className="w-8 h-8 mx-auto text-muted-foreground mb-2" />
                           <p className="text-muted-foreground">
