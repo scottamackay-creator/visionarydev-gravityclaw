@@ -271,6 +271,24 @@
     );
   }
 
+  /* Teal to purple gradient for "Stunning" */
+  .text-gradient-stunning {
+    @apply bg-clip-text text-transparent;
+    background-image: linear-gradient(
+      90deg,
+      hsl(187 70% 45%) 0%,
+      hsl(270 70% 55%) 100%
+    );
+  }
+
+  .dark .text-gradient-stunning {
+    background-image: linear-gradient(
+      90deg,
+      hsl(187 60% 50%) 0%,
+      hsl(270 60% 65%) 100%
+    );
+  }
+
   /* Landing hero gradient - vibrant teal */
   .bg-landing-gradient {
     background: linear-gradient(
