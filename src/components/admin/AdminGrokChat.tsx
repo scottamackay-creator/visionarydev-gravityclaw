@@ -61,7 +61,7 @@ const QUICK_COMMANDS = [
 ];
 
 export function AdminGrokChat({ className }: AdminGrokChatProps) {
-  const [isExpanded, setIsExpanded] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(true); // Start expanded by default
   const [showHistory, setShowHistory] = useState(false);
   const [input, setInput] = useState("");
   const [showWelcome, setShowWelcome] = useState(true);
@@ -88,6 +88,7 @@ export function AdminGrokChat({ className }: AdminGrokChatProps) {
   // Admin welcome hook
   const {
     welcomeMessage,
+    healthData,
     loading: welcomeLoading,
     regenerateWelcome,
     setPersonalityMode: savePersonalityMode,
@@ -98,6 +99,22 @@ export function AdminGrokChat({ className }: AdminGrokChatProps) {
     includeSecurity: true,
     includeObservations: true,
   });
+
+  // Helper functions for dynamic header
+  const getTimeGreeting = () => {
+    const hour = new Date().getHours();
+    if (hour >= 5 && hour < 12) return "Morning";
+    if (hour >= 12 && hour < 17) return "Afternoon";
+    if (hour >= 17 && hour < 21) return "Evening";
+    return "Night owl mode";
+  };
+
+  const getQuickStatus = () => {
+    if (!healthData) return "Checking systems...";
+    if (healthData.overall === 'healthy') return "All systems green ✓";
+    if (healthData.overall === 'warning') return "Minor issues detected ⚠";
+    return "Issues need attention ⚠";
+  };
   
   // Voice input hook
   const {
@@ -225,13 +242,25 @@ export function AdminGrokChat({ className }: AdminGrokChatProps) {
             <CollapsibleTrigger asChild>
               <button className="w-full flex items-center justify-between p-4 hover:bg-muted/50 transition-colors">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center">
-                    <MessageSquare className="w-5 h-5 text-primary-foreground" />
+                  <div className="relative">
+                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center grok-status-pulse">
+                      <MessageSquare className="w-5 h-5 text-primary-foreground" />
+                    </div>
+                    {/* Status indicator dot */}
+                    <div className={cn(
+                      "absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-card",
+                      healthData?.overall === 'healthy' ? "bg-green-500" : 
+                      healthData?.overall === 'warning' ? "bg-yellow-500" : 
+                      healthData?.overall === 'error' ? "bg-red-500" : "bg-muted-foreground"
+                    )} />
                   </div>
                   <div className="text-left">
                     <h3 className="font-semibold text-foreground">Grok Partner Chat</h3>
                     <p className="text-sm text-muted-foreground">
-                      {currentSession ? currentSession.title : "Start a conversation"}
+                      {welcomeMessage && !isExpanded 
+                        ? `${getTimeGreeting()}! ${getQuickStatus()}`
+                        : currentSession?.title || "Start a conversation"
+                      }
                     </p>
                   </div>
                 </div>
@@ -371,8 +400,8 @@ export function AdminGrokChat({ className }: AdminGrokChatProps) {
                   {/* Messages */}
                   <ScrollArea className="h-[300px] px-4" ref={scrollRef}>
                     <div className="py-4 space-y-4">
-                      {/* Welcome Message */}
-                      {showWelcome && welcomeMessage && messages.length === 0 && (
+                      {/* Welcome Message - Always show when expanded and no messages */}
+                      {showWelcome && welcomeMessage && (
                         <AdminWelcomeMessage
                           message={welcomeMessage}
                           onDismiss={() => setShowWelcome(false)}
@@ -384,7 +413,7 @@ export function AdminGrokChat({ className }: AdminGrokChatProps) {
                       )}
                       
                       {/* Empty state when no welcome and no messages */}
-                      {(!showWelcome || !welcomeMessage) && messages.length === 0 && (
+                      {!showWelcome && messages.length === 0 && (
                         <div className="text-center py-8">
                           <Sparkles className="w-8 h-8 mx-auto text-muted-foreground mb-2" />
                           <p className="text-muted-foreground">

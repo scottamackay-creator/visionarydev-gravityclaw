@@ -32,6 +32,7 @@ export interface WelcomeMessage {
   healthData: SiteHealthSummary | null;
   securityData: SecurityStats | null;
   observations: GrokObservation[];
+  loading?: boolean; // Flag for progressive loading
 }
 
 export interface AdminWelcomeConfig {
@@ -67,8 +68,49 @@ export function useAdminWelcome(config: Partial<AdminWelcomeConfig> = {}) {
   const [healthData, setHealthData] = useState<SiteHealthSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [hasShownWelcome, setHasShownWelcome] = useState(false);
+  const [lastGreetingTime, setLastGreetingTime] = useState<Date | null>(null);
 
   const mergedConfig = { ...DEFAULT_CONFIG, ...config };
+
+  // Generate instant greeting immediately (no async calls)
+  const generateInstantGreeting = useCallback((): WelcomeMessage => {
+    const timeOfDay = getTimeOfDay();
+    const userName = welcomeContext?.nickname || welcomeContext?.userName || '';
+    const nameStr = userName ? `, ${userName}` : '';
+    
+    let greeting = getTimeBasedGreeting(timeOfDay);
+    if (mergedConfig.personalityMode === 'professional') {
+      greeting = `Good ${timeOfDay}${nameStr}.`;
+    } else if (mergedConfig.personalityMode === 'quirky') {
+      greeting += ` ${nameStr}! Ready to make some digital magic? ✨`;
+    } else if (mergedConfig.personalityMode === 'supportive') {
+      greeting = `So glad you're here${nameStr}! 💙`;
+    } else {
+      greeting += nameStr + '!';
+    }
+
+    return {
+      greeting,
+      statusSummary: null,
+      securitySummary: null,
+      observationsSummary: null,
+      humorElement: null,
+      conversationStarter: "Just a moment while I check on things...",
+      fullMessage: greeting + "\n\nJust a moment while I check on things...",
+      healthData: null,
+      securityData: null,
+      observations: [],
+      loading: true, // Flag to show loading state
+    } as WelcomeMessage & { loading?: boolean };
+  }, [welcomeContext, mergedConfig.personalityMode]);
+
+  // Show instant greeting immediately on mount
+  useEffect(() => {
+    if (!welcomeMessage) {
+      const instant = generateInstantGreeting();
+      setWelcomeMessage(instant);
+    }
+  }, []);
 
   // Fetch site health
   const fetchSiteHealth = useCallback(async (): Promise<SiteHealthSummary | null> => {
@@ -240,19 +282,26 @@ export function useAdminWelcome(config: Partial<AdminWelcomeConfig> = {}) {
     };
   }, [welcomeContext, observations, securityStats, mergedConfig, fetchSiteHealth]);
 
-  // Generate welcome on first load
+  // Generate full welcome once data loads
   useEffect(() => {
-    if (presenceLoading || securityLoading || hasShownWelcome) return;
+    if (presenceLoading || securityLoading) return;
+    
+    // Check if we should show a fresh greeting (every 30 minutes)
+    const shouldRefresh = !lastGreetingTime || 
+      (Date.now() - lastGreetingTime.getTime()) > 30 * 60 * 1000;
+    
+    if (!shouldRefresh && hasShownWelcome) return;
 
     const generate = async () => {
       setLoading(true);
       const message = await generateWelcome();
       setWelcomeMessage(message);
       setLoading(false);
+      setLastGreetingTime(new Date());
     };
 
     generate();
-  }, [presenceLoading, securityLoading, hasShownWelcome, generateWelcome]);
+  }, [presenceLoading, securityLoading, hasShownWelcome, generateWelcome, lastGreetingTime]);
 
   // Mark welcome as shown
   const markWelcomeShown = useCallback(() => {
