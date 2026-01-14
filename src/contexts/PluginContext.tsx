@@ -158,9 +158,8 @@ export function PluginProvider({ children }: { children: ReactNode }) {
     return activePlugins.flatMap(p => p.manifest?.panels || []);
   };
   
-  const executePluginCommand = (commandName: string, args?: unknown) => {
-    // Plugin command execution logic
-    console.log(`Executing plugin command: ${commandName}`, args);
+  const executePluginCommand = (_commandName: string, _args?: unknown) => {
+    // Plugin command execution logic - to be implemented per plugin
   };
   
   return (

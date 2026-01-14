@@ -270,7 +270,7 @@ export function useGrokChat(options: UseGrokChatOptions = {}) {
       }
     } catch (error) {
       if ((error as Error).name === "AbortError") {
-        console.log("Request aborted");
+        // Request aborted by user
       } else {
         console.error("Grok chat error:", error);
         const errorMessage = error instanceof Error ? error.message : "Something went wrong";

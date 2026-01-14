@@ -285,10 +285,8 @@ h1 {
 }`);
 
     await createFile("main.js", null, `// Main JavaScript
-console.log('Project initialized!');
-
 document.addEventListener('DOMContentLoaded', () => {
-  console.log('DOM ready');
+  // Project ready
 });`);
   };
 
