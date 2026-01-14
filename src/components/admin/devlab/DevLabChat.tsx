@@ -22,8 +22,11 @@ import { useGrokChat } from "@/hooks/useGrokChat";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChatModeToggle, type ChatMode } from "@/components/chat/ChatModeToggle";
 import { GrokRewindPanel } from "@/components/chat/GrokRewindPanel";
+import { GrokThinkingIndicator } from "@/components/chat/GrokThinkingIndicator";
 import { ModeSpecificActions } from "@/components/chat/ModeSpecificActions";
 import { useChatModeShortcuts } from "@/hooks/useChatModeShortcuts";
+import { useGrokThinking } from "@/hooks/useGrokThinking";
+import { useSkillLevel } from "@/hooks/useSkillLevel";
 
 interface DevLabChatProps {
   onCodeGenerated?: (code: { html: string; css: string; js: string }) => void;
@@ -46,6 +49,10 @@ export function DevLabChat({ onCodeGenerated, projectContext, projectId }: DevLa
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
+  // Thinking indicator
+  const thinking = useGrokThinking();
+  const { isBeginnerMode } = useSkillLevel();
+
   const {
     messages,
     isLoading,
@@ -62,6 +69,17 @@ export function DevLabChat({ onCodeGenerated, projectContext, projectId }: DevLa
     onModeChange: setChatMode,
     onOpenRewind: () => setShowRewindPanel(true),
   });
+  
+  // Update thinking state based on loading/streaming
+  useEffect(() => {
+    if (isLoading && !isStreaming) {
+      thinking.startPhase('analyzing');
+    } else if (isStreaming) {
+      thinking.startPhase('building');
+    } else {
+      thinking.complete();
+    }
+  }, [isLoading, isStreaming]);
 
   // Auto-scroll to bottom
   useEffect(() => {
@@ -267,15 +285,13 @@ export function DevLabChat({ onCodeGenerated, projectContext, projectId }: DevLa
             })}
           </AnimatePresence>
 
-          {isLoading && (
-            <div className="flex gap-3">
-              <div className="w-7 h-7 rounded-full bg-primary/10 flex items-center justify-center">
-                <Bot className="w-4 h-4 text-primary" />
-              </div>
-              <div className="bg-muted rounded-lg p-3">
-                <Loader2 className="w-4 h-4 animate-spin" />
-              </div>
-            </div>
+          {isLoading && thinking.isThinking && (
+            <GrokThinkingIndicator 
+              phase={thinking.phase}
+              progress={thinking.progress}
+              thoughts={thinking.thoughts}
+              showThinking={isBeginnerMode}
+            />
           )}
         </div>
       </ScrollArea>

@@ -11,7 +11,10 @@ import { toast } from 'sonner';
 import { AdminCommandSuggestions } from './AdminCommandSuggestions';
 import { ChatModeToggle, type ChatMode } from '@/components/chat/ChatModeToggle';
 import { GrokRewindPanel } from '@/components/chat/GrokRewindPanel';
+import { GrokThinkingIndicator } from '@/components/chat/GrokThinkingIndicator';
 import { useChatModeShortcuts } from '@/hooks/useChatModeShortcuts';
+import { useGrokThinking } from '@/hooks/useGrokThinking';
+import { useSkillLevel } from '@/hooks/useSkillLevel';
 
 interface ReviewModeData {
   analysis: {
@@ -67,6 +70,10 @@ export function ControlRoomChat({
   const [showRewindPanel, setShowRewindPanel] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   
+  // Thinking indicator
+  const thinking = useGrokThinking();
+  const { isBeginnerMode } = useSkillLevel();
+  
   // Command autocomplete state
   const [showCommands, setShowCommands] = useState(false);
   const [selectedCommandIndex, setSelectedCommandIndex] = useState(0);
@@ -77,6 +84,15 @@ export function ControlRoomChat({
     onModeChange: setChatMode,
     onOpenRewind: () => setShowRewindPanel(true),
   });
+  
+  // Update thinking state based on loading
+  useEffect(() => {
+    if (loading) {
+      thinking.startPhase('analyzing');
+    } else {
+      thinking.complete();
+    }
+  }, [loading]);
   
   // Show command suggestions when typing /
   useEffect(() => {
@@ -458,11 +474,13 @@ export function ControlRoomChat({
               )}
             </div>
           ))}
-          {loading && (
-            <div className="flex items-center gap-2 text-muted-foreground">
-              <Loader2 className="h-4 w-4 animate-spin" />
-              <span className="text-sm">Analyzing changes...</span>
-            </div>
+          {loading && thinking.isThinking && (
+            <GrokThinkingIndicator 
+              phase={thinking.phase}
+              progress={thinking.progress}
+              thoughts={thinking.thoughts}
+              showThinking={isBeginnerMode}
+            />
           )}
         </div>
       </ScrollArea>

@@ -19,6 +19,9 @@ export function useSkillLevel() {
     loading: true
   });
 
+  // Helper to check if user is in beginner mode
+  const isBeginnerMode = state.skillLevel === 'beginner';
+
   // Load skill level from profile
   useEffect(() => {
     if (!user) {
@@ -126,6 +129,7 @@ export function useSkillLevel() {
 
   return {
     ...state,
+    isBeginnerMode,
     unlockedModes: getUnlockedModes(),
     isModeUnlocked,
     recommendedMode: getRecommendedMode(),

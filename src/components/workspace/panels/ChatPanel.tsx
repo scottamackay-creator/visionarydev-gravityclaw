@@ -16,10 +16,15 @@ import { ChatModeToggle, type ChatMode } from "@/components/chat/ChatModeToggle"
 import { QuickPlanGenerator } from "@/components/chat/QuickPlanGenerator";
 import { ModeSpecificActions } from "@/components/chat/ModeSpecificActions";
 import { GrokRewindPanel } from "@/components/chat/GrokRewindPanel";
+import { GrokThinkingIndicator } from "@/components/chat/GrokThinkingIndicator";
+import { GrokWelcome } from "@/components/admin/GrokWelcome";
 import { useAutoCheckpoint } from "@/hooks/useAutoCheckpoint";
 import { useProjectVersions } from "@/hooks/useProjectVersions";
 import { useChatModeShortcuts } from "@/hooks/useChatModeShortcuts";
 import { useCommandHistory } from "@/hooks/useCommandHistory";
+import { useGrokThinking } from "@/hooks/useGrokThinking";
+import { useGrokPresence } from "@/hooks/useGrokPresence";
+import { useSkillLevel } from "@/hooks/useSkillLevel";
 import { toast } from "sonner";
 import { 
   Plus, 
@@ -75,6 +80,16 @@ export function ChatPanel({
   const [showUndoTimeline, setShowUndoTimeline] = useState(false);
   const [chatMode, setChatMode] = useState<ChatMode>("create");
   const [showRewindPanel, setShowRewindPanel] = useState(false);
+  const [showWelcome, setShowWelcome] = useState(true);
+
+  // Grok thinking indicator
+  const thinking = useGrokThinking();
+  
+  // Grok presence for personalized welcome
+  const presence = useGrokPresence();
+  
+  // Skill level for beginner mode
+  const { isBeginnerMode } = useSkillLevel();
 
   // Auto-checkpoint hook for event-based saves
   const { 
@@ -97,6 +112,17 @@ export function ChatPanel({
     onModeChange: setChatMode,
     onOpenRewind: () => setShowRewindPanel(true),
   });
+  
+  // Update thinking state based on loading
+  useEffect(() => {
+    if (isLoading && !isStreaming) {
+      thinking.startPhase('analyzing');
+    } else if (isStreaming) {
+      thinking.startPhase('building');
+    } else if (!isLoading && !isStreaming) {
+      thinking.complete();
+    }
+  }, [isLoading, isStreaming]);
 
   // Update checkpoint content when preview changes
   useEffect(() => {
@@ -273,8 +299,30 @@ export function ChatPanel({
         </div>
       )}
 
+      {/* Grok Welcome Message */}
+      {showWelcome && messages.length === 0 && presence.welcomeContext && (
+        <GrokWelcome 
+          context={presence.welcomeContext}
+          onDismiss={() => setShowWelcome(false)}
+          onAcknowledgeObservation={presence.acknowledgeObservation}
+          onContinueToChat={() => setShowWelcome(false)}
+        />
+      )}
+
       {/* Mode-specific actions */}
       <ModeSpecificActions mode={chatMode} onActionSelect={(action) => handleSendWithCheckpoint(action)} />
+      
+      {/* Grok Thinking Indicator */}
+      {thinking.isThinking && (
+        <div className="px-3 py-2 shrink-0">
+          <GrokThinkingIndicator 
+            phase={thinking.phase}
+            progress={thinking.progress}
+            thoughts={thinking.thoughts}
+            showThinking={isBeginnerMode}
+          />
+        </div>
+      )}
 
       {/* Quick Plan Generator (Chat mode only) */}
       {chatMode === "chat" && messages.length === 0 && (
