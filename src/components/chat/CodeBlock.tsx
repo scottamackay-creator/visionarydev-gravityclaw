@@ -129,7 +129,12 @@ export function CodeBlock({ code, language, maxCollapsedLines = 15 }: CodeBlockP
                 "hljs font-mono text-foreground/90 whitespace-pre block",
                 normalizedLanguage ? `language-${normalizedLanguage}` : undefined
               )}
-              // highlight.js returns safe, escaped HTML for the code content
+              /*
+                SECURITY NOTE: highlight.js escapes all HTML special characters
+                (<, >, &, ", ') in the source code before wrapping with <span> tags.
+                The only HTML it produces is <span class="hljs-...">escaped_content</span>.
+                This is safe because the actual code content is always escaped.
+              */
               dangerouslySetInnerHTML={{ __html: highlightedHtml }}
             />
           ) : (

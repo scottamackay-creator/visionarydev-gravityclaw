@@ -25,11 +25,20 @@ import hljs from "highlight.js/lib/core";
 import html from "highlight.js/lib/languages/xml";
 import css from "highlight.js/lib/languages/css";
 import javascript from "highlight.js/lib/languages/javascript";
+import DOMPurify from "dompurify";
 
 // Register languages
 hljs.registerLanguage('html', html);
 hljs.registerLanguage('css', css);
 hljs.registerLanguage('javascript', javascript);
+
+// Sanitize highlighted code output for safety
+const sanitizeHighlightedCode = (html: string): string => {
+  return DOMPurify.sanitize(html, {
+    ALLOWED_TAGS: ['span'],
+    ALLOWED_ATTR: ['class'],
+  });
+};
 
 type CodeSection = 'html' | 'css' | 'javascript';
 
@@ -95,9 +104,12 @@ export function CodePanel({ code, cssContent, jsContent }: CodePanelProps) {
     
     const language = activeSection === 'html' ? 'html' : activeSection;
     try {
-      return hljs.highlight(displayCode, { language }).value;
+      // Highlight and sanitize the output to prevent XSS
+      const highlighted = hljs.highlight(displayCode, { language }).value;
+      return sanitizeHighlightedCode(highlighted);
     } catch {
-      return displayCode;
+      // Escape plain text if highlighting fails
+      return DOMPurify.sanitize(displayCode, { ALLOWED_TAGS: [] });
     }
   }, [displayCode, activeSection]);
 
