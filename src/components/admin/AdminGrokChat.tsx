@@ -90,6 +90,8 @@ export function AdminGrokChat({ className }: AdminGrokChatProps) {
     welcomeMessage,
     healthData,
     loading: welcomeLoading,
+    hasShownWelcome,
+    markWelcomeShown,
     regenerateWelcome,
     setPersonalityMode: savePersonalityMode,
   } = useAdminWelcome({
@@ -150,7 +152,12 @@ export function AdminGrokChat({ className }: AdminGrokChatProps) {
     }
   }, [messages, autoSpeak, isStreaming, speak]);
 
-  // Auto-scroll to bottom when messages change
+  // Mark welcome as shown when it's fully loaded
+  useEffect(() => {
+    if (welcomeMessage && !welcomeMessage.loading && !welcomeLoading) {
+      markWelcomeShown();
+    }
+  }, [welcomeMessage, welcomeLoading, markWelcomeShown]);
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
