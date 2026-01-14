@@ -70,11 +70,6 @@ function checkAccessibility(html: string): Issue[] {
     }
   }
 
-  // Check for color contrast (basic check)
-  const lowContrastPatterns = [
-    /color:\s*#[a-fA-F0-9]{6}.*background.*#[a-fA-F0-9]{6}/gi,
-  ];
-
   // Check for heading hierarchy
   const headings = html.match(/<h[1-6][^>]*>/gi) || [];
   let lastLevel = 0;
@@ -326,7 +321,7 @@ function checkMobile(html: string, css?: string): Issue[] {
 }
 
 // Best practices checks
-function checkBestPractices(html: string, css?: string): Issue[] {
+function checkBestPractices(html: string, _css?: string): Issue[] {
   const issues: Issue[] = [];
 
   // Check for inline event handlers

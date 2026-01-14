@@ -35,6 +35,7 @@ Deno.serve(async (req) => {
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    // deno-lint-ignore no-explicit-any
     const supabase: any = createClient(supabaseUrl, supabaseServiceKey);
 
     const body: EvolutionRequest = await req.json();
@@ -68,6 +69,7 @@ Deno.serve(async (req) => {
   }
 });
 
+// deno-lint-ignore no-explicit-any
 async function performEvolution(supabase: any) {
   const evolutionId = crypto.randomUUID();
   const startTime = Date.now();
@@ -259,6 +261,7 @@ async function performEvolution(supabase: any) {
   }
 }
 
+// deno-lint-ignore no-explicit-any
 async function getEvolutionStatus(supabase: any) {
   // Get evolution stats via direct query (RPC may not exist)
   let stats: Record<string, unknown> = {};
@@ -279,7 +282,7 @@ async function getEvolutionStatus(supabase: any) {
       current_version: latestEvolution?.version_tag || "2.0.0",
       last_evolution_at: latestEvolution?.created_at || null,
     };
-  } catch (e) {
+  } catch {
     console.log("Evolution stats query failed, using defaults");
   }
 
@@ -323,6 +326,7 @@ async function getEvolutionStatus(supabase: any) {
   );
 }
 
+// deno-lint-ignore no-explicit-any
 async function injectKnowledge(
   supabase: any,
   data: { key: string; value: unknown; category: string; importance?: number }
@@ -350,6 +354,7 @@ async function injectKnowledge(
   );
 }
 
+// deno-lint-ignore no-explicit-any
 async function queryMemory(
   supabase: any,
   data: { key?: string; category?: string; limit?: number }
@@ -379,22 +384,12 @@ async function queryMemory(
   // Update access counts directly instead of using RPC
   const ids = (memories || []).map((m: { id: string }) => m.id);
   if (ids.length > 0) {
-    try {
+    // Update access timestamp for each memory (skip increment for simplicity)
+    for (const id of ids) {
       await supabase
         .from("grok_memory")
-        .update({ 
-          accessed_count: supabase.sql`accessed_count + 1`,
-          last_accessed_at: new Date().toISOString() 
-        })
-        .in("id", ids);
-    } catch (e) {
-      // Fallback: update one by one if batch fails
-      for (const id of ids) {
-        await supabase
-          .from("grok_memory")
-          .update({ last_accessed_at: new Date().toISOString() })
-          .eq("id", id);
-      }
+        .update({ last_accessed_at: new Date().toISOString() })
+        .eq("id", id);
     }
   }
 
