@@ -13,8 +13,10 @@ import {
   Zap,
   Square,
   Pin,
-  Tag,
-  Save
+  Save,
+  Mic,
+  MicOff,
+  Volume2
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -32,6 +34,9 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useAdminVoiceInput } from "@/hooks/useAdminVoiceInput";
+import { useSpeechSynthesis } from "@/hooks/useSpeechSynthesis";
+import { toast } from "sonner";
 
 interface AdminGrokChatProps {
   className?: string;
@@ -66,6 +71,40 @@ export function AdminGrokChat({ className }: AdminGrokChatProps) {
   } = useAdminGrokChat();
   
   const { isThinking, phase, thoughts, progress } = useGrokThinking(isLoading);
+  
+  // Voice input hook
+  const {
+    isListening,
+    isSupported: voiceSupported,
+    fullTranscript,
+    error: voiceError,
+    toggle: toggleVoice,
+    clear: clearVoice,
+  } = useAdminVoiceInput({
+    onTranscript: (transcript, isFinal) => {
+      setInput(transcript);
+      if (isFinal && transcript.trim()) {
+        // Show a subtle indicator that voice input was captured
+      }
+    },
+    onError: (error) => {
+      toast.error(error);
+    },
+  });
+  
+  // Speech synthesis for Grok responses
+  const { speak, isSpeaking, stop: stopSpeaking, isSupported: ttsSupported } = useSpeechSynthesis();
+  const [autoSpeak, setAutoSpeak] = useState(false);
+  
+  // Speak new assistant messages if auto-speak is enabled
+  useEffect(() => {
+    if (autoSpeak && messages.length > 0) {
+      const lastMessage = messages[messages.length - 1];
+      if (lastMessage.role === 'assistant' && !isStreaming) {
+        speak(lastMessage.content, { rate: 1.1 });
+      }
+    }
+  }, [messages, autoSpeak, isStreaming, speak]);
 
   // Auto-scroll to bottom when messages change
   useEffect(() => {
@@ -309,41 +348,163 @@ export function AdminGrokChat({ className }: AdminGrokChatProps) {
                     </div>
                   </ScrollArea>
 
+                  {/* Voice Recording Indicator */}
+                  {isListening && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: "auto" }}
+                      exit={{ opacity: 0, height: 0 }}
+                      className="px-4 py-2 bg-destructive/10 border-t border-destructive/20"
+                    >
+                      <div className="flex items-center gap-2">
+                        <motion.div
+                          animate={{ scale: [1, 1.2, 1] }}
+                          transition={{ repeat: Infinity, duration: 1 }}
+                          className="w-3 h-3 rounded-full bg-destructive"
+                        />
+                        <span className="text-sm text-destructive font-medium">
+                          Listening... speak now
+                        </span>
+                        <span className="text-xs text-muted-foreground ml-auto">
+                          Click mic or press Enter to stop
+                        </span>
+                      </div>
+                    </motion.div>
+                  )}
+
                   {/* Input */}
                   <div className="p-4 border-t border-border">
+                    {/* Voice/TTS Controls */}
+                    <div className="flex items-center gap-2 mb-2">
+                      {voiceSupported && (
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              variant={isListening ? "destructive" : "outline"}
+                              size="sm"
+                              onClick={toggleVoice}
+                              className={cn(
+                                "gap-2 transition-all",
+                                isListening && "animate-pulse"
+                              )}
+                            >
+                              {isListening ? (
+                                <>
+                                  <MicOff className="w-4 h-4" />
+                                  Stop
+                                </>
+                              ) : (
+                                <>
+                                  <Mic className="w-4 h-4" />
+                                  Voice
+                                </>
+                              )}
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            {isListening 
+                              ? "Stop recording" 
+                              : "Click to speak to Grok"}
+                          </TooltipContent>
+                        </Tooltip>
+                      )}
+                      
+                      {ttsSupported && (
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              variant={autoSpeak ? "default" : "outline"}
+                              size="sm"
+                              onClick={() => {
+                                if (isSpeaking) {
+                                  stopSpeaking();
+                                } else {
+                                  setAutoSpeak(!autoSpeak);
+                                }
+                              }}
+                              className="gap-2"
+                            >
+                              <Volume2 className={cn(
+                                "w-4 h-4",
+                                isSpeaking && "animate-pulse"
+                              )} />
+                              {isSpeaking ? "Speaking..." : autoSpeak ? "Auto-speak On" : "Auto-speak"}
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            {isSpeaking 
+                              ? "Click to stop speaking" 
+                              : autoSpeak 
+                                ? "Grok will read responses aloud" 
+                                : "Enable Grok to speak responses"}
+                          </TooltipContent>
+                        </Tooltip>
+                      )}
+                      
+                      {!voiceSupported && (
+                        <span className="text-xs text-muted-foreground">
+                          Voice input not supported in this browser
+                        </span>
+                      )}
+                    </div>
+                    
                     <div className="flex gap-2">
                       <Textarea
                         ref={inputRef}
                         value={input}
                         onChange={(e) => setInput(e.target.value)}
                         onKeyDown={handleKeyDown}
-                        placeholder="Chat with Grok... (Ctrl+Enter to send)"
-                        className="min-h-[60px] resize-none"
+                        placeholder={isListening ? "Listening... speak now" : "Chat with Grok... (Ctrl+Enter to send)"}
+                        className={cn(
+                          "min-h-[60px] resize-none transition-all",
+                          isListening && "border-destructive focus-visible:ring-destructive"
+                        )}
                         disabled={isLoading}
                       />
-                      {isStreaming ? (
-                        <Button
-                          variant="destructive"
-                          size="icon"
-                          onClick={stopStreaming}
-                          className="shrink-0"
-                        >
-                          <Square className="w-4 h-4" />
-                        </Button>
-                      ) : (
-                        <Button
-                          onClick={handleSend}
-                          disabled={!input.trim() || isLoading}
-                          size="icon"
-                          className="shrink-0"
-                        >
-                          {isLoading ? (
-                            <Loader2 className="w-4 h-4 animate-spin" />
-                          ) : (
-                            <Send className="w-4 h-4" />
-                          )}
-                        </Button>
-                      )}
+                      <div className="flex flex-col gap-2">
+                        {isStreaming ? (
+                          <Button
+                            variant="destructive"
+                            size="icon"
+                            onClick={stopStreaming}
+                            className="shrink-0"
+                          >
+                            <Square className="w-4 h-4" />
+                          </Button>
+                        ) : (
+                          <Button
+                            onClick={handleSend}
+                            disabled={!input.trim() || isLoading}
+                            size="icon"
+                            className="shrink-0"
+                          >
+                            {isLoading ? (
+                              <Loader2 className="w-4 h-4 animate-spin" />
+                            ) : (
+                              <Send className="w-4 h-4" />
+                            )}
+                          </Button>
+                        )}
+                        
+                        {/* Quick mic button */}
+                        {voiceSupported && !isListening && (
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <Button
+                                variant="outline"
+                                size="icon"
+                                onClick={toggleVoice}
+                                className="shrink-0"
+                              >
+                                <Mic className="w-4 h-4" />
+                              </Button>
+                            </TooltipTrigger>
+                            <TooltipContent side="left">
+                              Voice input
+                            </TooltipContent>
+                          </Tooltip>
+                        )}
+                      </div>
                     </div>
                   </div>
                 </motion.div>
