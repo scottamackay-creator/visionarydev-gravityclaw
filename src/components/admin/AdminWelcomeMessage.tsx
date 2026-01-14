@@ -7,10 +7,12 @@ import {
   RefreshCw,
   Heart,
   Zap,
-  Coffee
+  Coffee,
+  Loader2
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { WelcomeMessage, SiteHealthSummary } from "@/hooks/useAdminWelcome";
 import { SecurityStats } from "@/hooks/useSecurityEvents";
@@ -89,12 +91,28 @@ function SecurityCard({ stats }: { stats: SecurityStats }) {
   );
 }
 
+function LoadingStatusCard() {
+  return (
+    <div className="grid grid-cols-3 gap-2 text-xs">
+      {[1, 2, 3].map((i) => (
+        <div key={i} className="flex flex-col items-center gap-1 p-2 rounded-lg bg-muted/50">
+          <Skeleton className="w-4 h-4 rounded" />
+          <Skeleton className="w-8 h-4" />
+          <Skeleton className="w-12 h-4" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function AdminWelcomeMessage({ 
   message, 
   onDismiss, 
   onRefresh,
   className 
 }: AdminWelcomeMessageProps) {
+  const isLoading = message.loading;
+  
   return (
     <motion.div
       initial={{ opacity: 0, y: -10, scale: 0.98 }}
@@ -113,15 +131,28 @@ export function AdminWelcomeMessage({
       <div className="relative p-4 space-y-4">
         {/* Header with avatar */}
         <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center shrink-0">
-            <Sparkles className="w-5 h-5 text-primary-foreground" />
-          </div>
+          <motion.div 
+            className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center shrink-0"
+            animate={isLoading ? { 
+              boxShadow: [
+                "0 0 0 0 rgba(var(--primary), 0.4)",
+                "0 0 0 8px rgba(var(--primary), 0)",
+              ]
+            } : {}}
+            transition={isLoading ? { repeat: Infinity, duration: 1.5 } : {}}
+          >
+            {isLoading ? (
+              <Loader2 className="w-5 h-5 text-primary-foreground animate-spin" />
+            ) : (
+              <Sparkles className="w-5 h-5 text-primary-foreground" />
+            )}
+          </motion.div>
           <div className="flex-1 min-w-0">
             <p className="text-base font-medium text-foreground leading-relaxed whitespace-pre-line">
               {message.greeting}
             </p>
           </div>
-          {onRefresh && (
+          {onRefresh && !isLoading && (
             <Button
               variant="ghost"
               size="icon"
@@ -133,18 +164,28 @@ export function AdminWelcomeMessage({
           )}
         </div>
 
-        {/* Health Status Card */}
-        {message.healthData && (
+        {/* Health Status Card - Show skeleton while loading */}
+        {isLoading ? (
+          <LoadingStatusCard />
+        ) : message.healthData ? (
           <StatusCard health={message.healthData} />
-        )}
+        ) : null}
 
-        {/* Security Card */}
-        {message.securityData && (
+        {/* Security Card - Show skeleton while loading */}
+        {isLoading ? (
+          <div className="flex items-center gap-3 p-2 rounded-lg bg-muted/50">
+            <Skeleton className="w-5 h-5 rounded" />
+            <div className="flex-1 space-y-1">
+              <Skeleton className="w-24 h-4" />
+              <Skeleton className="w-16 h-3" />
+            </div>
+          </div>
+        ) : message.securityData ? (
           <SecurityCard stats={message.securityData} />
-        )}
+        ) : null}
 
         {/* Observations */}
-        {message.observations.length > 0 && (
+        {!isLoading && message.observations.length > 0 && (
           <div className="flex items-center gap-2 p-2 rounded-lg bg-muted/50">
             <Bell className="w-4 h-4 text-muted-foreground" />
             <span className="text-sm">
@@ -154,7 +195,7 @@ export function AdminWelcomeMessage({
         )}
 
         {/* Humor element */}
-        {message.humorElement && (
+        {!isLoading && message.humorElement && (
           <div className="flex items-start gap-2 p-3 rounded-lg bg-muted/30 border border-border/50">
             <Coffee className="w-4 h-4 text-muted-foreground mt-0.5 shrink-0" />
             <p className="text-sm text-muted-foreground italic">
@@ -171,8 +212,8 @@ export function AdminWelcomeMessage({
           </p>
         </div>
 
-        {/* Dismiss button */}
-        {onDismiss && (
+        {/* Dismiss button - only when not loading */}
+        {onDismiss && !isLoading && (
           <div className="flex justify-end pt-2">
             <Button
               variant="ghost"
