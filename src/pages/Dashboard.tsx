@@ -66,8 +66,8 @@ interface Project {
 
 const Dashboard = () => {
   const navigate = useNavigate();
-  const { user, profile, loading, signOut, updateProfile, isAdmin, subscriptionTier, isLifetime } = useAuth();
-  const { skillLevel, setSkillLevel, projectsCompleted } = useSkillLevel();
+  const { user, profile, loading, signOut, subscriptionTier, isLifetime } = useAuth();
+  const { skillLevel, setSkillLevel } = useSkillLevel();
   const [projects, setProjects] = useState<Project[]>([]);
   const [loadingProjects, setLoadingProjects] = useState(true);
   const [showCreateModal, setShowCreateModal] = useState(false);
