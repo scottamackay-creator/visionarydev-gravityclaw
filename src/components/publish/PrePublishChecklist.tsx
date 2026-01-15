@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
+import { Badge } from '@/components/ui/badge';
 import {
   Dialog,
   DialogContent,
@@ -21,9 +22,12 @@ import {
   Smartphone,
   Zap,
   ExternalLink,
-  Wand2
+  Wand2,
+  Bot,
+  Play
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useSyntheticLab } from '@/hooks/useSyntheticLab';
 
 interface ChecklistItem {
   id: string;
@@ -41,6 +45,8 @@ interface PrePublishChecklistProps {
   onFix: (prompt: string) => void;
   onPublish: () => void;
   publishing?: boolean;
+  projectId?: string;
+  isAdmin?: boolean;
 }
 
 const CATEGORY_CONFIG = {
@@ -238,10 +244,17 @@ export function PrePublishChecklist({
   onFix,
   onPublish,
   publishing,
+  projectId,
+  isAdmin = false,
 }: PrePublishChecklistProps) {
   const [items, setItems] = useState<ChecklistItem[]>([]);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [fixingItems, setFixingItems] = useState<Set<string>>(new Set());
+  const [syntheticScore, setSyntheticScore] = useState<number | null>(null);
+  const [syntheticLoading, setSyntheticLoading] = useState(false);
+  const [lastSyntheticRun, setLastSyntheticRun] = useState<Date | null>(null);
+  
+  const { getProjectRuns, getProjectCertification, startTestRun, agents } = useSyntheticLab();
 
   useEffect(() => {
     if (open && htmlContent) {
@@ -253,6 +266,46 @@ export function PrePublishChecklist({
       }, 800);
     }
   }, [open, htmlContent]);
+
+  // Load synthetic test status
+  useEffect(() => {
+    const loadSyntheticStatus = async () => {
+      if (!projectId || !open) return;
+      
+      const runs = await getProjectRuns(projectId);
+      const recentRun = runs.find(r => r.status === 'completed');
+      
+      if (recentRun) {
+        setSyntheticScore(recentRun.summary?.score || null);
+        setLastSyntheticRun(new Date(recentRun.created_at));
+      }
+    };
+    
+    loadSyntheticStatus();
+  }, [projectId, open, getProjectRuns]);
+
+  const runQuickSyntheticTest = async () => {
+    if (!projectId) return;
+    
+    setSyntheticLoading(true);
+    const agentIds = agents.slice(0, 2).map(a => a.id);
+    const result = await startTestRun(projectId, agentIds, ['critical', 'functional']);
+    
+    if (result?.run_id) {
+      // Poll for completion (simplified - in real app would use realtime)
+      setTimeout(async () => {
+        const runs = await getProjectRuns(projectId);
+        const run = runs.find(r => r.id === result.run_id);
+        if (run?.summary?.score) {
+          setSyntheticScore(run.summary.score);
+          setLastSyntheticRun(new Date());
+        }
+        setSyntheticLoading(false);
+      }, 5000);
+    } else {
+      setSyntheticLoading(false);
+    }
+  };
 
   const stats = useMemo(() => {
     const total = items.length;
@@ -288,7 +341,9 @@ export function PrePublishChecklist({
     onOpenChange(false);
   };
 
-  const canPublish = stats.failed === 0;
+  // Require synthetic test score >= 70 for publish (admin can override)
+  const syntheticPassed = syntheticScore === null || syntheticScore >= 70 || isAdmin;
+  const canPublish = stats.failed === 0 && syntheticPassed;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -334,6 +389,68 @@ export function PrePublishChecklist({
               </div>
               <Progress value={stats.score} className="h-2" />
             </div>
+
+            {/* Synthetic Test Status */}
+            {projectId && (
+              <div className={cn(
+                "rounded-lg p-4 mb-4 border",
+                syntheticScore === null ? "bg-muted/30 border-border" :
+                syntheticScore >= 70 ? "bg-green-500/5 border-green-500/20" :
+                "bg-amber-500/5 border-amber-500/20"
+              )}>
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <Bot className="w-5 h-5 text-primary" />
+                    <div>
+                      <p className="font-medium text-sm">Synthetic AI Test</p>
+                      {syntheticScore !== null ? (
+                        <p className="text-xs text-muted-foreground">
+                          Score: {syntheticScore}% • {lastSyntheticRun?.toLocaleDateString()}
+                        </p>
+                      ) : (
+                        <p className="text-xs text-muted-foreground">No recent test run</p>
+                      )}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {syntheticScore !== null && syntheticScore >= 70 && (
+                      <Badge className="bg-green-500/10 text-green-500 border-green-500/30">
+                        Passed
+                      </Badge>
+                    )}
+                    {syntheticScore !== null && syntheticScore < 70 && (
+                      <Badge className="bg-amber-500/10 text-amber-500 border-amber-500/30">
+                        Needs Improvement
+                      </Badge>
+                    )}
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={runQuickSyntheticTest}
+                      disabled={syntheticLoading}
+                      className="gap-1.5"
+                    >
+                      {syntheticLoading ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <Play className="w-4 h-4" />
+                      )}
+                      {syntheticScore === null ? 'Run Test' : 'Re-test'}
+                    </Button>
+                  </div>
+                </div>
+                {syntheticScore !== null && syntheticScore < 70 && !isAdmin && (
+                  <p className="text-xs text-amber-600 mt-2">
+                    Synthetic test score must be 70% or higher to publish.
+                  </p>
+                )}
+                {isAdmin && syntheticScore !== null && syntheticScore < 70 && (
+                  <p className="text-xs text-muted-foreground mt-2">
+                    Admin override: You can publish despite low synthetic score.
+                  </p>
+                )}
+              </div>
+            )}
 
             {/* Fix All Button */}
             {stats.failed > 0 && (

@@ -137,3 +137,9 @@ verify_jwt = false
 
 [functions.synthetic-ai-analyzer]
 verify_jwt = false
+
+[functions.synthetic-agent-runner]
+verify_jwt = false
+
+[functions.synthetic-scheduler]
+verify_jwt = false

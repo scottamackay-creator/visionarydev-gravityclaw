@@ -13,7 +13,9 @@ import {
   CheckCircle,
   Clock,
   XCircle,
-  Loader2
+  Loader2,
+  Download,
+  FileJson
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useSyntheticLab } from '@/hooks/useSyntheticLab';
@@ -21,15 +23,17 @@ import { TestRunConfig } from './TestRunConfig';
 import { LiveRunMonitor } from './LiveRunMonitor';
 import { TestResults } from './TestResults';
 import type { SyntheticTestRun } from '@/hooks/useSyntheticLab';
+import { toast } from 'sonner';
 
 interface SyntheticLabProps {
   projectId: string;
   projectTitle?: string;
+  isAdmin?: boolean;
 }
 
 type View = 'config' | 'running' | 'results';
 
-export function SyntheticLab({ projectId, projectTitle }: SyntheticLabProps) {
+export function SyntheticLab({ projectId, projectTitle, isAdmin = false }: SyntheticLabProps) {
   const {
     agents,
     loading,
@@ -115,6 +119,35 @@ export function SyntheticLab({ projectId, projectTitle }: SyntheticLabProps) {
     }
   };
 
+  const exportResults = (format: 'json' | 'csv') => {
+    if (!resultsData) return;
+    
+    if (format === 'json') {
+      const blob = new Blob([JSON.stringify(resultsData, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `synthetic-test-${selectedRun?.id || 'results'}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast.success('Results exported as JSON');
+    } else {
+      // Simple CSV export of findings
+      const findings = resultsData.findings || [];
+      const headers = ['ID', 'Severity', 'Title', 'Description', 'Status'];
+      const rows = findings.map((f: any) => [f.id, f.severity, f.title, f.description, f.status]);
+      const csv = [headers, ...rows].map(r => r.join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `synthetic-findings-${selectedRun?.id || 'results'}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast.success('Findings exported as CSV');
+    }
+  };
+
   if (loading) {
     return (
       <Card className="border-border/50">
@@ -142,13 +175,37 @@ export function SyntheticLab({ projectId, projectTitle }: SyntheticLabProps) {
           </div>
         </div>
         
-        {/* Certification Badge */}
-        {certification?.passed && (
-          <Badge className="bg-green-500/10 text-green-500 border-green-500/30 gap-1 py-1.5 px-3">
-            <Award className="w-4 h-4" />
-            Launch Ready
-          </Badge>
-        )}
+        {/* Certification Badge and Export */}
+        <div className="flex items-center gap-3">
+          {resultsData && (
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => exportResults('json')}
+                className="gap-1.5"
+              >
+                <FileJson className="w-4 h-4" />
+                Export JSON
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => exportResults('csv')}
+                className="gap-1.5"
+              >
+                <Download className="w-4 h-4" />
+                Export CSV
+              </Button>
+            </div>
+          )}
+          {certification?.passed && (
+            <Badge className="bg-green-500/10 text-green-500 border-green-500/30 gap-1 py-1.5 px-3">
+              <Award className="w-4 h-4" />
+              Launch Ready
+            </Badge>
+          )}
+        </div>
       </div>
 
       {/* Main Content */}
