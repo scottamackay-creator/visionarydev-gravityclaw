@@ -55,6 +55,7 @@ import { usePreviewCode } from "@/hooks/usePreviewCode";
 import { supabase } from "@/integrations/supabase/client";
 import { PublishSuccessModal } from "@/components/publish/PublishSuccessModal";
 import { BuildProgressStepper } from "@/components/chat/BuildProgressStepper";
+import { useAutoScroll } from "@/hooks/useAutoScroll";
 
 const PANEL_INFO: Record<PanelType, { title: string; icon: React.ReactNode }> = {
   preview: { title: 'Preview', icon: <Eye className="w-3.5 h-3.5" /> },
@@ -91,7 +92,6 @@ function WorkbenchContent({ projectId }: WorkbenchProps) {
   const [selectedCanvasElement, setSelectedCanvasElement] = useState<string | null>(null);
   const [showPublishSuccess, setShowPublishSuccess] = useState(false);
   const [isFirstPublish, setIsFirstPublish] = useState(false);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const {
     project,
@@ -189,9 +189,7 @@ function WorkbenchContent({ projectId }: WorkbenchProps) {
     }
   }, [user]);
 
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+  // Auto-scroll handled by ChatPanel component
 
   useEffect(() => {
     if (project) {

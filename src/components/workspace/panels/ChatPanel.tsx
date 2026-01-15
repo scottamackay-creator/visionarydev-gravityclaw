@@ -1,4 +1,4 @@
-import { useRef, useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
@@ -26,6 +26,7 @@ import { useCommandHistory } from "@/hooks/useCommandHistory";
 import { useGrokThinking } from "@/hooks/useGrokThinking";
 import { useGrokPresence } from "@/hooks/useGrokPresence";
 import { useSkillLevel } from "@/hooks/useSkillLevel";
+import { useAutoScroll } from "@/hooks/useAutoScroll";
 import { toast } from "sonner";
 import { 
   Plus, 
@@ -78,7 +79,6 @@ export function ChatPanel({
   healthAnalysis, isRecovering, autoFixAvailable, onAttemptRecovery,
   currentContent = "", projectId, onContentRestore,
 }: ChatPanelProps) {
-  const messagesEndRef = useRef<HTMLDivElement>(null);
   const [showUndoTimeline, setShowUndoTimeline] = useState(false);
   const [chatMode, setChatMode] = useState<ChatMode>("create");
   const [showRewindPanel, setShowRewindPanel] = useState(false);
@@ -92,6 +92,12 @@ export function ChatPanel({
   
   // Skill level for beginner mode
   const { isBeginnerMode } = useSkillLevel();
+
+  // Unified auto-scroll
+  const { scrollRef, scrollToBottom } = useAutoScroll({
+    behavior: 'auto',
+    isStreaming,
+  });
 
   // Auto-checkpoint hook for event-based saves
   const { 
@@ -133,9 +139,10 @@ export function ChatPanel({
     }
   }, [currentContent, updateContent]);
 
+  // Auto-scroll when messages change
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+    scrollToBottom();
+  }, [messages, scrollToBottom]);
 
   // Handle reverting to a checkpoint
   const handleRevert = useCallback(async (checkpointId?: string) => {
@@ -332,7 +339,7 @@ export function ChatPanel({
       )}
 
       {/* Messages */}
-      <ScrollArea className="chat-scrollarea flex-1 min-h-0 min-w-0 overflow-hidden">
+      <ScrollArea className="chat-scrollarea flex-1 min-h-0 min-w-0 overflow-hidden" ref={scrollRef}>
         <div className="px-2 py-2 space-y-2 min-w-0 w-full max-w-full overflow-hidden">
           {messages.length === 0 && chatMode === "create" ? (
             <div className="flex flex-col items-center justify-center py-6 text-center">
@@ -368,7 +375,6 @@ export function ChatPanel({
               />
             ))
           )}
-          <div ref={messagesEndRef} />
         </div>
       </ScrollArea>
 

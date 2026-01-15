@@ -1,4 +1,5 @@
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
+import { useAutoScroll } from '@/hooks/useAutoScroll';
 import { Send, Loader2, Sparkles, AlertTriangle, FileCode, Undo2, Zap, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -68,11 +69,15 @@ export function ControlRoomChat({
   const [pendingReview, setPendingReview] = useState<{ messageId: string; data: ReviewModeData } | null>(null);
   const [chatMode, setChatMode] = useState<ChatMode>("create");
   const [showRewindPanel, setShowRewindPanel] = useState(false);
-  const scrollRef = useRef<HTMLDivElement>(null);
   
   // Thinking indicator
   const thinking = useGrokThinking();
   const { isBeginnerMode } = useSkillLevel();
+
+  // Unified auto-scroll
+  const { scrollRef, scrollToBottom } = useAutoScroll({
+    behavior: 'smooth',
+  });
   
   // Command autocomplete state
   const [showCommands, setShowCommands] = useState(false);
@@ -153,12 +158,10 @@ export function ControlRoomChat({
     }
   };
 
-  // Auto-scroll to bottom
+  // Auto-scroll when messages change
   useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-    }
-  }, [messages]);
+    scrollToBottom();
+  }, [messages, scrollToBottom]);
 
   const handleSubmit = async () => {
     if (!input.trim() || !selectedComponent || !componentCode || loading) return;

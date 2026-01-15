@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import { useAutoScroll } from "@/hooks/useAutoScroll";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
   MessageCircle, 
@@ -55,7 +56,6 @@ export function LiveGrokEditor({
     js?: string;
   } | null>(null);
   
-  const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   
   const {
@@ -74,6 +74,12 @@ export function LiveGrokEditor({
     isStreaming,
   } = useGrokChat();
 
+  // Unified auto-scroll
+  const { scrollRef, scrollToBottom } = useAutoScroll({
+    behavior: 'auto',
+    isStreaming,
+  });
+
   // Keyboard shortcut to toggle editor
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -87,12 +93,10 @@ export function LiveGrokEditor({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  // Auto-scroll to bottom
+  // Auto-scroll when messages change
   useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-    }
-  }, [messages]);
+    scrollToBottom();
+  }, [messages, scrollToBottom]);
 
   // Auto-start session when opening
   useEffect(() => {
