@@ -139,9 +139,26 @@ export function OnboardingModal({ open, onOpenChange, onComplete }: OnboardingMo
 
   const canProceed = currentStep !== 1 || selectedSkill;
 
+  // Handle skip with default skill level
+  const handleSkip = async () => {
+    const defaultSkill = "beginner";
+    setSelectedSkill(defaultSkill);
+    
+    const { data: { user } } = await supabase.auth.getUser();
+    if (user) {
+      await supabase
+        .from("profiles")
+        .update({ skill_level: defaultSkill })
+        .eq("user_id", user.id);
+    }
+    
+    onComplete(defaultSkill);
+    onOpenChange(false);
+  };
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg p-0 overflow-hidden border-border/50 bg-card">
+    <Dialog open={open} onOpenChange={() => {}}>
+      <DialogContent className="sm:max-w-lg p-0 overflow-hidden border-border/50 bg-card [&>button]:hidden">
         {/* Progress Bar */}
         <div className="h-1 bg-muted">
           <div 
@@ -242,15 +259,26 @@ export function OnboardingModal({ open, onOpenChange, onComplete }: OnboardingMo
 
           {/* Navigation */}
           <div className="flex items-center justify-between mt-6 pt-4 border-t border-border/50">
-            <Button
-              variant="ghost"
-              onClick={handlePrev}
-              disabled={currentStep === 0}
-              className="gap-1"
-            >
-              <ChevronLeft className="w-4 h-4" />
-              Back
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="ghost"
+                onClick={handlePrev}
+                disabled={currentStep === 0}
+                className="gap-1"
+              >
+                <ChevronLeft className="w-4 h-4" />
+                Back
+              </Button>
+              {currentStep === 0 && (
+                <Button
+                  variant="link"
+                  onClick={handleSkip}
+                  className="text-xs text-muted-foreground"
+                >
+                  Skip for now
+                </Button>
+              )}
+            </div>
 
             <div className="flex gap-1">
               {STEPS.map((_, i) => (

@@ -53,6 +53,8 @@ import { DeviceSelector, type DeviceType } from "@/components/preview/DeviceFram
 import { toast } from "sonner";
 import { usePreviewCode } from "@/hooks/usePreviewCode";
 import { supabase } from "@/integrations/supabase/client";
+import { PublishSuccessModal } from "@/components/publish/PublishSuccessModal";
+import { BuildProgressStepper } from "@/components/chat/BuildProgressStepper";
 
 const PANEL_INFO: Record<PanelType, { title: string; icon: React.ReactNode }> = {
   preview: { title: 'Preview', icon: <Eye className="w-3.5 h-3.5" /> },
@@ -87,6 +89,8 @@ function WorkbenchContent({ projectId }: WorkbenchProps) {
   const [exportWizardOpen, setExportWizardOpen] = useState(false);
   const [canvasElements, setCanvasElements] = useState<CanvasElement[]>([]);
   const [selectedCanvasElement, setSelectedCanvasElement] = useState<string | null>(null);
+  const [showPublishSuccess, setShowPublishSuccess] = useState(false);
+  const [isFirstPublish, setIsFirstPublish] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const {
@@ -279,10 +283,15 @@ function WorkbenchContent({ projectId }: WorkbenchProps) {
       toast.error("Nothing to publish");
       return;
     }
+    
+    // Check if this is first publish
+    const wasPublishedBefore = project?.is_published || project?.published_url;
+    
     const url = await publishProject(previewCode);
     if (url) {
       navigator.clipboard.writeText(url);
-      toast.success("Published! URL copied");
+      setIsFirstPublish(!wasPublishedBefore);
+      setShowPublishSuccess(true);
     }
   };
 
@@ -430,6 +439,17 @@ function WorkbenchContent({ projectId }: WorkbenchProps) {
             </div>
           )}
         </div>
+
+        {/* Build Progress Stepper - Show for first-time projects */}
+        {project && !project.is_published && (
+          <div className="hidden md:flex">
+            <BuildProgressStepper
+              hasMessages={messages.length > 0}
+              hasPreview={hasValidPreview}
+              isPublished={project.is_published}
+            />
+          </div>
+        )}
 
         <div className="flex items-center gap-1.5">
           {/* Collaborators */}
@@ -595,6 +615,15 @@ function WorkbenchContent({ projectId }: WorkbenchProps) {
 
       {/* Live Cursors for collaboration */}
       {cursors.length > 0 && <LiveCursors cursors={cursors} showLabels />}
+
+      {/* Publish Success Modal */}
+      <PublishSuccessModal
+        open={showPublishSuccess}
+        onOpenChange={setShowPublishSuccess}
+        publishedUrl={project?.published_url || ""}
+        projectTitle={project?.title || "My Project"}
+        isFirstPublish={isFirstPublish}
+      />
     </div>
   );
 }

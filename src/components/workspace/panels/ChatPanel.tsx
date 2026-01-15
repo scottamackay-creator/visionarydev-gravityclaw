@@ -1,4 +1,5 @@
 import { useRef, useEffect, useState, useCallback } from "react";
+import { Link } from "react-router-dom";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
 import {
@@ -37,6 +38,7 @@ import {
   History,
   Undo2,
   RotateCcw,
+  PlayCircle,
 } from "lucide-react";
 import type { SkillMode } from "@/components/chat/SkillModeSelector";
 
@@ -339,13 +341,20 @@ export function ChatPanel({
               </div>
               <h2 className="text-sm font-bold mb-1">Start Building</h2>
               <p className="text-xs text-muted-foreground max-w-xs mb-4">Describe what you want to build.</p>
-              <div className="grid grid-cols-1 gap-1.5 w-full max-w-xs">
+              <div className="grid grid-cols-1 gap-1.5 w-full max-w-xs mb-4">
                 {QUICK_PROMPTS.map((prompt, index) => (
                   <Button key={index} variant="outline" size="sm" className="h-auto py-1.5 px-2 text-left justify-start text-[11px]" onClick={() => handleSendWithCheckpoint(prompt)}>
                     {prompt}
                   </Button>
                 ))}
               </div>
+              <Link 
+                to="/tutorials" 
+                className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors"
+              >
+                <PlayCircle className="w-4 h-4" />
+                Watch a quick tutorial
+              </Link>
             </div>
           ) : (
             messages.map((message, index) => (

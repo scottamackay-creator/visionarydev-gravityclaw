@@ -168,6 +168,11 @@ export function StartNewProject() {
 
       const template = templates.find(t => t.id === selectedTemplate);
       const description = projectDescription || template?.description || "New project";
+      
+      // Generate rich context even if user provided minimal description
+      const projectContext = template?.prompt 
+        || projectDescription 
+        || `I want to build a ${projectName}. Help me create something professional, modern, and visually appealing with clean design and good UX.`;
 
       const { data: project, error } = await supabase
         .from("projects")
@@ -175,7 +180,7 @@ export function StartNewProject() {
           title: projectName,
           description,
           user_id: userData.user.id,
-          project_context: template?.prompt || projectDescription,
+          project_context: projectContext,
         })
         .select()
         .single();
