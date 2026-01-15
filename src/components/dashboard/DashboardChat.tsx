@@ -1,4 +1,5 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useEffect } from "react";
+import { useAutoScroll } from "@/hooks/useAutoScroll";
 import { useDashboardChat } from "@/hooks/useDashboardChat";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -32,14 +33,17 @@ export function DashboardChat() {
 
   const [input, setInput] = useState("");
   const [showProjectModal, setShowProjectModal] = useState(false);
-  const scrollRef = useRef<HTMLDivElement>(null);
 
-  // Auto-scroll to bottom when new messages arrive
+  // Unified auto-scroll
+  const { scrollRef, scrollToBottom } = useAutoScroll({
+    behavior: 'auto',
+    isStreaming,
+  });
+
+  // Auto-scroll when messages change
   useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-    }
-  }, [messages]);
+    scrollToBottom();
+  }, [messages, scrollToBottom]);
 
   const handleSend = async () => {
     if (!input.trim() || isLoading) return;

@@ -1,4 +1,5 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useEffect } from 'react';
+import { useAutoScroll } from '@/hooks/useAutoScroll';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Minimize2, Maximize2, Code, FileCode, Palette, Braces } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -52,7 +53,12 @@ export function LiveCodePreview({
 }: LiveCodePreviewProps) {
   const [activeTab, setActiveTab] = useState<TabType>('html');
   const [isMinimized, setIsMinimized] = useState(false);
-  const scrollRef = useRef<HTMLDivElement>(null);
+
+  // Unified auto-scroll
+  const { scrollRef, scrollToBottom } = useAutoScroll({
+    behavior: 'instant',
+    isStreaming: isActive,
+  });
 
   // Auto-switch to the tab being edited
   useEffect(() => {
@@ -65,12 +71,10 @@ export function LiveCodePreview({
     }
   }, [currentLanguage, htmlCode, cssCode, jsCode]);
 
-  // Auto-scroll to bottom when new lines are added
+  // Auto-scroll when code changes
   useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-    }
-  }, [htmlCode, cssCode, jsCode]);
+    scrollToBottom();
+  }, [htmlCode, cssCode, jsCode, scrollToBottom]);
 
   const getCodeForTab = (tab: TabType): string => {
     switch (tab) {

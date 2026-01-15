@@ -1,4 +1,5 @@
-import { useRef, useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback } from "react";
+import { useAutoScroll } from "@/hooks/useAutoScroll";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -74,10 +75,14 @@ export function ControlRoomChatPanel({
   const [showCommands, setShowCommands] = useState(false);
   const [selectedCommandIndex, setSelectedCommandIndex] = useState(0);
   const [showCodePreview, setShowCodePreview] = useState(true);
-  const scrollRef = useRef<HTMLDivElement>(null);
   
   const thinking = useGrokThinking(true);
   const codePreview = useStreamingCodePreview();
+
+  // Unified auto-scroll
+  const { scrollRef, scrollToBottom } = useAutoScroll({
+    behavior: 'smooth',
+  });
   
   // Simulate progressive thinking phases during loading
   useEffect(() => {
@@ -124,11 +129,10 @@ export function ControlRoomChatPanel({
     }
   }, [selectedComponent]);
 
+  // Auto-scroll when messages change
   useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-    }
-  }, [messages]);
+    scrollToBottom();
+  }, [messages, scrollToBottom]);
 
   const handleQuickRevert = () => {
     if (lastChange?.before && selectedComponent) {

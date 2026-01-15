@@ -1,4 +1,5 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { useAutoScroll } from "@/hooks/useAutoScroll";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -47,11 +48,6 @@ export function DevLabChat({ onCodeGenerated, projectContext, projectId }: DevLa
   const [chatMode, setChatMode] = useState<ChatMode>("create");
   const [showRewindPanel, setShowRewindPanel] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const scrollRef = useRef<HTMLDivElement>(null);
-
-  // Thinking indicator
-  const thinking = useGrokThinking();
-  const { isBeginnerMode } = useSkillLevel();
 
   const {
     messages,
@@ -61,6 +57,16 @@ export function DevLabChat({ onCodeGenerated, projectContext, projectId }: DevLa
     stopStreaming,
   } = useGrokChat({
     onError: (error) => console.error("Chat error:", error),
+  });
+
+  // Thinking indicator
+  const thinking = useGrokThinking();
+  const { isBeginnerMode } = useSkillLevel();
+
+  // Unified auto-scroll
+  const { scrollRef, scrollToBottom } = useAutoScroll({
+    behavior: 'auto',
+    isStreaming,
   });
 
   // Mode keyboard shortcuts
@@ -81,12 +87,10 @@ export function DevLabChat({ onCodeGenerated, projectContext, projectId }: DevLa
     }
   }, [isLoading, isStreaming]);
 
-  // Auto-scroll to bottom
+  // Auto-scroll when messages change
   useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-    }
-  }, [messages]);
+    scrollToBottom();
+  }, [messages, scrollToBottom]);
 
   // Extract code from message
   const extractCode = (content: string) => {

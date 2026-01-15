@@ -1,4 +1,5 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useEffect } from "react";
+import { useAutoScroll } from "@/hooks/useAutoScroll";
 import { Send, Bot, User, Sparkles, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,15 +29,15 @@ export function AIAssistant({ onGenerateComponents }: AIAssistantProps) {
   ]);
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
+  // Unified auto-scroll
+  const { scrollRef, scrollToBottom } = useAutoScroll({
+    behavior: 'smooth',
+  });
 
   useEffect(() => {
     scrollToBottom();
-  }, [messages]);
+  }, [messages, scrollToBottom]);
 
   const simulateAIResponse = (prompt: string): { response: string; components: Array<{ type: string; content: string }> } => {
     const lowerPrompt = prompt.toLowerCase();
@@ -114,7 +115,7 @@ export function AIAssistant({ onGenerateComponents }: AIAssistantProps) {
         <Sparkles className="w-4 h-4 text-secondary ml-auto" />
       </div>
 
-      <ScrollArea className="flex-1">
+      <ScrollArea className="flex-1" ref={scrollRef}>
         <div className="p-4 space-y-4">
           {messages.map((msg, i) => (
             <div
@@ -152,7 +153,6 @@ export function AIAssistant({ onGenerateComponents }: AIAssistantProps) {
               </div>
             </div>
           )}
-          <div ref={messagesEndRef} />
         </div>
       </ScrollArea>
 

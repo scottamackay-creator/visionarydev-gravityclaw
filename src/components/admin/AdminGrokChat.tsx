@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
+import { useAutoScroll } from "@/hooks/useAutoScroll";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
   MessageSquare, 
@@ -67,7 +68,6 @@ export function AdminGrokChat({ className }: AdminGrokChatProps) {
   const [showWelcome, setShowWelcome] = useState(true);
   const [personalityMode, setPersonalityMode] = useState<PersonalityMode>('friendly');
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  const scrollRef = useRef<HTMLDivElement>(null);
   
   const {
     messages,
@@ -84,6 +84,12 @@ export function AdminGrokChat({ className }: AdminGrokChatProps) {
   } = useAdminGrokChat();
   
   const { isThinking, phase, thoughts, progress } = useGrokThinking(isLoading);
+  
+  // Unified auto-scroll
+  const { scrollRef, scrollToBottom } = useAutoScroll({
+    behavior: 'auto',
+    isStreaming,
+  });
   
   // Admin welcome hook
   const {
@@ -158,11 +164,11 @@ export function AdminGrokChat({ className }: AdminGrokChatProps) {
       markWelcomeShown();
     }
   }, [welcomeMessage, welcomeLoading, markWelcomeShown]);
+  
+  // Auto-scroll when messages change
   useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-    }
-  }, [messages]);
+    scrollToBottom();
+  }, [messages, scrollToBottom]);
 
   // Initialize or load existing admin session
   useEffect(() => {
