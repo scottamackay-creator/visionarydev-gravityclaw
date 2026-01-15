@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -27,6 +27,8 @@ import {
 
 const Account = () => {
   const { user, profile, subscriptionTier, isLifetime } = useAuth();
+  const [searchParams] = useSearchParams();
+  const defaultTab = searchParams.get('tab') || 'analytics';
 
   return (
     <div className="min-h-screen bg-background">
@@ -68,7 +70,7 @@ const Account = () => {
             </div>
           </div>
 
-          <Tabs defaultValue="analytics" className="space-y-6">
+          <Tabs defaultValue={defaultTab} className="space-y-6">
             <TabsList className="flex w-full overflow-x-auto scrollbar-hide">
               <TabsTrigger value="analytics" className="gap-2 shrink-0">
                 <BarChart3 className="w-4 h-4" />

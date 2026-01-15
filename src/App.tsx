@@ -87,8 +87,8 @@ const App = () => (
                 <TooltipProvider>
                   <Toaster />
                   <Sonner />
-                  <ConcurrentSessionWarning />
                   <BrowserRouter>
+                    <ConcurrentSessionWarning />
                     <Suspense fallback={<PageLoader />}>
                       <Routes>
                   {/* Public routes */}

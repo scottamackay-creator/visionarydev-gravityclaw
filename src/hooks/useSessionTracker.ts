@@ -159,7 +159,6 @@ export function useSessionTracker(): UseSessionTrackerReturn {
           device_type: deviceInfo.type,
           workspace_mode: currentWorkspaceMode,
           last_activity: new Date().toISOString(),
-          is_current: true
         }, {
           onConflict: 'session_id'
         });
