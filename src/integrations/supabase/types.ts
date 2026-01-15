@@ -4670,6 +4670,39 @@ export type Database = {
           },
         ]
       }
+      synthetic_agent_metrics: {
+        Row: {
+          agent_id: string
+          avg_test_duration_ms: number | null
+          bugs_found: number | null
+          created_at: string | null
+          false_positives: number | null
+          id: string
+          period_start: string
+          tests_run: number | null
+        }
+        Insert: {
+          agent_id: string
+          avg_test_duration_ms?: number | null
+          bugs_found?: number | null
+          created_at?: string | null
+          false_positives?: number | null
+          id?: string
+          period_start: string
+          tests_run?: number | null
+        }
+        Update: {
+          agent_id?: string
+          avg_test_duration_ms?: number | null
+          bugs_found?: number | null
+          created_at?: string | null
+          false_positives?: number | null
+          id?: string
+          period_start?: string
+          tests_run?: number | null
+        }
+        Relationships: []
+      }
       synthetic_agents: {
         Row: {
           access_level: Database["public"]["Enums"]["synthetic_access_level"]
@@ -4864,6 +4897,59 @@ export type Database = {
           },
         ]
       }
+      synthetic_schedules: {
+        Row: {
+          agents: string[] | null
+          alert_threshold: number | null
+          created_at: string | null
+          created_by: string | null
+          cron_expression: string | null
+          enabled: boolean | null
+          focus_areas: string[] | null
+          id: string
+          last_run_at: string | null
+          next_run_at: string | null
+          project_id: string | null
+          schedule_type: string | null
+        }
+        Insert: {
+          agents?: string[] | null
+          alert_threshold?: number | null
+          created_at?: string | null
+          created_by?: string | null
+          cron_expression?: string | null
+          enabled?: boolean | null
+          focus_areas?: string[] | null
+          id?: string
+          last_run_at?: string | null
+          next_run_at?: string | null
+          project_id?: string | null
+          schedule_type?: string | null
+        }
+        Update: {
+          agents?: string[] | null
+          alert_threshold?: number | null
+          created_at?: string | null
+          created_by?: string | null
+          cron_expression?: string | null
+          enabled?: boolean | null
+          focus_areas?: string[] | null
+          id?: string
+          last_run_at?: string | null
+          next_run_at?: string | null
+          project_id?: string | null
+          schedule_type?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "synthetic_schedules_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       synthetic_sessions: {
         Row: {
           actions_performed: number
@@ -4939,6 +5025,89 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      synthetic_test_accounts: {
+        Row: {
+          access_level: string | null
+          agent_id: string | null
+          created_at: string | null
+          email: string
+          id: string
+          is_active: boolean | null
+          last_used_at: string | null
+          password_encrypted: string
+          profile_data: Json | null
+          project_id: string | null
+        }
+        Insert: {
+          access_level?: string | null
+          agent_id?: string | null
+          created_at?: string | null
+          email: string
+          id?: string
+          is_active?: boolean | null
+          last_used_at?: string | null
+          password_encrypted: string
+          profile_data?: Json | null
+          project_id?: string | null
+        }
+        Update: {
+          access_level?: string | null
+          agent_id?: string | null
+          created_at?: string | null
+          email?: string
+          id?: string
+          is_active?: boolean | null
+          last_used_at?: string | null
+          password_encrypted?: string
+          profile_data?: Json | null
+          project_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "synthetic_test_accounts_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      synthetic_test_cases: {
+        Row: {
+          created_at: string | null
+          created_by: string | null
+          description: string | null
+          expected_results: Json | null
+          id: string
+          is_global: boolean | null
+          name: string
+          project_id: string | null
+          steps: Json
+        }
+        Insert: {
+          created_at?: string | null
+          created_by?: string | null
+          description?: string | null
+          expected_results?: Json | null
+          id?: string
+          is_global?: boolean | null
+          name: string
+          project_id?: string | null
+          steps?: Json
+        }
+        Update: {
+          created_at?: string | null
+          created_by?: string | null
+          description?: string | null
+          expected_results?: Json | null
+          id?: string
+          is_global?: boolean | null
+          name?: string
+          project_id?: string | null
+          steps?: Json
+        }
+        Relationships: []
       }
       synthetic_test_runs: {
         Row: {
@@ -5976,6 +6145,21 @@ export type Database = {
           p_severity: string
         }
         Returns: string
+      }
+      get_admin_synthetic_stats: { Args: never; Returns: Json }
+      get_all_project_tests: {
+        Args: { limit_count?: number; offset_count?: number }
+        Returns: {
+          completed_at: string
+          created_at: string
+          final_score: number
+          findings_count: number
+          project_id: string
+          project_owner_id: string
+          project_title: string
+          run_id: string
+          status: string
+        }[]
       }
       get_grok_evolution_stats: {
         Args: never
