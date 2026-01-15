@@ -7,3 +7,4 @@ export { ControlRoomPreviewPanel } from './ControlRoomPreviewPanel';
 export { NavigatorPanel } from './NavigatorPanel';
 export { DeployPanel } from './DeployPanel';
 export { LogsPanel } from './LogsPanel';
+export { ControlRoomSidebar, useControlRoomSidebar, SIDEBAR_COLLAPSED_WIDTH, SIDEBAR_EXPANDED_WIDTH } from './ControlRoomSidebar';

@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useCallback, useEffect, useRef } from "react";
 
-export type ControlRoomPanelType = 'chat' | 'preview' | 'navigator' | 'code' | 'deploy' | 'logs';
+// Navigator is now a sidebar, not a freeform panel
+export type ControlRoomPanelType = 'chat' | 'preview' | 'code' | 'deploy' | 'logs';
 
 export type ControlRoomLayoutPreset = 'balanced' | 'chat-focus' | 'preview-focus' | 'code-review' | 'deployment';
 
@@ -59,55 +60,56 @@ interface ControlRoomWorkspaceContextType {
 
 const ControlRoomWorkspaceContext = createContext<ControlRoomWorkspaceContextType | null>(null);
 
-const STORAGE_KEY = 'visionarydev-control-room-layout';
+const STORAGE_KEY = 'visionarydev-control-room-layout-v2';
 
+// Lovable-style layouts: Chat + Preview as main panels (no navigator in freeform)
 function getDefaultPanels(preset: ControlRoomLayoutPreset, canvasWidth: number, canvasHeight: number): ControlRoomPanelState[] {
   const padding = 8;
+  const gap = 8;
   const availableWidth = canvasWidth - padding * 2;
   const availableHeight = canvasHeight - padding * 2;
 
   switch (preset) {
     case 'chat-focus':
+      // Large chat, smaller preview (like Lovable chat-focused)
       return [
-        { id: 'navigator', x: padding, y: padding, width: availableWidth * 0.15, height: availableHeight, zIndex: 1, isMinimized: false, isMaximized: false, isVisible: true },
-        { id: 'chat', x: padding + availableWidth * 0.15 + padding, y: padding, width: availableWidth * 0.45 - padding, height: availableHeight, zIndex: 3, isMinimized: false, isMaximized: false, isVisible: true },
-        { id: 'preview', x: padding + availableWidth * 0.6 + padding, y: padding, width: availableWidth * 0.4 - padding, height: availableHeight, zIndex: 2, isMinimized: false, isMaximized: false, isVisible: true },
+        { id: 'chat', x: padding, y: padding, width: availableWidth * 0.5 - gap / 2, height: availableHeight, zIndex: 2, isMinimized: false, isMaximized: false, isVisible: true },
+        { id: 'preview', x: padding + availableWidth * 0.5 + gap / 2, y: padding, width: availableWidth * 0.5 - gap / 2, height: availableHeight, zIndex: 1, isMinimized: false, isMaximized: false, isVisible: true },
         { id: 'code', x: 100, y: 100, width: 400, height: 300, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
         { id: 'deploy', x: 100, y: 100, width: 350, height: 250, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
         { id: 'logs', x: 100, y: 100, width: 400, height: 200, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
       ];
     case 'preview-focus':
+      // Large preview, compact chat (like Lovable focused mode)
       return [
-        { id: 'navigator', x: padding, y: padding, width: availableWidth * 0.12, height: availableHeight, zIndex: 1, isMinimized: false, isMaximized: false, isVisible: true },
-        { id: 'preview', x: padding + availableWidth * 0.12 + padding, y: padding, width: availableWidth * 0.58 - padding, height: availableHeight, zIndex: 2, isMinimized: false, isMaximized: false, isVisible: true },
-        { id: 'chat', x: padding + availableWidth * 0.7 + padding, y: padding, width: availableWidth * 0.3 - padding, height: availableHeight, zIndex: 3, isMinimized: false, isMaximized: false, isVisible: true },
+        { id: 'preview', x: padding, y: padding, width: availableWidth * 0.65 - gap / 2, height: availableHeight, zIndex: 2, isMinimized: false, isMaximized: false, isVisible: true },
+        { id: 'chat', x: padding + availableWidth * 0.65 + gap / 2, y: padding, width: availableWidth * 0.35 - gap / 2, height: availableHeight, zIndex: 1, isMinimized: false, isMaximized: false, isVisible: true },
         { id: 'code', x: 100, y: 100, width: 400, height: 300, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
         { id: 'deploy', x: 100, y: 100, width: 350, height: 250, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
         { id: 'logs', x: 100, y: 100, width: 400, height: 200, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
       ];
     case 'code-review':
+      // Code and preview side by side, chat below
       return [
-        { id: 'navigator', x: padding, y: padding, width: availableWidth * 0.15, height: availableHeight, zIndex: 1, isMinimized: false, isMaximized: false, isVisible: true },
-        { id: 'code', x: padding + availableWidth * 0.15 + padding, y: padding, width: availableWidth * 0.45 - padding, height: availableHeight, zIndex: 2, isMinimized: false, isMaximized: false, isVisible: true },
-        { id: 'preview', x: padding + availableWidth * 0.6 + padding, y: padding, width: availableWidth * 0.4 - padding, height: availableHeight * 0.6, zIndex: 3, isMinimized: false, isMaximized: false, isVisible: true },
-        { id: 'chat', x: padding + availableWidth * 0.6 + padding, y: padding + availableHeight * 0.6 + padding, width: availableWidth * 0.4 - padding, height: availableHeight * 0.4 - padding, zIndex: 4, isMinimized: false, isMaximized: false, isVisible: true },
+        { id: 'code', x: padding, y: padding, width: availableWidth * 0.5 - gap / 2, height: availableHeight, zIndex: 2, isMinimized: false, isMaximized: false, isVisible: true },
+        { id: 'preview', x: padding + availableWidth * 0.5 + gap / 2, y: padding, width: availableWidth * 0.5 - gap / 2, height: availableHeight * 0.6, zIndex: 1, isMinimized: false, isMaximized: false, isVisible: true },
+        { id: 'chat', x: padding + availableWidth * 0.5 + gap / 2, y: padding + availableHeight * 0.6 + gap, width: availableWidth * 0.5 - gap / 2, height: availableHeight * 0.4 - gap, zIndex: 3, isMinimized: false, isMaximized: false, isVisible: true },
         { id: 'deploy', x: 100, y: 100, width: 350, height: 250, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
         { id: 'logs', x: 100, y: 100, width: 400, height: 200, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
       ];
     case 'deployment':
+      // Preview, deploy panel and logs
       return [
-        { id: 'navigator', x: padding, y: padding, width: availableWidth * 0.15, height: availableHeight, zIndex: 1, isMinimized: false, isMaximized: false, isVisible: true },
-        { id: 'preview', x: padding + availableWidth * 0.15 + padding, y: padding, width: availableWidth * 0.45 - padding, height: availableHeight, zIndex: 2, isMinimized: false, isMaximized: false, isVisible: true },
-        { id: 'deploy', x: padding + availableWidth * 0.6 + padding, y: padding, width: availableWidth * 0.4 - padding, height: availableHeight * 0.5, zIndex: 3, isMinimized: false, isMaximized: false, isVisible: true },
-        { id: 'logs', x: padding + availableWidth * 0.6 + padding, y: padding + availableHeight * 0.5 + padding, width: availableWidth * 0.4 - padding, height: availableHeight * 0.5 - padding, zIndex: 4, isMinimized: false, isMaximized: false, isVisible: true },
+        { id: 'preview', x: padding, y: padding, width: availableWidth * 0.55 - gap / 2, height: availableHeight, zIndex: 1, isMinimized: false, isMaximized: false, isVisible: true },
+        { id: 'deploy', x: padding + availableWidth * 0.55 + gap / 2, y: padding, width: availableWidth * 0.45 - gap / 2, height: availableHeight * 0.5 - gap / 2, zIndex: 2, isMinimized: false, isMaximized: false, isVisible: true },
+        { id: 'logs', x: padding + availableWidth * 0.55 + gap / 2, y: padding + availableHeight * 0.5 + gap / 2, width: availableWidth * 0.45 - gap / 2, height: availableHeight * 0.5 - gap / 2, zIndex: 3, isMinimized: false, isMaximized: false, isVisible: true },
         { id: 'chat', x: 100, y: 100, width: 400, height: 300, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
         { id: 'code', x: 100, y: 100, width: 400, height: 300, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
       ];
-    default: // 'balanced'
+    default: // 'balanced' - Lovable default: Chat on left, Preview on right
       return [
-        { id: 'navigator', x: padding, y: padding, width: availableWidth * 0.15, height: availableHeight, zIndex: 1, isMinimized: false, isMaximized: false, isVisible: true },
-        { id: 'chat', x: padding + availableWidth * 0.15 + padding, y: padding, width: availableWidth * 0.35 - padding, height: availableHeight, zIndex: 2, isMinimized: false, isMaximized: false, isVisible: true },
-        { id: 'preview', x: padding + availableWidth * 0.5 + padding, y: padding, width: availableWidth * 0.5 - padding, height: availableHeight, zIndex: 3, isMinimized: false, isMaximized: false, isVisible: true },
+        { id: 'chat', x: padding, y: padding, width: availableWidth * 0.38 - gap / 2, height: availableHeight, zIndex: 2, isMinimized: false, isMaximized: false, isVisible: true },
+        { id: 'preview', x: padding + availableWidth * 0.38 + gap / 2, y: padding, width: availableWidth * 0.62 - gap / 2, height: availableHeight, zIndex: 1, isMinimized: false, isMaximized: false, isVisible: true },
         { id: 'code', x: 100, y: 100, width: 400, height: 300, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
         { id: 'deploy', x: 100, y: 100, width: 350, height: 250, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
         { id: 'logs', x: 100, y: 100, width: 400, height: 200, zIndex: 0, isMinimized: false, isMaximized: false, isVisible: false },
