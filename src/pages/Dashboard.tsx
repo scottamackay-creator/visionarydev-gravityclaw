@@ -360,14 +360,27 @@ const Dashboard = () => {
                 ))}
               </div>
             ) : projects.length === 0 ? (
-              <Card className="border-border/50 border-dashed">
+              <Card className="border-border/50 border-dashed relative overflow-hidden">
                 <CardContent className="flex flex-col items-center justify-center py-12">
                   <Folder className="w-12 h-12 text-muted-foreground/50 mb-4" />
                   <h3 className="text-lg font-medium text-foreground mb-1">No projects yet</h3>
                   <p className="text-sm text-muted-foreground mb-4">
                     Use the form above to create your first AI-powered project
                   </p>
+                  <Button 
+                    onClick={() => setShowCreateModal(true)}
+                    className="gap-2 bg-gradient-to-r from-primary to-secondary animate-pulse"
+                  >
+                    <Plus className="w-4 h-4" />
+                    Create Your First Project
+                  </Button>
+                  <Link to="/tutorials" className="mt-4 text-sm text-muted-foreground hover:text-primary flex items-center gap-1.5">
+                    <Zap className="w-4 h-4" />
+                    Watch our 5-minute tutorial
+                  </Link>
                 </CardContent>
+                {/* First-time highlight glow */}
+                <div className="absolute inset-0 bg-gradient-to-r from-primary/5 via-secondary/5 to-primary/5 animate-pulse pointer-events-none" />
               </Card>
             ) : (
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
