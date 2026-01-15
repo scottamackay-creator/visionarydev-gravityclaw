@@ -144,8 +144,7 @@ Always provide the complete updated HTML (and CSS/JS if modified) in code blocks
         pendingDeploy: false,
       };
         
-        setMessages(prev => [...prev, assistantMessage]);
-      }
+      setMessages(prev => [...prev, assistantMessage]);
     } catch (error) {
       console.error("Grok error:", error);
       setMessages(prev => [...prev, {
