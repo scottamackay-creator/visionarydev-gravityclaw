@@ -2597,6 +2597,122 @@ export type Database = {
         }
         Relationships: []
       }
+      live_edit_changes: {
+        Row: {
+          after_content: Json | null
+          before_content: Json | null
+          change_type: string
+          created_at: string | null
+          deployed_at: string | null
+          error_message: string | null
+          grok_prompt: string | null
+          grok_response: string | null
+          id: string
+          project_id: string
+          session_id: string | null
+          status: string | null
+          user_id: string
+        }
+        Insert: {
+          after_content?: Json | null
+          before_content?: Json | null
+          change_type: string
+          created_at?: string | null
+          deployed_at?: string | null
+          error_message?: string | null
+          grok_prompt?: string | null
+          grok_response?: string | null
+          id?: string
+          project_id: string
+          session_id?: string | null
+          status?: string | null
+          user_id: string
+        }
+        Update: {
+          after_content?: Json | null
+          before_content?: Json | null
+          change_type?: string
+          created_at?: string | null
+          deployed_at?: string | null
+          error_message?: string | null
+          grok_prompt?: string | null
+          grok_response?: string | null
+          id?: string
+          project_id?: string
+          session_id?: string | null
+          status?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "live_edit_changes_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "live_edit_changes_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "live_edit_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      live_edit_sessions: {
+        Row: {
+          changes_count: number | null
+          domain: string | null
+          expires_at: string
+          id: string
+          ip_address: string | null
+          is_active: boolean | null
+          last_activity: string | null
+          project_id: string
+          started_at: string | null
+          token_hash: string
+          user_agent: string | null
+          user_id: string
+        }
+        Insert: {
+          changes_count?: number | null
+          domain?: string | null
+          expires_at: string
+          id?: string
+          ip_address?: string | null
+          is_active?: boolean | null
+          last_activity?: string | null
+          project_id: string
+          started_at?: string | null
+          token_hash: string
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          changes_count?: number | null
+          domain?: string | null
+          expires_at?: string
+          id?: string
+          ip_address?: string | null
+          is_active?: boolean | null
+          last_activity?: string | null
+          project_id?: string
+          started_at?: string | null
+          token_hash?: string
+          user_agent?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "live_edit_sessions_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       living_docs: {
         Row: {
           auto_generated: boolean | null
