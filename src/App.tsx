@@ -30,6 +30,7 @@ const SecurityDashboard = lazy(() => import("./pages/admin/SecurityDashboard"));
 const ControlRoom = lazy(() => import("./pages/admin/ControlRoom"));
 const RedemptionCodes = lazy(() => import("./pages/admin/RedemptionCodes"));
 const DevLab = lazy(() => import("./pages/admin/DevLab"));
+const SyntheticLab = lazy(() => import("./pages/admin/SyntheticLab"));
 
 // New pages
 const Pricing = lazy(() => import("./pages/Pricing"));
@@ -127,6 +128,7 @@ const App = () => (
                   <Route path="/admin/alerts" element={<AdminRoute><AlertCenter /></AdminRoute>} />
                   <Route path="/admin/audit" element={<AdminRoute><AuditViewer /></AdminRoute>} />
                   <Route path="/admin/dev-lab" element={<AdminRoute><DevLab /></AdminRoute>} />
+                  <Route path="/admin/synthetics" element={<AdminRoute><SyntheticLab /></AdminRoute>} />
                   
                         {/* Catch-all */}
                         <Route path="*" element={<NotFound />} />
