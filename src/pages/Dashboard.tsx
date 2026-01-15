@@ -23,6 +23,7 @@ import {
   Store,
   Puzzle,
   Users,
+  Monitor,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -52,6 +53,7 @@ import { ReferralWidget } from "@/components/referrals/ReferralWidget";
 import { Footer } from "@/components/Footer";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { AdminOnly } from "@/components/auth/AdminOnly";
+import { useSessionTracker } from "@/hooks/useSessionTracker";
 import type { SkillMode } from "@/data/tutorialContent";
 
 interface Project {
@@ -69,6 +71,7 @@ const Dashboard = () => {
   const navigate = useNavigate();
   const { user, profile, loading, signOut, subscriptionTier, isLifetime } = useAuth();
   const { skillLevel, setSkillLevel } = useSkillLevel();
+  const { sessionCount, isAdmin } = useSessionTracker();
   const [projects, setProjects] = useState<Project[]>([]);
   const [loadingProjects, setLoadingProjects] = useState(true);
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -239,11 +242,18 @@ const Dashboard = () => {
               </Button>
               
               <AdminOnly>
-                <Button variant="outline" size="icon" asChild className="h-10 w-10 shrink-0" title="Admin Panel">
-                  <Link to="/admin">
-                    <Shield className="w-4 h-4" />
-                  </Link>
-                </Button>
+                <div className="flex items-center gap-2 shrink-0">
+                  <Button variant="outline" size="sm" asChild className="gap-1.5" title="Admin Panel">
+                    <Link to="/admin">
+                      <Shield className="w-4 h-4" />
+                      <span className="hidden md:inline">Admin</span>
+                    </Link>
+                  </Button>
+                  <div className="flex items-center gap-1 text-xs text-muted-foreground bg-muted px-2 py-1 rounded-md">
+                    <Monitor className="w-3 h-3" />
+                    <span>{sessionCount}/4</span>
+                  </div>
+                </div>
               </AdminOnly>
               
               <div className="flex items-center gap-2 shrink-0">

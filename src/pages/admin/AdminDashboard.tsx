@@ -21,6 +21,8 @@ import {
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { AdminGrokChat } from "@/components/admin/AdminGrokChat";
+import { WorkspaceModeSelector } from "@/components/admin/WorkspaceModeSelector";
+import { Code } from "lucide-react";
 
 interface Stats {
   totalUsers: number;
@@ -134,6 +136,7 @@ export default function AdminDashboard() {
           </div>
           
           <div className="flex items-center gap-4">
+            <WorkspaceModeSelector />
             <Button variant="ghost" asChild>
               <Link to="/dashboard">← Back to Dashboard</Link>
             </Button>
@@ -337,6 +340,27 @@ export default function AdminDashboard() {
               <Button asChild variant="outline" className="gap-2 border-blue-500/50 text-blue-500 hover:bg-blue-500/10">
                 <Link to="/admin/audit">
                   View Logs
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
+
+          {/* Dev Lab */}
+          <Card className="border-border/50 hover:border-emerald-500/50 transition-colors">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Code className="w-5 h-5 text-emerald-500" />
+                Dev Lab
+              </CardTitle>
+              <CardDescription>
+                Experimental development environment
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button asChild variant="outline" className="gap-2 border-emerald-500/50 text-emerald-500 hover:bg-emerald-500/10">
+                <Link to="/admin/dev-lab">
+                  Open Lab
                   <ArrowRight className="w-4 h-4" />
                 </Link>
               </Button>

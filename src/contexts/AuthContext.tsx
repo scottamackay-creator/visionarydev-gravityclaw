@@ -189,6 +189,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const signOut = async () => {
+    // Clean up active session before signing out
+    const sessionFingerprint = sessionStorage.getItem('session_fingerprint');
+    if (sessionFingerprint) {
+      await supabase
+        .from('active_sessions')
+        .delete()
+        .eq('session_id', sessionFingerprint);
+      sessionStorage.removeItem('session_fingerprint');
+    }
+    
     await supabase.auth.signOut();
     setProfile(null);
     setRole(null);
