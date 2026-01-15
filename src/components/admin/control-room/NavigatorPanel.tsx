@@ -13,10 +13,10 @@ import {
   AlertTriangle,
   Star,
 } from 'lucide-react';
-import { SiteComponent } from '@/hooks/useSiteComponents';
+import { SiteComponent, GroupedComponents } from '@/hooks/useSiteComponents';
 
 interface NavigatorPanelProps {
-  groupedComponents: Record<string, SiteComponent[]>;
+  groupedComponents: GroupedComponents | Record<string, SiteComponent[]>;
   selectedComponent: SiteComponent | null;
   onSelectComponent: (component: SiteComponent) => void;
   loading?: boolean;

@@ -12,9 +12,10 @@ import {
 } from 'lucide-react';
 import { format } from 'date-fns';
 
-interface LogEntry {
-  id: string;
-  type: 'info' | 'warn' | 'error' | 'success';
+export interface LogEntry {
+  id?: string;
+  type?: 'info' | 'warn' | 'error' | 'success';
+  level?: 'info' | 'warn' | 'error' | 'success';
   message: string;
   timestamp: Date;
   details?: string;
