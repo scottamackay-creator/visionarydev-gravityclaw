@@ -48,7 +48,7 @@ interface Agent {
 }
 
 interface AgentManagementProps {
-  metrics: AgentMetrics[];
+  metrics?: AgentMetrics[];
 }
 
 const agentIcons: Record<string, React.ReactNode> = {
@@ -67,15 +67,30 @@ const agentColors: Record<string, string> = {
   admin_bot: 'text-orange-500'
 };
 
-export function AgentManagement({ metrics }: AgentManagementProps) {
+export function AgentManagement({ metrics: externalMetrics }: AgentManagementProps = {}) {
   const [agents, setAgents] = useState<Agent[]>([]);
   const [loading, setLoading] = useState(true);
   const [editingAgent, setEditingAgent] = useState<Agent | null>(null);
   const [editedBehavior, setEditedBehavior] = useState<Record<string, number | boolean>>({});
+  const [localMetrics, setLocalMetrics] = useState<AgentMetrics[]>([]);
+  
+  const metrics = externalMetrics || localMetrics;
 
   useEffect(() => {
     loadAgents();
-  }, []);
+    if (!externalMetrics) {
+      loadMetrics();
+    }
+  }, [externalMetrics]);
+
+  const loadMetrics = async () => {
+    const { data } = await supabase
+      .from('synthetic_agent_metrics')
+      .select('*')
+      .order('period_start', { ascending: false })
+      .limit(10);
+    if (data) setLocalMetrics(data as any);
+  };
 
   const loadAgents = async () => {
     try {

@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { 
@@ -20,9 +20,11 @@ import {
   BarChart3, 
   TrendingUp, 
   PieChart as PieIcon,
-  Activity
+  Activity,
+  Loader2
 } from "lucide-react";
 import { format, subDays, startOfDay } from "date-fns";
+import { useSyntheticAdminControls } from "@/hooks/useSyntheticAdminControls";
 
 interface ProjectTestResult {
   run_id: string;
@@ -44,13 +46,17 @@ interface AgentMetrics {
 }
 
 interface CrossProjectAnalyticsProps {
-  tests: ProjectTestResult[];
-  agentMetrics: AgentMetrics[];
+  tests?: ProjectTestResult[];
+  agentMetrics?: AgentMetrics[];
 }
 
 const COLORS = ['#10b981', '#3b82f6', '#f59e0b', '#ef4444', '#8b5cf6'];
 
-export function CrossProjectAnalytics({ tests, agentMetrics }: CrossProjectAnalyticsProps) {
+export function CrossProjectAnalytics({ tests: externalTests, agentMetrics: externalMetrics }: CrossProjectAnalyticsProps = {}) {
+  const { allProjectTests, agentMetrics: fetchedMetrics, loading } = useSyntheticAdminControls();
+  
+  const tests = externalTests || allProjectTests;
+  const agentMetrics = externalMetrics || fetchedMetrics;
   // Score distribution data
   const scoreDistribution = useMemo(() => {
     const ranges = [

@@ -49,7 +49,7 @@ interface SyntheticSchedule {
 }
 
 interface TestSchedulerProps {
-  schedules: SyntheticSchedule[];
+  schedules?: SyntheticSchedule[];
 }
 
 interface Project {
@@ -57,9 +57,9 @@ interface Project {
   title: string;
 }
 
-export function TestScheduler({ schedules: initialSchedules }: TestSchedulerProps) {
+export function TestScheduler({ schedules: initialSchedules }: TestSchedulerProps = {}) {
   const { createSchedule, updateSchedule, deleteSchedule, triggerScheduledRun, fetchSchedules } = useSyntheticAdminControls();
-  const [schedules, setSchedules] = useState(initialSchedules);
+  const [schedules, setSchedules] = useState<SyntheticSchedule[]>(initialSchedules || []);
   const [projects, setProjects] = useState<Project[]>([]);
   const [creating, setCreating] = useState(false);
   const [newSchedule, setNewSchedule] = useState({
@@ -70,14 +70,37 @@ export function TestScheduler({ schedules: initialSchedules }: TestSchedulerProp
     focus_areas: [] as string[]
   });
   const [running, setRunning] = useState<string | null>(null);
+  const [loading, setLoading] = useState(!initialSchedules);
 
   useEffect(() => {
-    setSchedules(initialSchedules);
+    if (initialSchedules) {
+      setSchedules(initialSchedules);
+    }
   }, [initialSchedules]);
 
   useEffect(() => {
     loadProjects();
+    if (!initialSchedules) {
+      loadSchedules();
+    }
   }, []);
+
+  const loadSchedules = async () => {
+    setLoading(true);
+    try {
+      const { data, error } = await supabase
+        .from('synthetic_schedules')
+        .select('*')
+        .order('created_at', { ascending: false });
+      
+      if (!error && data) {
+        setSchedules(data as SyntheticSchedule[]);
+      }
+    } catch (err) {
+      console.error('Failed to load schedules:', err);
+    }
+    setLoading(false);
+  };
 
   const loadProjects = async () => {
     try {

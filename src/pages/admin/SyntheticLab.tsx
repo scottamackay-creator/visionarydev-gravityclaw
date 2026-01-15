@@ -3,8 +3,13 @@ import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { ArrowLeft, Beaker } from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { ArrowLeft, Beaker, Shield, BarChart3, Settings2 } from 'lucide-react';
 import { SyntheticLab as SyntheticLabComponent } from '@/components/synthetics/SyntheticLab';
+import { AdminSyntheticsDashboard } from '@/components/admin/synthetics/AdminSyntheticsDashboard';
+import { AgentManagement } from '@/components/admin/synthetics/AgentManagement';
+import { TestScheduler } from '@/components/admin/synthetics/TestScheduler';
+import { CrossProjectAnalytics } from '@/components/admin/synthetics/CrossProjectAnalytics';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 
@@ -18,6 +23,7 @@ export default function SyntheticLabPage() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState('dashboard');
 
   useEffect(() => {
     const loadProjects = async () => {
@@ -72,51 +78,100 @@ export default function SyntheticLabPage() {
       </header>
 
       <main className="container mx-auto px-4 py-8">
-        {/* Project Selector */}
-        <Card className="border-border/50 mb-8">
-          <CardHeader className="pb-3">
-            <CardTitle>Select Project</CardTitle>
-            <CardDescription>
-              Choose a project to run synthetic tests on
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {loading ? (
-              <p className="text-muted-foreground">Loading projects...</p>
-            ) : projects.length === 0 ? (
-              <div className="text-center py-8">
-                <p className="text-muted-foreground mb-4">No projects found</p>
-                <Button asChild>
-                  <Link to="/dashboard">Create a Project</Link>
-                </Button>
-              </div>
-            ) : (
-              <Select
-                value={selectedProjectId || undefined}
-                onValueChange={setSelectedProjectId}
-              >
-                <SelectTrigger className="w-full max-w-md">
-                  <SelectValue placeholder="Select a project" />
-                </SelectTrigger>
-                <SelectContent>
-                  {projects.map(project => (
-                    <SelectItem key={project.id} value={project.id}>
-                      {project.title}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
-          </CardContent>
-        </Card>
+        {/* Admin Tabs */}
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+          <TabsList className="grid w-full grid-cols-5 max-w-2xl">
+            <TabsTrigger value="dashboard" className="gap-2">
+              <Shield className="w-4 h-4" />
+              Dashboard
+            </TabsTrigger>
+            <TabsTrigger value="test" className="gap-2">
+              <Beaker className="w-4 h-4" />
+              Test Lab
+            </TabsTrigger>
+            <TabsTrigger value="agents" className="gap-2">
+              <Settings2 className="w-4 h-4" />
+              Agents
+            </TabsTrigger>
+            <TabsTrigger value="schedules" className="gap-2">
+              <Settings2 className="w-4 h-4" />
+              Schedules
+            </TabsTrigger>
+            <TabsTrigger value="analytics" className="gap-2">
+              <BarChart3 className="w-4 h-4" />
+              Analytics
+            </TabsTrigger>
+          </TabsList>
 
-        {/* Synthetic Lab */}
-        {selectedProjectId && (
-          <SyntheticLabComponent
-            projectId={selectedProjectId}
-            projectTitle={selectedProject?.title}
-          />
-        )}
+          {/* Dashboard Tab - Cross-project overview */}
+          <TabsContent value="dashboard">
+            <AdminSyntheticsDashboard />
+          </TabsContent>
+
+          {/* Test Lab Tab - Per-project testing */}
+          <TabsContent value="test">
+            {/* Project Selector */}
+            <Card className="border-border/50 mb-8">
+              <CardHeader className="pb-3">
+                <CardTitle>Select Project</CardTitle>
+                <CardDescription>
+                  Choose a project to run synthetic tests on
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                {loading ? (
+                  <p className="text-muted-foreground">Loading projects...</p>
+                ) : projects.length === 0 ? (
+                  <div className="text-center py-8">
+                    <p className="text-muted-foreground mb-4">No projects found</p>
+                    <Button asChild>
+                      <Link to="/dashboard">Create a Project</Link>
+                    </Button>
+                  </div>
+                ) : (
+                  <Select
+                    value={selectedProjectId || undefined}
+                    onValueChange={setSelectedProjectId}
+                  >
+                    <SelectTrigger className="w-full max-w-md">
+                      <SelectValue placeholder="Select a project" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {projects.map(project => (
+                        <SelectItem key={project.id} value={project.id}>
+                          {project.title}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Synthetic Lab */}
+            {selectedProjectId && (
+              <SyntheticLabComponent
+                projectId={selectedProjectId}
+                projectTitle={selectedProject?.title}
+              />
+            )}
+          </TabsContent>
+
+          {/* Agents Tab */}
+          <TabsContent value="agents">
+            <AgentManagement />
+          </TabsContent>
+
+          {/* Schedules Tab */}
+          <TabsContent value="schedules">
+            <TestScheduler />
+          </TabsContent>
+
+          {/* Analytics Tab */}
+          <TabsContent value="analytics">
+            <CrossProjectAnalytics />
+          </TabsContent>
+        </Tabs>
       </main>
     </div>
   );
