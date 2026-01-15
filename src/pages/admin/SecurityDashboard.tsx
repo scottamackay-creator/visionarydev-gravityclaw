@@ -23,6 +23,8 @@ import {
 import { useSecurityEvents } from "@/hooks/useSecurityEvents";
 import { SecurityEventCard } from "@/components/admin/SecurityEventCard";
 import { ThreatTrendChart, SeverityDistributionChart } from "@/components/admin/ThreatChart";
+import { ConcurrentSessionsMonitor } from "@/components/admin/ConcurrentSessionsMonitor";
+import { AdminDeviceGrid } from "@/components/admin/AdminDeviceGrid";
 import { useAuth } from "@/contexts/AuthContext";
 import { 
   Shield, 
@@ -34,7 +36,8 @@ import {
   Loader2,
   ArrowLeft,
   Trash2,
-  Activity
+  Activity,
+  Users
 } from "lucide-react";
 import { useState } from "react";
 import { formatDistanceToNow } from "date-fns";
@@ -288,6 +291,12 @@ export default function SecurityDashboard() {
             </CardContent>
           </Card>
         )}
+
+        {/* Admin Device Grid & Sessions Monitor */}
+        <div className="grid lg:grid-cols-2 gap-6 mb-8">
+          <AdminDeviceGrid />
+          <ConcurrentSessionsMonitor />
+        </div>
 
         {/* Charts */}
         {stats && (

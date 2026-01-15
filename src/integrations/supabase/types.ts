@@ -14,6 +14,51 @@ export type Database = {
   }
   public: {
     Tables: {
+      active_sessions: {
+        Row: {
+          created_at: string | null
+          device_fingerprint: string | null
+          device_name: string | null
+          device_type: string | null
+          id: string
+          ip_address: string | null
+          is_current: boolean | null
+          last_activity: string | null
+          location: string | null
+          session_id: string
+          user_id: string
+          workspace_mode: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          device_fingerprint?: string | null
+          device_name?: string | null
+          device_type?: string | null
+          id?: string
+          ip_address?: string | null
+          is_current?: boolean | null
+          last_activity?: string | null
+          location?: string | null
+          session_id: string
+          user_id: string
+          workspace_mode?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          device_fingerprint?: string | null
+          device_name?: string | null
+          device_type?: string | null
+          id?: string
+          ip_address?: string | null
+          is_current?: boolean | null
+          last_activity?: string | null
+          location?: string | null
+          session_id?: string
+          user_id?: string
+          workspace_mode?: string | null
+        }
+        Relationships: []
+      }
       admin_assets: {
         Row: {
           admin_id: string
@@ -3800,6 +3845,30 @@ export type Database = {
         }
         Relationships: []
       }
+      session_limits: {
+        Row: {
+          id: string
+          max_sessions: number
+          role: Database["public"]["Enums"]["app_role"]
+          updated_at: string | null
+          warn_on_exceed: boolean | null
+        }
+        Insert: {
+          id?: string
+          max_sessions?: number
+          role: Database["public"]["Enums"]["app_role"]
+          updated_at?: string | null
+          warn_on_exceed?: boolean | null
+        }
+        Update: {
+          id?: string
+          max_sessions?: number
+          role?: Database["public"]["Enums"]["app_role"]
+          updated_at?: string | null
+          warn_on_exceed?: boolean | null
+        }
+        Relationships: []
+      }
       site_components: {
         Row: {
           component_name: string
@@ -5083,6 +5152,7 @@ export type Database = {
         Returns: Json
       }
       claim_daily_bonus: { Args: { p_user_id: string }; Returns: number }
+      cleanup_stale_sessions: { Args: never; Returns: undefined }
       consume_credits: {
         Args: {
           p_amount: number
@@ -5110,6 +5180,13 @@ export type Database = {
           patterns_promoted: number
           total_evolutions: number
           web_trends_integrated: number
+        }[]
+      }
+      get_session_limit: {
+        Args: { _user_id: string }
+        Returns: {
+          max_sessions: number
+          warn_on_exceed: boolean
         }[]
       }
       has_role: {
