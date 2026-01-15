@@ -619,6 +619,96 @@ export type Database = {
         }
         Relationships: []
       }
+      bug_reports: {
+        Row: {
+          actual_behavior: string | null
+          affected_area: string | null
+          browser_info: string | null
+          cohort_id: string | null
+          created_at: string
+          credits_awarded: number | null
+          description: string
+          duplicate_of: string | null
+          expected_behavior: string | null
+          fixed_in_version: string | null
+          id: string
+          reporter_id: string
+          reviewed_at: string | null
+          reviewer_id: string | null
+          reviewer_notes: string | null
+          screenshot_url: string | null
+          severity: string | null
+          status: string | null
+          steps_to_reproduce: string | null
+          title: string
+          updated_at: string
+          xp_awarded: number | null
+        }
+        Insert: {
+          actual_behavior?: string | null
+          affected_area?: string | null
+          browser_info?: string | null
+          cohort_id?: string | null
+          created_at?: string
+          credits_awarded?: number | null
+          description: string
+          duplicate_of?: string | null
+          expected_behavior?: string | null
+          fixed_in_version?: string | null
+          id?: string
+          reporter_id: string
+          reviewed_at?: string | null
+          reviewer_id?: string | null
+          reviewer_notes?: string | null
+          screenshot_url?: string | null
+          severity?: string | null
+          status?: string | null
+          steps_to_reproduce?: string | null
+          title: string
+          updated_at?: string
+          xp_awarded?: number | null
+        }
+        Update: {
+          actual_behavior?: string | null
+          affected_area?: string | null
+          browser_info?: string | null
+          cohort_id?: string | null
+          created_at?: string
+          credits_awarded?: number | null
+          description?: string
+          duplicate_of?: string | null
+          expected_behavior?: string | null
+          fixed_in_version?: string | null
+          id?: string
+          reporter_id?: string
+          reviewed_at?: string | null
+          reviewer_id?: string | null
+          reviewer_notes?: string | null
+          screenshot_url?: string | null
+          severity?: string | null
+          status?: string | null
+          steps_to_reproduce?: string | null
+          title?: string
+          updated_at?: string
+          xp_awarded?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bug_reports_cohort_id_fkey"
+            columns: ["cohort_id"]
+            isOneToOne: false
+            referencedRelation: "tester_cohorts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bug_reports_duplicate_of_fkey"
+            columns: ["duplicate_of"]
+            isOneToOne: false
+            referencedRelation: "bug_reports"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       build_logs: {
         Row: {
           artifacts: Json | null
@@ -2659,6 +2749,69 @@ export type Database = {
           },
         ]
       }
+      moderator_activity: {
+        Row: {
+          action_type: string
+          created_at: string
+          description: string | null
+          id: string
+          metadata: Json | null
+          target_id: string | null
+          target_type: string | null
+          user_id: string
+        }
+        Insert: {
+          action_type: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          metadata?: Json | null
+          target_id?: string | null
+          target_type?: string | null
+          user_id: string
+        }
+        Update: {
+          action_type?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          metadata?: Json | null
+          target_id?: string | null
+          target_type?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      moderator_mentorships: {
+        Row: {
+          completed_at: string | null
+          id: string
+          mentee_id: string
+          mentor_id: string
+          notes: string | null
+          started_at: string
+          status: string | null
+        }
+        Insert: {
+          completed_at?: string | null
+          id?: string
+          mentee_id: string
+          mentor_id: string
+          notes?: string | null
+          started_at?: string
+          status?: string | null
+        }
+        Update: {
+          completed_at?: string | null
+          id?: string
+          mentee_id?: string
+          mentor_id?: string
+          notes?: string | null
+          started_at?: string
+          status?: string | null
+        }
+        Relationships: []
+      }
       platform_config: {
         Row: {
           category: string | null
@@ -3767,6 +3920,164 @@ export type Database = {
         }
         Relationships: []
       }
+      role_applications: {
+        Row: {
+          application_text: string | null
+          cohort_id: string | null
+          created_at: string
+          experience: string | null
+          id: string
+          motivation: string | null
+          quiz_score: number | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          reviewer_notes: string | null
+          role: Database["public"]["Enums"]["app_role"]
+          status: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          application_text?: string | null
+          cohort_id?: string | null
+          created_at?: string
+          experience?: string | null
+          id?: string
+          motivation?: string | null
+          quiz_score?: number | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          reviewer_notes?: string | null
+          role: Database["public"]["Enums"]["app_role"]
+          status?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          application_text?: string | null
+          cohort_id?: string | null
+          created_at?: string
+          experience?: string | null
+          id?: string
+          motivation?: string | null
+          quiz_score?: number | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          reviewer_notes?: string | null
+          role?: Database["public"]["Enums"]["app_role"]
+          status?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "role_applications_cohort_id_fkey"
+            columns: ["cohort_id"]
+            isOneToOne: false
+            referencedRelation: "tester_cohorts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      role_assignments: {
+        Row: {
+          assigned_at: string
+          assigned_by: string | null
+          cohort_id: string | null
+          created_at: string
+          expires_at: string | null
+          id: string
+          notes: string | null
+          role: Database["public"]["Enums"]["app_role"]
+          status: string | null
+          tier_level: number | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          assigned_at?: string
+          assigned_by?: string | null
+          cohort_id?: string | null
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          notes?: string | null
+          role: Database["public"]["Enums"]["app_role"]
+          status?: string | null
+          tier_level?: number | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          assigned_at?: string
+          assigned_by?: string | null
+          cohort_id?: string | null
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          notes?: string | null
+          role?: Database["public"]["Enums"]["app_role"]
+          status?: string | null
+          tier_level?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      role_benefits: {
+        Row: {
+          api_access: boolean | null
+          created_at: string
+          custom_branding: boolean | null
+          daily_bonus_credits: number | null
+          id: string
+          max_rollover: number | null
+          max_sessions: number | null
+          metadata: Json | null
+          monthly_credits: number | null
+          premium_templates: boolean | null
+          priority_support: boolean | null
+          referral_revenue_share: number | null
+          role: Database["public"]["Enums"]["app_role"]
+          subscription_tier: string
+          updated_at: string
+        }
+        Insert: {
+          api_access?: boolean | null
+          created_at?: string
+          custom_branding?: boolean | null
+          daily_bonus_credits?: number | null
+          id?: string
+          max_rollover?: number | null
+          max_sessions?: number | null
+          metadata?: Json | null
+          monthly_credits?: number | null
+          premium_templates?: boolean | null
+          priority_support?: boolean | null
+          referral_revenue_share?: number | null
+          role: Database["public"]["Enums"]["app_role"]
+          subscription_tier: string
+          updated_at?: string
+        }
+        Update: {
+          api_access?: boolean | null
+          created_at?: string
+          custom_branding?: boolean | null
+          daily_bonus_credits?: number | null
+          id?: string
+          max_rollover?: number | null
+          max_sessions?: number | null
+          metadata?: Json | null
+          monthly_credits?: number | null
+          premium_templates?: boolean | null
+          priority_support?: boolean | null
+          referral_revenue_share?: number | null
+          role?: Database["public"]["Enums"]["app_role"]
+          subscription_tier?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       security_events: {
         Row: {
           created_at: string
@@ -4469,6 +4780,57 @@ export type Database = {
         }
         Relationships: []
       }
+      tester_cohorts: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          current_testers: number | null
+          description: string | null
+          ends_at: string
+          focus_areas: Json | null
+          id: string
+          max_testers: number | null
+          name: string
+          requirements: Json | null
+          rewards: Json | null
+          starts_at: string
+          status: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          current_testers?: number | null
+          description?: string | null
+          ends_at: string
+          focus_areas?: Json | null
+          id: string
+          max_testers?: number | null
+          name: string
+          requirements?: Json | null
+          rewards?: Json | null
+          starts_at: string
+          status?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          current_testers?: number | null
+          description?: string | null
+          ends_at?: string
+          focus_areas?: Json | null
+          id?: string
+          max_testers?: number | null
+          name?: string
+          requirements?: Json | null
+          rewards?: Json | null
+          starts_at?: string
+          status?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       tutorials: {
         Row: {
           category: string
@@ -5162,6 +5524,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      count_monthly_mod_actions: { Args: { _user_id: string }; Returns: number }
       create_system_alert: {
         Args: {
           p_alert_type: string
@@ -5182,6 +5545,7 @@ export type Database = {
           web_trends_integrated: number
         }[]
       }
+      get_moderator_tier: { Args: { _user_id: string }; Returns: number }
       get_session_limit: {
         Args: { _user_id: string }
         Returns: {
@@ -5189,6 +5553,29 @@ export type Database = {
           warn_on_exceed: boolean
         }[]
       }
+      get_tester_bug_stats: {
+        Args: { _cohort_id?: string; _user_id: string }
+        Returns: {
+          acceptance_rate: number
+          confirmed_reports: number
+          pending_reports: number
+          total_credits_earned: number
+          total_reports: number
+          total_xp_earned: number
+        }[]
+      }
+      get_user_role_details: {
+        Args: { _user_id: string }
+        Returns: {
+          assigned_at: string
+          cohort_id: string
+          expires_at: string
+          role: Database["public"]["Enums"]["app_role"]
+          status: string
+          tier_level: number
+        }[]
+      }
+      has_elevated_role: { Args: { _user_id: string }; Returns: boolean }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -5336,7 +5723,7 @@ export type Database = {
         | "experiment"
         | "template"
         | "campaign"
-      app_role: "admin" | "moderator" | "user"
+      app_role: "admin" | "moderator" | "user" | "tester"
       blocked_entity_type: "ip" | "user"
       deploy_target: "r2" | "supabase_storage" | "self_host" | "custom_domain"
       memory_entry_type:
@@ -5494,7 +5881,7 @@ export const Constants = {
         "template",
         "campaign",
       ],
-      app_role: ["admin", "moderator", "user"],
+      app_role: ["admin", "moderator", "user", "tester"],
       blocked_entity_type: ["ip", "user"],
       deploy_target: ["r2", "supabase_storage", "self_host", "custom_domain"],
       memory_entry_type: [
