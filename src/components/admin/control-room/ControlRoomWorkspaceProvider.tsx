@@ -29,6 +29,7 @@ export type SnapZone = 'left' | 'right' | 'top' | 'bottom' | 'center' | 'top-lef
 
 interface ControlRoomWorkspaceContextType {
   panels: ControlRoomPanelState[];
+  panelsMap: Record<ControlRoomPanelType, { visible: boolean; minimized: boolean; maximized: boolean }>;
   activePreset: ControlRoomLayoutPreset;
   dragState: DragState;
   canvasSize: { width: number; height: number };
@@ -51,6 +52,7 @@ interface ControlRoomWorkspaceContextType {
   autoTile: () => void;
   dockPanel: (id: ControlRoomPanelType, zone: SnapZone) => void;
   getVisiblePanels: () => ControlRoomPanelState[];
+  getPanel: (id: ControlRoomPanelType) => ControlRoomPanelState | undefined;
   isPanelVisible: (id: ControlRoomPanelType) => boolean;
   resetLayout: () => void;
 }
@@ -439,6 +441,10 @@ export function ControlRoomWorkspaceProvider({ children }: { children: React.Rea
     return panels.filter(p => p.isVisible);
   }, [panels]);
 
+  const getPanel = useCallback((id: ControlRoomPanelType) => {
+    return panels.find(p => p.id === id);
+  }, [panels]);
+
   const isPanelVisible = useCallback((id: ControlRoomPanelType) => {
     return panels.find(p => p.id === id)?.isVisible ?? false;
   }, [panels]);
@@ -448,10 +454,17 @@ export function ControlRoomWorkspaceProvider({ children }: { children: React.Rea
     setActivePreset('balanced');
   }, [canvasSize]);
 
+  // Create a convenience map for accessing panel visibility by id
+  const panelsMap = panels.reduce((acc, p) => {
+    acc[p.id] = { visible: p.isVisible, minimized: p.isMinimized, maximized: p.isMaximized };
+    return acc;
+  }, {} as Record<ControlRoomPanelType, { visible: boolean; minimized: boolean; maximized: boolean }>);
+
   return (
     <ControlRoomWorkspaceContext.Provider
       value={{
         panels,
+        panelsMap,
         activePreset,
         dragState,
         canvasSize,
@@ -474,6 +487,7 @@ export function ControlRoomWorkspaceProvider({ children }: { children: React.Rea
         autoTile,
         dockPanel,
         getVisiblePanels,
+        getPanel,
         isPanelVisible,
         resetLayout,
       }}
