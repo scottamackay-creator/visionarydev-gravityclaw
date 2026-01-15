@@ -210,6 +210,43 @@ export const ACHIEVEMENTS = {
     icon: '🏆',
     xpReward: 200
   },
+
+  // Synthetic Testing Achievements
+  FIRST_SYNTHETIC_RUN: {
+    id: 'first_synthetic_run',
+    name: 'Agent Deployer',
+    description: 'Run your first synthetic test',
+    icon: '🤖',
+    xpReward: 50
+  },
+  SYNTHETIC_CERTIFIED: {
+    id: 'synthetic_certified',
+    name: 'Launch Ready',
+    description: 'Pass all synthetic tests with 80%+ score',
+    icon: '✅',
+    xpReward: 200
+  },
+  CHAOS_SURVIVOR: {
+    id: 'chaos_survivor',
+    name: 'Chaos Survivor',
+    description: 'Your project survived the Chaos Gremlin',
+    icon: '👹',
+    xpReward: 150
+  },
+  BUG_HUNTER_10: {
+    id: 'bug_hunter_10',
+    name: 'Bug Hunter',
+    description: 'Fix 10 bugs found by synthetic agents',
+    icon: '🔧',
+    xpReward: 100
+  },
+  ZERO_CRITICAL: {
+    id: 'zero_critical',
+    name: 'Bulletproof',
+    description: 'Pass synthetic tests with zero critical findings',
+    icon: '🛡️',
+    xpReward: 250
+  },
 } as const;
 
 export type AchievementId = keyof typeof ACHIEVEMENTS;

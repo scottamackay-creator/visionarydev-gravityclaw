@@ -131,3 +131,9 @@ verify_jwt = false
 
 [functions.lookup-site]
 verify_jwt = false
+
+[functions.synthetic-orchestrator]
+verify_jwt = false
+
+[functions.synthetic-ai-analyzer]
+verify_jwt = false

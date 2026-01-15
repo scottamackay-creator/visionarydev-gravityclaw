@@ -18,7 +18,8 @@ import {
   FileText,
   MessageSquare,
   Bug,
-  UserCheck
+  UserCheck,
+  Bot
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -405,6 +406,27 @@ export default function AdminDashboard() {
               <Button asChild variant="outline" className="gap-2 border-cyan-500/50 text-cyan-500 hover:bg-cyan-500/10">
                 <Link to="/admin/bugs">
                   Review Bugs
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
+
+          {/* Synthetic Lab */}
+          <Card className="border-border/50 hover:border-pink-500/50 transition-colors">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Bot className="w-5 h-5 text-pink-500" />
+                Synthetic Lab
+              </CardTitle>
+              <CardDescription>
+                AI agents that test user sites before launch
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button asChild variant="outline" className="gap-2 border-pink-500/50 text-pink-500 hover:bg-pink-500/10">
+                <Link to="/admin/synthetics">
+                  Open Lab
                   <ArrowRight className="w-4 h-4" />
                 </Link>
               </Button>
