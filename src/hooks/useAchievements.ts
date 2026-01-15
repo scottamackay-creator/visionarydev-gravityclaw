@@ -136,6 +136,80 @@ export const ACHIEVEMENTS = {
     icon: '🎮',
     xpReward: 75
   },
+
+  // Moderator Achievements
+  FIRST_MODERATION: {
+    id: 'first_moderation',
+    name: 'First Guardian Act',
+    description: 'Complete your first moderation action',
+    icon: '🛡️',
+    xpReward: 50
+  },
+  MOD_STREAK_7: {
+    id: 'mod_streak_7',
+    name: 'Vigilant Guardian',
+    description: '7 consecutive days of moderation activity',
+    icon: '⚔️',
+    xpReward: 150
+  },
+  MENTOR_FIRST: {
+    id: 'mentor_first',
+    name: 'Guide of Light',
+    description: 'Mentor your first user',
+    icon: '🌟',
+    xpReward: 100
+  },
+  KB_CONTRIBUTOR: {
+    id: 'kb_contributor',
+    name: 'Knowledge Keeper',
+    description: 'Contribute to the knowledge base',
+    icon: '📚',
+    xpReward: 75
+  },
+  GUARDIAN_ELITE: {
+    id: 'guardian_elite',
+    name: 'Guardian Elite',
+    description: 'Reach the highest Guardian tier',
+    icon: '👑',
+    xpReward: 500
+  },
+
+  // Tester Achievements
+  FIRST_BUG: {
+    id: 'first_bug',
+    name: 'Bug Spotter',
+    description: 'Report your first bug',
+    icon: '🔍',
+    xpReward: 25
+  },
+  BUG_ACCEPTED: {
+    id: 'bug_accepted',
+    name: 'Sharp Eye',
+    description: 'Have your first bug confirmed',
+    icon: '🎯',
+    xpReward: 100
+  },
+  CRITICAL_FIND: {
+    id: 'critical_find',
+    name: 'Critical Discovery',
+    description: 'Find a critical severity bug',
+    icon: '💥',
+    xpReward: 250
+  },
+  PERFECT_COHORT: {
+    id: 'perfect_cohort',
+    name: 'Perfect Pioneer',
+    description: 'Complete cohort with 90%+ acceptance rate',
+    icon: '🏅',
+    xpReward: 300
+  },
+  TOP_TESTER: {
+    id: 'top_tester',
+    name: 'Elite Pioneer',
+    description: 'Finish in the top 3 of your cohort',
+    icon: '🏆',
+    xpReward: 200
+  },
 } as const;
 
 export type AchievementId = keyof typeof ACHIEVEMENTS;

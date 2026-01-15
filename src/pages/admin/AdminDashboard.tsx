@@ -16,7 +16,9 @@ import {
   Activity,
   Bell,
   FileText,
-  MessageSquare
+  MessageSquare,
+  Bug,
+  UserCheck
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -361,6 +363,48 @@ export default function AdminDashboard() {
               <Button asChild variant="outline" className="gap-2 border-emerald-500/50 text-emerald-500 hover:bg-emerald-500/10">
                 <Link to="/admin/dev-lab">
                   Open Lab
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
+
+          {/* Role Management */}
+          <Card className="border-border/50 hover:border-purple-500/50 transition-colors">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <UserCheck className="w-5 h-5 text-purple-500" />
+                Role Management
+              </CardTitle>
+              <CardDescription>
+                Manage Moderators and Testers
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button asChild variant="outline" className="gap-2 border-purple-500/50 text-purple-500 hover:bg-purple-500/10">
+                <Link to="/admin/roles">
+                  Manage Roles
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
+
+          {/* Bug Review */}
+          <Card className="border-border/50 hover:border-cyan-500/50 transition-colors">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Bug className="w-5 h-5 text-cyan-500" />
+                Bug Review
+              </CardTitle>
+              <CardDescription>
+                Review tester bug reports
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button asChild variant="outline" className="gap-2 border-cyan-500/50 text-cyan-500 hover:bg-cyan-500/10">
+                <Link to="/admin/bugs">
+                  Review Bugs
                   <ArrowRight className="w-4 h-4" />
                 </Link>
               </Button>

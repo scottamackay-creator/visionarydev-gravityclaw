@@ -12,6 +12,10 @@ import { Footer } from "@/components/Footer";
 import { WhiteLabelSettings } from "@/components/whitelabel/WhiteLabelSettings";
 import { ReferralPanel } from "@/components/referrals/ReferralPanel";
 import { ActiveSessionsPanel } from "@/components/account/ActiveSessionsPanel";
+import { TesterDashboard } from "@/components/roles/TesterDashboard";
+import { ModeratorDashboard } from "@/components/roles/ModeratorDashboard";
+import { RoleBadge } from "@/components/roles/RoleBadge";
+import { useRoleProgression } from "@/hooks/useRoleProgression";
 import {
   ArrowLeft,
   User,
@@ -23,12 +27,17 @@ import {
   Palette,
   Gift,
   Shield,
+  Bug,
 } from "lucide-react";
 
 const Account = () => {
   const { user, profile, subscriptionTier, isLifetime } = useAuth();
   const [searchParams] = useSearchParams();
   const defaultTab = searchParams.get('tab') || 'analytics';
+  const { roles, moderatorTier } = useRoleProgression();
+
+  const isModerator = roles.includes('moderator');
+  const isTester = roles.includes('tester');
 
   return (
     <div className="min-h-screen bg-background">
@@ -63,8 +72,10 @@ const Account = () => {
               <h1 className="text-2xl font-bold text-foreground">
                 {profile?.display_name || user?.email}
               </h1>
-              <div className="flex items-center gap-2 mt-1">
+            <div className="flex items-center gap-2 mt-1 flex-wrap">
                 <SubscriptionBadge tier={subscriptionTier} isLifetime={isLifetime} />
+                {isModerator && <RoleBadge role="moderator" tier={moderatorTier} size="sm" />}
+                {isTester && <RoleBadge role="tester" size="sm" />}
                 <span className="text-sm text-muted-foreground">{user?.email}</span>
               </div>
             </div>
@@ -92,6 +103,12 @@ const Account = () => {
                 <Shield className="w-4 h-4" />
                 <span className="hidden sm:inline">Security</span>
               </TabsTrigger>
+              {(isModerator || isTester) && (
+                <TabsTrigger value="role" className="gap-2 shrink-0">
+                  {isModerator ? <Shield className="w-4 h-4 text-purple-500" /> : <Bug className="w-4 h-4 text-cyan-500" />}
+                  <span className="hidden sm:inline">{isModerator ? 'Guardian' : 'Pioneer'}</span>
+                </TabsTrigger>
+              )}
               <TabsTrigger value="history" className="gap-2 shrink-0">
                 <History className="w-4 h-4" />
                 <span className="hidden sm:inline">History</span>
@@ -162,6 +179,13 @@ const Account = () => {
             <TabsContent value="security">
               <ActiveSessionsPanel />
             </TabsContent>
+
+            {/* Role Tab - Moderator or Tester Dashboard */}
+            {(isModerator || isTester) && (
+              <TabsContent value="role">
+                {isModerator ? <ModeratorDashboard /> : <TesterDashboard />}
+              </TabsContent>
+            )}
 
             {/* History Tab */}
             <TabsContent value="history">
