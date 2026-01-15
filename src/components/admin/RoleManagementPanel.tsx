@@ -89,12 +89,12 @@ export function RoleManagementPanel() {
       return;
     }
 
-    // Find user by email
-    const { data: profile } = await supabase
+    // Find user by email - using any to avoid TypeScript deep recursion issue
+    const { data: profile } = await (supabase as any)
       .from('profiles')
       .select('user_id')
       .eq('email', grantForm.userEmail)
-      .single();
+      .maybeSingle() as { data: { user_id: string } | null, error: any };
 
     if (!profile) {
       toast.error('User not found');
@@ -157,12 +157,12 @@ export function RoleManagementPanel() {
       return;
     }
 
-    // Remove from user_roles
+    // Remove from user_roles - cast role to proper type
     await supabase
       .from('user_roles')
       .delete()
       .eq('user_id', assignment.userId)
-      .eq('role', assignment.role);
+      .eq('role', assignment.role as 'admin' | 'moderator' | 'tester' | 'user');
 
     toast.success('Role revoked');
     fetchAssignments();
@@ -399,7 +399,7 @@ export function RoleManagementPanel() {
                           </div>
                         </TableCell>
                         <TableCell>
-                          <RoleBadge role="moderator" tier={mod.tierLevel || 1} size="sm" />
+                          <RoleBadge role="moderator" tierLevel={mod.tierLevel || 1} size="sm" />
                         </TableCell>
                         <TableCell className="text-sm text-muted-foreground">
                           {formatDistanceToNow(new Date(mod.assignedAt), { addSuffix: true })}

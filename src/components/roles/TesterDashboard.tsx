@@ -29,10 +29,13 @@ interface TesterDashboardProps {
 }
 
 export function TesterDashboard({ compact = false }: TesterDashboardProps) {
-  const { bugReports, loading: bugsLoading } = useBugReports();
-  const { currentCohort, leaderboard, loading: cohortLoading } = useTesterCohorts();
+  const { reports: bugReports, loading: bugsLoading } = useBugReports();
+  const { activeCohort: currentCohort, loading: cohortLoading } = useTesterCohorts();
   const { testerStats } = useRoleProgression();
   const [showReportForm, setShowReportForm] = useState(false);
+  
+  // Mock leaderboard data for now - this would come from a separate hook
+  const leaderboard: Array<{userId: string; displayName: string | null; confirmedBugs: number}> = [];
 
   const getStatusIcon = (status: string) => {
     switch (status) {
@@ -97,10 +100,12 @@ export function TesterDashboard({ compact = false }: TesterDashboardProps) {
           </Button>
         </CardContent>
         {showReportForm && (
-          <BugReportForm 
-            open={showReportForm} 
-            onOpenChange={setShowReportForm}
-          />
+          <div className="p-4">
+            <BugReportForm 
+              onSuccess={() => setShowReportForm(false)}
+              onCancel={() => setShowReportForm(false)}
+            />
+          </div>
         )}
       </Card>
     );
@@ -159,7 +164,7 @@ export function TesterDashboard({ compact = false }: TesterDashboardProps) {
                 <Star className="w-5 h-5 text-primary" />
               </div>
               <div>
-                <p className="text-2xl font-bold">{testerStats?.totalXpEarned || 0}</p>
+                <p className="text-2xl font-bold">{testerStats?.total_xp_earned || 0}</p>
                 <p className="text-xs text-muted-foreground">XP Earned</p>
               </div>
             </div>
@@ -220,13 +225,13 @@ export function TesterDashboard({ compact = false }: TesterDashboardProps) {
                                   {bug.severity}
                                 </Badge>
                                 <span className="text-xs text-muted-foreground">
-                                  {formatDistanceToNow(new Date(bug.createdAt), { addSuffix: true })}
+                                  {formatDistanceToNow(new Date(bug.created_at), { addSuffix: true })}
                                 </span>
                               </div>
                             </div>
-                            {bug.creditsAwarded && bug.creditsAwarded > 0 && (
+                            {bug.credits_awarded && bug.credits_awarded > 0 && (
                               <Badge className="bg-green-500/10 text-green-500 shrink-0">
-                                +{bug.creditsAwarded} credits
+                                +{bug.credits_awarded} credits
                               </Badge>
                             )}
                           </div>
@@ -259,7 +264,7 @@ export function TesterDashboard({ compact = false }: TesterDashboardProps) {
                               <h4 className="font-medium text-sm">{bug.title}</h4>
                             </div>
                             <p className="text-xs text-muted-foreground">
-                              Submitted {formatDistanceToNow(new Date(bug.createdAt), { addSuffix: true })}
+                              Submitted {formatDistanceToNow(new Date(bug.created_at), { addSuffix: true })}
                             </p>
                           </div>
                         ))
@@ -282,7 +287,7 @@ export function TesterDashboard({ compact = false }: TesterDashboardProps) {
                   {currentCohort.id}
                 </CardTitle>
                 <CardDescription>
-                  {currentCohort.focusAreas?.join(', ') || 'General Testing'}
+                  {currentCohort.focus_areas?.join(', ') || 'General Testing'}
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -368,10 +373,14 @@ export function TesterDashboard({ compact = false }: TesterDashboardProps) {
 
       {/* Bug Report Form Modal */}
       {showReportForm && (
-        <BugReportForm 
-          open={showReportForm} 
-          onOpenChange={setShowReportForm}
-        />
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+          <div className="max-w-2xl w-full m-4 max-h-[90vh] overflow-y-auto">
+            <BugReportForm 
+              onSuccess={() => setShowReportForm(false)}
+              onCancel={() => setShowReportForm(false)}
+            />
+          </div>
+        </div>
       )}
     </div>
   );
