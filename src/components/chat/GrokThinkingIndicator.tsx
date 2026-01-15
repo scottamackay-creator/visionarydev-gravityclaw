@@ -1,5 +1,5 @@
 import { motion, AnimatePresence } from 'framer-motion';
-import { Brain, Lightbulb, Wrench, LayoutGrid, Loader2 } from 'lucide-react';
+import { Brain, Lightbulb, Wrench, LayoutGrid, Loader2, BookOpen, FileCode, Palette, Zap, CheckCircle2, Sparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { ThinkingPhase } from '@/hooks/useGrokThinking';
 
@@ -9,6 +9,8 @@ interface GrokThinkingIndicatorProps {
   progress: number;
   showThinking?: boolean;
   className?: string;
+  linesWritten?: number;
+  currentFile?: string;
 }
 
 const phaseConfig: Record<Exclude<ThinkingPhase, 'idle'>, {
@@ -17,6 +19,12 @@ const phaseConfig: Record<Exclude<ThinkingPhase, 'idle'>, {
   color: string;
   bg: string;
 }> = {
+  reading: {
+    icon: BookOpen,
+    label: 'Reading',
+    color: 'text-blue-500',
+    bg: 'bg-blue-500/10',
+  },
   analyzing: {
     icon: Brain,
     label: 'Analyzing',
@@ -29,11 +37,41 @@ const phaseConfig: Record<Exclude<ThinkingPhase, 'idle'>, {
     color: 'text-blue-500',
     bg: 'bg-blue-500/10',
   },
+  writing_html: {
+    icon: FileCode,
+    label: 'Writing HTML',
+    color: 'text-orange-500',
+    bg: 'bg-orange-500/10',
+  },
+  writing_css: {
+    icon: Palette,
+    label: 'Styling',
+    color: 'text-pink-500',
+    bg: 'bg-pink-500/10',
+  },
+  writing_js: {
+    icon: Zap,
+    label: 'Adding Logic',
+    color: 'text-yellow-500',
+    bg: 'bg-yellow-500/10',
+  },
   building: {
     icon: Wrench,
     label: 'Building',
     color: 'text-green-500',
     bg: 'bg-green-500/10',
+  },
+  reviewing: {
+    icon: CheckCircle2,
+    label: 'Reviewing',
+    color: 'text-green-500',
+    bg: 'bg-green-500/10',
+  },
+  finalizing: {
+    icon: Sparkles,
+    label: 'Finalizing',
+    color: 'text-primary',
+    bg: 'bg-primary/10',
   },
   options: {
     icon: LayoutGrid,
@@ -49,6 +87,8 @@ export function GrokThinkingIndicator({
   progress,
   showThinking = false,
   className,
+  linesWritten = 0,
+  currentFile,
 }: GrokThinkingIndicatorProps) {
   if (phase === 'idle') return null;
 
@@ -81,7 +121,7 @@ export function GrokThinkingIndicator({
         <div className="flex items-center gap-2 mb-2">
           <motion.div
             animate={{ 
-              rotate: phase === 'building' ? 360 : 0,
+              rotate: (phase === 'building' || phase === 'writing_html' || phase === 'writing_css' || phase === 'writing_js') ? 360 : 0,
               scale: [1, 1.1, 1]
             }}
             transition={{
@@ -92,10 +132,23 @@ export function GrokThinkingIndicator({
           >
             <Icon className="h-4 w-4" />
           </motion.div>
-          <span className={cn("text-sm font-medium", config.color)}>
-            {config.label}
-          </span>
-          <Loader2 className="h-3 w-3 animate-spin text-muted-foreground ml-auto" />
+          <div className="flex-1 min-w-0">
+            <span className={cn("text-sm font-medium", config.color)}>
+              {config.label}
+            </span>
+            {currentFile && (
+              <p className="text-[10px] text-muted-foreground truncate">
+                {currentFile}
+              </p>
+            )}
+          </div>
+          {linesWritten > 0 && (
+            <div className="text-right mr-2">
+              <div className="text-xs font-mono text-foreground">{linesWritten}</div>
+              <div className="text-[9px] text-muted-foreground">lines</div>
+            </div>
+          )}
+          <Loader2 className="h-3 w-3 animate-spin text-muted-foreground" />
         </div>
 
         {/* Thinking process (optional) */}

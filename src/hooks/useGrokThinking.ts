@@ -1,6 +1,6 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 
-export type ThinkingPhase = 'idle' | 'analyzing' | 'planning' | 'building' | 'options';
+export type ThinkingPhase = 'idle' | 'analyzing' | 'planning' | 'building' | 'options' | 'reading' | 'writing_html' | 'writing_css' | 'writing_js' | 'reviewing' | 'finalizing';
 
 export interface ThinkingState {
   phase: ThinkingPhase;
@@ -9,10 +9,18 @@ export interface ThinkingState {
   estimatedTime?: number;
   currentAction?: string;
   showThinking: boolean;
+  currentFile?: string;
+  linesWritten: number;
 }
 
 const THINKING_MESSAGES: Record<ThinkingPhase, string[]> = {
   idle: [],
+  reading: [
+    "Reading your current code...",
+    "Reviewing the file structure...",
+    "Checking existing patterns...",
+    "Understanding the context...",
+  ],
   analyzing: [
     "Reading your request carefully...",
     "Understanding what you're looking for...",
@@ -34,6 +42,36 @@ const THINKING_MESSAGES: Record<ThinkingPhase, string[]> = {
     "Generating the output...",
     "Putting it all together...",
   ],
+  writing_html: [
+    "Creating the HTML structure...",
+    "Building semantic elements...",
+    "Organizing the layout...",
+    "Adding accessibility attributes...",
+  ],
+  writing_css: [
+    "Styling your component...",
+    "Adding responsive breakpoints...",
+    "Fine-tuning the colors...",
+    "Making it beautiful...",
+  ],
+  writing_js: [
+    "Adding interactivity...",
+    "Writing the logic...",
+    "Handling events...",
+    "Connecting the pieces...",
+  ],
+  reviewing: [
+    "Reviewing the changes...",
+    "Checking for improvements...",
+    "Validating the code...",
+    "Looking for edge cases...",
+  ],
+  finalizing: [
+    "Putting it all together...",
+    "Final touches...",
+    "Almost there...",
+    "Wrapping up...",
+  ],
   options: [
     "Exploring different directions...",
     "Creating option variations...",
@@ -49,6 +87,7 @@ export function useGrokThinking(showThinkingProcess: boolean = false) {
     thoughts: [],
     progress: 0,
     showThinking: showThinkingProcess,
+    linesWritten: 0,
   });
   
   const thoughtIndexRef = useRef(0);
@@ -63,7 +102,7 @@ export function useGrokThinking(showThinkingProcess: boolean = false) {
     };
   }, []);
 
-  const startPhase = useCallback((phase: ThinkingPhase, action?: string) => {
+  const startPhase = useCallback((phase: ThinkingPhase, action?: string, fileName?: string) => {
     // Always clear existing interval first to prevent memory leaks
     if (intervalRef.current) {
       clearInterval(intervalRef.current);
@@ -76,6 +115,7 @@ export function useGrokThinking(showThinkingProcess: boolean = false) {
         thoughts: [],
         progress: 0,
         showThinking: showThinkingProcess,
+        linesWritten: 0,
       });
       return;
     }
@@ -89,6 +129,8 @@ export function useGrokThinking(showThinkingProcess: boolean = false) {
       progress: 10,
       currentAction: action,
       showThinking: showThinkingProcess,
+      currentFile: fileName,
+      linesWritten: 0,
     });
 
     // Cycle through thoughts - interval already cleared above
@@ -115,6 +157,14 @@ export function useGrokThinking(showThinkingProcess: boolean = false) {
     }));
   }, []);
 
+  const updateLinesWritten = useCallback((lines: number) => {
+    setState(prev => ({ ...prev, linesWritten: lines }));
+  }, []);
+
+  const setCurrentFile = useCallback((fileName: string) => {
+    setState(prev => ({ ...prev, currentFile: fileName }));
+  }, []);
+
   const complete = useCallback(() => {
     if (intervalRef.current) {
       clearInterval(intervalRef.current);
@@ -126,6 +176,7 @@ export function useGrokThinking(showThinkingProcess: boolean = false) {
       thoughts: [],
       progress: 100,
       showThinking: showThinkingProcess,
+      linesWritten: 0,
     });
   }, [showThinkingProcess]);
 
@@ -140,6 +191,8 @@ export function useGrokThinking(showThinkingProcess: boolean = false) {
     addThought,
     complete,
     setShowThinking,
+    updateLinesWritten,
+    setCurrentFile,
     isThinking: state.phase !== 'idle',
   };
 }

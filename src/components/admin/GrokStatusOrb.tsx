@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Sparkles, Brain, Wrench, HelpCircle } from 'lucide-react';
+import { Sparkles, Brain, Wrench, HelpCircle, BookOpen, Palette, Zap, FileCode, CheckCircle2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { ThinkingPhase } from '@/hooks/useGrokThinking';
 import {
@@ -31,6 +31,13 @@ const phaseConfig: Record<ThinkingPhase, {
     label: 'Ready to help',
     animation: 'pulse',
   },
+  reading: {
+    icon: BookOpen,
+    color: 'text-blue-500',
+    glow: 'shadow-blue-500/30',
+    label: 'Reading code...',
+    animation: 'pulse',
+  },
   analyzing: {
     icon: Brain,
     color: 'text-amber-500',
@@ -45,12 +52,47 @@ const phaseConfig: Record<ThinkingPhase, {
     label: 'Planning...',
     animation: 'bounce',
   },
+  writing_html: {
+    icon: FileCode,
+    color: 'text-orange-500',
+    glow: 'shadow-orange-500/30',
+    label: 'Writing HTML...',
+    animation: 'spin',
+  },
+  writing_css: {
+    icon: Palette,
+    color: 'text-pink-500',
+    glow: 'shadow-pink-500/30',
+    label: 'Writing CSS...',
+    animation: 'spin',
+  },
+  writing_js: {
+    icon: Zap,
+    color: 'text-yellow-500',
+    glow: 'shadow-yellow-500/30',
+    label: 'Writing JS...',
+    animation: 'spin',
+  },
   building: {
     icon: Wrench,
     color: 'text-green-500',
     glow: 'shadow-green-500/30',
     label: 'Building...',
     animation: 'spin',
+  },
+  reviewing: {
+    icon: CheckCircle2,
+    color: 'text-green-500',
+    glow: 'shadow-green-500/30',
+    label: 'Reviewing...',
+    animation: 'pulse',
+  },
+  finalizing: {
+    icon: Sparkles,
+    color: 'text-primary',
+    glow: 'shadow-primary/30',
+    label: 'Finalizing...',
+    animation: 'pulse',
   },
   options: {
     icon: Sparkles,
