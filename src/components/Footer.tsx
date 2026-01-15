@@ -16,16 +16,22 @@ export function Footer() {
           
           <nav className="flex items-center gap-4 sm:gap-6 flex-wrap justify-center sm:justify-end">
             <Link 
+              to="/tutorials" 
+              className="text-sm text-slate-400 hover:text-primary transition-colors"
+            >
+              Tutorials
+            </Link>
+            <Link 
+              to="/community" 
+              className="text-sm text-slate-400 hover:text-primary transition-colors"
+            >
+              Community
+            </Link>
+            <Link 
               to="/marketplace" 
               className="text-sm text-slate-400 hover:text-primary transition-colors"
             >
               Templates
-            </Link>
-            <Link 
-              to="/plugins" 
-              className="text-sm text-slate-400 hover:text-primary transition-colors"
-            >
-              Plugins
             </Link>
             <Link 
               to="/pricing" 

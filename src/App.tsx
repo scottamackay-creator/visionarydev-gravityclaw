@@ -42,6 +42,8 @@ const Editor = lazy(() => import("./pages/Editor"));
 
 // New feature pages
 const AffiliateDashboard = lazy(() => import("./components/affiliates/AffiliateDashboard").then(m => ({ default: m.AffiliateDashboard })));
+const Tutorials = lazy(() => import("./pages/Tutorials"));
+const Community = lazy(() => import("./pages/Community"));
 
 // Admin monitoring components
 const SystemMonitor = lazy(() => import("./components/admin/SystemMonitor").then(m => ({ default: m.SystemMonitor })));
@@ -108,6 +110,8 @@ const App = () => (
                         <Route path="/plugins" element={<ProtectedRoute><Plugins /></ProtectedRoute>} />
                         <Route path="/editor/:projectId" element={<ProtectedRoute><Editor /></ProtectedRoute>} />
                         <Route path="/affiliates" element={<ProtectedRoute><AffiliateDashboard /></ProtectedRoute>} />
+                        <Route path="/tutorials" element={<Tutorials />} />
+                        <Route path="/community" element={<ProtectedRoute><Community /></ProtectedRoute>} />
                         
                         {/* Admin routes */}
                   <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
