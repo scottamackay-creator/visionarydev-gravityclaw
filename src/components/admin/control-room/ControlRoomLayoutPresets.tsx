@@ -20,11 +20,11 @@ import { useControlRoomWorkspace, type ControlRoomLayoutPreset } from "./Control
 import { cn } from "@/lib/utils";
 
 const PRESETS: { id: ControlRoomLayoutPreset; label: string; icon: React.ReactNode; description: string }[] = [
-  { id: 'balanced', label: 'Balanced', icon: <Layout className="h-4 w-4" />, description: 'Navigator, chat, and preview' },
-  { id: 'chat-focus', label: 'Chat Focus', icon: <MessageSquare className="h-4 w-4" />, description: 'Large chat, smaller preview' },
+  { id: 'balanced', label: 'Balanced', icon: <Layout className="h-4 w-4" />, description: 'Chat and preview side by side' },
+  { id: 'chat-focus', label: 'Chat Focus', icon: <MessageSquare className="h-4 w-4" />, description: 'Equal split for conversation' },
   { id: 'preview-focus', label: 'Preview Focus', icon: <Monitor className="h-4 w-4" />, description: 'Large preview, compact chat' },
-  { id: 'code-review', label: 'Code Review', icon: <Code className="h-4 w-4" />, description: 'Code diff and preview side by side' },
-  { id: 'deployment', label: 'Deployment', icon: <Rocket className="h-4 w-4" />, description: 'Deploy controls and logs visible' },
+  { id: 'code-review', label: 'Code Review', icon: <Code className="h-4 w-4" />, description: 'Code diff and preview' },
+  { id: 'deployment', label: 'Deployment', icon: <Rocket className="h-4 w-4" />, description: 'Deploy controls and logs' },
 ];
 
 export function ControlRoomLayoutPresets() {

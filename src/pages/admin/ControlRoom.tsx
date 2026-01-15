@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Terminal, Shield, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -18,6 +18,8 @@ import {
   DeployPanel,
   LogsPanel,
   ControlRoomLayoutPresets,
+  ControlRoomSidebar,
+  useControlRoomSidebar,
 } from '@/components/admin/control-room';
 
 type DeploymentStatus = 'idle' | 'validating' | 'staged' | 'deploying' | 'deployed' | 'failed';
@@ -28,7 +30,9 @@ function ControlRoomContent() {
   const { validate, validating, result: validationResult, reset: resetValidation } = useChangeValidation();
   const { content: componentContent, fetchComponentContent, saveComponentContent, loading: contentLoading } = useRealComponentContent();
   const { toast } = useToast();
-  const { isPanelVisible, bringToFront } = useControlRoomWorkspace();
+  const { isPanelVisible, setCanvasSize } = useControlRoomWorkspace();
+  const { open: sidebarOpen, setOpen: setSidebarOpen, width: sidebarWidth } = useControlRoomSidebar();
+  const canvasRef = useRef<HTMLDivElement>(null);
 
   const [selectedComponent, setSelectedComponent] = useState<SiteComponent | null>(null);
   const [originalCode, setOriginalCode] = useState<string | null>(null);
@@ -39,6 +43,23 @@ function ControlRoomContent() {
   const [currentChangeId, setCurrentChangeId] = useState<string | null>(null);
   const [isStreaming, setIsStreaming] = useState(false);
   const [logs, setLogs] = useState<Array<{ timestamp: Date; level: 'info' | 'warn' | 'error' | 'success'; message: string }>>([]);
+
+  // Track canvas size for workspace
+  useEffect(() => {
+    if (!canvasRef.current) return;
+
+    const updateSize = () => {
+      if (canvasRef.current) {
+        setCanvasSize(canvasRef.current.offsetWidth, canvasRef.current.offsetHeight);
+      }
+    };
+
+    const observer = new ResizeObserver(updateSize);
+    observer.observe(canvasRef.current);
+    updateSize();
+
+    return () => observer.disconnect();
+  }, [setCanvasSize]);
 
   // Load real component content when selected
   useEffect(() => {
@@ -243,93 +264,109 @@ function ControlRoomContent() {
         </div>
       </header>
 
-      {/* Main Workspace - Freeform Panels */}
-      <main className="flex-1 relative overflow-hidden bg-muted/20">
-        {/* Navigator Panel */}
-        {isPanelVisible('navigator') && (
-          <ControlRoomPanel panelId="navigator" title="Navigator" icon="folder">
-            <NavigatorPanel
-              groupedComponents={groupedComponents}
-              selectedComponent={selectedComponent}
-              onSelectComponent={setSelectedComponent}
-              loading={componentsLoading}
-            />
-          </ControlRoomPanel>
-        )}
+      {/* Main Content - Sidebar + Canvas */}
+      <div className="flex-1 flex overflow-hidden">
+        {/* Collapsible Sidebar - Navigator */}
+        <ControlRoomSidebar
+          open={sidebarOpen}
+          onOpenChange={setSidebarOpen}
+        >
+          <NavigatorPanel
+            groupedComponents={groupedComponents}
+            selectedComponent={selectedComponent}
+            onSelectComponent={setSelectedComponent}
+            loading={componentsLoading}
+          />
+        </ControlRoomSidebar>
 
-        {/* Chat Panel */}
-        {isPanelVisible('chat') && (
-          <ControlRoomPanel panelId="chat" title="Grok Ultra" icon="bot">
-            <ControlRoomChatPanel
-              selectedComponent={selectedComponent}
-              componentCode={originalCode}
-              onCodeChange={handleCodeChange}
-              isProcessing={deploymentStatus === 'deploying' || validating}
-            />
-          </ControlRoomPanel>
-        )}
+        {/* Main Canvas - Freeform Panels */}
+        <main 
+          ref={canvasRef}
+          className="flex-1 relative overflow-hidden bg-muted/20"
+        >
+          {/* Chat Panel */}
+          {isPanelVisible('chat') && (
+            <ControlRoomPanel panelId="chat" title="Grok Ultra" icon="bot">
+              <ControlRoomChatPanel
+                selectedComponent={selectedComponent}
+                componentCode={originalCode}
+                onCodeChange={handleCodeChange}
+                isProcessing={deploymentStatus === 'deploying' || validating}
+              />
+            </ControlRoomPanel>
+          )}
 
-        {/* Preview Panel */}
-        {isPanelVisible('preview') && (
-          <ControlRoomPanel panelId="preview" title="Preview" icon="eye">
-            <ControlRoomPreviewPanel
-              beforeCode={originalCode}
-              afterCode={modifiedCode}
-              componentName={selectedComponent?.component_name || null}
-              componentPath={selectedComponent?.component_path}
-              validationResult={validationResult}
-              isValidating={validating}
-              isStreaming={isStreaming}
-              onVisualEdit={handleVisualEdit}
-            />
-          </ControlRoomPanel>
-        )}
+          {/* Preview Panel */}
+          {isPanelVisible('preview') && (
+            <ControlRoomPanel panelId="preview" title="Preview" icon="eye">
+              <ControlRoomPreviewPanel
+                beforeCode={originalCode}
+                afterCode={modifiedCode}
+                componentName={selectedComponent?.component_name || null}
+                componentPath={selectedComponent?.component_path}
+                validationResult={validationResult}
+                isValidating={validating}
+                isStreaming={isStreaming}
+                onVisualEdit={handleVisualEdit}
+              />
+            </ControlRoomPanel>
+          )}
 
-        {/* Deploy Panel */}
-        {isPanelVisible('deploy') && (
-          <ControlRoomPanel panelId="deploy" title="Deploy" icon="rocket">
-            <DeployPanel
-              hasChanges={!!modifiedCode}
-              validationResult={validationResult}
-              isValidating={validating}
-              componentName={selectedComponent?.component_name || null}
-              isCritical={selectedComponent?.is_critical || false}
-              onValidate={handleValidate}
-              onStage={handleStage}
-              onDeploy={handleDeploy}
-              onReset={handleReset}
-              status={deploymentStatus}
-              changes={changes}
-              onRollback={handleRollback}
-            />
-          </ControlRoomPanel>
-        )}
+          {/* Code Panel */}
+          {isPanelVisible('code') && (
+            <ControlRoomPanel panelId="code" title="Code" icon="code">
+              <div className="h-full flex items-center justify-center text-muted-foreground text-sm">
+                Code diff view
+              </div>
+            </ControlRoomPanel>
+          )}
 
-        {/* Logs Panel */}
-        {isPanelVisible('logs') && (
-          <ControlRoomPanel panelId="logs" title="Logs" icon="terminal">
-            <LogsPanel
-              logs={logs.map((l, i) => ({ ...l, id: String(i), type: l.level }))}
-              onClear={() => setLogs([])}
-            />
-          </ControlRoomPanel>
-        )}
+          {/* Deploy Panel */}
+          {isPanelVisible('deploy') && (
+            <ControlRoomPanel panelId="deploy" title="Deploy" icon="rocket">
+              <DeployPanel
+                hasChanges={!!modifiedCode}
+                validationResult={validationResult}
+                isValidating={validating}
+                componentName={selectedComponent?.component_name || null}
+                isCritical={selectedComponent?.is_critical || false}
+                onValidate={handleValidate}
+                onStage={handleStage}
+                onDeploy={handleDeploy}
+                onReset={handleReset}
+                status={deploymentStatus}
+                changes={changes}
+                onRollback={handleRollback}
+              />
+            </ControlRoomPanel>
+          )}
 
-        {/* Empty state when no component selected */}
-        {!selectedComponent && (
-          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-            <div className="text-center space-y-3 opacity-50">
-              <Terminal className="h-12 w-12 mx-auto text-muted-foreground" />
-              <div>
-                <p className="text-sm font-medium">Select a component to begin</p>
-                <p className="text-xs text-muted-foreground">
-                  Use the Navigator panel to browse site components
-                </p>
+          {/* Logs Panel */}
+          {isPanelVisible('logs') && (
+            <ControlRoomPanel panelId="logs" title="Logs" icon="terminal">
+              <LogsPanel
+                logs={logs.map((l, i) => ({ ...l, id: String(i), type: l.level }))}
+                onClear={() => setLogs([])}
+              />
+            </ControlRoomPanel>
+          )}
+
+          {/* Empty state when no component selected */}
+          {!selectedComponent && (
+            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+              <div className="text-center space-y-3 opacity-50">
+                <Terminal className="h-12 w-12 mx-auto text-muted-foreground" />
+                <div>
+                  <p className="text-sm font-medium">Select a component to begin</p>
+                  <p className="text-xs text-muted-foreground">
+                    Use the sidebar to browse site components
+                  </p>
+                </div>
               </div>
             </div>
-          </div>
-        )}
-      </main>
+          )}
+        </main>
+      </div>
     </div>
   );
 }
