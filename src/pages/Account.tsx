@@ -11,6 +11,7 @@ import { SubscriptionBadge } from "@/components/ui/subscription-badge";
 import { Footer } from "@/components/Footer";
 import { WhiteLabelSettings } from "@/components/whitelabel/WhiteLabelSettings";
 import { ReferralPanel } from "@/components/referrals/ReferralPanel";
+import { ActiveSessionsPanel } from "@/components/account/ActiveSessionsPanel";
 import {
   ArrowLeft,
   User,
@@ -21,6 +22,7 @@ import {
   BarChart3,
   Palette,
   Gift,
+  Shield,
 } from "lucide-react";
 
 const Account = () => {
@@ -83,6 +85,10 @@ const Account = () => {
               <TabsTrigger value="subscription" className="gap-2 shrink-0">
                 <Crown className="w-4 h-4" />
                 <span className="hidden sm:inline">Plan</span>
+              </TabsTrigger>
+              <TabsTrigger value="security" className="gap-2 shrink-0">
+                <Shield className="w-4 h-4" />
+                <span className="hidden sm:inline">Security</span>
               </TabsTrigger>
               <TabsTrigger value="history" className="gap-2 shrink-0">
                 <History className="w-4 h-4" />
@@ -148,6 +154,11 @@ const Account = () => {
                   )}
                 </CardContent>
               </Card>
+            </TabsContent>
+
+            {/* Security Tab */}
+            <TabsContent value="security">
+              <ActiveSessionsPanel />
             </TabsContent>
 
             {/* History Tab */}

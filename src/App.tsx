@@ -12,6 +12,7 @@ import { WhiteLabelProvider } from "@/contexts/WhiteLabelContext";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { AdminRoute } from "@/components/auth/AdminRoute";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { ConcurrentSessionWarning } from "@/components/auth/ConcurrentSessionWarning";
 import { Loader2 } from "lucide-react";
 
 // Lazy load pages for better initial load performance
@@ -86,6 +87,7 @@ const App = () => (
                 <TooltipProvider>
                   <Toaster />
                   <Sonner />
+                  <ConcurrentSessionWarning />
                   <BrowserRouter>
                     <Suspense fallback={<PageLoader />}>
                       <Routes>
