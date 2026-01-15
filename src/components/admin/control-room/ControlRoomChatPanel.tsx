@@ -10,8 +10,6 @@ import {
   Sparkles, 
   AlertTriangle, 
   Undo2, 
-  Zap,
-  RotateCcw,
   Plus,
 } from "lucide-react";
 import { SiteComponent } from "@/hooks/useSiteComponents";
@@ -20,6 +18,8 @@ import { toast } from "sonner";
 import { AdminCommandSuggestions } from "../AdminCommandSuggestions";
 import { GrokThinkingIndicator } from "@/components/chat/GrokThinkingIndicator";
 import { useGrokThinking } from "@/hooks/useGrokThinking";
+import { LiveCodePreview } from "@/components/chat/LiveCodePreview";
+import { useStreamingCodePreview } from "@/hooks/useStreamingCodePreview";
 
 interface ReviewModeData {
   analysis: {
@@ -73,17 +73,30 @@ export function ControlRoomChatPanel({
   const [pendingReview, setPendingReview] = useState<{ messageId: string; data: ReviewModeData } | null>(null);
   const [showCommands, setShowCommands] = useState(false);
   const [selectedCommandIndex, setSelectedCommandIndex] = useState(0);
+  const [showCodePreview, setShowCodePreview] = useState(true);
   const scrollRef = useRef<HTMLDivElement>(null);
   
-  const thinking = useGrokThinking();
+  const thinking = useGrokThinking(true);
+  const codePreview = useStreamingCodePreview();
   
+  // Simulate progressive thinking phases during loading
   useEffect(() => {
     if (loading) {
-      thinking.startPhase('analyzing');
+      thinking.startPhase('reading', undefined, selectedComponent?.component_path);
+      
+      // Progress through phases
+      const phaseTimers = [
+        setTimeout(() => thinking.startPhase('analyzing'), 800),
+        setTimeout(() => thinking.startPhase('planning'), 2000),
+        setTimeout(() => thinking.startPhase('writing_js', undefined, selectedComponent?.component_path), 3500),
+      ];
+      
+      return () => phaseTimers.forEach(clearTimeout);
     } else {
       thinking.complete();
+      codePreview.complete();
     }
-  }, [loading]);
+  }, [loading, selectedComponent?.component_path]);
   
   useEffect(() => {
     if (input.startsWith('/') && input.match(/^\/\w*$/)) {
@@ -144,6 +157,9 @@ export function ControlRoomChatPanel({
     setLoading(true);
 
     try {
+      // Start code preview
+      codePreview.startStreaming(selectedComponent?.component_path);
+      
       const { data, error } = await supabase.functions.invoke('grok-chat', {
         body: {
           messages: [{ role: 'user', content: input }],
@@ -162,7 +178,9 @@ export function ControlRoomChatPanel({
 
       if (error) throw error;
 
+      // Process response and update code preview
       let responseContent = data?.response || data?.message || '';
+      codePreview.processStreamingText(responseContent);
       let parsedData: {
         reviewMode?: boolean;
         response?: string;
@@ -305,6 +323,22 @@ export function ControlRoomChatPanel({
         </div>
       </div>
 
+      {/* Live Code Preview Overlay */}
+      {showCodePreview && codePreview.isActive && (
+        <LiveCodePreview
+          isActive={codePreview.isActive}
+          currentLanguage={codePreview.currentLanguage}
+          htmlCode={codePreview.htmlCode}
+          cssCode={codePreview.cssCode}
+          jsCode={codePreview.jsCode}
+          totalLines={codePreview.totalLines}
+          newLines={codePreview.newLines}
+          progress={codePreview.progress}
+          onClose={() => setShowCodePreview(false)}
+          onMinimize={() => {}}
+        />
+      )}
+
       {/* Thinking indicator */}
       {thinking.isThinking && (
         <div className="px-3 py-2 shrink-0">
@@ -313,6 +347,8 @@ export function ControlRoomChatPanel({
             progress={thinking.progress}
             thoughts={thinking.thoughts}
             showThinking={true}
+            linesWritten={codePreview.totalLines}
+            currentFile={thinking.currentFile}
           />
         </div>
       )}

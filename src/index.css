@@ -500,3 +500,17 @@
 .grok-status-pulse {
   animation: grok-pulse 2s ease-in-out infinite;
 }
+
+/* Live code preview animations */
+@keyframes code-glow {
+  0%, 100% { 
+    background-color: transparent; 
+  }
+  50% { 
+    background-color: hsl(var(--primary) / 0.15); 
+  }
+}
+
+.animate-code-glow {
+  animation: code-glow 0.8s ease-out;
+}
