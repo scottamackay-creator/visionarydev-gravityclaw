@@ -860,6 +860,179 @@ export type Database = {
           },
         ]
       }
+      community_comments: {
+        Row: {
+          author_id: string
+          content: string
+          created_at: string | null
+          id: string
+          is_solution: boolean | null
+          parent_id: string | null
+          post_id: string | null
+          updated_at: string | null
+          upvotes: number | null
+        }
+        Insert: {
+          author_id: string
+          content: string
+          created_at?: string | null
+          id?: string
+          is_solution?: boolean | null
+          parent_id?: string | null
+          post_id?: string | null
+          updated_at?: string | null
+          upvotes?: number | null
+        }
+        Update: {
+          author_id?: string
+          content?: string
+          created_at?: string | null
+          id?: string
+          is_solution?: boolean | null
+          parent_id?: string | null
+          post_id?: string | null
+          updated_at?: string | null
+          upvotes?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_comments_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "community_comments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "community_comments_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "community_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      community_follows: {
+        Row: {
+          created_at: string | null
+          follower_id: string
+          following_id: string
+          id: string
+        }
+        Insert: {
+          created_at?: string | null
+          follower_id: string
+          following_id: string
+          id?: string
+        }
+        Update: {
+          created_at?: string | null
+          follower_id?: string
+          following_id?: string
+          id?: string
+        }
+        Relationships: []
+      }
+      community_posts: {
+        Row: {
+          author_id: string
+          comment_count: number | null
+          content: string
+          created_at: string | null
+          id: string
+          is_pinned: boolean | null
+          is_solved: boolean | null
+          project_id: string | null
+          tags: string[] | null
+          thumbnail_url: string | null
+          title: string
+          type: string
+          updated_at: string | null
+          upvotes: number | null
+          view_count: number | null
+        }
+        Insert: {
+          author_id: string
+          comment_count?: number | null
+          content: string
+          created_at?: string | null
+          id?: string
+          is_pinned?: boolean | null
+          is_solved?: boolean | null
+          project_id?: string | null
+          tags?: string[] | null
+          thumbnail_url?: string | null
+          title: string
+          type?: string
+          updated_at?: string | null
+          upvotes?: number | null
+          view_count?: number | null
+        }
+        Update: {
+          author_id?: string
+          comment_count?: number | null
+          content?: string
+          created_at?: string | null
+          id?: string
+          is_pinned?: boolean | null
+          is_solved?: boolean | null
+          project_id?: string | null
+          tags?: string[] | null
+          thumbnail_url?: string | null
+          title?: string
+          type?: string
+          updated_at?: string | null
+          upvotes?: number | null
+          view_count?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_posts_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      community_upvotes: {
+        Row: {
+          comment_id: string | null
+          created_at: string | null
+          id: string
+          post_id: string | null
+          user_id: string
+        }
+        Insert: {
+          comment_id?: string | null
+          created_at?: string | null
+          id?: string
+          post_id?: string | null
+          user_id: string
+        }
+        Update: {
+          comment_id?: string | null
+          created_at?: string | null
+          id?: string
+          post_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_upvotes_comment_id_fkey"
+            columns: ["comment_id"]
+            isOneToOne: false
+            referencedRelation: "community_comments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "community_upvotes_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "community_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       component_library: {
         Row: {
           best_use_cases: string[] | null
@@ -4102,6 +4275,51 @@ export type Database = {
           },
         ]
       }
+      template_remixes: {
+        Row: {
+          created_at: string | null
+          id: string
+          is_public: boolean | null
+          original_template_id: string | null
+          project_id: string | null
+          remix_count: number | null
+          remixed_by: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          is_public?: boolean | null
+          original_template_id?: string | null
+          project_id?: string | null
+          remix_count?: number | null
+          remixed_by: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          is_public?: boolean | null
+          original_template_id?: string | null
+          project_id?: string | null
+          remix_count?: number | null
+          remixed_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "template_remixes_original_template_id_fkey"
+            columns: ["original_template_id"]
+            isOneToOne: false
+            referencedRelation: "templates"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "template_remixes_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       template_reviews: {
         Row: {
           created_at: string | null
@@ -4146,7 +4364,10 @@ export type Database = {
           difficulty: string | null
           id: string
           is_featured: boolean | null
+          is_remixable: boolean | null
           name: string
+          original_author_id: string | null
+          remix_count: number | null
           thumbnail_url: string | null
         }
         Insert: {
@@ -4157,7 +4378,10 @@ export type Database = {
           difficulty?: string | null
           id?: string
           is_featured?: boolean | null
+          is_remixable?: boolean | null
           name: string
+          original_author_id?: string | null
+          remix_count?: number | null
           thumbnail_url?: string | null
         }
         Update: {
@@ -4168,8 +4392,68 @@ export type Database = {
           difficulty?: string | null
           id?: string
           is_featured?: boolean | null
+          is_remixable?: boolean | null
           name?: string
+          original_author_id?: string | null
+          remix_count?: number | null
           thumbnail_url?: string | null
+        }
+        Relationships: []
+      }
+      tutorials: {
+        Row: {
+          category: string
+          created_at: string | null
+          description: string | null
+          difficulty: string | null
+          duration_seconds: number | null
+          id: string
+          is_featured: boolean | null
+          order_index: number | null
+          steps: Json | null
+          thumbnail_url: string | null
+          title: string
+          transcript: string | null
+          updated_at: string | null
+          video_url: string | null
+          view_count: number | null
+          xp_reward: number | null
+        }
+        Insert: {
+          category?: string
+          created_at?: string | null
+          description?: string | null
+          difficulty?: string | null
+          duration_seconds?: number | null
+          id?: string
+          is_featured?: boolean | null
+          order_index?: number | null
+          steps?: Json | null
+          thumbnail_url?: string | null
+          title: string
+          transcript?: string | null
+          updated_at?: string | null
+          video_url?: string | null
+          view_count?: number | null
+          xp_reward?: number | null
+        }
+        Update: {
+          category?: string
+          created_at?: string | null
+          description?: string | null
+          difficulty?: string | null
+          duration_seconds?: number | null
+          id?: string
+          is_featured?: boolean | null
+          order_index?: number | null
+          steps?: Json | null
+          thumbnail_url?: string | null
+          title?: string
+          transcript?: string | null
+          updated_at?: string | null
+          video_url?: string | null
+          view_count?: number | null
+          xp_reward?: number | null
         }
         Relationships: []
       }
@@ -4510,6 +4794,44 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      user_tutorial_progress: {
+        Row: {
+          completed_at: string | null
+          created_at: string | null
+          current_step: number | null
+          id: string
+          tutorial_id: string | null
+          user_id: string
+          xp_claimed: boolean | null
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string | null
+          current_step?: number | null
+          id?: string
+          tutorial_id?: string | null
+          user_id: string
+          xp_claimed?: boolean | null
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string | null
+          current_step?: number | null
+          id?: string
+          tutorial_id?: string | null
+          user_id?: string
+          xp_claimed?: boolean | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_tutorial_progress_tutorial_id_fkey"
+            columns: ["tutorial_id"]
+            isOneToOne: false
+            referencedRelation: "tutorials"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       webhook_configs: {
         Row: {
