@@ -127,6 +127,7 @@ export function BugReviewQueue() {
     // Award credits if confirmed or duplicate
     if (action === 'confirmed' || action === 'duplicate') {
       const creditAmount = action === 'confirmed' ? rewards.credits : 5;
+      const xpAmount = action === 'confirmed' ? rewards.xp : 10;
       
       await supabase
         .from('credit_transactions')
@@ -138,18 +139,27 @@ export function BugReviewQueue() {
           metadata: { bug_id: selectedBug.id, severity: finalSeverity }
         });
 
-      // Update user credits
+      // Update user credits using add_credits RPC with correct parameter names
       await supabase.rpc('add_credits', { 
-        user_uuid: selectedBug.reporterId, 
-        amount: creditAmount 
+        p_user_id: selectedBug.reporterId, 
+        p_amount: creditAmount,
+        p_type: 'bug_bounty',
+        p_description: `Bug bounty reward for ${finalSeverity} bug`
       });
 
-      // Update user XP
-      const xpAmount = action === 'confirmed' ? rewards.xp : 10;
-      await supabase
+      // Update user XP points
+      const { data: currentProfile } = await supabase
         .from('profiles')
-        .update({ xp_total: supabase.rpc('increment', { x: xpAmount }) })
-        .eq('user_id', selectedBug.reporterId);
+        .select('xp_points')
+        .eq('user_id', selectedBug.reporterId)
+        .single();
+      
+      if (currentProfile) {
+        await supabase
+          .from('profiles')
+          .update({ xp_points: (currentProfile.xp_points || 0) + xpAmount })
+          .eq('user_id', selectedBug.reporterId);
+      }
     }
 
     toast.success(`Bug ${action === 'confirmed' ? 'confirmed' : action === 'duplicate' ? 'marked as duplicate' : 'rejected'}`);

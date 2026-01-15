@@ -45,7 +45,7 @@ interface Mentee {
 
 export function ModeratorDashboard({ compact = false }: ModeratorDashboardProps) {
   const { user } = useAuth();
-  const { moderatorTier, roles } = useRoleProgression();
+  const { moderatorTier, isModerator } = useRoleProgression();
   const [activities, setActivities] = useState<ModActivity[]>([]);
   const [mentees, setMentees] = useState<Mentee[]>([]);
   const [monthlyStats, setMonthlyStats] = useState({
@@ -55,19 +55,26 @@ export function ModeratorDashboard({ compact = false }: ModeratorDashboardProps)
   });
   const [loading, setLoading] = useState(true);
 
-  const isModerator = roles.includes('moderator');
+  // Get tier level as number for comparisons
+  const tierLevel = moderatorTier?.level ?? 1;
 
   useEffect(() => {
     if (!user || !isModerator) return;
 
     const fetchData = async () => {
-      // Fetch recent activities
-      const { data: activityData } = await supabase
+      // Fetch recent activities - using any to avoid TypeScript deep recursion issue
+      const { data: activityData } = await (supabase as any)
         .from('moderator_activity')
         .select('*')
         .eq('moderator_id', user.id)
         .order('created_at', { ascending: false })
-        .limit(20);
+        .limit(20) as { data: Array<{
+          id: string;
+          action_type: string;
+          target_id: string | null;
+          metadata: Record<string, unknown> | null;
+          created_at: string | null;
+        }> | null };
 
       if (activityData) {
         setActivities(activityData.map(a => ({
@@ -107,18 +114,18 @@ export function ModeratorDashboard({ compact = false }: ModeratorDashboardProps)
       startOfMonth.setDate(1);
       startOfMonth.setHours(0, 0, 0, 0);
 
-      const { count: monthlyActions } = await supabase
+      const { count: monthlyActions } = await (supabase as any)
         .from('moderator_activity')
         .select('*', { count: 'exact', head: true })
         .eq('moderator_id', user.id)
-        .gte('created_at', startOfMonth.toISOString());
+        .gte('created_at', startOfMonth.toISOString()) as { count: number | null };
 
-      const { count: kbCount } = await supabase
+      const { count: kbCount } = await (supabase as any)
         .from('moderator_activity')
         .select('*', { count: 'exact', head: true })
         .eq('moderator_id', user.id)
         .eq('action_type', 'kb_contribution')
-        .gte('created_at', startOfMonth.toISOString());
+        .gte('created_at', startOfMonth.toISOString()) as { count: number | null };
 
       setMonthlyStats({
         actions: monthlyActions || 0,
@@ -139,7 +146,7 @@ export function ModeratorDashboard({ compact = false }: ModeratorDashboardProps)
     4: { name: 'Guardian Elite', color: 'text-purple-500', minActions: 300, nextTierActions: null }
   };
 
-  const currentTierConfig = tierConfig[moderatorTier as keyof typeof tierConfig] || tierConfig[1];
+  const currentTierConfig = tierConfig[tierLevel as keyof typeof tierConfig] || tierConfig[1];
   const progressToNextTier = currentTierConfig.nextTierActions 
     ? Math.min(100, (monthlyStats.actions / currentTierConfig.nextTierActions) * 100)
     : 100;
@@ -170,7 +177,7 @@ export function ModeratorDashboard({ compact = false }: ModeratorDashboardProps)
         </CardHeader>
         <CardContent className="space-y-3">
           <div className="flex items-center justify-between">
-            <RoleBadge role="moderator" tier={moderatorTier} size="sm" />
+            <RoleBadge role="moderator" tierLevel={tierLevel} size="sm" />
             <span className={`text-sm font-medium ${currentTierConfig.color}`}>
               {currentTierConfig.name}
             </span>
@@ -270,19 +277,19 @@ export function ModeratorDashboard({ compact = false }: ModeratorDashboardProps)
         <CardContent>
           <div className="space-y-4">
             <Progress value={progressToNextTier} className="h-3" />
-            <div className="flex justify-between text-sm">
-              <div className="flex items-center gap-2">
-                <Badge variant="outline" className={currentTierConfig.color}>
-                  {currentTierConfig.name}
-                </Badge>
-              </div>
-              {moderatorTier < 4 && (
+              <div className="flex justify-between text-sm">
                 <div className="flex items-center gap-2">
-                  <Badge variant="outline" className={tierConfig[(moderatorTier + 1) as keyof typeof tierConfig]?.color}>
-                    {tierConfig[(moderatorTier + 1) as keyof typeof tierConfig]?.name}
+                  <Badge variant="outline" className={currentTierConfig.color}>
+                    {currentTierConfig.name}
                   </Badge>
                 </div>
-              )}
+                {tierLevel < 4 && (
+                  <div className="flex items-center gap-2">
+                    <Badge variant="outline" className={tierConfig[(tierLevel + 1) as 1 | 2 | 3 | 4]?.color}>
+                      {tierConfig[(tierLevel + 1) as 1 | 2 | 3 | 4]?.name}
+                    </Badge>
+                  </div>
+                )}
             </div>
           </div>
         </CardContent>
@@ -437,13 +444,13 @@ export function ModeratorDashboard({ compact = false }: ModeratorDashboardProps)
                   <CheckCircle2 className="w-4 h-4 text-green-500" />
                   <span>5% referral revenue share</span>
                 </div>
-                {moderatorTier >= 3 && (
+                {tierLevel >= 3 && (
                   <div className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-green-500" />
                     <span>Exclusive merch access</span>
                   </div>
                 )}
-                {moderatorTier >= 4 && (
+                {tierLevel >= 4 && (
                   <div className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-green-500" />
                     <span>Quarterly team calls</span>

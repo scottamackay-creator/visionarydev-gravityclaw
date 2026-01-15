@@ -6,6 +6,7 @@ import { MODERATOR_TIERS, type ModeratorTier } from "@/hooks/useRoleProgression"
 interface RoleBadgeProps {
   role: 'admin' | 'moderator' | 'tester' | 'user';
   tierLevel?: number;
+  tier?: number; // Alias for tierLevel for convenience
   size?: 'sm' | 'md' | 'lg';
   showLabel?: boolean;
   className?: string;
@@ -66,22 +67,25 @@ const sizeConfig = {
 
 export function RoleBadge({ 
   role, 
-  tierLevel = 1, 
+  tierLevel,
+  tier,
   size = 'md', 
   showLabel = true,
   className,
   animate = false,
 }: RoleBadgeProps) {
+  // Support both tierLevel and tier props
+  const effectiveTierLevel = tierLevel ?? tier ?? 1;
   const config = roleConfig[role];
   const sizes = sizeConfig[size];
   const Icon = config.icon;
   
   // Get tier info for moderators
-  const tier = role === 'moderator' 
-    ? MODERATOR_TIERS.find(t => t.level === tierLevel) || MODERATOR_TIERS[0]
+  const tierInfo = role === 'moderator' 
+    ? MODERATOR_TIERS.find(t => t.level === effectiveTierLevel) || MODERATOR_TIERS[0]
     : null;
 
-  const tierColor = role === 'moderator' ? tierColors[tierLevel] || tierColors[1] : '';
+  const tierColor = role === 'moderator' ? tierColors[effectiveTierLevel] || tierColors[1] : '';
 
   return (
     <Badge 
@@ -99,7 +103,7 @@ export function RoleBadge({
       <Icon className={cn(sizes.icon, tierColor)} />
       {showLabel && (
         <span className={tierColor}>
-          {role === 'moderator' && tier ? tier.name : config.label}
+          {role === 'moderator' && tierInfo ? tierInfo.name : config.label}
         </span>
       )}
     </Badge>
