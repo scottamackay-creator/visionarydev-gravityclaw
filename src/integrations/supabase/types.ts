@@ -4557,6 +4557,445 @@ export type Database = {
           },
         ]
       }
+      synthetic_actions: {
+        Row: {
+          action_type: string
+          console_logs: Json | null
+          created_at: string
+          error_message: string | null
+          id: string
+          network_requests: Json | null
+          response_time_ms: number | null
+          result: string
+          screenshot_url: string | null
+          session_id: string
+          target: string | null
+          target_selector: string | null
+          value: string | null
+        }
+        Insert: {
+          action_type: string
+          console_logs?: Json | null
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          network_requests?: Json | null
+          response_time_ms?: number | null
+          result?: string
+          screenshot_url?: string | null
+          session_id: string
+          target?: string | null
+          target_selector?: string | null
+          value?: string | null
+        }
+        Update: {
+          action_type?: string
+          console_logs?: Json | null
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          network_requests?: Json | null
+          response_time_ms?: number | null
+          result?: string
+          screenshot_url?: string | null
+          session_id?: string
+          target?: string | null
+          target_selector?: string | null
+          value?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "synthetic_actions_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "synthetic_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      synthetic_agent_accounts: {
+        Row: {
+          access_level: Database["public"]["Enums"]["synthetic_access_level"]
+          agent_id: string
+          created_at: string
+          email: string
+          id: string
+          is_active: boolean
+          last_used_at: string | null
+          password_hash: string
+          profile_data: Json
+          project_id: string
+          updated_at: string
+        }
+        Insert: {
+          access_level: Database["public"]["Enums"]["synthetic_access_level"]
+          agent_id: string
+          created_at?: string
+          email: string
+          id?: string
+          is_active?: boolean
+          last_used_at?: string | null
+          password_hash: string
+          profile_data?: Json
+          project_id: string
+          updated_at?: string
+        }
+        Update: {
+          access_level?: Database["public"]["Enums"]["synthetic_access_level"]
+          agent_id?: string
+          created_at?: string
+          email?: string
+          id?: string
+          is_active?: boolean
+          last_used_at?: string | null
+          password_hash?: string
+          profile_data?: Json
+          project_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "synthetic_agent_accounts_agent_id_fkey"
+            columns: ["agent_id"]
+            isOneToOne: false
+            referencedRelation: "synthetic_agents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "synthetic_agent_accounts_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      synthetic_agents: {
+        Row: {
+          access_level: Database["public"]["Enums"]["synthetic_access_level"]
+          avatar_url: string | null
+          behavior_config: Json
+          capabilities: string[]
+          created_at: string
+          description: string
+          id: string
+          is_active: boolean
+          name: string
+          persona: Database["public"]["Enums"]["synthetic_agent_persona"]
+          updated_at: string
+        }
+        Insert: {
+          access_level?: Database["public"]["Enums"]["synthetic_access_level"]
+          avatar_url?: string | null
+          behavior_config?: Json
+          capabilities?: string[]
+          created_at?: string
+          description: string
+          id: string
+          is_active?: boolean
+          name: string
+          persona: Database["public"]["Enums"]["synthetic_agent_persona"]
+          updated_at?: string
+        }
+        Update: {
+          access_level?: Database["public"]["Enums"]["synthetic_access_level"]
+          avatar_url?: string | null
+          behavior_config?: Json
+          capabilities?: string[]
+          created_at?: string
+          description?: string
+          id?: string
+          is_active?: boolean
+          name?: string
+          persona?: Database["public"]["Enums"]["synthetic_agent_persona"]
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      synthetic_certifications: {
+        Row: {
+          certification_type: string
+          created_at: string
+          criteria_results: Json
+          id: string
+          passed: boolean
+          project_id: string
+          run_id: string
+          score: number
+          valid_until: string | null
+        }
+        Insert: {
+          certification_type?: string
+          created_at?: string
+          criteria_results?: Json
+          id?: string
+          passed: boolean
+          project_id: string
+          run_id: string
+          score: number
+          valid_until?: string | null
+        }
+        Update: {
+          certification_type?: string
+          created_at?: string
+          criteria_results?: Json
+          id?: string
+          passed?: boolean
+          project_id?: string
+          run_id?: string
+          score?: number
+          valid_until?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "synthetic_certifications_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "synthetic_certifications_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "synthetic_test_runs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      synthetic_findings: {
+        Row: {
+          agent_id: string
+          ai_analysis: Json | null
+          ai_suggestion: string | null
+          created_at: string
+          description: string
+          element_selector: string | null
+          fixed_at: string | null
+          id: string
+          page_url: string | null
+          project_id: string
+          reproduction_steps: Json | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          run_id: string
+          screenshot_url: string | null
+          session_id: string | null
+          severity: Database["public"]["Enums"]["synthetic_finding_severity"]
+          status: Database["public"]["Enums"]["synthetic_finding_status"]
+          title: string
+          type: Database["public"]["Enums"]["synthetic_finding_type"]
+          updated_at: string
+        }
+        Insert: {
+          agent_id: string
+          ai_analysis?: Json | null
+          ai_suggestion?: string | null
+          created_at?: string
+          description: string
+          element_selector?: string | null
+          fixed_at?: string | null
+          id?: string
+          page_url?: string | null
+          project_id: string
+          reproduction_steps?: Json | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          run_id: string
+          screenshot_url?: string | null
+          session_id?: string | null
+          severity: Database["public"]["Enums"]["synthetic_finding_severity"]
+          status?: Database["public"]["Enums"]["synthetic_finding_status"]
+          title: string
+          type: Database["public"]["Enums"]["synthetic_finding_type"]
+          updated_at?: string
+        }
+        Update: {
+          agent_id?: string
+          ai_analysis?: Json | null
+          ai_suggestion?: string | null
+          created_at?: string
+          description?: string
+          element_selector?: string | null
+          fixed_at?: string | null
+          id?: string
+          page_url?: string | null
+          project_id?: string
+          reproduction_steps?: Json | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          run_id?: string
+          screenshot_url?: string | null
+          session_id?: string | null
+          severity?: Database["public"]["Enums"]["synthetic_finding_severity"]
+          status?: Database["public"]["Enums"]["synthetic_finding_status"]
+          title?: string
+          type?: Database["public"]["Enums"]["synthetic_finding_type"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "synthetic_findings_agent_id_fkey"
+            columns: ["agent_id"]
+            isOneToOne: false
+            referencedRelation: "synthetic_agents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "synthetic_findings_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "synthetic_findings_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "synthetic_test_runs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "synthetic_findings_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "synthetic_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      synthetic_sessions: {
+        Row: {
+          actions_performed: number
+          agent_id: string
+          auth_token_encrypted: string | null
+          created_at: string
+          ended_at: string | null
+          errors_encountered: number
+          findings_count: number
+          id: string
+          metadata: Json | null
+          pages_visited: number
+          project_id: string
+          run_id: string
+          started_at: string
+          status: Database["public"]["Enums"]["synthetic_session_status"]
+          test_account_id: string | null
+        }
+        Insert: {
+          actions_performed?: number
+          agent_id: string
+          auth_token_encrypted?: string | null
+          created_at?: string
+          ended_at?: string | null
+          errors_encountered?: number
+          findings_count?: number
+          id?: string
+          metadata?: Json | null
+          pages_visited?: number
+          project_id: string
+          run_id: string
+          started_at?: string
+          status?: Database["public"]["Enums"]["synthetic_session_status"]
+          test_account_id?: string | null
+        }
+        Update: {
+          actions_performed?: number
+          agent_id?: string
+          auth_token_encrypted?: string | null
+          created_at?: string
+          ended_at?: string | null
+          errors_encountered?: number
+          findings_count?: number
+          id?: string
+          metadata?: Json | null
+          pages_visited?: number
+          project_id?: string
+          run_id?: string
+          started_at?: string
+          status?: Database["public"]["Enums"]["synthetic_session_status"]
+          test_account_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "synthetic_sessions_agent_id_fkey"
+            columns: ["agent_id"]
+            isOneToOne: false
+            referencedRelation: "synthetic_agents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "synthetic_sessions_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "synthetic_sessions_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "synthetic_test_runs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      synthetic_test_runs: {
+        Row: {
+          agents: string[]
+          completed_at: string | null
+          created_at: string
+          error_message: string | null
+          focus_areas: string[] | null
+          id: string
+          initiated_by: string
+          project_id: string
+          started_at: string | null
+          status: Database["public"]["Enums"]["synthetic_run_status"]
+          summary: Json | null
+          test_plan: Json
+          updated_at: string
+        }
+        Insert: {
+          agents: string[]
+          completed_at?: string | null
+          created_at?: string
+          error_message?: string | null
+          focus_areas?: string[] | null
+          id?: string
+          initiated_by: string
+          project_id: string
+          started_at?: string | null
+          status?: Database["public"]["Enums"]["synthetic_run_status"]
+          summary?: Json | null
+          test_plan?: Json
+          updated_at?: string
+        }
+        Update: {
+          agents?: string[]
+          completed_at?: string | null
+          created_at?: string
+          error_message?: string | null
+          focus_areas?: string[] | null
+          id?: string
+          initiated_by?: string
+          project_id?: string
+          started_at?: string | null
+          status?: Database["public"]["Enums"]["synthetic_run_status"]
+          summary?: Json | null
+          test_plan?: Json
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "synthetic_test_runs_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       system_alerts: {
         Row: {
           acknowledged: boolean | null
@@ -5504,6 +5943,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      can_run_synthetics: {
+        Args: { p_project_id: string; p_user_id: string }
+        Returns: boolean
+      }
       check_rate_limit: {
         Args: {
           p_endpoint: string
@@ -5551,6 +5994,16 @@ export type Database = {
         Returns: {
           max_sessions: number
           warn_on_exceed: boolean
+        }[]
+      }
+      get_synthetic_run_stats: {
+        Args: { p_project_id: string }
+        Returns: {
+          avg_score: number
+          completed_runs: number
+          critical_findings: number
+          total_findings: number
+          total_runs: number
         }[]
       }
       get_tester_bug_stats: {
@@ -5746,6 +6199,40 @@ export type Database = {
         | "rls_violation"
       security_severity: "low" | "medium" | "high" | "critical"
       subscription_tier: "free" | "pro" | "enterprise"
+      synthetic_access_level: "none" | "authenticated" | "elevated" | "admin"
+      synthetic_agent_persona:
+        | "visitor"
+        | "basic"
+        | "power"
+        | "admin"
+        | "chaos"
+        | "mobile"
+      synthetic_finding_severity:
+        | "critical"
+        | "high"
+        | "medium"
+        | "low"
+        | "info"
+      synthetic_finding_status:
+        | "open"
+        | "confirmed"
+        | "fixed"
+        | "wontfix"
+        | "duplicate"
+      synthetic_finding_type:
+        | "bug"
+        | "performance"
+        | "accessibility"
+        | "ux"
+        | "security"
+        | "seo"
+      synthetic_run_status:
+        | "pending"
+        | "running"
+        | "completed"
+        | "failed"
+        | "cancelled"
+      synthetic_session_status: "active" | "completed" | "crashed" | "timeout"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -5906,6 +6393,39 @@ export const Constants = {
       ],
       security_severity: ["low", "medium", "high", "critical"],
       subscription_tier: ["free", "pro", "enterprise"],
+      synthetic_access_level: ["none", "authenticated", "elevated", "admin"],
+      synthetic_agent_persona: [
+        "visitor",
+        "basic",
+        "power",
+        "admin",
+        "chaos",
+        "mobile",
+      ],
+      synthetic_finding_severity: ["critical", "high", "medium", "low", "info"],
+      synthetic_finding_status: [
+        "open",
+        "confirmed",
+        "fixed",
+        "wontfix",
+        "duplicate",
+      ],
+      synthetic_finding_type: [
+        "bug",
+        "performance",
+        "accessibility",
+        "ux",
+        "security",
+        "seo",
+      ],
+      synthetic_run_status: [
+        "pending",
+        "running",
+        "completed",
+        "failed",
+        "cancelled",
+      ],
+      synthetic_session_status: ["active", "completed", "crashed", "timeout"],
     },
   },
 } as const
