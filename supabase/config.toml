@@ -143,3 +143,9 @@ verify_jwt = false
 
 [functions.synthetic-scheduler]
 verify_jwt = false
+
+[functions.live-edit-auth]
+verify_jwt = false
+
+[functions.live-deploy]
+verify_jwt = false
