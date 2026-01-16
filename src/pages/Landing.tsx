@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -17,6 +18,7 @@ import { Footer } from "@/components/Footer";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { BackgroundEffects } from "@/components/ui/background-effects";
+import { DemoVideoModal } from "@/components/modals/DemoVideoModal";
 import { motion } from "framer-motion";
 import {
   Accordion,
@@ -111,6 +113,8 @@ const staggerContainer = {
 };
 
 const Landing = () => {
+  const [demoModalOpen, setDemoModalOpen] = useState(false);
+  
   return (
     <div className="min-h-screen bg-background">
       {/* Navigation - Transparent on hero */}
@@ -194,7 +198,12 @@ const Landing = () => {
                   <ArrowRight className="w-5 h-5 ml-2" />
                 </Button>
               </Link>
-              <Button size="lg" variant="outline" className="bg-white/80 dark:bg-card/80 hover:bg-white dark:hover:bg-card border-white/50 dark:border-border text-slate-700 dark:text-foreground text-lg px-8 backdrop-blur-sm">
+              <Button 
+                size="lg" 
+                variant="outline" 
+                className="bg-white/80 dark:bg-card/80 hover:bg-white dark:hover:bg-card border-white/50 dark:border-border text-slate-700 dark:text-foreground text-lg px-8 backdrop-blur-sm"
+                onClick={() => setDemoModalOpen(true)}
+              >
                 <Play className="w-5 h-5 mr-2" />
                 Watch Demo
               </Button>
@@ -431,6 +440,9 @@ const Landing = () => {
       </section>
 
       <Footer />
+      
+      {/* Demo Modal */}
+      <DemoVideoModal open={demoModalOpen} onOpenChange={setDemoModalOpen} />
     </div>
   );
 };

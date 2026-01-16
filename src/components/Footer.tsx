@@ -1,11 +1,12 @@
+import { forwardRef } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 
-export function Footer() {
+export const Footer = forwardRef<HTMLElement>((_, ref) => {
   const { user } = useAuth();
   
   return (
-    <footer className="border-t border-border bg-slate-900 dark:bg-background">
+    <footer ref={ref} className="border-t border-border bg-slate-900 dark:bg-background">
       <div className="container mx-auto px-4 py-6">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
@@ -82,4 +83,6 @@ export function Footer() {
       </div>
     </footer>
   );
-}
+});
+
+Footer.displayName = "Footer";
