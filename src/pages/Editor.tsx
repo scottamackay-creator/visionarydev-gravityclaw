@@ -28,7 +28,7 @@ import { cn } from "@/lib/utils";
 type ViewMode = "desktop" | "tablet" | "mobile";
 
 const Editor = () => {
-  const { id } = useParams<{ id: string }>();
+  const { projectId } = useParams<{ projectId: string }>();
   const navigate = useNavigate();
   const { user, loading } = useAuth();
   
@@ -50,18 +50,18 @@ const Editor = () => {
   }, [user, loading, navigate]);
 
   useEffect(() => {
-    if (id && user) {
+    if (projectId && user) {
       loadProject();
     }
-  }, [id, user]);
+  }, [projectId, user]);
 
   const loadProject = async () => {
-    if (!id) return;
+    if (!projectId) return;
     
     const { data, error } = await supabase
       .from("projects")
       .select("*")
-      .eq("id", id)
+      .eq("id", projectId)
       .single();
 
     if (error) {
@@ -79,7 +79,7 @@ const Editor = () => {
   };
 
   const saveProject = async () => {
-    if (!id) return;
+    if (!projectId) return;
     setIsSaving(true);
 
     const { error } = await supabase
@@ -88,7 +88,7 @@ const Editor = () => {
         content: JSON.parse(JSON.stringify({ elements })),
         updated_at: new Date().toISOString(),
       })
-      .eq("id", id);
+      .eq("id", projectId);
 
     setIsSaving(false);
 
@@ -297,9 +297,9 @@ const Editor = () => {
                   {activeLeftTab === "ai" && (
                     <AIAssistant onGenerateComponents={handleGenerateComponents} />
                   )}
-                  {activeLeftTab === "assets" && id && (
+                  {activeLeftTab === "assets" && projectId && (
                     <AssetUploader 
-                      projectId={id} 
+                      projectId={projectId}
                       onSelectAsset={(url) => {
                         handleDropElement("image", { x: 0, y: elements.length * 80 });
                         const newElement = elements[elements.length - 1];

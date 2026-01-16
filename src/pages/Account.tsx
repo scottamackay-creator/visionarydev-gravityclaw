@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -16,6 +17,10 @@ import { TesterDashboard } from "@/components/roles/TesterDashboard";
 import { ModeratorDashboard } from "@/components/roles/ModeratorDashboard";
 import { RoleBadge } from "@/components/roles/RoleBadge";
 import { useRoleProgression } from "@/hooks/useRoleProgression";
+import { ChangeEmailModal } from "@/components/modals/ChangeEmailModal";
+import { ChangePasswordModal } from "@/components/modals/ChangePasswordModal";
+import { DeleteAccountModal } from "@/components/modals/DeleteAccountModal";
+import { CancelSubscriptionModal } from "@/components/modals/CancelSubscriptionModal";
 import {
   ArrowLeft,
   User,
@@ -35,6 +40,12 @@ const Account = () => {
   const [searchParams] = useSearchParams();
   const defaultTab = searchParams.get('tab') || 'analytics';
   const { isModerator, isTester, moderatorTier } = useRoleProgression();
+  
+  // Modal states
+  const [emailModalOpen, setEmailModalOpen] = useState(false);
+  const [passwordModalOpen, setPasswordModalOpen] = useState(false);
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [cancelSubModalOpen, setCancelSubModalOpen] = useState(false);
 
   // Get tier level as number for RoleBadge
   const tierLevel = moderatorTier?.level ?? 1;
@@ -166,7 +177,11 @@ const Account = () => {
                       <Button variant="outline" asChild className="flex-1">
                         <Link to="/pricing">Change Plan</Link>
                       </Button>
-                      <Button variant="ghost" className="text-destructive">
+                      <Button 
+                        variant="ghost" 
+                        className="text-destructive"
+                        onClick={() => setCancelSubModalOpen(true)}
+                      >
                         Cancel Subscription
                       </Button>
                     </div>
@@ -205,7 +220,9 @@ const Account = () => {
                       <p className="font-medium">Email</p>
                       <p className="text-sm text-muted-foreground">{user?.email}</p>
                     </div>
-                    <Button variant="outline" size="sm">Change</Button>
+                    <Button variant="outline" size="sm" onClick={() => setEmailModalOpen(true)}>
+                      Change
+                    </Button>
                   </div>
                   
                   <div className="flex items-center justify-between p-4 rounded-lg border">
@@ -213,11 +230,17 @@ const Account = () => {
                       <p className="font-medium">Password</p>
                       <p className="text-sm text-muted-foreground">••••••••</p>
                     </div>
-                    <Button variant="outline" size="sm">Change</Button>
+                    <Button variant="outline" size="sm" onClick={() => setPasswordModalOpen(true)}>
+                      Change
+                    </Button>
                   </div>
                   
                   <div className="pt-4 border-t">
-                    <Button variant="destructive" className="w-full">
+                    <Button 
+                      variant="destructive" 
+                      className="w-full"
+                      onClick={() => setDeleteModalOpen(true)}
+                    >
                       Delete Account
                     </Button>
                   </div>
@@ -247,6 +270,20 @@ const Account = () => {
       </main>
       
       <Footer />
+
+      {/* Modals */}
+      <ChangeEmailModal open={emailModalOpen} onOpenChange={setEmailModalOpen} />
+      <ChangePasswordModal open={passwordModalOpen} onOpenChange={setPasswordModalOpen} />
+      <DeleteAccountModal 
+        open={deleteModalOpen} 
+        onOpenChange={setDeleteModalOpen} 
+        userEmail={user?.email}
+      />
+      <CancelSubscriptionModal 
+        open={cancelSubModalOpen} 
+        onOpenChange={setCancelSubModalOpen}
+        subscriptionTier={subscriptionTier}
+      />
     </div>
   );
 };

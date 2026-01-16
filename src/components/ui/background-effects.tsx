@@ -1,3 +1,4 @@
+import { forwardRef } from "react";
 import { cn } from "@/lib/utils";
 
 interface BackgroundEffectsProps {
@@ -5,10 +6,11 @@ interface BackgroundEffectsProps {
   className?: string;
 }
 
-export function BackgroundEffects({ variant = "subtle", className }: BackgroundEffectsProps) {
+export const BackgroundEffects = forwardRef<HTMLDivElement, BackgroundEffectsProps>(
+  ({ variant = "subtle", className }, ref) => {
   if (variant === "hero") {
     return (
-      <div className={cn("absolute inset-0 overflow-hidden pointer-events-none", className)}>
+      <div ref={ref} className={cn("absolute inset-0 overflow-hidden pointer-events-none", className)}>
         {/* GPU-optimized gradient orbs with reduced blur */}
         <div 
           className="absolute top-20 left-10 w-64 h-64 bg-teal-400/15 dark:bg-teal-400/8 rounded-full blur-2xl"
@@ -37,7 +39,7 @@ export function BackgroundEffects({ variant = "subtle", className }: BackgroundE
 
   if (variant === "subtle") {
     return (
-      <div className={cn("absolute inset-0 overflow-hidden pointer-events-none", className)}>
+      <div ref={ref} className={cn("absolute inset-0 overflow-hidden pointer-events-none", className)}>
         <div 
           className="absolute top-0 right-0 w-96 h-96 bg-primary/5 rounded-full blur-2xl"
           style={{ transform: 'translateZ(0)' }}
@@ -52,11 +54,13 @@ export function BackgroundEffects({ variant = "subtle", className }: BackgroundE
 
   // Minimal variant
   return (
-    <div className={cn("absolute inset-0 overflow-hidden pointer-events-none", className)}>
+    <div ref={ref} className={cn("absolute inset-0 overflow-hidden pointer-events-none", className)}>
       <div 
         className="absolute top-0 right-0 w-64 h-64 bg-primary/3 rounded-full blur-xl"
         style={{ transform: 'translateZ(0)' }}
       />
     </div>
   );
-}
+});
+
+BackgroundEffects.displayName = "BackgroundEffects";

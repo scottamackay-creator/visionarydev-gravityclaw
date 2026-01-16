@@ -103,7 +103,35 @@ export default function Marketplace() {
       return;
     }
     
-    toast.success(`Template "${template.name}" added to your projects!`);
+    try {
+      // Create a new project from the template
+      const { data, error } = await supabase
+        .from('projects')
+        .insert({
+          user_id: user.id,
+          title: `${template.name} Project`,
+          description: template.description,
+          status: 'active',
+        })
+        .select()
+        .single();
+      
+      if (error) throw error;
+      
+      // Increment download count
+      await supabase
+        .from('marketplace_listings')
+        .update({ downloads_count: template.downloads_count + 1 })
+        .eq('id', template.id);
+      
+      toast.success(`Template "${template.name}" added to your projects!`);
+      
+      // Navigate to chat with new project
+      window.location.href = `/chat/${data.id}`;
+    } catch (error: any) {
+      toast.error('Failed to create project from template');
+      console.error(error);
+    }
   };
   
   // Demo templates for empty state
