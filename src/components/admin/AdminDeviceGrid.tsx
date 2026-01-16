@@ -1,4 +1,4 @@
-import React, { memo } from 'react';
+import { memo } from 'react';
 import { Monitor, Smartphone, Tablet, Activity, Eye, Shield, Clock, Wifi, WifiOff, MapPin, ShieldCheck } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -177,7 +177,6 @@ const DeviceTile = memo(function DeviceTile({
         
         {/* Management menu for all devices */}
         <DeviceManagementMenu
-          deviceId={device.id}
           deviceName={device.device_name}
           customName={device.custom_name}
           isHidden={device.is_hidden}

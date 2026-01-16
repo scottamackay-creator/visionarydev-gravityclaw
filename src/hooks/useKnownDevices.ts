@@ -24,6 +24,20 @@ export interface KnownDevice {
   };
 }
 
+interface KnownDeviceRow {
+  id: string;
+  user_id: string;
+  device_fingerprint: string;
+  device_name: string | null;
+  device_type: string | null;
+  custom_name: string | null;
+  last_seen: string;
+  first_seen: string;
+  is_trusted: boolean;
+  is_hidden: boolean;
+  created_at: string;
+}
+
 interface UseKnownDevicesReturn {
   devices: KnownDevice[];
   loading: boolean;
@@ -34,8 +48,25 @@ interface UseKnownDevicesReturn {
   refreshDevices: () => Promise<void>;
 }
 
+// Helper to make typed supabase calls for the new table
+const knownDevicesTable = () => {
+  return supabase.from('known_devices' as never) as unknown as {
+    select: (cols: string) => {
+      eq: (col: string, val: string) => {
+        order: (col: string, opts: { ascending: boolean }) => Promise<{ data: KnownDeviceRow[] | null; error: unknown }>;
+      };
+    };
+    update: (data: Partial<KnownDeviceRow>) => {
+      eq: (col: string, val: string) => Promise<{ error: unknown }>;
+    };
+    delete: () => {
+      eq: (col: string, val: string) => Promise<{ error: unknown }>;
+    };
+  };
+};
+
 export function useKnownDevices(currentSessionId: string | null): UseKnownDevicesReturn {
-  const { user, isAdmin } = useAuth();
+  const { user } = useAuth();
   const [devices, setDevices] = useState<KnownDevice[]>([]);
   const [loading, setLoading] = useState(true);
   const channelRef = useRef<RealtimeChannel | null>(null);
@@ -46,8 +77,7 @@ export function useKnownDevices(currentSessionId: string | null): UseKnownDevice
 
     try {
       // Fetch known devices
-      const { data: knownDevices, error: devicesError } = await supabase
-        .from('known_devices')
+      const { data: knownDevices, error: devicesError } = await knownDevicesTable()
         .select('*')
         .eq('user_id', user.id)
         .order('last_seen', { ascending: false });
@@ -77,7 +107,16 @@ export function useKnownDevices(currentSessionId: string | null): UseKnownDevice
       const mergedDevices: KnownDevice[] = (knownDevices || []).map(device => {
         const activeSession = sessionMap.get(device.device_fingerprint);
         return {
-          ...device,
+          id: device.id,
+          user_id: device.user_id,
+          device_fingerprint: device.device_fingerprint,
+          device_name: device.device_name,
+          device_type: device.device_type,
+          custom_name: device.custom_name,
+          last_seen: device.last_seen,
+          first_seen: device.first_seen,
+          is_trusted: device.is_trusted,
+          is_hidden: device.is_hidden,
           is_online: !!activeSession,
           active_session: activeSession ? {
             session_id: activeSession.session_id,
@@ -100,9 +139,8 @@ export function useKnownDevices(currentSessionId: string | null): UseKnownDevice
   // Rename device
   const renameDevice = useCallback(async (deviceId: string, customName: string) => {
     try {
-      const { error } = await supabase
-        .from('known_devices')
-        .update({ custom_name: customName })
+      const { error } = await knownDevicesTable()
+        .update({ custom_name: customName } as Partial<KnownDeviceRow>)
         .eq('id', deviceId);
 
       if (error) throw error;
@@ -115,9 +153,8 @@ export function useKnownDevices(currentSessionId: string | null): UseKnownDevice
   // Hide/unhide device
   const hideDevice = useCallback(async (deviceId: string, hide: boolean) => {
     try {
-      const { error } = await supabase
-        .from('known_devices')
-        .update({ is_hidden: hide })
+      const { error } = await knownDevicesTable()
+        .update({ is_hidden: hide } as Partial<KnownDeviceRow>)
         .eq('id', deviceId);
 
       if (error) throw error;
@@ -141,8 +178,7 @@ export function useKnownDevices(currentSessionId: string | null): UseKnownDevice
       }
 
       // Then delete from known_devices
-      const { error } = await supabase
-        .from('known_devices')
+      const { error } = await knownDevicesTable()
         .delete()
         .eq('id', deviceId);
 
@@ -156,9 +192,8 @@ export function useKnownDevices(currentSessionId: string | null): UseKnownDevice
   // Trust/untrust device
   const trustDevice = useCallback(async (deviceId: string, trust: boolean) => {
     try {
-      const { error } = await supabase
-        .from('known_devices')
-        .update({ is_trusted: trust })
+      const { error } = await knownDevicesTable()
+        .update({ is_trusted: trust } as Partial<KnownDeviceRow>)
         .eq('id', deviceId);
 
       if (error) throw error;
@@ -186,7 +221,6 @@ export function useKnownDevices(currentSessionId: string | null): UseKnownDevice
           event: '*',
           schema: 'public',
           table: 'known_devices',
-          filter: `user_id=eq.${user.id}`
         },
         () => fetchDevices()
       )
