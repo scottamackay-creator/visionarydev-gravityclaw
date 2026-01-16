@@ -514,3 +514,17 @@
 .animate-code-glow {
   animation: code-glow 0.8s ease-out;
 }
+
+/* Device attention flash animation */
+@keyframes attention-flash {
+  0%, 100% { 
+    background-color: transparent; 
+  }
+  50% { 
+    background-color: hsl(var(--destructive) / 0.3); 
+  }
+}
+
+body.attention-flash {
+  animation: attention-flash 0.5s ease-in-out;
+}

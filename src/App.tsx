@@ -13,6 +13,7 @@ import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { AdminRoute } from "@/components/auth/AdminRoute";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { ConcurrentSessionWarning } from "@/components/auth/ConcurrentSessionWarning";
+import { RouteTracker } from "@/components/providers/RouteTracker";
 import { Loader2 } from "lucide-react";
 
 // Lazy load pages for better initial load performance
@@ -89,8 +90,9 @@ const App = () => (
                   <Toaster />
                   <Sonner />
                   <BrowserRouter>
-                    <ConcurrentSessionWarning />
-                    <Suspense fallback={<PageLoader />}>
+                    <RouteTracker>
+                      <ConcurrentSessionWarning />
+                      <Suspense fallback={<PageLoader />}>
                       <Routes>
                   {/* Public routes */}
                   <Route path="/" element={<Landing />} />
@@ -134,6 +136,7 @@ const App = () => (
                         <Route path="*" element={<NotFound />} />
                       </Routes>
                     </Suspense>
+                    </RouteTracker>
                   </BrowserRouter>
                 </TooltipProvider>
               </WhiteLabelProvider>

@@ -19,6 +19,7 @@ export interface ActiveSession {
   device_type: string | null;
   ip_address: string | null;
   workspace_mode: string | null;
+  current_route: string | null;
   last_activity: string;
   created_at: string;
   is_current: boolean;
@@ -38,6 +39,7 @@ interface UseSessionTrackerReturn {
   isAdmin: boolean;
   currentWorkspaceMode: string;
   loading: boolean;
+  currentSessionId: string | null;
   setWorkspaceMode: (mode: string) => Promise<void>;
   signOutSession: (sessionId: string) => Promise<void>;
   signOutOtherSessions: () => Promise<void>;
@@ -182,7 +184,7 @@ export function useSessionTracker(): UseSessionTrackerReturn {
     }
   }, [user, sessionFingerprint, currentWorkspaceMode, fetchSessions]);
 
-  // Update last activity (heartbeat)
+  // Update last activity (heartbeat) - now every 30 seconds for more responsive tracking
   const updateActivity = useCallback(async () => {
     if (!user || !currentSessionId.current) return;
     
@@ -195,6 +197,9 @@ export function useSessionTracker(): UseSessionTrackerReturn {
       console.error('Error updating activity:', err);
     }
   }, [user]);
+
+  // Get current session ID for external use
+  const getCurrentSessionId = useCallback(() => currentSessionId.current, []);
 
   // Set workspace mode
   const setWorkspaceMode = useCallback(async (mode: string) => {
@@ -277,8 +282,8 @@ export function useSessionTracker(): UseSessionTrackerReturn {
     fetchSessionLimit();
     registerSession();
 
-    // Set up heartbeat (every 60 seconds)
-    heartbeatRef.current = setInterval(updateActivity, 60000);
+    // Set up heartbeat (every 30 seconds for more responsive tracking)
+    heartbeatRef.current = setInterval(updateActivity, 30000);
 
     // Subscribe to realtime changes with debounce to prevent flashing
     channelRef.current = supabase
@@ -297,15 +302,27 @@ export function useSessionTracker(): UseSessionTrackerReturn {
       )
       .subscribe();
 
+    // Use sendBeacon for reliable cleanup on tab close
+    const handleBeforeUnload = () => {
+      if (currentSessionId.current) {
+        // Use sendBeacon for reliable delivery during unload
+        const url = `${import.meta.env.VITE_SUPABASE_URL}/rest/v1/active_sessions?session_id=eq.${currentSessionId.current}`;
+        navigator.sendBeacon(url, JSON.stringify({ method: 'DELETE' }));
+      }
+    };
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+
     // Cleanup on unmount
     return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
       if (heartbeatRef.current) {
         clearInterval(heartbeatRef.current);
       }
       if (channelRef.current) {
         supabase.removeChannel(channelRef.current);
       }
-      // Remove session on unmount/close
+      // Remove session on unmount
       if (currentSessionId.current) {
         supabase
           .from('active_sessions')
@@ -339,6 +356,7 @@ export function useSessionTracker(): UseSessionTrackerReturn {
     isAdmin: isAdmin ?? false,
     currentWorkspaceMode,
     loading,
+    currentSessionId: getCurrentSessionId(),
     setWorkspaceMode,
     signOutSession,
     signOutOtherSessions,
