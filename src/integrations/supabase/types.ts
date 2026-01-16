@@ -2429,6 +2429,66 @@ export type Database = {
         }
         Relationships: []
       }
+      grok_tool_calls: {
+        Row: {
+          completed_at: string | null
+          created_at: string | null
+          duration_ms: number | null
+          error_message: string | null
+          id: string
+          project_id: string | null
+          session_id: string | null
+          status: string | null
+          tool_input: Json | null
+          tool_name: string
+          tool_output: Json | null
+          user_id: string | null
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string | null
+          duration_ms?: number | null
+          error_message?: string | null
+          id?: string
+          project_id?: string | null
+          session_id?: string | null
+          status?: string | null
+          tool_input?: Json | null
+          tool_name: string
+          tool_output?: Json | null
+          user_id?: string | null
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string | null
+          duration_ms?: number | null
+          error_message?: string | null
+          id?: string
+          project_id?: string | null
+          session_id?: string | null
+          status?: string | null
+          tool_input?: Json | null
+          tool_name?: string
+          tool_output?: Json | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "grok_tool_calls_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "grok_tool_calls_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "chat_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       grok_user_feedback: {
         Row: {
           comment: string | null
@@ -3568,6 +3628,62 @@ export type Database = {
           },
         ]
       }
+      project_migrations: {
+        Row: {
+          applied_at: string | null
+          created_at: string | null
+          description: string | null
+          error_message: string | null
+          id: string
+          name: string
+          project_id: string | null
+          rolled_back_at: string | null
+          sql_down: string | null
+          sql_up: string
+          status: string | null
+          user_id: string | null
+          version_number: number | null
+        }
+        Insert: {
+          applied_at?: string | null
+          created_at?: string | null
+          description?: string | null
+          error_message?: string | null
+          id?: string
+          name: string
+          project_id?: string | null
+          rolled_back_at?: string | null
+          sql_down?: string | null
+          sql_up: string
+          status?: string | null
+          user_id?: string | null
+          version_number?: number | null
+        }
+        Update: {
+          applied_at?: string | null
+          created_at?: string | null
+          description?: string | null
+          error_message?: string | null
+          id?: string
+          name?: string
+          project_id?: string | null
+          rolled_back_at?: string | null
+          sql_down?: string | null
+          sql_up?: string
+          status?: string | null
+          user_id?: string | null
+          version_number?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_migrations_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       project_pages: {
         Row: {
           created_at: string | null
@@ -3738,6 +3854,9 @@ export type Database = {
       }
       project_versions: {
         Row: {
+          branch: string | null
+          commit_hash: string | null
+          commit_message: string | null
           created_at: string
           created_by: string | null
           css_content: string | null
@@ -3746,12 +3865,16 @@ export type Database = {
           id: string
           is_auto_save: boolean | null
           js_content: string | null
+          parent_version_id: string | null
           project_id: string
           trigger_action: string | null
           version_name: string
           version_number: number
         }
         Insert: {
+          branch?: string | null
+          commit_hash?: string | null
+          commit_message?: string | null
           created_at?: string
           created_by?: string | null
           css_content?: string | null
@@ -3760,12 +3883,16 @@ export type Database = {
           id?: string
           is_auto_save?: boolean | null
           js_content?: string | null
+          parent_version_id?: string | null
           project_id: string
           trigger_action?: string | null
           version_name: string
           version_number?: number
         }
         Update: {
+          branch?: string | null
+          commit_hash?: string | null
+          commit_message?: string | null
           created_at?: string
           created_by?: string | null
           css_content?: string | null
@@ -3774,12 +3901,20 @@ export type Database = {
           id?: string
           is_auto_save?: boolean | null
           js_content?: string | null
+          parent_version_id?: string | null
           project_id?: string
           trigger_action?: string | null
           version_name?: string
           version_number?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "project_versions_parent_version_id_fkey"
+            columns: ["parent_version_id"]
+            isOneToOne: false
+            referencedRelation: "project_versions"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "project_versions_project_id_fkey"
             columns: ["project_id"]
@@ -4295,6 +4430,56 @@ export type Database = {
           warn_on_exceed?: boolean | null
         }
         Relationships: []
+      }
+      session_replays: {
+        Row: {
+          console_logs: Json | null
+          created_at: string | null
+          duration_ms: number | null
+          ended_at: string | null
+          errors: Json | null
+          events: Json
+          id: string
+          metadata: Json | null
+          network_requests: Json | null
+          project_id: string | null
+          user_id: string | null
+        }
+        Insert: {
+          console_logs?: Json | null
+          created_at?: string | null
+          duration_ms?: number | null
+          ended_at?: string | null
+          errors?: Json | null
+          events?: Json
+          id?: string
+          metadata?: Json | null
+          network_requests?: Json | null
+          project_id?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          console_logs?: Json | null
+          created_at?: string | null
+          duration_ms?: number | null
+          ended_at?: string | null
+          errors?: Json | null
+          events?: Json
+          id?: string
+          metadata?: Json | null
+          network_requests?: Json | null
+          project_id?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "session_replays_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       site_components: {
         Row: {
