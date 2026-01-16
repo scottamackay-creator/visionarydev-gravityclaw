@@ -43,6 +43,17 @@ serve(async (req) => {
       });
       results.digest = await digestResponse.json();
 
+      // Trigger Ora's daily evolution
+      const oraEvolveResponse = await fetch(`${supabaseUrl}/functions/v1/ora-evolve`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${supabaseKey}`,
+        },
+        body: JSON.stringify({ action: 'evolve', trigger: 'scheduled' }),
+      });
+      results.oraEvolution = await oraEvolveResponse.json();
+
       // Log scheduled run
       await supabase.from('grok_evolution_log').insert({
         evolution_type: 'scheduled',

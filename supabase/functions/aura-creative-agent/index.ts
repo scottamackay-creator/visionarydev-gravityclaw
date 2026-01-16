@@ -245,19 +245,47 @@ serve(async (req) => {
     // Generate creative response
     const result = await generateCreativeResponse(prompt, intent, brand, LOVABLE_API_KEY);
 
-    // Log the interaction for learning
+    // Generate style fingerprint for Ora learning
+    const styleSignals = {
+      intent,
+      brandProfileId,
+      context,
+      brandApplied: !!brand,
+      colorPalette: brand?.color_palette || null,
+      visualStyle: brand?.visual_style || null,
+    };
+    const styleFingerprint = `${intent}-${brandProfileId || 'none'}-${context?.style || 'default'}`;
+
+    // Log to Ora's learning system
     if (userId) {
+      // Log to ora_learning_signals via edge function (non-blocking)
+      fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/ora-evolve`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')}`,
+        },
+        body: JSON.stringify({
+          action: 'log_signal',
+          userId,
+          signalType: 'kept',
+          assetType: intent === 'chat' ? 'image' : intent,
+          outcomePositive: true,
+          styleFingerprint,
+          promptCategory: context?.sectionType || 'general',
+          brandId: brandProfileId,
+          styleSignals,
+        }),
+      }).catch(() => {}); // Non-blocking
+
+      // Also log to creative_preferences for backward compatibility
       supabase.from('creative_preferences').insert({
         user_id: userId,
         project_id: context?.sectionType ? null : null,
         asset_type: intent === 'chat' ? 'image' : intent,
         action: 'kept',
         prompt: prompt,
-        style_signals: {
-          intent,
-          brandProfileId,
-          context
-        }
+        style_signals: styleSignals
       }).then(() => {}, () => {}); // Non-blocking
     }
 
