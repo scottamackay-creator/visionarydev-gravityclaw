@@ -52,28 +52,28 @@ export function ProjectSettingsDialog({
         </DialogHeader>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col min-h-0">
-          <TabsList className="grid w-full grid-cols-6 shrink-0">
-            <TabsTrigger value="secrets" className="gap-1.5 text-xs">
+          <TabsList className="flex w-full overflow-x-auto scrollbar-hide gap-1 shrink-0">
+            <TabsTrigger value="secrets" className="gap-1.5 text-xs shrink-0">
               <Key className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Secrets</span>
             </TabsTrigger>
-            <TabsTrigger value="domains" className="gap-1.5 text-xs">
+            <TabsTrigger value="domains" className="gap-1.5 text-xs shrink-0">
               <Globe className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Domains</span>
             </TabsTrigger>
-            <TabsTrigger value="github" className="gap-1.5 text-xs">
+            <TabsTrigger value="github" className="gap-1.5 text-xs shrink-0">
               <GitBranch className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">GitHub</span>
             </TabsTrigger>
-            <TabsTrigger value="team" className="gap-1.5 text-xs">
+            <TabsTrigger value="team" className="gap-1.5 text-xs shrink-0">
               <Users className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Team</span>
             </TabsTrigger>
-            <TabsTrigger value="branding" className="gap-1.5 text-xs">
+            <TabsTrigger value="branding" className="gap-1.5 text-xs shrink-0">
               <Palette className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Branding</span>
             </TabsTrigger>
-            <TabsTrigger value="analytics" className="gap-1.5 text-xs">
+            <TabsTrigger value="analytics" className="gap-1.5 text-xs shrink-0">
               <BarChart3 className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Analytics</span>
             </TabsTrigger>

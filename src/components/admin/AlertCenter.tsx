@@ -262,7 +262,7 @@ export function AlertCenter() {
       </div>
 
       {/* Alerts List */}
-      <Card>
+      <Card className="overflow-hidden">
         <CardHeader>
           <CardTitle className="text-base">Alerts</CardTitle>
           <CardDescription>
@@ -312,9 +312,11 @@ export function AlertCenter() {
                             {new Date(alert.created_at).toLocaleString()}
                           </p>
                           {alert.details && (
-                            <pre className="text-xs bg-muted p-2 rounded mt-2 overflow-x-auto">
-                              {JSON.stringify(alert.details, null, 2)}
-                            </pre>
+                            <div className="overflow-hidden max-w-full">
+                              <pre className="text-xs bg-muted p-2 rounded mt-2 overflow-x-auto max-w-full">
+                                {JSON.stringify(alert.details, null, 2)}
+                              </pre>
+                            </div>
                           )}
                         </div>
                       </div>

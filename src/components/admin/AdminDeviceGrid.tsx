@@ -212,7 +212,7 @@ export function AdminDeviceGrid() {
   const totalCount = devices.filter(d => !d.is_hidden).length;
 
   return (
-    <Card>
+    <Card className="overflow-hidden min-w-0">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-lg">
           <Monitor className="h-5 w-5" />
@@ -230,7 +230,7 @@ export function AdminDeviceGrid() {
             <p className="text-xs">Devices will appear here as you use them</p>
           </div>
         ) : (
-          <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {visibleDevices.map((device) => (
               <DeviceTile 
                 key={device.id} 

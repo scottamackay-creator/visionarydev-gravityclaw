@@ -162,7 +162,7 @@ export function ConcurrentSessionsMonitor() {
   }
 
   return (
-    <Card>
+    <Card className="overflow-hidden min-w-0">
       <CardHeader>
         <div className="flex items-center justify-between">
           <div>
@@ -195,13 +195,14 @@ export function ConcurrentSessionsMonitor() {
           </div>
         </div>
       </CardHeader>
-      <CardContent>
+      <CardContent className="overflow-x-auto">
         {filteredUsers.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-8 text-muted-foreground">
             <Monitor className="h-12 w-12 mb-3 opacity-50" />
             <p>No users with multiple sessions</p>
           </div>
         ) : (
+          <div className="overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
@@ -272,6 +273,7 @@ export function ConcurrentSessionsMonitor() {
               ))}
             </TableBody>
           </Table>
+          </div>
         )}
       </CardContent>
     </Card>

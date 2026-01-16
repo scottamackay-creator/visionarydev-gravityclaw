@@ -293,14 +293,14 @@ export default function SecurityDashboard() {
         )}
 
         {/* Admin Device Grid & Sessions Monitor */}
-        <div className="grid lg:grid-cols-2 gap-6 mb-8">
+        <div className="grid gap-6 mb-8 xl:grid-cols-2">
           <AdminDeviceGrid />
           <ConcurrentSessionsMonitor />
         </div>
 
         {/* Charts */}
         {stats && (
-          <div className="grid lg:grid-cols-2 gap-6 mb-8">
+          <div className="grid gap-6 mb-8 xl:grid-cols-2">
             <ThreatTrendChart events={stats.eventsTrend} />
             <SeverityDistributionChart severityCounts={stats.severityCounts} />
           </div>

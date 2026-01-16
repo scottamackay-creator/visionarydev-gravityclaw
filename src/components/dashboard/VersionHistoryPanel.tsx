@@ -107,7 +107,7 @@ export function VersionHistoryPanel({
           )}
         </Button>
       </SheetTrigger>
-      <SheetContent className="w-[400px] sm:w-[540px]">
+      <SheetContent className="w-full max-w-[400px] sm:max-w-[540px]">
         <SheetHeader>
           <SheetTitle className="flex items-center gap-2">
             <GitBranch className="w-5 h-5" />

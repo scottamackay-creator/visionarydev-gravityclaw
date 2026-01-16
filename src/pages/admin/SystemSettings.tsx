@@ -205,7 +205,7 @@ export default function SystemSettings() {
           </p>
         </div>
 
-        <div className="grid lg:grid-cols-3 gap-8">
+        <div className="grid gap-8 xl:grid-cols-3">
           {/* Left Column - Settings */}
           <div className="space-y-6">
             <Card className="border-border/50">
@@ -251,8 +251,8 @@ export default function SystemSettings() {
           </div>
 
           {/* Right Column - Templates */}
-          <div className="lg:col-span-2">
-            <Card className="border-border/50">
+          <div className="xl:col-span-2">
+            <Card className="border-border/50 overflow-hidden">
               <CardHeader className="flex flex-row items-center justify-between">
                 <div>
                   <CardTitle className="flex items-center gap-2">
@@ -353,8 +353,8 @@ export default function SystemSettings() {
                   </DialogContent>
                 </Dialog>
               </CardHeader>
-              <CardContent>
-                <div className="rounded-md border">
+              <CardContent className="overflow-x-auto">
+                <div className="rounded-md border overflow-x-auto">
                   <Table>
                     <TableHeader>
                       <TableRow>
