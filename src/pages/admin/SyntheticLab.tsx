@@ -80,26 +80,26 @@ export default function SyntheticLabPage() {
       <main className="container mx-auto px-4 py-8">
         {/* Admin Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-5 max-w-2xl">
-            <TabsTrigger value="dashboard" className="gap-2">
+          <TabsList className="flex w-full overflow-x-auto scrollbar-hide gap-1">
+            <TabsTrigger value="dashboard" className="gap-2 shrink-0">
               <Shield className="w-4 h-4" />
-              Dashboard
+              <span className="hidden sm:inline">Dashboard</span>
             </TabsTrigger>
-            <TabsTrigger value="test" className="gap-2">
+            <TabsTrigger value="test" className="gap-2 shrink-0">
               <Beaker className="w-4 h-4" />
-              Test Lab
+              <span className="hidden sm:inline">Test Lab</span>
             </TabsTrigger>
-            <TabsTrigger value="agents" className="gap-2">
+            <TabsTrigger value="agents" className="gap-2 shrink-0">
               <Settings2 className="w-4 h-4" />
-              Agents
+              <span className="hidden sm:inline">Agents</span>
             </TabsTrigger>
-            <TabsTrigger value="schedules" className="gap-2">
+            <TabsTrigger value="schedules" className="gap-2 shrink-0">
               <Settings2 className="w-4 h-4" />
-              Schedules
+              <span className="hidden sm:inline">Schedules</span>
             </TabsTrigger>
-            <TabsTrigger value="analytics" className="gap-2">
+            <TabsTrigger value="analytics" className="gap-2 shrink-0">
               <BarChart3 className="w-4 h-4" />
-              Analytics
+              <span className="hidden sm:inline">Analytics</span>
             </TabsTrigger>
           </TabsList>
 

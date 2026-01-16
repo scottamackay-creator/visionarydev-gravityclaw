@@ -171,7 +171,7 @@ export function GrokRewindPanel({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="w-[400px] sm:w-[500px] flex flex-col">
+      <SheetContent className="w-full max-w-[400px] sm:max-w-[500px] flex flex-col">
         <SheetHeader className="shrink-0">
           <div className="flex items-center justify-between">
             <SheetTitle className="flex items-center gap-2">
