@@ -36,8 +36,7 @@ import {
   Loader2,
   ArrowLeft,
   Trash2,
-  Activity,
-  Users
+  Activity
 } from "lucide-react";
 import { useState } from "react";
 import { formatDistanceToNow } from "date-fns";

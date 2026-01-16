@@ -75,7 +75,8 @@ const CREDIT_COSTS = {
   analyze: 5,
 };
 
-async function getBrandProfile(supabase: any, brandProfileId: string): Promise<BrandProfile | null> {
+// deno-lint-ignore no-explicit-any
+async function getBrandProfile(supabase: ReturnType<typeof createClient<any>>, brandProfileId: string): Promise<BrandProfile | null> {
   if (!brandProfileId) return null;
   
   const { data } = await supabase

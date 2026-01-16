@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { 
   Sparkles, Palette, Mic, Music, Volume2, 
-  Image, Film, BarChart3, Settings, History
+  BarChart3, History
 } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -12,7 +12,6 @@ import { AuraVoiceStudio } from '@/components/aura/AuraVoiceStudio';
 import { AuraMusicStudio } from '@/components/aura/AuraMusicStudio';
 import { VoicePersonaManager } from '@/components/aura/VoicePersonaManager';
 import { MediaHistoryPlayer } from '@/components/aura/MediaHistoryPlayer';
-import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';

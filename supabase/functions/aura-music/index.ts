@@ -36,8 +36,9 @@ function calculateCreditCost(duration: number): number {
 }
 
 // Upload audio to storage and return public URL
+// deno-lint-ignore no-explicit-any
 async function uploadToStorage(
-  supabase: any,
+  supabase: ReturnType<typeof createClient<any>>,
   userId: string,
   audioBuffer: ArrayBuffer,
   type: string

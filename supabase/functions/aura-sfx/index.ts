@@ -51,8 +51,9 @@ interface SfxRequest {
 const SFX_CREDIT_COST = 2;
 
 // Upload audio to storage and return public URL
+// deno-lint-ignore no-explicit-any
 async function uploadToStorage(
-  supabase: any,
+  supabase: ReturnType<typeof createClient<any>>,
   userId: string,
   audioBuffer: ArrayBuffer,
   type: string
