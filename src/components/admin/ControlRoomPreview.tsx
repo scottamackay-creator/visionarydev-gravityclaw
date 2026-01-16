@@ -44,13 +44,19 @@ const getRouteFromPath = (componentPath: string): string => {
     'src/pages/Landing.tsx': '/',
     'src/pages/Pricing.tsx': '/pricing',
     'src/pages/Account.tsx': '/account',
-    'src/pages/Editor.tsx': '/editor',
+    'src/pages/Editor.tsx': '/editor/demo',
     'src/pages/Marketplace.tsx': '/marketplace',
     'src/pages/admin/AdminDashboard.tsx': '/admin',
     'src/pages/admin/ControlRoom.tsx': '/admin/control-room',
     'src/pages/admin/SecurityDashboard.tsx': '/admin/security',
     'src/pages/admin/UserManagement.tsx': '/admin/users',
     'src/pages/admin/DevLab.tsx': '/admin/dev-lab',
+    'src/pages/admin/EcosystemHealth.tsx': '/admin/ecosystem',
+    'src/pages/admin/CommanderDashboard.tsx': '/admin/commander',
+    'src/pages/admin/RoleManagement.tsx': '/admin/roles',
+    'src/pages/admin/BugReview.tsx': '/admin/bugs',
+    'src/pages/admin/SyntheticLab.tsx': '/admin/synthetics',
+    'src/pages/admin/AuraStudio.tsx': '/admin/aura',
   };
   return pathMap[componentPath] || '/';
 };

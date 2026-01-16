@@ -1,6 +1,9 @@
 import { Link } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
 
 export function Footer() {
+  const { user } = useAuth();
+  
   return (
     <footer className="border-t border-border bg-slate-900 dark:bg-background">
       <div className="container mx-auto px-4 py-6">
@@ -15,6 +18,29 @@ export function Footer() {
           </div>
           
           <nav className="flex items-center gap-4 sm:gap-6 flex-wrap justify-center sm:justify-end">
+            {user ? (
+              <>
+                <Link 
+                  to="/dashboard" 
+                  className="text-sm text-slate-400 hover:text-primary transition-colors"
+                >
+                  Dashboard
+                </Link>
+                <Link 
+                  to="/account" 
+                  className="text-sm text-slate-400 hover:text-primary transition-colors"
+                >
+                  Account
+                </Link>
+              </>
+            ) : (
+              <Link 
+                to="/auth" 
+                className="text-sm text-slate-400 hover:text-primary transition-colors"
+              >
+                Get Started
+              </Link>
+            )}
             <Link 
               to="/tutorials" 
               className="text-sm text-slate-400 hover:text-primary transition-colors"
