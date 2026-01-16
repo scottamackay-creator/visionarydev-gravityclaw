@@ -203,3 +203,12 @@ verify_jwt = false
 
 [functions.grok-security]
 verify_jwt = false
+
+[functions.grok-scheduler]
+verify_jwt = false
+
+[functions.grok-documentation]
+verify_jwt = false
+
+[functions.grok-optimization]
+verify_jwt = false
