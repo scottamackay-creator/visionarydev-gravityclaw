@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { RealtimePostgresChangesPayload } from '@supabase/supabase-js';
 
@@ -20,6 +20,10 @@ export function useRealtimeFileSync(options: RealtimeFileSyncOptions = {}) {
   const [lastChange, setLastChange] = useState<FileChange | null>(null);
   const [isConnected, setIsConnected] = useState(false);
   const [changeCount, setChangeCount] = useState(0);
+  
+  // Track last change to prevent duplicate updates
+  const lastChangeRef = useRef<{ id: string; updated_at: string } | null>(null);
+  const debounceRef = useRef<NodeJS.Timeout | null>(null);
 
   const handleChange = useCallback((
     payload: RealtimePostgresChangesPayload<{
@@ -41,6 +45,14 @@ export function useRealtimeFileSync(options: RealtimeFileSyncOptions = {}) {
       }
     }
 
+    // Skip if this is the same change we just processed (prevents re-render loops)
+    if (record && lastChangeRef.current) {
+      if (record.id === lastChangeRef.current.id && 
+          record.updated_at === lastChangeRef.current.updated_at) {
+        return;
+      }
+    }
+
     const change: FileChange = {
       id: record?.id || oldRecord?.id || '',
       file_path: record?.file_path || oldRecord?.file_path || '',
@@ -49,9 +61,16 @@ export function useRealtimeFileSync(options: RealtimeFileSyncOptions = {}) {
       change_type: payload.eventType as 'INSERT' | 'UPDATE' | 'DELETE',
     };
 
-    setLastChange(change);
-    setChangeCount(prev => prev + 1);
-    options.onFileChange?.(change);
+    // Update ref for deduplication
+    lastChangeRef.current = { id: change.id, updated_at: change.updated_at };
+
+    // Debounce rapid changes (e.g., batch saves)
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(() => {
+      setLastChange(change);
+      setChangeCount(prev => prev + 1);
+      options.onFileChange?.(change);
+    }, 100);
   }, [options]);
 
   useEffect(() => {

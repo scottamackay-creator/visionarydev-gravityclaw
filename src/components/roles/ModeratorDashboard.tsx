@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -48,15 +48,22 @@ export function ModeratorDashboard({ compact = false }: ModeratorDashboardProps)
   const { moderatorTier, isModerator } = useRoleProgression();
   const [activities, setActivities] = useState<ModActivity[]>([]);
   const [mentees, setMentees] = useState<Mentee[]>([]);
-  const [monthlyStats, setMonthlyStats] = useState({
-    actions: 0,
-    kbContributions: 0,
-    mentoringHours: 0
-  });
+  const [monthlyActions, setMonthlyActions] = useState(0);
+  const [kbContributions, setKbContributions] = useState(0);
   const [loading, setLoading] = useState(true);
 
   // Get tier level as number for comparisons
   const tierLevel = moderatorTier?.level ?? 1;
+  
+  // Memoize mentoring hours calculation to prevent re-render loops
+  const mentoringHours = useMemo(() => mentees.length * 2, [mentees.length]);
+  
+  // Memoize monthly stats to prevent unnecessary recalculations
+  const monthlyStats = useMemo(() => ({
+    actions: monthlyActions,
+    kbContributions,
+    mentoringHours
+  }), [monthlyActions, kbContributions, mentoringHours]);
 
   useEffect(() => {
     if (!user || !isModerator) return;
@@ -114,7 +121,7 @@ export function ModeratorDashboard({ compact = false }: ModeratorDashboardProps)
       startOfMonth.setDate(1);
       startOfMonth.setHours(0, 0, 0, 0);
 
-      const { count: monthlyActions } = await (supabase as any)
+      const { count: actionsCount } = await (supabase as any)
         .from('moderator_activity')
         .select('*', { count: 'exact', head: true })
         .eq('moderator_id', user.id)
@@ -127,11 +134,9 @@ export function ModeratorDashboard({ compact = false }: ModeratorDashboardProps)
         .eq('action_type', 'kb_contribution')
         .gte('created_at', startOfMonth.toISOString()) as { count: number | null };
 
-      setMonthlyStats({
-        actions: monthlyActions || 0,
-        kbContributions: kbCount || 0,
-        mentoringHours: mentees.length * 2 // Estimate 2 hours per active mentee
-      });
+      // Set individual state values instead of object to prevent re-render loops
+      setMonthlyActions(actionsCount || 0);
+      setKbContributions(kbCount || 0);
 
       setLoading(false);
     };

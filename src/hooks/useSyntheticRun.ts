@@ -83,8 +83,19 @@ export function useSyntheticRun(runId: string | null) {
         },
         (payload) => {
           if (payload.eventType === 'UPDATE') {
+            const newData = payload.new as SyntheticSession;
             setSessions(prev => 
-              prev.map(s => s.id === payload.new.id ? { ...s, ...payload.new } : s)
+              prev.map(s => {
+                if (s.id !== newData.id) return s;
+                // Only update if meaningful fields changed
+                if (s.status !== newData.status || 
+                    s.actions_performed !== newData.actions_performed ||
+                    s.pages_visited !== newData.pages_visited ||
+                    s.errors_encountered !== newData.errors_encountered) {
+                  return { ...s, ...newData };
+                }
+                return s;
+              })
             );
           }
         }
