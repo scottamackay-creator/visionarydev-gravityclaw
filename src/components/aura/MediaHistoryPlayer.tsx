@@ -9,8 +9,9 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { Slider } from '@/components/ui/slider';
 import { cn } from '@/lib/utils';
+import { Json } from '@/integrations/supabase/types';
 
-interface GeneratedMedia {
+export interface GeneratedMedia {
   id: string;
   type: string;
   prompt: string;
@@ -19,7 +20,7 @@ interface GeneratedMedia {
   credits_used: number;
   duration_seconds: number | null;
   created_at: string;
-  metadata?: Record<string, unknown>;
+  metadata?: Json;
 }
 
 interface MediaHistoryPlayerProps {
