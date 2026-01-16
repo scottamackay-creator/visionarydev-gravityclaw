@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, Terminal, Shield, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PanicButton } from '@/components/admin/PanicButton';
-import { useSiteComponents, SiteComponent } from '@/hooks/useSiteComponents';
+import { useSiteComponents, type SiteComponent } from '@/hooks/useSiteComponents';
 import { useControlRoomChanges } from '@/hooks/useControlRoomChanges';
 import { useChangeValidation } from '@/hooks/useChangeValidation';
 import { useRealComponentContent } from '@/hooks/useRealComponentContent';
