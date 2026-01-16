@@ -296,7 +296,7 @@ async function updateDependencies(
         updated.push({ name: pkg, from: oldVersion, to: newVersion });
       }
     } catch (err) {
-      failed.push({ name: pkg, error: err.message });
+      failed.push({ name: pkg, error: err instanceof Error ? err.message : 'Unknown error' });
     }
   }
 
