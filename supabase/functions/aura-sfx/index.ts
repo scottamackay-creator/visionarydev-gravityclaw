@@ -199,6 +199,32 @@ serve(async (req) => {
 
     // Log the generation with actual storage URL
     if (userId) {
+      const styleFingerprint = `sfx-${preset || 'custom'}-${promptInfluence}`;
+      
+      // Log to Ora's learning system
+      fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/ora-evolve`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')}`,
+        },
+        body: JSON.stringify({
+          action: 'log_signal',
+          userId,
+          signalType: 'kept',
+          assetType: 'sfx',
+          outcomePositive: true,
+          styleFingerprint,
+          promptCategory: preset || 'custom_sfx',
+          styleSignals: {
+            preset,
+            duration,
+            promptInfluence,
+            promptUsed: fullPrompt.substring(0, 200),
+          },
+        }),
+      }).catch(() => {}); // Non-blocking
+
       supabase.from('generated_media').insert({
         user_id: userId,
         type: 'sfx',

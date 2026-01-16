@@ -202,6 +202,32 @@ serve(async (req) => {
 
     // Log the generation with actual storage URL
     if (userId) {
+      const styleFingerprint = `voice-${selectedVoiceId}-${voiceSettings.stability}-${voiceSettings.speed}`;
+      
+      // Log to Ora's learning system
+      fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/ora-evolve`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')}`,
+        },
+        body: JSON.stringify({
+          action: 'log_signal',
+          userId,
+          signalType: 'kept',
+          assetType: 'voice',
+          outcomePositive: true,
+          styleFingerprint,
+          promptCategory: 'voice_generation',
+          styleSignals: {
+            voiceId: selectedVoiceId,
+            voicePreset,
+            settings: voiceSettings,
+            textLength: text.length,
+          },
+        }),
+      }).catch(() => {}); // Non-blocking
+
       supabase.from('generated_media').insert({
         user_id: userId,
         type: 'voice',
