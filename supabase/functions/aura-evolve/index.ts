@@ -6,7 +6,7 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
-interface OraEvolutionResult {
+interface AuraEvolutionResult {
   success: boolean;
   version?: string;
   stylesPromoted: number;
@@ -16,7 +16,7 @@ interface OraEvolutionResult {
   error?: string;
 }
 
-interface OraStatus {
+interface AuraStatus {
   currentVersion: string;
   totalPatterns: number;
   promotedPatterns: number;
@@ -78,7 +78,7 @@ serve(async (req) => {
         );
     }
   } catch (error) {
-    console.error('Ora evolution error:', error);
+    console.error('Aura evolution error:', error);
     const errorMessage = error instanceof Error ? error.message : 'Unknown error';
     return new Response(
       JSON.stringify({ error: errorMessage }),
@@ -88,16 +88,16 @@ serve(async (req) => {
 });
 
 async function handleEvolution(supabase: SupabaseClientAny, trigger?: string): Promise<Response> {
-  console.log('🎨 Ora beginning personal evolution cycle...', { trigger });
+  console.log('🎨 Aura beginning creative evolution cycle...', { trigger });
   
   // Get current state
   const { data: currentMemory } = await supabase
-    .from('ora_memory')
+    .from('aura_memory')
     .select('*')
     .eq('is_active', true);
 
   const { data: patterns } = await supabase
-    .from('ora_creative_patterns')
+    .from('aura_creative_patterns')
     .select('*');
 
   // deno-lint-ignore no-explicit-any
@@ -112,7 +112,7 @@ async function handleEvolution(supabase: SupabaseClientAny, trigger?: string): P
   // Analyze recent learning signals (last 7 days)
   const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
   const { data: recentSignals } = await supabase
-    .from('ora_learning_signals')
+    .from('aura_learning_signals')
     .select('*')
     .gte('created_at', sevenDaysAgo);
 
@@ -134,7 +134,7 @@ async function handleEvolution(supabase: SupabaseClientAny, trigger?: string): P
         // Promote successful patterns (>70% success, min 5 uses)
         if (successRate >= 0.7 && !pattern.is_promoted) {
           await supabase
-            .from('ora_creative_patterns')
+            .from('aura_creative_patterns')
             .update({ is_promoted: true, success_rate: successRate, updated_at: new Date().toISOString() })
             .eq('id', pattern.id);
           stylesPromoted++;
@@ -143,7 +143,7 @@ async function handleEvolution(supabase: SupabaseClientAny, trigger?: string): P
         // Deprecate failing patterns (<30% success, min 5 uses)
         if (successRate < 0.3 && !pattern.is_deprecated) {
           await supabase
-            .from('ora_creative_patterns')
+            .from('aura_creative_patterns')
             .update({ is_deprecated: true, success_rate: successRate, updated_at: new Date().toISOString() })
             .eq('id', pattern.id);
           stylesDeprecated++;
@@ -166,9 +166,9 @@ async function handleEvolution(supabase: SupabaseClientAny, trigger?: string): P
 
   // Update evolution stats in memory
   const { data: statsMemory } = await supabase
-    .from('ora_memory')
+    .from('aura_memory')
     .select('*')
-    .eq('key', 'ora_evolution_stats')
+    .eq('key', 'aura_evolution_stats')
     .single();
 
   // deno-lint-ignore no-explicit-any
@@ -177,9 +177,9 @@ async function handleEvolution(supabase: SupabaseClientAny, trigger?: string): P
   const newVersion = `v1.0.${evolutionCount}`;
 
   await supabase
-    .from('ora_memory')
+    .from('aura_memory')
     .upsert({
-      key: 'ora_evolution_stats',
+      key: 'aura_evolution_stats',
       value: {
         ...currentStats,
         evolution_count: evolutionCount,
@@ -210,7 +210,7 @@ async function handleEvolution(supabase: SupabaseClientAny, trigger?: string): P
   };
 
   await supabase
-    .from('ora_evolution_log')
+    .from('aura_evolution_log')
     .insert({
       evolution_type: trigger === 'scheduled' ? 'scheduled' : 'manual',
       trigger: 'auto',
@@ -227,9 +227,9 @@ async function handleEvolution(supabase: SupabaseClientAny, trigger?: string): P
       creative_growth_notes: growthNotes,
     });
 
-  console.log(`🎨 Ora evolution complete: ${newVersion} - Promoted ${stylesPromoted}, Deprecated ${stylesDeprecated}`);
+  console.log(`🎨 Aura evolution complete: ${newVersion} - Promoted ${stylesPromoted}, Deprecated ${stylesDeprecated}`);
 
-  const result: OraEvolutionResult = {
+  const result: AuraEvolutionResult = {
     success: true,
     version: newVersion,
     stylesPromoted,
@@ -281,9 +281,9 @@ function generateGrowthNotes(
 async function handleStatus(supabase: SupabaseClientAny): Promise<Response> {
   // Get evolution stats
   const { data: statsMemory } = await supabase
-    .from('ora_memory')
+    .from('aura_memory')
     .select('value')
-    .eq('key', 'ora_evolution_stats')
+    .eq('key', 'aura_evolution_stats')
     .single();
 
   // deno-lint-ignore no-explicit-any
@@ -291,33 +291,33 @@ async function handleStatus(supabase: SupabaseClientAny): Promise<Response> {
 
   // Get pattern counts
   const { count: totalPatterns } = await supabase
-    .from('ora_creative_patterns')
+    .from('aura_creative_patterns')
     .select('*', { count: 'exact', head: true });
 
   const { count: promotedPatterns } = await supabase
-    .from('ora_creative_patterns')
+    .from('aura_creative_patterns')
     .select('*', { count: 'exact', head: true })
     .eq('is_promoted', true);
 
   const { count: deprecatedPatterns } = await supabase
-    .from('ora_creative_patterns')
+    .from('aura_creative_patterns')
     .select('*', { count: 'exact', head: true })
     .eq('is_deprecated', true);
 
   // Get memory count
   const { count: memoryEntries } = await supabase
-    .from('ora_memory')
+    .from('aura_memory')
     .select('*', { count: 'exact', head: true })
     .eq('is_active', true);
 
   // Get evolution count
   const { count: evolutionCount } = await supabase
-    .from('ora_evolution_log')
+    .from('aura_evolution_log')
     .select('*', { count: 'exact', head: true });
 
   // Get last evolution
   const { data: lastEvolution } = await supabase
-    .from('ora_evolution_log')
+    .from('aura_evolution_log')
     .select('created_at')
     .order('created_at', { ascending: false })
     .limit(1)
@@ -325,15 +325,15 @@ async function handleStatus(supabase: SupabaseClientAny): Promise<Response> {
 
   // Get creative focus from core identity
   const { data: identityMemory } = await supabase
-    .from('ora_memory')
+    .from('aura_memory')
     .select('value')
-    .eq('key', 'ora_core_identity')
+    .eq('key', 'aura_core_identity')
     .single();
 
   // deno-lint-ignore no-explicit-any
   const identity = (identityMemory as any)?.value || {};
 
-  const status: OraStatus = {
+  const status: AuraStatus = {
     currentVersion: stats.current_version || 'v1.0.0',
     totalPatterns: totalPatterns || 0,
     promotedPatterns: promotedPatterns || 0,
@@ -366,7 +366,7 @@ async function handleInjectKnowledge(
   }
 
   const { data, error } = await supabase
-    .from('ora_memory')
+    .from('aura_memory')
     .upsert({
       key,
       value,
@@ -398,7 +398,7 @@ async function handleQueryMemory(
   limit?: number
 ): Promise<Response> {
   let queryBuilder = supabase
-    .from('ora_memory')
+    .from('aura_memory')
     .select('*')
     .eq('is_active', true)
     .order('importance', { ascending: false })
@@ -427,7 +427,7 @@ async function handleQueryMemory(
   if (memories.length > 0) {
     for (const memory of memories) {
       await supabase
-        .from('ora_memory')
+        .from('aura_memory')
         .update({
           accessed_count: (memory.accessed_count || 0) + 1,
           last_accessed_at: new Date().toISOString(),
@@ -477,7 +477,7 @@ async function handleLogSignal(
   }
 
   const { data, error } = await supabase
-    .from('ora_learning_signals')
+    .from('aura_learning_signals')
     .insert({
       source_user_id: userId || null,
       signal_type: signalType,
@@ -504,14 +504,14 @@ async function handleLogSignal(
   // Also upsert the pattern if fingerprint provided
   if (styleFingerprint) {
     const { data: existingPattern } = await supabase
-      .from('ora_creative_patterns')
+      .from('aura_creative_patterns')
       .select('*')
       .eq('pattern_fingerprint', styleFingerprint)
       .single();
 
     if (existingPattern) {
       await supabase
-        .from('ora_creative_patterns')
+        .from('aura_creative_patterns')
         .update({
           total_uses: (existingPattern.total_uses || 0) + 1,
           acceptance_count: (existingPattern.acceptance_count || 0) + (outcomePositive ? 1 : 0),
@@ -523,7 +523,7 @@ async function handleLogSignal(
         .eq('pattern_fingerprint', styleFingerprint);
     } else {
       await supabase
-        .from('ora_creative_patterns')
+        .from('aura_creative_patterns')
         .insert({
           pattern_fingerprint: styleFingerprint,
           pattern_category: assetType,
@@ -552,7 +552,7 @@ async function handleGetEvolutionLog(
   limit?: number
 ): Promise<Response> {
   const { data, error } = await supabase
-    .from('ora_evolution_log')
+    .from('aura_evolution_log')
     .select('*')
     .order('created_at', { ascending: false })
     .limit(limit || 20);
@@ -578,7 +578,7 @@ async function handleGetPatterns(
   const { filter = 'all', assetType, limit = 50 } = params;
 
   let query = supabase
-    .from('ora_creative_patterns')
+    .from('aura_creative_patterns')
     .select('*')
     .order('success_rate', { ascending: false })
     .limit(limit);
@@ -615,7 +615,7 @@ async function handleGetCategoryStats(
   supabase: SupabaseClientAny
 ): Promise<Response> {
   const { data: patterns, error } = await supabase
-    .from('ora_creative_patterns')
+    .from('aura_creative_patterns')
     .select('asset_type, is_promoted, is_deprecated, success_rate');
 
   if (error) {
@@ -661,7 +661,7 @@ async function handleGetPromotedPatterns(
   const { assetType, limit = 10 } = params;
 
   let query = supabase
-    .from('ora_creative_patterns')
+    .from('aura_creative_patterns')
     .select('pattern_fingerprint, pattern_name, pattern_parameters, success_rate')
     .eq('is_promoted', true)
     .order('success_rate', { ascending: false })
