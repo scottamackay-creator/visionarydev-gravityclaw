@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/hooks/use-toast";
@@ -57,6 +57,22 @@ export interface SecurityStats {
   }>;
 }
 
+// Compare security events to avoid unnecessary re-renders
+function hasEventsChanged(oldEvents: SecurityEvent[], newEvents: SecurityEvent[]): boolean {
+  if (oldEvents.length !== newEvents.length) return true;
+  
+  for (let i = 0; i < oldEvents.length; i++) {
+    const oldEvent = oldEvents[i];
+    const newEvent = newEvents[i];
+    if (oldEvent.id !== newEvent.id || 
+        oldEvent.resolved !== newEvent.resolved ||
+        oldEvent.severity !== newEvent.severity) {
+      return true;
+    }
+  }
+  return false;
+}
+
 export function useSecurityEvents() {
   const { session } = useAuth();
   const [events, setEvents] = useState<SecurityEvent[]>([]);
@@ -64,6 +80,10 @@ export function useSecurityEvents() {
   const [stats, setStats] = useState<SecurityStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [scanning, setScanning] = useState(false);
+  
+  // Debounce refs
+  const fetchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const eventsRef = useRef<SecurityEvent[]>([]);
 
   const fetchEvents = useCallback(async () => {
     const { data, error } = await supabase
@@ -77,7 +97,11 @@ export function useSecurityEvents() {
       return;
     }
 
-    setEvents(data as SecurityEvent[]);
+    // Only update if events actually changed
+    if (hasEventsChanged(eventsRef.current, data as SecurityEvent[])) {
+      eventsRef.current = data as SecurityEvent[];
+      setEvents(data as SecurityEvent[]);
+    }
   }, []);
 
   const fetchBlockedEntities = useCallback(async () => {
@@ -267,13 +291,34 @@ export function useSecurityEvents() {
     init();
   }, [fetchEvents, fetchBlockedEntities, fetchStats]);
 
-  // Subscribe to realtime updates
+  // Subscribe to realtime updates with debouncing
   useEffect(() => {
     const eventsChannel = supabase
       .channel("security_events_changes")
       .on(
         "postgres_changes",
-        { event: "*", schema: "public", table: "security_events" },
+        { event: "INSERT", schema: "public", table: "security_events" },
+        () => {
+          // Immediate fetch on new events
+          fetchEvents();
+          fetchStats();
+        }
+      )
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "security_events" },
+        () => {
+          // Debounced fetch on updates to prevent rapid re-renders
+          if (fetchTimeoutRef.current) clearTimeout(fetchTimeoutRef.current);
+          fetchTimeoutRef.current = setTimeout(() => {
+            fetchEvents();
+            fetchStats();
+          }, 500);
+        }
+      )
+      .on(
+        "postgres_changes",
+        { event: "DELETE", schema: "public", table: "security_events" },
         () => {
           fetchEvents();
           fetchStats();
@@ -294,6 +339,7 @@ export function useSecurityEvents() {
       .subscribe();
 
     return () => {
+      if (fetchTimeoutRef.current) clearTimeout(fetchTimeoutRef.current);
       supabase.removeChannel(eventsChannel);
       supabase.removeChannel(blockedChannel);
     };

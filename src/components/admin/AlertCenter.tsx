@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -39,8 +39,11 @@ export function AlertCenter() {
   const [alerts, setAlerts] = useState<SystemAlert[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<'all' | 'unacknowledged' | 'critical'>('unacknowledged');
+  
+  // Track alert IDs to prevent duplicates
+  const alertIdsRef = useRef<Set<string>>(new Set());
 
-  const fetchAlerts = async () => {
+  const fetchAlerts = useCallback(async () => {
     setLoading(true);
     let query = supabase
       .from('system_alerts')
@@ -57,20 +60,44 @@ export function AlertCenter() {
     const { data, error } = await query;
     
     if (!error && data) {
-      setAlerts(data as unknown as SystemAlert[]);
+      const fetchedAlerts = data as unknown as SystemAlert[];
+      alertIdsRef.current = new Set(fetchedAlerts.map(a => a.id));
+      setAlerts(fetchedAlerts);
     }
     setLoading(false);
-  };
+  }, [filter]);
 
+  // Initial fetch when filter changes
   useEffect(() => {
     fetchAlerts();
-    
-    // Subscribe to real-time updates
+  }, [fetchAlerts]);
+
+  // Subscribe to real-time updates (stable channel, filter client-side)
+  useEffect(() => {
     const channel = supabase
-      .channel('alerts')
+      .channel('system-alerts-realtime')
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'system_alerts' }, (payload) => {
-        setAlerts((prev) => [payload.new as SystemAlert, ...prev]);
-        toast.warning('New system alert', { description: (payload.new as SystemAlert).message });
+        const newAlert = payload.new as SystemAlert;
+        
+        // Prevent duplicates
+        if (alertIdsRef.current.has(newAlert.id)) return;
+        
+        // Filter client-side based on current filter
+        let shouldShow = true;
+        if (filter === 'unacknowledged' && newAlert.acknowledged) shouldShow = false;
+        if (filter === 'critical' && newAlert.severity !== 'critical') shouldShow = false;
+        
+        if (shouldShow) {
+          alertIdsRef.current.add(newAlert.id);
+          setAlerts((prev) => [newAlert, ...prev]);
+          toast.warning('New system alert', { description: newAlert.message });
+        }
+      })
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'system_alerts' }, (payload) => {
+        const updatedAlert = payload.new as SystemAlert;
+        setAlerts((prev) => 
+          prev.map((a) => a.id === updatedAlert.id ? updatedAlert : a)
+        );
       })
       .subscribe();
 

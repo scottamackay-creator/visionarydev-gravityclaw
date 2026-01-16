@@ -385,11 +385,40 @@ export function useGrokPresence(room: string = 'control-room') {
 
     initialize();
 
-    // Record exit on unmount
-    return () => {
-      recordExit();
+    // Handle actual tab close/navigation away from site
+    const handleBeforeUnload = () => {
+      if (user?.id) {
+        // Use fetch with keepalive for reliable cleanup on tab close
+        fetch(`${import.meta.env.VITE_SUPABASE_URL}/rest/v1/grok_presence_state?user_id=eq.${user.id}`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+            'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+          },
+          body: JSON.stringify({ 
+            current_room: null,
+            last_seen_at: new Date().toISOString()
+          }),
+          keepalive: true,
+        });
+      }
     };
-  }, [user?.id, loadPresenceState, loadObservations, recordEntry, recordExit]);
+
+    const handlePageHide = (event: PageTransitionEvent) => {
+      if (event.persisted) return; // Page is being cached, not truly closing
+      handleBeforeUnload();
+    };
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    window.addEventListener('pagehide', handlePageHide);
+
+    // NO cleanup on unmount - only on actual tab close via event listeners above
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+      window.removeEventListener('pagehide', handlePageHide);
+    };
+  }, [user?.id, loadPresenceState, loadObservations, recordEntry]);
 
   return {
     presenceState,
