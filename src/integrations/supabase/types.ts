@@ -2906,6 +2906,48 @@ export type Database = {
         }
         Relationships: []
       }
+      known_devices: {
+        Row: {
+          created_at: string | null
+          custom_name: string | null
+          device_fingerprint: string
+          device_name: string | null
+          device_type: string | null
+          first_seen: string | null
+          id: string
+          is_hidden: boolean | null
+          is_trusted: boolean | null
+          last_seen: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          custom_name?: string | null
+          device_fingerprint: string
+          device_name?: string | null
+          device_type?: string | null
+          first_seen?: string | null
+          id?: string
+          is_hidden?: boolean | null
+          is_trusted?: boolean | null
+          last_seen?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          custom_name?: string | null
+          device_fingerprint?: string
+          device_name?: string | null
+          device_type?: string | null
+          first_seen?: string | null
+          id?: string
+          is_hidden?: boolean | null
+          is_trusted?: boolean | null
+          last_seen?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       live_edit_changes: {
         Row: {
           after_content: Json | null

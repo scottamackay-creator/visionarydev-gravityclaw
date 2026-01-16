@@ -161,6 +161,24 @@ export function useSessionTracker(): UseSessionTrackerReturn {
     currentSessionId.current = sessionFingerprint;
 
     try {
+      // First, register/update in known_devices (permanent storage)
+      const { error: deviceError } = await supabase
+        .from('known_devices')
+        .upsert({
+          user_id: user.id,
+          device_fingerprint: sessionFingerprint,
+          device_name: deviceInfo.name,
+          device_type: deviceInfo.type,
+          last_seen: new Date().toISOString(),
+        }, {
+          onConflict: 'device_fingerprint'
+        });
+
+      if (deviceError) {
+        console.error('Error registering known device:', deviceError);
+      }
+
+      // Then, register in active_sessions (for live tracking)
       const { error } = await supabase
         .from('active_sessions')
         .upsert({
@@ -189,10 +207,17 @@ export function useSessionTracker(): UseSessionTrackerReturn {
     if (!user || !currentSessionId.current) return;
     
     try {
+      // Update active_sessions
       await supabase
         .from('active_sessions')
         .update({ last_activity: new Date().toISOString() })
         .eq('session_id', currentSessionId.current);
+
+      // Also update last_seen on known_devices
+      await supabase
+        .from('known_devices')
+        .update({ last_seen: new Date().toISOString() })
+        .eq('device_fingerprint', currentSessionId.current);
     } catch (err) {
       console.error('Error updating activity:', err);
     }
@@ -395,9 +420,25 @@ export function useSessionTracker(): UseSessionTrackerReturn {
     // Only cleanup on actual tab close (beforeunload + pagehide for mobile)
     const handleTabClose = () => {
       if (currentSessionId.current) {
-        // Use fetch with keepalive for reliable delivery during unload
-        const url = `${import.meta.env.VITE_SUPABASE_URL}/rest/v1/active_sessions?session_id=eq.${currentSessionId.current}`;
-        fetch(url, {
+        const sessionId = currentSessionId.current;
+        
+        // Update last_seen on known_devices
+        const deviceUrl = `${import.meta.env.VITE_SUPABASE_URL}/rest/v1/known_devices?device_fingerprint=eq.${sessionId}`;
+        fetch(deviceUrl, {
+          method: 'PATCH',
+          headers: {
+            'apikey': import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+            'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+            'Content-Type': 'application/json',
+            'Prefer': 'return=minimal',
+          },
+          body: JSON.stringify({ last_seen: new Date().toISOString() }),
+          keepalive: true,
+        }).catch(() => {});
+
+        // Delete from active_sessions (marks as offline)
+        const sessionUrl = `${import.meta.env.VITE_SUPABASE_URL}/rest/v1/active_sessions?session_id=eq.${sessionId}`;
+        fetch(sessionUrl, {
           method: 'DELETE',
           headers: {
             'apikey': import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
