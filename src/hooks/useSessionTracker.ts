@@ -266,10 +266,72 @@ export function useSessionTracker(): UseSessionTrackerReturn {
     }
   }, [user]);
 
+  // Track previous sessions to prevent unnecessary re-renders
+  const prevSessionsRef = useRef<ActiveSession[]>([]);
+
+  // Check if sessions have meaningfully changed (ignore heartbeat-only updates)
+  const hasSessionsChanged = useCallback((newSessions: ActiveSession[], oldSessions: ActiveSession[]) => {
+    // Different count = definitely changed
+    if (newSessions.length !== oldSessions.length) return true;
+    
+    // Check for new/removed sessions or significant field changes
+    for (const newSession of newSessions) {
+      const oldSession = oldSessions.find(s => s.session_id === newSession.session_id);
+      if (!oldSession) return true; // New session appeared
+      
+      // Check if anything OTHER than last_activity changed
+      if (
+        oldSession.device_name !== newSession.device_name ||
+        oldSession.device_type !== newSession.device_type ||
+        oldSession.workspace_mode !== newSession.workspace_mode ||
+        oldSession.current_route !== newSession.current_route
+      ) {
+        return true;
+      }
+    }
+    
+    return false;
+  }, []);
+
+  // Smart fetch that only updates state when meaningful changes occur
+  const smartFetchSessions = useCallback(async () => {
+    if (!user) return;
+    
+    try {
+      const { data, error } = await supabase
+        .from('active_sessions')
+        .select('*')
+        .eq('user_id', user.id)
+        .order('last_activity', { ascending: false });
+
+      if (!error && data) {
+        const sessionsWithCurrent = data.map(s => ({
+          ...s,
+          is_current: s.session_id === currentSessionId.current
+        }));
+        
+        // Only update state if meaningful changes occurred
+        if (hasSessionsChanged(sessionsWithCurrent, prevSessionsRef.current)) {
+          prevSessionsRef.current = sessionsWithCurrent;
+          setMySessions(sessionsWithCurrent);
+          
+          // Check if over limit
+          if (sessionsWithCurrent.length > sessionLimit.max_sessions && sessionLimit.warn_on_exceed) {
+            setShowWarning(true);
+          }
+        }
+      }
+    } catch (err) {
+      console.error('Error fetching sessions:', err);
+    } finally {
+      setLoading(false);
+    }
+  }, [user, sessionLimit, hasSessionsChanged]);
+
   // Debounced fetch to prevent rapid re-renders from realtime events
-  const debouncedFetchSessions = useMemo(
-    () => debounce(() => fetchSessions(), 500),
-    [fetchSessions]
+  const debouncedSmartFetch = useMemo(
+    () => debounce(() => smartFetchSessions(), 1000),
+    [smartFetchSessions]
   );
 
   // Initialize session tracking
@@ -282,56 +344,88 @@ export function useSessionTracker(): UseSessionTrackerReturn {
     fetchSessionLimit();
     registerSession();
 
-    // Set up heartbeat (every 30 seconds for more responsive tracking)
+    // Set up heartbeat (every 30 seconds)
     heartbeatRef.current = setInterval(updateActivity, 30000);
 
-    // Subscribe to realtime changes with debounce to prevent flashing
+    // Subscribe to realtime changes - only for INSERT and DELETE events
+    // Ignore UPDATE events since those are mostly heartbeats
     channelRef.current = supabase
       .channel(`sessions:${user.id}`)
       .on(
         'postgres_changes',
         {
-          event: '*',
+          event: 'INSERT',
           schema: 'public',
           table: 'active_sessions',
           filter: `user_id=eq.${user.id}`
         },
         () => {
-          debouncedFetchSessions();
+          // New device connected - fetch immediately
+          smartFetchSessions();
+        }
+      )
+      .on(
+        'postgres_changes',
+        {
+          event: 'DELETE',
+          schema: 'public',
+          table: 'active_sessions',
+          filter: `user_id=eq.${user.id}`
+        },
+        () => {
+          // Device disconnected - fetch immediately
+          smartFetchSessions();
+        }
+      )
+      .on(
+        'postgres_changes',
+        {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'active_sessions',
+          filter: `user_id=eq.${user.id}`
+        },
+        () => {
+          // Heartbeat update - debounced smart fetch (will skip if only last_activity changed)
+          debouncedSmartFetch();
         }
       )
       .subscribe();
 
-    // Use sendBeacon for reliable cleanup on tab close
-    const handleBeforeUnload = () => {
+    // Only cleanup on actual tab close (beforeunload + pagehide for mobile)
+    const handleTabClose = () => {
       if (currentSessionId.current) {
-        // Use sendBeacon for reliable delivery during unload
+        // Use fetch with keepalive for reliable delivery during unload
         const url = `${import.meta.env.VITE_SUPABASE_URL}/rest/v1/active_sessions?session_id=eq.${currentSessionId.current}`;
-        navigator.sendBeacon(url, JSON.stringify({ method: 'DELETE' }));
+        fetch(url, {
+          method: 'DELETE',
+          headers: {
+            'apikey': import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+            'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+          },
+          keepalive: true,
+        }).catch(() => {});
       }
     };
 
-    window.addEventListener('beforeunload', handleBeforeUnload);
+    window.addEventListener('beforeunload', handleTabClose);
+    window.addEventListener('pagehide', handleTabClose);
 
-    // Cleanup on unmount
+    // Cleanup on unmount - DO NOT delete session, only clean up listeners
     return () => {
-      window.removeEventListener('beforeunload', handleBeforeUnload);
+      window.removeEventListener('beforeunload', handleTabClose);
+      window.removeEventListener('pagehide', handleTabClose);
       if (heartbeatRef.current) {
         clearInterval(heartbeatRef.current);
       }
       if (channelRef.current) {
         supabase.removeChannel(channelRef.current);
       }
-      // Remove session on unmount
-      if (currentSessionId.current) {
-        supabase
-          .from('active_sessions')
-          .delete()
-          .eq('session_id', currentSessionId.current)
-          .then(() => {});
-      }
+      // NOTE: We intentionally do NOT delete the session on unmount
+      // Session is only removed on actual tab close (beforeunload/pagehide)
+      // This prevents flickering when navigating between routes
     };
-  }, [user, sessionFingerprint, fetchSessionLimit, registerSession, updateActivity, debouncedFetchSessions]);
+  }, [user, sessionFingerprint, fetchSessionLimit, registerSession, updateActivity, smartFetchSessions, debouncedSmartFetch]);
 
   // Handle page visibility changes
   useEffect(() => {
