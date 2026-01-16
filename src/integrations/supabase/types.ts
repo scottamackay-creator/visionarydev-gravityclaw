@@ -3484,6 +3484,243 @@ export type Database = {
         }
         Relationships: []
       }
+      ora_creative_patterns: {
+        Row: {
+          acceptance_count: number | null
+          asset_type: string
+          first_seen_at: string | null
+          id: string
+          is_deprecated: boolean | null
+          is_promoted: boolean | null
+          last_used_at: string | null
+          modification_count: number | null
+          pattern_category: string
+          pattern_fingerprint: string
+          pattern_name: string | null
+          pattern_parameters: Json | null
+          rejection_count: number | null
+          success_rate: number | null
+          total_uses: number | null
+          updated_at: string | null
+        }
+        Insert: {
+          acceptance_count?: number | null
+          asset_type: string
+          first_seen_at?: string | null
+          id?: string
+          is_deprecated?: boolean | null
+          is_promoted?: boolean | null
+          last_used_at?: string | null
+          modification_count?: number | null
+          pattern_category: string
+          pattern_fingerprint: string
+          pattern_name?: string | null
+          pattern_parameters?: Json | null
+          rejection_count?: number | null
+          success_rate?: number | null
+          total_uses?: number | null
+          updated_at?: string | null
+        }
+        Update: {
+          acceptance_count?: number | null
+          asset_type?: string
+          first_seen_at?: string | null
+          id?: string
+          is_deprecated?: boolean | null
+          is_promoted?: boolean | null
+          last_used_at?: string | null
+          modification_count?: number | null
+          pattern_category?: string
+          pattern_fingerprint?: string
+          pattern_name?: string | null
+          pattern_parameters?: Json | null
+          rejection_count?: number | null
+          success_rate?: number | null
+          total_uses?: number | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      ora_creative_trends: {
+        Row: {
+          category: string
+          created_at: string | null
+          id: string
+          is_outdated: boolean | null
+          last_verified_at: string | null
+          relevance_score: number | null
+          source_name: string | null
+          summary: string | null
+          topic: string
+          updated_at: string | null
+        }
+        Insert: {
+          category: string
+          created_at?: string | null
+          id?: string
+          is_outdated?: boolean | null
+          last_verified_at?: string | null
+          relevance_score?: number | null
+          source_name?: string | null
+          summary?: string | null
+          topic: string
+          updated_at?: string | null
+        }
+        Update: {
+          category?: string
+          created_at?: string | null
+          id?: string
+          is_outdated?: boolean | null
+          last_verified_at?: string | null
+          relevance_score?: number | null
+          source_name?: string | null
+          summary?: string | null
+          topic?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      ora_evolution_log: {
+        Row: {
+          after_state: Json | null
+          before_state: Json | null
+          created_at: string | null
+          creative_growth_notes: string | null
+          evolution_type: string
+          id: string
+          styles_deprecated: number | null
+          styles_promoted: number | null
+          success_metrics: Json | null
+          trends_integrated: number | null
+          trigger: string
+          version_tag: string | null
+        }
+        Insert: {
+          after_state?: Json | null
+          before_state?: Json | null
+          created_at?: string | null
+          creative_growth_notes?: string | null
+          evolution_type: string
+          id?: string
+          styles_deprecated?: number | null
+          styles_promoted?: number | null
+          success_metrics?: Json | null
+          trends_integrated?: number | null
+          trigger?: string
+          version_tag?: string | null
+        }
+        Update: {
+          after_state?: Json | null
+          before_state?: Json | null
+          created_at?: string | null
+          creative_growth_notes?: string | null
+          evolution_type?: string
+          id?: string
+          styles_deprecated?: number | null
+          styles_promoted?: number | null
+          success_metrics?: Json | null
+          trends_integrated?: number | null
+          trigger?: string
+          version_tag?: string | null
+        }
+        Relationships: []
+      }
+      ora_learning_signals: {
+        Row: {
+          asset_type: string
+          brand_id: string | null
+          created_at: string | null
+          id: string
+          iterations_needed: number | null
+          learning_weight: number | null
+          modification_details: Json | null
+          outcome_positive: boolean | null
+          prompt_category: string | null
+          signal_type: string
+          source_user_id: string | null
+          style_fingerprint: string | null
+          style_signals: Json | null
+          time_to_satisfaction: number | null
+        }
+        Insert: {
+          asset_type: string
+          brand_id?: string | null
+          created_at?: string | null
+          id?: string
+          iterations_needed?: number | null
+          learning_weight?: number | null
+          modification_details?: Json | null
+          outcome_positive?: boolean | null
+          prompt_category?: string | null
+          signal_type: string
+          source_user_id?: string | null
+          style_fingerprint?: string | null
+          style_signals?: Json | null
+          time_to_satisfaction?: number | null
+        }
+        Update: {
+          asset_type?: string
+          brand_id?: string | null
+          created_at?: string | null
+          id?: string
+          iterations_needed?: number | null
+          learning_weight?: number | null
+          modification_details?: Json | null
+          outcome_positive?: boolean | null
+          prompt_category?: string | null
+          signal_type?: string
+          source_user_id?: string | null
+          style_fingerprint?: string | null
+          style_signals?: Json | null
+          time_to_satisfaction?: number | null
+        }
+        Relationships: []
+      }
+      ora_memory: {
+        Row: {
+          accessed_count: number | null
+          category: string
+          created_at: string | null
+          id: string
+          importance: number | null
+          is_active: boolean | null
+          key: string
+          last_accessed_at: string | null
+          source: string | null
+          updated_at: string | null
+          value: Json
+          version: number | null
+        }
+        Insert: {
+          accessed_count?: number | null
+          category?: string
+          created_at?: string | null
+          id?: string
+          importance?: number | null
+          is_active?: boolean | null
+          key: string
+          last_accessed_at?: string | null
+          source?: string | null
+          updated_at?: string | null
+          value: Json
+          version?: number | null
+        }
+        Update: {
+          accessed_count?: number | null
+          category?: string
+          created_at?: string | null
+          id?: string
+          importance?: number | null
+          is_active?: boolean | null
+          key?: string
+          last_accessed_at?: string | null
+          source?: string | null
+          updated_at?: string | null
+          value?: Json
+          version?: number | null
+        }
+        Relationships: []
+      }
       platform_config: {
         Row: {
           category: string | null
