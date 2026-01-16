@@ -173,3 +173,33 @@ verify_jwt = false
 
 [functions.grok-git]
 verify_jwt = false
+
+[functions.grok-daily-digest]
+verify_jwt = false
+
+[functions.grok-evolve]
+verify_jwt = false
+
+[functions.grok-learn]
+verify_jwt = false
+
+[functions.grok-project-context]
+verify_jwt = false
+
+[functions.grok-quality-check]
+verify_jwt = false
+
+[functions.grok-scaffold]
+verify_jwt = false
+
+[functions.grok-xr]
+verify_jwt = false
+
+[functions.grok-code-review]
+verify_jwt = false
+
+[functions.grok-testing]
+verify_jwt = false
+
+[functions.grok-security]
+verify_jwt = false
