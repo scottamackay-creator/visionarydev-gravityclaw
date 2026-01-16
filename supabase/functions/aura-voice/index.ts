@@ -161,7 +161,7 @@ serve(async (req) => {
 
     // Log the generation
     if (userId) {
-      await supabase.from('generated_media').insert({
+      supabase.from('generated_media').insert({
         user_id: userId,
         type: 'voice',
         prompt: text.substring(0, 500),
@@ -174,7 +174,7 @@ serve(async (req) => {
           settings: voiceSettings,
           characters: text.length
         }
-      }).catch(() => {}); // Non-blocking
+      }).then(() => {}, () => {}); // Non-blocking
     }
 
     // Return as base64 JSON or raw audio

@@ -246,7 +246,7 @@ serve(async (req) => {
 
     // Log the interaction for learning
     if (userId) {
-      await supabase.from('creative_preferences').insert({
+      supabase.from('creative_preferences').insert({
         user_id: userId,
         project_id: context?.sectionType ? null : null,
         asset_type: intent === 'chat' ? 'image' : intent,
@@ -257,7 +257,7 @@ serve(async (req) => {
           brandProfileId,
           context
         }
-      }).catch(() => {}); // Non-blocking
+      }).then(() => {}, () => {}); // Non-blocking
     }
 
     return new Response(

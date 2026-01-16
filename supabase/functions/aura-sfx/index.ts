@@ -159,7 +159,7 @@ serve(async (req) => {
 
     // Log the generation
     if (userId) {
-      await supabase.from('generated_media').insert({
+      supabase.from('generated_media').insert({
         user_id: userId,
         type: 'sfx',
         prompt: fullPrompt.substring(0, 500),
@@ -172,7 +172,7 @@ serve(async (req) => {
           originalPrompt: prompt,
           promptInfluence
         }
-      }).catch(() => {}); // Non-blocking
+      }).then(() => {}, () => {}); // Non-blocking
     }
 
     // Return as base64 JSON or raw audio
