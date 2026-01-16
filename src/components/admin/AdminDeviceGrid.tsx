@@ -46,25 +46,31 @@ const getModeColor = (mode: string | null) => {
   }
 };
 
-const getActivityStatus = (lastActivity: string) => {
+type ActivityStatus = 'active' | 'idle' | 'stale' | 'reconnecting';
+
+const getActivityStatus = (lastActivity: string): ActivityStatus => {
   const now = Date.now();
   const lastActive = new Date(lastActivity).getTime();
   const diffMs = now - lastActive;
   
-  // Active: within 1 minute
-  if (diffMs < 60 * 1000) return 'active';
-  // Idle: within 3 minutes
-  if (diffMs < 3 * 60 * 1000) return 'idle';
-  // Stale: older
+  // Active: within 45 seconds (more generous for heartbeat timing)
+  if (diffMs < 45 * 1000) return 'active';
+  // Idle: 45s to 90s
+  if (diffMs < 90 * 1000) return 'idle';
+  // Reconnecting: 90s to 3 minutes
+  if (diffMs < 3 * 60 * 1000) return 'reconnecting';
+  // Stale: older than 3 minutes
   return 'stale';
 };
 
-const getStatusDot = (status: 'active' | 'idle' | 'stale') => {
+const getStatusDot = (status: ActivityStatus) => {
   switch (status) {
     case 'active':
       return <span className="h-2 w-2 rounded-full bg-green-500 animate-pulse" />;
     case 'idle':
       return <span className="h-2 w-2 rounded-full bg-yellow-500" />;
+    case 'reconnecting':
+      return <span className="h-2 w-2 rounded-full bg-orange-500 animate-pulse" />;
     case 'stale':
       return <span className="h-2 w-2 rounded-full bg-muted-foreground" />;
   }
@@ -91,7 +97,7 @@ const DeviceSlot = memo(function DeviceSlot({
 }: DeviceSlotProps) {
   if (!session) {
     return (
-      <div className="flex flex-col items-center justify-center p-4 rounded-lg border-2 border-dashed border-muted min-h-[160px]">
+      <div className="flex flex-col items-center justify-center p-4 rounded-lg border-2 border-dashed border-muted min-h-[160px] device-slot-empty">
         <div className="p-3 rounded-full bg-muted/50 mb-2">
           <Monitor className="h-6 w-6 text-muted-foreground" />
         </div>
@@ -106,12 +112,14 @@ const DeviceSlot = memo(function DeviceSlot({
   const routeDisplay = session.current_route || '/';
 
   return (
-    <div className={`flex flex-col items-center p-4 rounded-lg border-2 ${getModeColor(session.workspace_mode)} min-h-[160px] relative`}>
+    <div className={`flex flex-col items-center p-4 rounded-lg border-2 ${getModeColor(session.workspace_mode)} min-h-[160px] relative device-slot-active`}>
       {/* Status indicator */}
       <div className="absolute top-2 right-2 flex items-center gap-1">
         {getStatusDot(activityStatus)}
         {activityStatus === 'active' ? (
           <Wifi className="h-3 w-3 text-green-500" />
+        ) : activityStatus === 'reconnecting' ? (
+          <Wifi className="h-3 w-3 text-orange-500 animate-pulse" />
         ) : (
           <WifiOff className="h-3 w-3 text-muted-foreground" />
         )}
