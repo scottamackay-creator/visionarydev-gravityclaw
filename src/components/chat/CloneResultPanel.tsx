@@ -84,8 +84,10 @@ export function CloneResultPanel({
         <CardContent className="p-4 space-y-4">
           {/* Ownership Status */}
           <div className={`p-3 rounded-lg ${result.isOwnSite ? 'bg-green-500/10 border border-green-500/30' : 'bg-amber-500/10 border border-amber-500/30'}`}>
-            <p className={`text-sm ${result.isOwnSite ? 'text-green-400' : 'text-amber-400'}`}>
-              {result.message}
+            <p className={`text-sm font-medium ${result.isOwnSite ? 'text-green-400' : 'text-amber-400'}`}>
+              {result.isOwnSite 
+                ? "✅ This is YOUR site! Clone with 100% fidelity — no changes required."
+                : "⚠️ External site detected. Apply changes to reach 25% originality for legal compliance."}
             </p>
           </div>
           

@@ -34,7 +34,7 @@ const features = [
   {
     icon: Globe,
     title: "Smart Design Inspiration",
-    description: "Learn from any website. Our AI extracts design patterns and reimagines them as unique, original creations (25%+ transformation)."
+    description: "Clone your own sites with 100% fidelity, or learn from any website with AI-powered 25%+ originality transformation."
   },
   {
     icon: Shield,

@@ -13,7 +13,7 @@ interface LegalDisclaimerProps {
 }
 
 const DISCLAIMERS: Record<DisclaimerType, string> = {
-  clone: ETHICS_MANIFEST.CLONE.DISCLAIMER,
+  clone: "Your own sites: 100% fidelity. External sites: 25%+ transformation for legal compliance.",
   ai: ETHICS_MANIFEST.AI_CONTENT.DISCLAIMER,
   content: ETHICS_MANIFEST.USER_RESPONSIBILITY.CONTENT,
   competitive: ETHICS_MANIFEST.COMPETITIVE.DISCLAIMER,

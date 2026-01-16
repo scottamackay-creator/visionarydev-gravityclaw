@@ -8,11 +8,12 @@ export const ETHICS_MANIFEST = {
   // Clone/Design Inspiration Settings
   CLONE: {
     ORIGINALITY_THRESHOLD: 25, // Minimum % transformation for legal safety
-    OWNED_SITES_FULL_FIDELITY: true, // Admins can clone their own sites fully
+    OWNED_SITES_FULL_FIDELITY: true, // Users can clone their own sites fully
     EXTERNAL_SITES_TRANSFORMED: true, // External sites always get transformed
-    DISCLAIMER: "Designs are transformed 25%+ to ensure originality and legal compliance.",
+    DISCLAIMER: "Your own sites: 100% fidelity. External sites: 25%+ transformation for legal compliance.",
+    DISCLAIMER_SHORT: "Own sites: full clone. External: 25%+ original.",
     FEATURE_NAME: "Smart Design Inspiration", // Public-facing name
-    FEATURE_DESCRIPTION: "Learn from any website. Our AI extracts design patterns and reimagines them as unique, original creations.",
+    FEATURE_DESCRIPTION: "Clone your own sites with 100% fidelity, or learn from any website with AI-powered 25%+ originality transformation.",
   },
 
   // AI Content Generation
@@ -94,8 +95,8 @@ export function isClaimEthical(claim: string): boolean {
 export const APPROVED_FEATURE_WORDING = {
   clone: {
     title: "Smart Design Inspiration",
-    description: "Learn from any website. Our AI extracts design patterns and reimagines them as unique, original creations (25%+ transformation guaranteed).",
-    shortDesc: "Extract and reimagine design patterns with originality",
+    description: "Clone your own sites with 100% fidelity, or learn from any website with AI-powered 25%+ originality transformation.",
+    shortDesc: "Full clone for your sites, smart transformation for external",
   },
   selfHealing: {
     title: "Self-Healing Platform", 

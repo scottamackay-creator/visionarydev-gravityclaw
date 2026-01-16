@@ -145,16 +145,16 @@ export const ADVANCED_COMMANDS: SlashCommand[] = [
   {
     name: 'clone',
     category: 'design',
-    description: 'Reimagine any website with 25%+ originality transformation for legal compliance',
+    description: 'Clone your own sites at 100% fidelity, or reimagine external sites with 25%+ originality transformation',
     syntax: '/clone [url]',
     examples: [
       '/clone stripe.com',
       '/clone https://linear.app',
-      '/clone mysite.com'
+      '/clone mysite.com (owned = full fidelity)'
     ],
     parameters: [
       { name: 'url', type: 'string', required: true },
-      { name: 'disclaimer', type: 'string', required: false, default: 'Designs are automatically transformed 25%+ to ensure originality.' },
+      { name: 'disclaimer', type: 'string', required: false, default: 'Your sites: 100% fidelity. External sites: 25%+ transformation.' },
     ],
   },
   
@@ -355,15 +355,15 @@ export const ADMIN_COMMANDS: SlashCommand[] = [
   {
     name: 'godclone',
     category: 'admin',
-    description: 'Full design extraction for sites you own or have documented permission to reproduce. External sites still receive 25% transformation.',
+    description: 'Full 100% fidelity clone for sites you own. External sites still require 25%+ transformation for legal safety.',
     syntax: '/godclone [url]',
     examples: [
-      '/godclone myownsite.com',
-      '/godclone client-site.com (with permission)'
+      '/godclone myownsite.com (100% fidelity)',
+      '/godclone client-site.com (with documented permission)'
     ],
     parameters: [
       { name: 'url', type: 'string', required: true },
-      { name: 'disclaimer', type: 'string', required: false, default: 'Full fidelity for owned sites only. External sites receive originality transformation.' },
+      { name: 'disclaimer', type: 'string', required: false, default: 'Owned sites: 100% fidelity. External sites: 25%+ originality transformation.' },
     ],
   },
 ];
