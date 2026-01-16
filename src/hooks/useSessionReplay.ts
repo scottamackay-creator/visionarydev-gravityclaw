@@ -262,17 +262,26 @@ export function useSessionReplay(projectId: string) {
 
     const duration = Date.now() - startTimeRef.current;
 
-    // Save session data - cast to JSON compatible types
+    // Save session data - use typed intermediate variable for proper Json inference
+    const updateData: {
+      events: Json;
+      console_logs: Json;
+      network_requests: Json;
+      errors: Json;
+      duration_ms: number;
+      ended_at: string;
+    } = {
+      events: JSON.parse(JSON.stringify(eventsRef.current.slice(0, 1000))),
+      console_logs: JSON.parse(JSON.stringify(consoleLogsRef.current.slice(0, 500))),
+      network_requests: JSON.parse(JSON.stringify(networkRequestsRef.current.slice(0, 200))),
+      errors: JSON.parse(JSON.stringify(errorsRef.current)),
+      duration_ms: duration,
+      ended_at: new Date().toISOString(),
+    };
+
     await supabase
       .from('session_replays')
-      .update({
-        events: JSON.parse(JSON.stringify(eventsRef.current.slice(0, 1000))) as Json,
-        console_logs: JSON.parse(JSON.stringify(consoleLogsRef.current.slice(0, 500))) as Json,
-        network_requests: JSON.parse(JSON.stringify(networkRequestsRef.current.slice(0, 200))) as Json,
-        errors: JSON.parse(JSON.stringify(errorsRef.current)) as Json,
-        duration_ms: duration,
-        ended_at: new Date().toISOString(),
-      })
+      .update(updateData)
       .eq('id', currentSessionId);
 
     setCurrentSessionId(null);
