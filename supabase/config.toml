@@ -230,3 +230,6 @@ verify_jwt = false
 
 [functions.aura-sfx]
 verify_jwt = false
+
+[functions.agent-lex]
+verify_jwt = false

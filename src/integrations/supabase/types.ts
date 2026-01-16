@@ -3390,6 +3390,92 @@ export type Database = {
         }
         Relationships: []
       }
+      legal_audits: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          findings: Json | null
+          id: string
+          project_id: string | null
+          recommendations: Json | null
+          region: string
+          regulations_checked: string[] | null
+          score: number | null
+          status: string
+          user_id: string
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          findings?: Json | null
+          id?: string
+          project_id?: string | null
+          recommendations?: Json | null
+          region: string
+          regulations_checked?: string[] | null
+          score?: number | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          findings?: Json | null
+          id?: string
+          project_id?: string | null
+          recommendations?: Json | null
+          region?: string
+          regulations_checked?: string[] | null
+          score?: number | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "legal_audits_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      legal_regulations: {
+        Row: {
+          description: string | null
+          id: string
+          is_active: boolean | null
+          last_updated: string | null
+          official_url: string | null
+          region: string
+          regulation_code: string
+          regulation_name: string
+          requirements: Json
+        }
+        Insert: {
+          description?: string | null
+          id?: string
+          is_active?: boolean | null
+          last_updated?: string | null
+          official_url?: string | null
+          region: string
+          regulation_code: string
+          regulation_name: string
+          requirements?: Json
+        }
+        Update: {
+          description?: string | null
+          id?: string
+          is_active?: boolean | null
+          last_updated?: string | null
+          official_url?: string | null
+          region?: string
+          regulation_code?: string
+          regulation_name?: string
+          requirements?: Json
+        }
+        Relationships: []
+      }
       live_edit_changes: {
         Row: {
           after_content: Json | null
@@ -5059,6 +5145,33 @@ export type Database = {
           role?: Database["public"]["Enums"]["app_role"]
           subscription_tier?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      scraping_rate_limits: {
+        Row: {
+          created_at: string
+          domain: string
+          id: string
+          request_count: number
+          user_id: string
+          window_start: string
+        }
+        Insert: {
+          created_at?: string
+          domain: string
+          id?: string
+          request_count?: number
+          user_id: string
+          window_start?: string
+        }
+        Update: {
+          created_at?: string
+          domain?: string
+          id?: string
+          request_count?: number
+          user_id?: string
+          window_start?: string
         }
         Relationships: []
       }
@@ -7157,6 +7270,15 @@ export type Database = {
           p_identifier: string
           p_max_requests?: number
           p_window_seconds?: number
+        }
+        Returns: Json
+      }
+      check_scraping_rate_limit: {
+        Args: {
+          p_domain: string
+          p_max_per_day?: number
+          p_max_per_hour?: number
+          p_user_id: string
         }
         Returns: Json
       }
