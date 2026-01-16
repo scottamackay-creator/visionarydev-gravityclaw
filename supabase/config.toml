@@ -149,3 +149,27 @@ verify_jwt = false
 
 [functions.live-deploy]
 verify_jwt = false
+
+[functions.grok-file-ops]
+verify_jwt = false
+
+[functions.grok-context-builder]
+verify_jwt = false
+
+[functions.grok-react-generator]
+verify_jwt = false
+
+[functions.grok-dependencies]
+verify_jwt = false
+
+[functions.grok-typescript]
+verify_jwt = false
+
+[functions.grok-debug]
+verify_jwt = false
+
+[functions.grok-migrations]
+verify_jwt = false
+
+[functions.grok-git]
+verify_jwt = false
