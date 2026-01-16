@@ -138,7 +138,7 @@ serve(async (req) => {
 
     // Log the generation
     if (userId) {
-      await supabase.from('generated_media').insert({
+      supabase.from('generated_media').insert({
         user_id: userId,
         type: 'music',
         prompt: fullPrompt.substring(0, 500),
@@ -150,7 +150,7 @@ serve(async (req) => {
           preset,
           originalPrompt: prompt
         }
-      }).catch(() => {}); // Non-blocking
+      }).then(() => {}, () => {}); // Non-blocking
     }
 
     // Return as base64 JSON or raw audio
