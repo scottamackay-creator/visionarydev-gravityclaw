@@ -2,7 +2,8 @@ import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { Trash2, Move, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
-
+import { SmartPlaceholder } from "./SmartPlaceholder";
+import { extractContext } from "@/utils/placeholderContext";
 export interface CanvasElement {
   id: string;
   type: string;
@@ -128,20 +129,51 @@ export function EditorCanvas({
         );
         break;
       case "image":
-        const imgSrc = element.content || "https://via.placeholder.com/300x200";
-        elementContent = (
-          <div className="relative group/img">
-            <img
-              src={imgSrc}
-              alt="Element"
+        if (element.content && element.content !== "https://via.placeholder.com/300x200") {
+          elementContent = (
+            <div className="relative group/img">
+              <img
+                src={element.content}
+                alt="Element"
+                className="max-w-full h-auto rounded-md shadow-sm"
+                style={element.styles}
+                onError={(e) => {
+                  e.currentTarget.src = "https://via.placeholder.com/300x200?text=Image+Not+Found";
+                }}
+              />
+            </div>
+          );
+        } else {
+          elementContent = (
+            <SmartPlaceholder
+              type="image"
+              aspectRatio={element.styles?.aspectRatio || "16:9"}
+              context={extractContext(element)}
+              onGenerate={(url) => onUpdateElement(element.id, { content: url })}
+            />
+          );
+        }
+        break;
+      case "video":
+        if (element.content) {
+          elementContent = (
+            <video
+              src={element.content}
+              controls
               className="max-w-full h-auto rounded-md shadow-sm"
               style={element.styles}
-              onError={(e) => {
-                e.currentTarget.src = "https://via.placeholder.com/300x200?text=Image+Not+Found";
-              }}
             />
-          </div>
-        );
+          );
+        } else {
+          elementContent = (
+            <SmartPlaceholder
+              type="video"
+              aspectRatio={element.styles?.aspectRatio || "16:9"}
+              context={extractContext(element)}
+              onGenerate={(url) => onUpdateElement(element.id, { content: url })}
+            />
+          );
+        }
         break;
       case "container":
         elementContent = (
