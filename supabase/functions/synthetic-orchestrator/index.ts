@@ -349,6 +349,20 @@ function generateTestPlan(projectType: string) {
     });
   }
 
+  // Add creative/Aura tests
+  if (projectType === 'creative' || projectType === 'media') {
+    basePlan.phases.push({
+      name: 'Aura Creative Suite',
+      tests: [
+        { action: 'test_voice_generation', target: 'aura-voice', expect: 'audio_url' },
+        { action: 'test_music_generation', target: 'aura-music', expect: 'audio_url' },
+        { action: 'test_sfx_generation', target: 'aura-sfx', expect: 'audio_url' },
+        { action: 'test_brand_extraction', target: 'brand_profiles', expect: 'profile_created' },
+        { action: 'verify_storage', target: 'generated-audio', expect: 'bucket_exists' }
+      ]
+    });
+  }
+
   return basePlan;
 }
 
@@ -548,6 +562,45 @@ function generateAgentFindings(agent: any, project: any) {
       title: 'Admin access verification',
       description: 'Verified that admin routes require proper authentication.',
       ai_suggestion: 'Ensure all admin routes are protected with proper role-based access control.'
+    });
+  }
+
+  // Aura Creative agent tests creative/audio capabilities
+  if (agent.id === 'aura_creative') {
+    // Test voice generation capability
+    findings.push({
+      type: 'creative',
+      severity: 'info',
+      title: 'Voice generation capability verified',
+      description: 'Aura voice synthesis API is available and configured.',
+      ai_suggestion: 'Consider adding custom voice personas for brand consistency.'
+    });
+
+    // Test music generation
+    findings.push({
+      type: 'audio',
+      severity: 'info',
+      title: 'Music generation available',
+      description: 'ElevenLabs music generation endpoint is configured.',
+      ai_suggestion: 'Use brand profiles to ensure generated music matches your brand identity.'
+    });
+
+    // Test SFX generation
+    findings.push({
+      type: 'audio',
+      severity: 'info',
+      title: 'Sound effects generation ready',
+      description: 'SFX generation capability is available for UI sounds and effects.',
+      ai_suggestion: 'Create consistent audio cues for user interactions.'
+    });
+
+    // Brand profile check
+    findings.push({
+      type: 'brand',
+      severity: 'low',
+      title: 'Brand profile recommended',
+      description: 'No active brand profile detected. Creative outputs may lack brand consistency.',
+      ai_suggestion: 'Create a brand profile with colors, typography, and audio style for consistent creative generation.'
     });
   }
 

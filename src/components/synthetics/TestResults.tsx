@@ -65,7 +65,7 @@ export function TestResults({
     }
   };
 
-  const getTypeIcon = (type: SyntheticFinding['type']) => {
+  const getTypeIcon = (type: SyntheticFinding['type'] | 'creative' | 'audio' | 'brand') => {
     switch (type) {
       case 'bug': return <Bug className="w-4 h-4" />;
       case 'performance': return <Zap className="w-4 h-4" />;
@@ -73,6 +73,10 @@ export function TestResults({
       case 'security': return <Shield className="w-4 h-4" />;
       case 'ux': return <AlertTriangle className="w-4 h-4" />;
       case 'seo': return <FileText className="w-4 h-4" />;
+      case 'creative': return <span className="text-sm">🎨</span>;
+      case 'audio': return <span className="text-sm">🔊</span>;
+      case 'brand': return <span className="text-sm">💎</span>;
+      default: return <FileText className="w-4 h-4" />;
     }
   };
 

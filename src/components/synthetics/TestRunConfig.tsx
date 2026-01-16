@@ -22,7 +22,8 @@ const FOCUS_AREAS = [
   { id: 'responsive', label: 'Responsive', icon: '📱' },
   { id: 'accessibility', label: 'Accessibility', icon: '♿' },
   { id: 'performance', label: 'Performance', icon: '⚡' },
-  { id: 'seo', label: 'SEO', icon: '🔍' }
+  { id: 'seo', label: 'SEO', icon: '🔍' },
+  { id: 'creative', label: 'Creative / Aura', icon: '🎨', autoSelectAgent: 'aura_creative' }
 ];
 
 export function TestRunConfig({ agents, onStartRun, loading }: TestRunConfigProps) {
@@ -39,11 +40,24 @@ export function TestRunConfig({ agents, onStartRun, loading }: TestRunConfigProp
   };
 
   const toggleFocusArea = (areaId: string) => {
-    setSelectedFocusAreas(prev =>
-      prev.includes(areaId)
+    const area = FOCUS_AREAS.find(a => a.id === areaId);
+    
+    setSelectedFocusAreas(prev => {
+      const isRemoving = prev.includes(areaId);
+      const newAreas = isRemoving
         ? prev.filter(id => id !== areaId)
-        : [...prev, areaId]
-    );
+        : [...prev, areaId];
+      
+      // Auto-select agent when adding creative focus
+      if (!isRemoving && 'autoSelectAgent' in (area || {}) && area?.autoSelectAgent) {
+        const agentId = area.autoSelectAgent as string;
+        if (!selectedAgents.includes(agentId)) {
+          setSelectedAgents(prev => [...prev, agentId]);
+        }
+      }
+      
+      return newAreas;
+    });
   };
 
   const selectAllAgents = () => {
