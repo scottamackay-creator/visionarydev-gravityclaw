@@ -10,10 +10,10 @@ import {
   Sparkles, Brain, Palette, RefreshCw, Plus, Search, 
   TrendingUp, TrendingDown, Clock, Loader2, Heart, X
 } from 'lucide-react';
-import { useOraMemory } from '@/hooks/useOraMemory';
+import { useAuraMemory } from '@/hooks/useAuraMemory';
 import { formatDistanceToNow } from 'date-fns';
 
-export function OraSecretLab() {
+export function AuraSecretLab() {
   const {
     loading,
     status,
@@ -27,7 +27,7 @@ export function OraSecretLab() {
     getEvolutionLog,
     getPatterns,
     getCategoryStats,
-  } = useOraMemory();
+  } = useAuraMemory();
 
   const [searchKey, setSearchKey] = useState('');
   const [searchCategory, setSearchCategory] = useState('');
@@ -73,7 +73,7 @@ export function OraSecretLab() {
               <Sparkles className="w-6 h-6 text-pink-400" />
             </div>
             <div>
-              <CardTitle className="text-xl">Ora Secret Lab</CardTitle>
+              <CardTitle className="text-xl">Aura Secret Lab</CardTitle>
               <CardDescription>Creative evolution & memory management</CardDescription>
             </div>
           </div>
@@ -267,7 +267,7 @@ export function OraSecretLab() {
               <div className="space-y-3">
                 {evolutionLog.length === 0 ? (
                   <div className="text-center text-muted-foreground py-8">
-                    No evolutions yet. Ora is still learning!
+                    No evolutions yet. Aura is still learning!
                   </div>
                 ) : (
                   evolutionLog.map((log) => (

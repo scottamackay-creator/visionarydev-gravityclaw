@@ -215,3 +215,18 @@ verify_jwt = false
 
 [functions.grok-optimization]
 verify_jwt = false
+
+[functions.aura-evolve]
+verify_jwt = false
+
+[functions.aura-creative-agent]
+verify_jwt = false
+
+[functions.aura-voice]
+verify_jwt = false
+
+[functions.aura-music]
+verify_jwt = false
+
+[functions.aura-sfx]
+verify_jwt = false

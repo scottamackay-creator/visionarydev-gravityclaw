@@ -201,8 +201,8 @@ serve(async (req) => {
     if (userId) {
       const styleFingerprint = `sfx-${preset || 'custom'}-${promptInfluence}`;
       
-      // Log to Ora's learning system
-      fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/ora-evolve`, {
+      // Log to Aura's learning system
+      fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/aura-evolve`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

@@ -25,7 +25,7 @@ interface LearningSignal {
   styleSignals?: StyleSignals;
 }
 
-export function useOraLearning() {
+export function useAuraLearning() {
   const sessionStart = useRef<number>(Date.now());
   const iterationCount = useRef<number>(0);
 
@@ -41,7 +41,7 @@ export function useOraLearning() {
       hash = ((hash << 5) - hash) + char;
       hash = hash & hash;
     }
-    return `ora_${Math.abs(hash).toString(16)}`;
+    return `aura_${Math.abs(hash).toString(16)}`;
   }, []);
 
   const sendLearningSignal = useCallback(async (signal: LearningSignal, userId?: string) => {
@@ -51,7 +51,7 @@ export function useOraLearning() {
         : signal.styleFingerprint;
 
       // Use edge function instead of direct table access
-      await supabase.functions.invoke('ora-evolve', {
+      await supabase.functions.invoke('aura-evolve', {
         body: {
           action: 'log_signal',
           signal: {
@@ -71,7 +71,7 @@ export function useOraLearning() {
         }
       });
 
-      console.log(`🎨 Ora learned: ${signal.signalType} ${signal.assetType}`);
+      console.log(`🎨 Aura learned: ${signal.signalType} ${signal.assetType}`);
     } catch (error) {
       console.error('Error sending learning signal:', error);
     }
@@ -166,7 +166,7 @@ export function useOraLearning() {
 
   const getPromotedPatterns = useCallback(async (assetType?: string) => {
     try {
-      const { data } = await supabase.functions.invoke('ora-evolve', {
+      const { data } = await supabase.functions.invoke('aura-evolve', {
         body: { action: 'get_promoted_patterns', assetType }
       });
       return data?.patterns || [];

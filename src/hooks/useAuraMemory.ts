@@ -2,7 +2,7 @@ import { useState, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 
-interface OraStatus {
+interface AuraStatus {
   currentVersion: string;
   totalPatterns: number;
   promotedPatterns: number;
@@ -13,7 +13,7 @@ interface OraStatus {
   creativeFocus: string[];
 }
 
-interface OraEvolutionResult {
+interface AuraEvolutionResult {
   success: boolean;
   version?: string;
   stylesPromoted: number;
@@ -23,7 +23,7 @@ interface OraEvolutionResult {
   error?: string;
 }
 
-interface OraMemoryEntry {
+interface AuraMemoryEntry {
   id: string;
   key: string;
   value: Record<string, unknown>;
@@ -35,7 +35,7 @@ interface OraMemoryEntry {
   updated_at: string;
 }
 
-interface OraEvolutionLog {
+interface AuraEvolutionLog {
   id: string;
   evolution_type: string;
   trigger: string;
@@ -49,7 +49,7 @@ interface OraEvolutionLog {
   created_at: string;
 }
 
-interface OraCreativePattern {
+interface AuraCreativePattern {
   id: string;
   pattern_fingerprint: string;
   pattern_name: string;
@@ -65,29 +65,29 @@ interface OraCreativePattern {
   last_used_at: string;
 }
 
-export function useOraMemory() {
+export function useAuraMemory() {
   const [loading, setLoading] = useState(false);
-  const [status, setStatus] = useState<OraStatus | null>(null);
-  const [memories, setMemories] = useState<OraMemoryEntry[]>([]);
-  const [evolutionLog, setEvolutionLog] = useState<OraEvolutionLog[]>([]);
-  const [patterns, setPatterns] = useState<OraCreativePattern[]>([]);
+  const [status, setStatus] = useState<AuraStatus | null>(null);
+  const [memories, setMemories] = useState<AuraMemoryEntry[]>([]);
+  const [evolutionLog, setEvolutionLog] = useState<AuraEvolutionLog[]>([]);
+  const [patterns, setPatterns] = useState<AuraCreativePattern[]>([]);
   const { toast } = useToast();
 
   const getStatus = useCallback(async () => {
     setLoading(true);
     try {
-      const { data, error } = await supabase.functions.invoke('ora-evolve', {
+      const { data, error } = await supabase.functions.invoke('aura-evolve', {
         body: { action: 'status' },
       });
 
       if (error) throw error;
       setStatus(data);
-      return data as OraStatus;
+      return data as AuraStatus;
     } catch (error) {
-      console.error('Failed to get Ora status:', error);
+      console.error('Failed to get Aura status:', error);
       toast({
         title: 'Error',
-        description: 'Failed to get Ora status',
+        description: 'Failed to get Aura status',
         variant: 'destructive',
       });
       return null;
@@ -99,16 +99,16 @@ export function useOraMemory() {
   const triggerEvolution = useCallback(async () => {
     setLoading(true);
     try {
-      const { data, error } = await supabase.functions.invoke('ora-evolve', {
+      const { data, error } = await supabase.functions.invoke('aura-evolve', {
         body: { action: 'evolve' },
       });
 
       if (error) throw error;
 
-      const result = data as OraEvolutionResult;
+      const result = data as AuraEvolutionResult;
       
       toast({
-        title: '🎨 Ora Evolution Complete',
+        title: '🎨 Aura Evolution Complete',
         description: `Version ${result.version} - Promoted ${result.stylesPromoted} styles, deprecated ${result.stylesDeprecated}`,
       });
 
@@ -117,10 +117,10 @@ export function useOraMemory() {
 
       return result;
     } catch (error) {
-      console.error('Failed to trigger Ora evolution:', error);
+      console.error('Failed to trigger Aura evolution:', error);
       toast({
         title: 'Evolution Failed',
-        description: 'Could not complete Ora evolution cycle',
+        description: 'Could not complete Aura evolution cycle',
         variant: 'destructive',
       });
       return null;
@@ -132,15 +132,15 @@ export function useOraMemory() {
   const queryMemory = useCallback(async (query?: string, category?: string, limit?: number) => {
     setLoading(true);
     try {
-      const { data, error } = await supabase.functions.invoke('ora-evolve', {
+      const { data, error } = await supabase.functions.invoke('aura-evolve', {
         body: { action: 'query_memory', query, category, limit },
       });
 
       if (error) throw error;
       setMemories(data.memories || []);
-      return data.memories as OraMemoryEntry[];
+      return data.memories as AuraMemoryEntry[];
     } catch (error) {
-      console.error('Failed to query Ora memory:', error);
+      console.error('Failed to query Aura memory:', error);
       return [];
     } finally {
       setLoading(false);
@@ -155,7 +155,7 @@ export function useOraMemory() {
   ) => {
     setLoading(true);
     try {
-      const { data, error } = await supabase.functions.invoke('ora-evolve', {
+      const { data, error } = await supabase.functions.invoke('aura-evolve', {
         body: { action: 'inject_knowledge', key, value, category, importance },
       });
 
@@ -173,7 +173,7 @@ export function useOraMemory() {
       console.error('Failed to inject knowledge:', error);
       toast({
         title: 'Injection Failed',
-        description: 'Could not add knowledge to Ora',
+        description: 'Could not add knowledge to Aura',
         variant: 'destructive',
       });
       return null;
@@ -184,7 +184,7 @@ export function useOraMemory() {
 
   const getEvolutionLog = useCallback(async (limit = 10) => {
     try {
-      const { data, error } = await supabase.functions.invoke('ora-evolve', {
+      const { data, error } = await supabase.functions.invoke('aura-evolve', {
         body: { action: 'get_evolution_log', limit },
       });
 
@@ -200,7 +200,7 @@ export function useOraMemory() {
 
   const getPatterns = useCallback(async (options?: { promoted?: boolean; deprecated?: boolean; assetType?: string }) => {
     try {
-      const { data, error } = await supabase.functions.invoke('ora-evolve', {
+      const { data, error } = await supabase.functions.invoke('aura-evolve', {
         body: { action: 'get_patterns', ...options },
       });
 
@@ -216,7 +216,7 @@ export function useOraMemory() {
 
   const getCategoryStats = useCallback(async () => {
     try {
-      const { data, error } = await supabase.functions.invoke('ora-evolve', {
+      const { data, error } = await supabase.functions.invoke('aura-evolve', {
         body: { action: 'get_category_stats' },
       });
 

@@ -256,10 +256,10 @@ serve(async (req) => {
     };
     const styleFingerprint = `${intent}-${brandProfileId || 'none'}-${context?.style || 'default'}`;
 
-    // Log to Ora's learning system
+    // Log to Aura's learning system
     if (userId) {
-      // Log to ora_learning_signals via edge function (non-blocking)
-      fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/ora-evolve`, {
+      // Log to aura_learning_signals via edge function (non-blocking)
+      fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/aura-evolve`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
