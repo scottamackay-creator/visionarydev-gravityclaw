@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { MoreHorizontal, Pencil, EyeOff, Eye, Trash2, ShieldCheck, ShieldOff } from 'lucide-react';
 import {
   DropdownMenu,
@@ -30,7 +30,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 interface DeviceManagementMenuProps {
-  deviceId: string;
   deviceName: string | null;
   customName: string | null;
   isHidden: boolean;
@@ -43,7 +42,6 @@ interface DeviceManagementMenuProps {
 }
 
 export function DeviceManagementMenu({
-  deviceId,
   deviceName,
   customName,
   isHidden,

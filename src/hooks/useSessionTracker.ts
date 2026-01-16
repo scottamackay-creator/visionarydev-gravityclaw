@@ -162,7 +162,8 @@ export function useSessionTracker(): UseSessionTrackerReturn {
 
     try {
       // First, register/update in known_devices (permanent storage)
-      const { error: deviceError } = await supabase
+      // Using type assertion since table was just created
+      await (supabase as unknown as { from: (table: string) => { upsert: (data: unknown, options: { onConflict: string }) => Promise<{ error: unknown }> } })
         .from('known_devices')
         .upsert({
           user_id: user.id,
@@ -173,10 +174,6 @@ export function useSessionTracker(): UseSessionTrackerReturn {
         }, {
           onConflict: 'device_fingerprint'
         });
-
-      if (deviceError) {
-        console.error('Error registering known device:', deviceError);
-      }
 
       // Then, register in active_sessions (for live tracking)
       const { error } = await supabase
@@ -214,7 +211,7 @@ export function useSessionTracker(): UseSessionTrackerReturn {
         .eq('session_id', currentSessionId.current);
 
       // Also update last_seen on known_devices
-      await supabase
+      await (supabase as unknown as { from: (table: string) => { update: (data: unknown) => { eq: (col: string, val: string) => Promise<unknown> } } })
         .from('known_devices')
         .update({ last_seen: new Date().toISOString() })
         .eq('device_fingerprint', currentSessionId.current);
