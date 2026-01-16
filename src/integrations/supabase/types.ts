@@ -547,6 +547,56 @@ export type Database = {
         }
         Relationships: []
       }
+      aura_voice_personas: {
+        Row: {
+          brand_profile_id: string | null
+          created_at: string
+          description: string | null
+          id: string
+          is_default: boolean | null
+          name: string
+          provider: string
+          settings: Json | null
+          updated_at: string
+          user_id: string | null
+          voice_id: string
+        }
+        Insert: {
+          brand_profile_id?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_default?: boolean | null
+          name: string
+          provider?: string
+          settings?: Json | null
+          updated_at?: string
+          user_id?: string | null
+          voice_id: string
+        }
+        Update: {
+          brand_profile_id?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_default?: boolean | null
+          name?: string
+          provider?: string
+          settings?: Json | null
+          updated_at?: string
+          user_id?: string | null
+          voice_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "aura_voice_personas_brand_profile_id_fkey"
+            columns: ["brand_profile_id"]
+            isOneToOne: false
+            referencedRelation: "brand_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       auto_backups: {
         Row: {
           backup_type: string
@@ -619,6 +669,60 @@ export type Database = {
           expires_at?: string | null
           id?: string
           reason?: string
+        }
+        Relationships: []
+      }
+      brand_profiles: {
+        Row: {
+          audio_style: Json
+          color_palette: Json
+          competitors: string[] | null
+          created_at: string
+          id: string
+          is_active: boolean | null
+          logo_url: string | null
+          name: string
+          project_id: string | null
+          target_audience: Json | null
+          typography: Json
+          updated_at: string
+          user_id: string | null
+          visual_style: Json
+          voice_tone: string[] | null
+        }
+        Insert: {
+          audio_style?: Json
+          color_palette?: Json
+          competitors?: string[] | null
+          created_at?: string
+          id?: string
+          is_active?: boolean | null
+          logo_url?: string | null
+          name?: string
+          project_id?: string | null
+          target_audience?: Json | null
+          typography?: Json
+          updated_at?: string
+          user_id?: string | null
+          visual_style?: Json
+          voice_tone?: string[] | null
+        }
+        Update: {
+          audio_style?: Json
+          color_palette?: Json
+          competitors?: string[] | null
+          created_at?: string
+          id?: string
+          is_active?: boolean | null
+          logo_url?: string | null
+          name?: string
+          project_id?: string | null
+          target_audience?: Json | null
+          typography?: Json
+          updated_at?: string
+          user_id?: string | null
+          visual_style?: Json
+          voice_tone?: string[] | null
         }
         Relationships: []
       }
@@ -1290,6 +1394,45 @@ export type Database = {
           },
         ]
       }
+      creative_preferences: {
+        Row: {
+          action: string
+          asset_type: string
+          created_at: string
+          feedback: string | null
+          generation_id: string | null
+          id: string
+          project_id: string | null
+          prompt: string | null
+          style_signals: Json | null
+          user_id: string
+        }
+        Insert: {
+          action: string
+          asset_type: string
+          created_at?: string
+          feedback?: string | null
+          generation_id?: string | null
+          id?: string
+          project_id?: string | null
+          prompt?: string | null
+          style_signals?: Json | null
+          user_id: string
+        }
+        Update: {
+          action?: string
+          asset_type?: string
+          created_at?: string
+          feedback?: string | null
+          generation_id?: string | null
+          id?: string
+          project_id?: string | null
+          prompt?: string | null
+          style_signals?: Json | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       creator_earnings: {
         Row: {
           amount_cents: number
@@ -1472,6 +1615,68 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      generated_media: {
+        Row: {
+          brand_profile_id: string | null
+          created_at: string
+          credits_used: number
+          duration_seconds: number | null
+          file_size_bytes: number | null
+          id: string
+          is_favorite: boolean | null
+          metadata: Json | null
+          project_id: string | null
+          prompt: string
+          style: string | null
+          thumbnail_url: string | null
+          type: string
+          url: string
+          user_id: string | null
+        }
+        Insert: {
+          brand_profile_id?: string | null
+          created_at?: string
+          credits_used?: number
+          duration_seconds?: number | null
+          file_size_bytes?: number | null
+          id?: string
+          is_favorite?: boolean | null
+          metadata?: Json | null
+          project_id?: string | null
+          prompt: string
+          style?: string | null
+          thumbnail_url?: string | null
+          type: string
+          url: string
+          user_id?: string | null
+        }
+        Update: {
+          brand_profile_id?: string | null
+          created_at?: string
+          credits_used?: number
+          duration_seconds?: number | null
+          file_size_bytes?: number | null
+          id?: string
+          is_favorite?: boolean | null
+          metadata?: Json | null
+          project_id?: string | null
+          prompt?: string
+          style?: string | null
+          thumbnail_url?: string | null
+          type?: string
+          url?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "generated_media_brand_profile_id_fkey"
+            columns: ["brand_profile_id"]
+            isOneToOne: false
+            referencedRelation: "brand_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       github_connections: {
         Row: {
@@ -6987,6 +7192,7 @@ export type Database = {
         | "admin"
         | "chaos"
         | "mobile"
+        | "creative"
       synthetic_finding_severity:
         | "critical"
         | "high"
@@ -7181,6 +7387,7 @@ export const Constants = {
         "admin",
         "chaos",
         "mobile",
+        "creative",
       ],
       synthetic_finding_severity: ["critical", "high", "medium", "low", "info"],
       synthetic_finding_status: [
