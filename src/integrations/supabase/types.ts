@@ -1526,6 +1526,53 @@ export type Database = {
           },
         ]
       }
+      godmode_audit: {
+        Row: {
+          actions_taken: Json | null
+          activated_at: string
+          created_at: string
+          deactivated_at: string | null
+          ethics_flags: Json | null
+          id: string
+          ip_address: string | null
+          reason: string | null
+          session_id: string | null
+          user_id: string
+        }
+        Insert: {
+          actions_taken?: Json | null
+          activated_at?: string
+          created_at?: string
+          deactivated_at?: string | null
+          ethics_flags?: Json | null
+          id?: string
+          ip_address?: string | null
+          reason?: string | null
+          session_id?: string | null
+          user_id: string
+        }
+        Update: {
+          actions_taken?: Json | null
+          activated_at?: string
+          created_at?: string
+          deactivated_at?: string | null
+          ethics_flags?: Json | null
+          id?: string
+          ip_address?: string | null
+          reason?: string | null
+          session_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "godmode_audit_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "chat_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       grok_changelog_awareness: {
         Row: {
           affects_from_date: string | null
@@ -1561,6 +1608,47 @@ export type Database = {
           version?: string
         }
         Relationships: []
+      }
+      grok_claims: {
+        Row: {
+          claim_text: string
+          claim_type: string
+          created_at: string
+          id: string
+          message_id: string | null
+          session_id: string | null
+          verification_source: string | null
+          verification_status: string | null
+        }
+        Insert: {
+          claim_text: string
+          claim_type: string
+          created_at?: string
+          id?: string
+          message_id?: string | null
+          session_id?: string | null
+          verification_source?: string | null
+          verification_status?: string | null
+        }
+        Update: {
+          claim_text?: string
+          claim_type?: string
+          created_at?: string
+          id?: string
+          message_id?: string | null
+          session_id?: string | null
+          verification_source?: string | null
+          verification_status?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "grok_claims_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "chat_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       grok_commands: {
         Row: {
@@ -1645,6 +1733,89 @@ export type Database = {
           trending_categories?: Json | null
         }
         Relationships: []
+      }
+      grok_ethics_config: {
+        Row: {
+          config_key: string
+          config_value: Json
+          description: string | null
+          id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          config_key: string
+          config_value: Json
+          description?: string | null
+          id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          config_key?: string
+          config_value?: Json
+          description?: string | null
+          id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      grok_ethics_scores: {
+        Row: {
+          claims_made: number | null
+          claims_verified: number | null
+          created_at: string
+          flags: Json | null
+          honesty_score: number | null
+          id: string
+          is_godmode: boolean | null
+          message_id: string | null
+          persona: string | null
+          risks_disclosed: number | null
+          risks_present: number | null
+          session_id: string | null
+          user_id: string
+        }
+        Insert: {
+          claims_made?: number | null
+          claims_verified?: number | null
+          created_at?: string
+          flags?: Json | null
+          honesty_score?: number | null
+          id?: string
+          is_godmode?: boolean | null
+          message_id?: string | null
+          persona?: string | null
+          risks_disclosed?: number | null
+          risks_present?: number | null
+          session_id?: string | null
+          user_id: string
+        }
+        Update: {
+          claims_made?: number | null
+          claims_verified?: number | null
+          created_at?: string
+          flags?: Json | null
+          honesty_score?: number | null
+          id?: string
+          is_godmode?: boolean | null
+          message_id?: string | null
+          persona?: string | null
+          risks_disclosed?: number | null
+          risks_present?: number | null
+          session_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "grok_ethics_scores_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "chat_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       grok_evolution_log: {
         Row: {
@@ -1906,6 +2077,48 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      grok_memory_injections: {
+        Row: {
+          admin_id: string
+          approval_status: string | null
+          approved_at: string | null
+          approved_by: string | null
+          created_at: string
+          id: string
+          importance: number | null
+          memory_key: string
+          memory_value: Json
+          rejection_reason: string | null
+          source: string
+        }
+        Insert: {
+          admin_id: string
+          approval_status?: string | null
+          approved_at?: string | null
+          approved_by?: string | null
+          created_at?: string
+          id?: string
+          importance?: number | null
+          memory_key: string
+          memory_value: Json
+          rejection_reason?: string | null
+          source: string
+        }
+        Update: {
+          admin_id?: string
+          approval_status?: string | null
+          approved_at?: string | null
+          approved_by?: string | null
+          created_at?: string
+          id?: string
+          importance?: number | null
+          memory_key?: string
+          memory_value?: Json
+          rejection_reason?: string | null
+          source?: string
+        }
+        Relationships: []
       }
       grok_milestones: {
         Row: {
@@ -6453,6 +6666,7 @@ export type Database = {
         Args: { p_project_id: string; p_user_id: string }
         Returns: boolean
       }
+      check_godmode_limit: { Args: { p_user_id: string }; Returns: boolean }
       check_rate_limit: {
         Args: {
           p_endpoint: string
@@ -6500,6 +6714,7 @@ export type Database = {
           status: string
         }[]
       }
+      get_grok_ethics_status: { Args: { p_session_id?: string }; Returns: Json }
       get_grok_evolution_stats: {
         Args: never
         Returns: {
