@@ -112,8 +112,9 @@
 
   // Open the editor
   function openEditor() {
-    const editorUrl = new URL('/editor', EDITOR_URL);
-    editorUrl.searchParams.set('projectId', projectId);
+    // Use URL path params instead of query params for cleaner routing
+    const editorPath = `/editor/${projectId}`;
+    const editorUrl = new URL(editorPath, EDITOR_URL);
     editorUrl.searchParams.set('liveEdit', 'true');
     editorUrl.searchParams.set('returnUrl', window.location.href);
     
