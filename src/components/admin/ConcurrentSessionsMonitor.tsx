@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Users, Monitor, AlertTriangle, RefreshCw, LogOut, Eye } from 'lucide-react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { Users, Monitor, RefreshCw } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -34,9 +34,12 @@ export function ConcurrentSessionsMonitor() {
   const [users, setUsers] = useState<UserWithSessions[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<'all' | 'multiple'>('multiple');
+  const debounceRef = useRef<NodeJS.Timeout | null>(null);
+  const isMountedRef = useRef(true);
 
-  const fetchConcurrentSessions = async () => {
-    setLoading(true);
+  const fetchConcurrentSessions = useCallback(async (showLoader = false) => {
+    if (showLoader) setLoading(true);
+    
     try {
       // Fetch all active sessions with user info
       const { data: sessions, error } = await supabase
@@ -45,11 +48,14 @@ export function ConcurrentSessionsMonitor() {
         .order('last_activity', { ascending: false });
 
       if (error) throw error;
+      if (!isMountedRef.current) return;
 
       // Fetch profiles for user info
       const { data: profiles } = await supabase
         .from('profiles')
         .select('id, display_name');
+
+      if (!isMountedRef.current) return;
 
       // Group sessions by user
       interface ProfileInfo {
@@ -77,7 +83,7 @@ export function ConcurrentSessionsMonitor() {
       const usersWithSessions: UserWithSessions[] = Array.from(userSessionMap.entries()).map(
         ([user_id, data]) => ({
           user_id,
-          email: user_id.slice(0, 8) + '...',  // Use truncated user_id as identifier
+          email: user_id.slice(0, 8) + '...',
           display_name: data.profile?.display_name || null,
           session_count: data.sessions.length,
           devices: data.sessions.map(s => s.device_name || 'Unknown').filter((v, i, a) => a.indexOf(v) === i),
@@ -89,31 +95,50 @@ export function ConcurrentSessionsMonitor() {
       // Sort by session count (descending)
       usersWithSessions.sort((a, b) => b.session_count - a.session_count);
 
-      setUsers(usersWithSessions);
+      if (isMountedRef.current) {
+        setUsers(usersWithSessions);
+      }
     } catch (err) {
       console.error('Error fetching concurrent sessions:', err);
     } finally {
-      setLoading(false);
+      if (isMountedRef.current) {
+        setLoading(false);
+      }
     }
-  };
+  }, []);
+
+  // Debounced version for realtime updates
+  const debouncedFetch = useCallback(() => {
+    if (debounceRef.current) {
+      clearTimeout(debounceRef.current);
+    }
+    debounceRef.current = setTimeout(() => {
+      fetchConcurrentSessions(false);
+    }, 1000); // 1 second debounce for realtime updates
+  }, [fetchConcurrentSessions]);
 
   useEffect(() => {
-    fetchConcurrentSessions();
+    isMountedRef.current = true;
+    fetchConcurrentSessions(true);
     
-    // Subscribe to changes
+    // Subscribe to changes with debounced handler
     const channel = supabase
       .channel('admin-sessions-monitor')
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'active_sessions' },
-        () => fetchConcurrentSessions()
+        () => debouncedFetch()
       )
       .subscribe();
 
     return () => {
+      isMountedRef.current = false;
+      if (debounceRef.current) {
+        clearTimeout(debounceRef.current);
+      }
       supabase.removeChannel(channel);
     };
-  }, []);
+  }, [fetchConcurrentSessions, debouncedFetch]);
 
   const filteredUsers = filter === 'multiple' 
     ? users.filter(u => u.session_count > 1)
@@ -164,7 +189,7 @@ export function ConcurrentSessionsMonitor() {
             >
               All users
             </Button>
-            <Button variant="ghost" size="icon" onClick={fetchConcurrentSessions}>
+            <Button variant="ghost" size="icon" onClick={() => fetchConcurrentSessions(true)}>
               <RefreshCw className="h-4 w-4" />
             </Button>
           </div>
