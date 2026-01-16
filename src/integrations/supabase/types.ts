@@ -17,6 +17,7 @@ export type Database = {
       active_sessions: {
         Row: {
           created_at: string | null
+          current_route: string | null
           device_fingerprint: string | null
           device_name: string | null
           device_type: string | null
@@ -31,6 +32,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string | null
+          current_route?: string | null
           device_fingerprint?: string | null
           device_name?: string | null
           device_type?: string | null
@@ -45,6 +47,7 @@ export type Database = {
         }
         Update: {
           created_at?: string | null
+          current_route?: string | null
           device_fingerprint?: string | null
           device_name?: string | null
           device_type?: string | null
@@ -1434,6 +1437,39 @@ export type Database = {
           id?: string
           user_id?: string
           xp_reward?: number | null
+        }
+        Relationships: []
+      }
+      device_messages: {
+        Row: {
+          created_at: string | null
+          from_session_id: string
+          id: string
+          message_type: string
+          payload: Json | null
+          read_at: string | null
+          to_session_id: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          from_session_id: string
+          id?: string
+          message_type: string
+          payload?: Json | null
+          read_at?: string | null
+          to_session_id?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          from_session_id?: string
+          id?: string
+          message_type?: string
+          payload?: Json | null
+          read_at?: string | null
+          to_session_id?: string | null
+          user_id?: string
         }
         Relationships: []
       }
@@ -6427,6 +6463,8 @@ export type Database = {
         Returns: Json
       }
       claim_daily_bonus: { Args: { p_user_id: string }; Returns: number }
+      cleanup_inactive_sessions: { Args: never; Returns: undefined }
+      cleanup_old_device_messages: { Args: never; Returns: undefined }
       cleanup_stale_sessions: { Args: never; Returns: undefined }
       consume_credits: {
         Args: {
