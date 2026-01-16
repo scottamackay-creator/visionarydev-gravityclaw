@@ -50,6 +50,39 @@ interface SfxRequest {
 // Fixed credit cost for SFX
 const SFX_CREDIT_COST = 2;
 
+// Upload audio to storage and return public URL
+async function uploadToStorage(
+  supabase: any,
+  userId: string,
+  audioBuffer: ArrayBuffer,
+  type: string
+): Promise<string | null> {
+  try {
+    const filename = `${userId}/${type}_${Date.now()}.mp3`;
+    
+    const { data, error } = await supabase.storage
+      .from('generated-audio')
+      .upload(filename, audioBuffer, {
+        contentType: 'audio/mpeg',
+        cacheControl: '3600',
+      });
+
+    if (error) {
+      console.error('Storage upload error:', error);
+      return null;
+    }
+
+    const { data: urlData } = supabase.storage
+      .from('generated-audio')
+      .getPublicUrl(data.path);
+
+    return urlData.publicUrl;
+  } catch (err) {
+    console.error('Upload failed:', err);
+    return null;
+  }
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -157,14 +190,20 @@ serve(async (req) => {
 
     const audioBuffer = await response.arrayBuffer();
 
-    // Log the generation
+    // Upload to storage and get public URL
+    let storageUrl: string | null = null;
+    if (userId) {
+      storageUrl = await uploadToStorage(supabase, userId, audioBuffer, 'sfx');
+    }
+
+    // Log the generation with actual storage URL
     if (userId) {
       supabase.from('generated_media').insert({
         user_id: userId,
         type: 'sfx',
         prompt: fullPrompt.substring(0, 500),
         style: preset || 'custom',
-        url: 'audio-generated',
+        url: storageUrl || 'audio-generated',
         credits_used: SFX_CREDIT_COST,
         duration_seconds: duration || 2,
         metadata: {
@@ -182,6 +221,7 @@ serve(async (req) => {
         JSON.stringify({
           success: true,
           audioContent: base64Audio,
+          audioUrl: storageUrl,
           creditsUsed: SFX_CREDIT_COST,
           prompt: fullPrompt,
         }),
@@ -196,6 +236,7 @@ serve(async (req) => {
       headers: {
         ...corsHeaders,
         "Content-Type": "audio/mpeg",
+        "X-Audio-Url": storageUrl || "",
       },
     });
   } catch (error: unknown) {

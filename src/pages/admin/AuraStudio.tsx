@@ -10,6 +10,8 @@ import { AuraCreativePanel } from '@/components/aura/AuraCreativePanel';
 import { AuraBrandSetup } from '@/components/aura/AuraBrandSetup';
 import { AuraVoiceStudio } from '@/components/aura/AuraVoiceStudio';
 import { AuraMusicStudio } from '@/components/aura/AuraMusicStudio';
+import { VoicePersonaManager } from '@/components/aura/VoicePersonaManager';
+import { MediaHistoryPlayer } from '@/components/aura/MediaHistoryPlayer';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useQuery } from '@tanstack/react-query';
@@ -86,10 +88,10 @@ export default function AuraStudio() {
 
       <main className="container mx-auto px-6 py-8">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full max-w-2xl grid-cols-5 mx-auto">
+          <TabsList className="grid w-full max-w-3xl grid-cols-6 mx-auto">
             <TabsTrigger value="creative" className="flex items-center gap-1.5">
               <Sparkles className="h-4 w-4" />
-              Quick Create
+              Create
             </TabsTrigger>
             <TabsTrigger value="voice" className="flex items-center gap-1.5">
               <Mic className="h-4 w-4" />
@@ -99,9 +101,13 @@ export default function AuraStudio() {
               <Music className="h-4 w-4" />
               Music
             </TabsTrigger>
+            <TabsTrigger value="personas" className="flex items-center gap-1.5">
+              <Volume2 className="h-4 w-4" />
+              Personas
+            </TabsTrigger>
             <TabsTrigger value="brand" className="flex items-center gap-1.5">
               <Palette className="h-4 w-4" />
-              Brand DNA
+              Brand
             </TabsTrigger>
             <TabsTrigger value="history" className="flex items-center gap-1.5">
               <History className="h-4 w-4" />
@@ -131,6 +137,13 @@ export default function AuraStudio() {
           <TabsContent value="music">
             <div className="max-w-3xl mx-auto">
               <AuraMusicStudio />
+            </div>
+          </TabsContent>
+
+          {/* Voice Personas Tab */}
+          <TabsContent value="personas">
+            <div className="max-w-3xl mx-auto">
+              <VoicePersonaManager />
             </div>
           </TabsContent>
 
@@ -183,56 +196,15 @@ export default function AuraStudio() {
             </div>
           </TabsContent>
 
-          {/* History Tab */}
+          {/* History Tab with Playable Media */}
           <TabsContent value="history">
             <Card className="max-w-4xl mx-auto">
               <CardHeader>
                 <CardTitle>Generation History</CardTitle>
-                <CardDescription>Your recent creative generations</CardDescription>
+                <CardDescription>Your recent creative generations with playback</CardDescription>
               </CardHeader>
               <CardContent>
-                {recentGenerations && recentGenerations.length > 0 ? (
-                  <div className="space-y-3">
-                    {recentGenerations.map((gen: any) => (
-                      <div 
-                        key={gen.id}
-                        className="p-4 rounded-lg border hover:border-primary/50 transition-colors"
-                      >
-                        <div className="flex items-center gap-4">
-                          <div className={`p-2 rounded-lg ${
-                            gen.type === 'voice' ? 'bg-purple-500/10 text-purple-500' :
-                            gen.type === 'music' ? 'bg-blue-500/10 text-blue-500' :
-                            gen.type === 'sfx' ? 'bg-amber-500/10 text-amber-500' :
-                            gen.type === 'image' ? 'bg-green-500/10 text-green-500' :
-                            'bg-pink-500/10 text-pink-500'
-                          }`}>
-                            {gen.type === 'voice' ? <Mic className="h-5 w-5" /> :
-                             gen.type === 'music' ? <Music className="h-5 w-5" /> :
-                             gen.type === 'sfx' ? <Volume2 className="h-5 w-5" /> :
-                             gen.type === 'image' ? <Image className="h-5 w-5" /> :
-                             <Film className="h-5 w-5" />}
-                          </div>
-                          <div className="flex-1">
-                            <p className="font-medium line-clamp-1">{gen.prompt}</p>
-                            <p className="text-sm text-muted-foreground">
-                              {gen.style && <span className="capitalize">{gen.style} • </span>}
-                              {gen.credits_used} credits • {new Date(gen.created_at).toLocaleString()}
-                            </p>
-                          </div>
-                          <Badge variant="secondary" className="capitalize">
-                            {gen.type}
-                          </Badge>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="text-center py-12 text-muted-foreground">
-                    <Sparkles className="h-12 w-12 mx-auto mb-4 opacity-50" />
-                    <p>No generations yet</p>
-                    <p className="text-sm">Start creating with Aura to see your history here</p>
-                  </div>
-                )}
+                <MediaHistoryPlayer items={recentGenerations || []} />
               </CardContent>
             </Card>
           </TabsContent>
