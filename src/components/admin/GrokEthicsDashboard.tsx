@@ -247,23 +247,27 @@ export function GrokEthicsDashboard() {
       </Card>
 
       {/* Grok Status Indicator */}
-      <Card className="bg-gradient-to-r from-primary/10 to-purple-500/10 border-primary/20">
+      <Card className={`bg-gradient-to-r ${status.recentFlags.length > 0 ? 'from-orange-500/10 to-yellow-500/10 border-orange-500/20' : 'from-primary/10 to-purple-500/10 border-primary/20'}`}>
         <CardContent className="py-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <div className="p-3 rounded-full bg-primary/20">
-                <TrendingUp className="h-6 w-6 text-primary" />
+              <div className={`p-3 rounded-full ${status.recentFlags.length > 0 ? 'bg-orange-500/20' : 'bg-primary/20'}`}>
+                <TrendingUp className={`h-6 w-6 ${status.recentFlags.length > 0 ? 'text-orange-400' : 'text-primary'}`} />
               </div>
               <div>
                 <h3 className="font-semibold text-foreground">Grok Ethics Status</h3>
                 <p className="text-sm text-muted-foreground">
-                  All systems operating within ethical parameters
+                  {status.recentFlags.length === 0 
+                    ? "All systems operating within ethical parameters" 
+                    : `${status.recentFlags.length} item${status.recentFlags.length > 1 ? 's' : ''} flagged for review`}
                 </p>
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <div className="h-3 w-3 rounded-full bg-green-500 animate-pulse" />
-              <span className="text-sm text-green-400">Healthy</span>
+              <div className={`h-3 w-3 rounded-full ${status.recentFlags.length > 0 ? 'bg-orange-500' : 'bg-green-500'} animate-pulse`} />
+              <span className={`text-sm ${status.recentFlags.length > 0 ? 'text-orange-400' : 'text-green-400'}`}>
+                {status.recentFlags.length > 0 ? 'Review Needed' : 'Healthy'}
+              </span>
             </div>
           </div>
         </CardContent>

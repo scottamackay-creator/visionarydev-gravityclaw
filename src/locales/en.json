@@ -24,17 +24,19 @@
       "title": "Everything You Need",
       "subtitle": "Powerful features to bring your vision to life",
       "ai": "AI-Powered Creation",
-      "aiDesc": "Describe your vision, and our AI brings it to life instantly.",
+      "aiDesc": "Describe your vision, and our AI helps bring it to life with intelligent suggestions.",
       "responsive": "Responsive Design",
       "responsiveDesc": "Beautiful on every device, automatically optimized.",
       "seo": "SEO Optimized",
-      "seoDesc": "Built-in SEO best practices for maximum visibility.",
+      "seoDesc": "Built-in SEO best practices for better visibility.",
       "voice": "Voice Commands",
       "voiceDesc": "Build hands-free with natural voice interactions.",
       "templates": "Premium Templates",
       "templatesDesc": "Start with beautiful, professionally designed templates.",
       "whitelabel": "White-Label Ready",
-      "whitelabelDesc": "Customize branding for your clients and agency."
+      "whitelabelDesc": "Customize branding for your clients and agency.",
+      "clone": "Smart Design Inspiration",
+      "cloneDesc": "Learn from any website. Our AI extracts patterns and creates unique, original designs (25%+ transformation)."
     },
     "howItWorks": {
       "title": "How It Works",

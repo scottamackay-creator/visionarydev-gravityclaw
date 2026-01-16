@@ -80,6 +80,20 @@ const Terms = () => {
           </section>
 
           <section className="space-y-4">
+            <h2 className="text-2xl font-semibold text-foreground">5.1 AI-Generated and Design Inspiration Content</h2>
+            <p className="text-muted-foreground">
+              When using our AI generation or design inspiration ("cloning") features:
+            </p>
+            <ul className="list-disc pl-6 text-muted-foreground space-y-2">
+              <li>External websites are automatically transformed to achieve a minimum of 25% originality for legal compliance</li>
+              <li>You may only use full-fidelity reproduction on sites you own or have documented written permission to reproduce</li>
+              <li>AI-generated content should be reviewed before commercial use to ensure accuracy and appropriateness</li>
+              <li>We do not guarantee legal compliance in all jurisdictions - consult legal counsel for commercial deployments</li>
+              <li>You are responsible for ensuring your use of design inspiration features does not infringe on third-party intellectual property rights</li>
+            </ul>
+          </section>
+
+          <section className="space-y-4">
             <h2 className="text-2xl font-semibold text-foreground">6. Prohibited Uses</h2>
             <p className="text-muted-foreground">
               You may not use VisionaryDev.Pro to:
