@@ -3,6 +3,15 @@ import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 
+// Debounce helper
+function debounce<T extends (...args: unknown[]) => void>(fn: T, ms: number): T {
+  let timeoutId: NodeJS.Timeout | null = null;
+  return ((...args: unknown[]) => {
+    if (timeoutId) clearTimeout(timeoutId);
+    timeoutId = setTimeout(() => fn(...args), ms);
+  }) as T;
+}
+
 export interface ActiveSession {
   id: string;
   session_id: string;
@@ -252,6 +261,12 @@ export function useSessionTracker(): UseSessionTrackerReturn {
     }
   }, [user]);
 
+  // Debounced fetch to prevent rapid re-renders from realtime events
+  const debouncedFetchSessions = useMemo(
+    () => debounce(() => fetchSessions(), 500),
+    [fetchSessions]
+  );
+
   // Initialize session tracking
   useEffect(() => {
     if (!user || !sessionFingerprint) {
@@ -265,7 +280,7 @@ export function useSessionTracker(): UseSessionTrackerReturn {
     // Set up heartbeat (every 60 seconds)
     heartbeatRef.current = setInterval(updateActivity, 60000);
 
-    // Subscribe to realtime changes
+    // Subscribe to realtime changes with debounce to prevent flashing
     channelRef.current = supabase
       .channel(`sessions:${user.id}`)
       .on(
@@ -277,7 +292,7 @@ export function useSessionTracker(): UseSessionTrackerReturn {
           filter: `user_id=eq.${user.id}`
         },
         () => {
-          fetchSessions();
+          debouncedFetchSessions();
         }
       )
       .subscribe();
@@ -299,7 +314,7 @@ export function useSessionTracker(): UseSessionTrackerReturn {
           .then(() => {});
       }
     };
-  }, [user, sessionFingerprint, fetchSessionLimit, registerSession, updateActivity, fetchSessions]);
+  }, [user, sessionFingerprint, fetchSessionLimit, registerSession, updateActivity, debouncedFetchSessions]);
 
   // Handle page visibility changes
   useEffect(() => {
