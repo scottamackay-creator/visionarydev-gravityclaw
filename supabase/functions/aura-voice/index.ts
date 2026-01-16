@@ -45,6 +45,39 @@ function calculateCreditCost(text: string): number {
   return Math.ceil(text.length / 1000) * 3;
 }
 
+// Upload audio to storage and return public URL
+async function uploadToStorage(
+  supabase: any,
+  userId: string,
+  audioBuffer: ArrayBuffer,
+  type: string
+): Promise<string | null> {
+  try {
+    const filename = `${userId}/${type}_${Date.now()}.mp3`;
+    
+    const { data, error } = await supabase.storage
+      .from('generated-audio')
+      .upload(filename, audioBuffer, {
+        contentType: 'audio/mpeg',
+        cacheControl: '3600',
+      });
+
+    if (error) {
+      console.error('Storage upload error:', error);
+      return null;
+    }
+
+    const { data: urlData } = supabase.storage
+      .from('generated-audio')
+      .getPublicUrl(data.path);
+
+    return urlData.publicUrl;
+  } catch (err) {
+    console.error('Upload failed:', err);
+    return null;
+  }
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -158,17 +191,24 @@ serve(async (req) => {
     }
 
     const audioBuffer = await response.arrayBuffer();
+    const estimatedDuration = Math.ceil(text.length / 15);
 
-    // Log the generation
+    // Upload to storage and get public URL
+    let storageUrl: string | null = null;
+    if (userId) {
+      storageUrl = await uploadToStorage(supabase, userId, audioBuffer, 'voice');
+    }
+
+    // Log the generation with actual storage URL
     if (userId) {
       supabase.from('generated_media').insert({
         user_id: userId,
         type: 'voice',
         prompt: text.substring(0, 500),
         style: voicePreset || 'custom',
-        url: 'audio-generated', // Placeholder - could store in storage
+        url: storageUrl || 'audio-generated',
         credits_used: creditCost,
-        duration_seconds: Math.ceil(text.length / 15), // Rough estimate
+        duration_seconds: estimatedDuration,
         metadata: {
           voiceId: selectedVoiceId,
           settings: voiceSettings,
@@ -184,8 +224,9 @@ serve(async (req) => {
         JSON.stringify({
           success: true,
           audioContent: base64Audio,
+          audioUrl: storageUrl,
           creditsUsed: creditCost,
-          duration: Math.ceil(text.length / 15),
+          duration: estimatedDuration,
         }),
         {
           headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -198,6 +239,7 @@ serve(async (req) => {
       headers: {
         ...corsHeaders,
         "Content-Type": "audio/mpeg",
+        "X-Audio-Url": storageUrl || "",
       },
     });
   } catch (error: unknown) {
