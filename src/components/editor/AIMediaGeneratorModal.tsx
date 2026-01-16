@@ -28,16 +28,21 @@ import {
   RefreshCw,
   Check,
   Coins,
+  Palette,
+  Lightbulb,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { useCredits } from "@/hooks/useCredits";
 import { useToast } from "@/hooks/use-toast";
+import { useAura, AuraCreativeResponse } from "@/hooks/useAura";
 import { PlaceholderContext } from "./SmartPlaceholder";
 import { GenerationProgress } from "./GenerationProgress";
 import { getStylePrompt, getCreditCost } from "@/utils/placeholderContext";
 import { useVideoGeneration } from "@/hooks/useVideoGeneration";
+import { useQuery } from "@tanstack/react-query";
+import { Badge } from "@/components/ui/badge";
 
 interface AIMediaGeneratorModalProps {
   open: boolean;
@@ -83,6 +88,7 @@ export function AIMediaGeneratorModal({
   const { toast } = useToast();
   const { balance, consumeCredits, checkCredits } = useCredits();
   const videoGen = useVideoGeneration();
+  const { getCreativeDirection, isLoading: isAuraLoading } = useAura();
 
   const [activeTab, setActiveTab] = useState<"ai-image" | "ai-video" | "library">(
     mediaType === "video" ? "ai-video" : "ai-image"
@@ -95,6 +101,22 @@ export function AIMediaGeneratorModal({
   const [generationStatus, setGenerationStatus] = useState<"analyzing" | "generating" | "finalizing" | "complete" | "error">("analyzing");
   const [generatedImages, setGeneratedImages] = useState<string[]>([]);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const [selectedBrandId, setSelectedBrandId] = useState<string>("");
+  const [auraResponse, setAuraResponse] = useState<AuraCreativeResponse | null>(null);
+  const [useEnhancedPrompt, setUseEnhancedPrompt] = useState(true);
+
+  // Fetch brand profiles
+  const { data: brandProfiles } = useQuery({
+    queryKey: ['brand-profiles-modal'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('brand_profiles')
+        .select('id, name, is_active')
+        .order('is_active', { ascending: false });
+      if (error) throw error;
+      return data || [];
+    },
+  });
 
   // Update prompt when context changes
   useEffect(() => {
@@ -108,13 +130,33 @@ export function AIMediaGeneratorModal({
     activeTab === "ai-video" ? { duration: videoDuration } : { variations: 1 }
   );
 
-  const handleMagicWand = () => {
-    if (context?.suggestedPrompt) {
-      setPrompt(context.suggestedPrompt);
-      toast({
-        title: "✨ Magic Prompt",
-        description: "Prompt generated based on your design context!",
-      });
+  const handleMagicWand = async () => {
+    if (!prompt.trim()) {
+      if (context?.suggestedPrompt) {
+        setPrompt(context.suggestedPrompt);
+      }
+      return;
+    }
+
+    // Get Aura's creative direction
+    const intent = activeTab === "ai-video" ? "video" : "image";
+    const response = await getCreativeDirection(
+      prompt,
+      intent,
+      selectedBrandId || undefined,
+      { style, aspectRatio }
+    );
+
+    if (response) {
+      setAuraResponse(response);
+      if (response.enhancedPrompt) {
+        toast({
+          title: "✨ Aura Enhanced",
+          description: response.brandApplied 
+            ? "Prompt enhanced with your brand DNA!" 
+            : "Creative direction applied to your prompt!",
+        });
+      }
     }
   };
 
@@ -149,11 +191,17 @@ export function AIMediaGeneratorModal({
 
       const { data: session } = await supabase.auth.getSession();
 
+      // Use enhanced prompt if available and enabled
+      const finalPrompt = useEnhancedPrompt && auraResponse?.enhancedPrompt 
+        ? auraResponse.enhancedPrompt 
+        : `${prompt}. ${getStylePrompt(style)}`;
+
       const response = await supabase.functions.invoke("generate-image", {
         body: {
-          prompt: `${prompt}. ${getStylePrompt(style)}`,
+          prompt: finalPrompt,
           style,
           aspectRatio,
+          brandProfileId: selectedBrandId || undefined,
         },
         headers: session?.session?.access_token
           ? { Authorization: `Bearer ${session.session.access_token}` }
@@ -337,6 +385,29 @@ export function AIMediaGeneratorModal({
                   </div>
                 ) : (
                   <div className="space-y-4">
+                    {/* Brand Profile Selector */}
+                    {brandProfiles && brandProfiles.length > 0 && (
+                      <div className="space-y-2">
+                        <Label className="flex items-center gap-2">
+                          <Palette className="w-4 h-4" />
+                          Brand Profile
+                        </Label>
+                        <Select value={selectedBrandId} onValueChange={setSelectedBrandId}>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select brand for style guidance" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="">No brand</SelectItem>
+                            {brandProfiles.map((bp) => (
+                              <SelectItem key={bp.id} value={bp.id}>
+                                {bp.name} {bp.is_active && <Badge variant="secondary" className="ml-2 text-xs">Active</Badge>}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    )}
+
                     {/* Prompt Input */}
                     <div className="space-y-2">
                       <div className="flex items-center justify-between">
@@ -345,20 +416,79 @@ export function AIMediaGeneratorModal({
                           variant="ghost"
                           size="sm"
                           onClick={handleMagicWand}
-                          disabled={!context?.suggestedPrompt}
+                          disabled={isAuraLoading}
                           className="gap-1 text-xs"
                         >
-                          <Wand2 className="w-3 h-3" />
-                          Magic Prompt
+                          {isAuraLoading ? (
+                            <Loader2 className="w-3 h-3 animate-spin" />
+                          ) : (
+                            <Wand2 className="w-3 h-3" />
+                          )}
+                          {selectedBrandId ? "Enhance with Brand" : "Enhance Prompt"}
                         </Button>
                       </div>
                       <Input
                         placeholder="A professional team meeting in a modern office..."
                         value={prompt}
-                        onChange={(e) => setPrompt(e.target.value)}
+                        onChange={(e) => {
+                          setPrompt(e.target.value);
+                          setAuraResponse(null); // Clear enhancement when prompt changes
+                        }}
                         className="h-20"
                       />
                     </div>
+
+                    {/* Aura Suggestions */}
+                    <AnimatePresence>
+                      {auraResponse && (
+                        <motion.div
+                          initial={{ opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: "auto" }}
+                          exit={{ opacity: 0, height: 0 }}
+                          className="space-y-3 p-3 rounded-lg bg-primary/5 border border-primary/20"
+                        >
+                          <div className="flex items-center gap-2 text-sm font-medium text-primary">
+                            <Lightbulb className="w-4 h-4" />
+                            Aura's Creative Direction
+                            {auraResponse.brandApplied && (
+                              <Badge variant="secondary" className="text-xs">Brand Applied</Badge>
+                            )}
+                          </div>
+                          
+                          {auraResponse.enhancedPrompt && (
+                            <div className="space-y-1">
+                              <p className="text-xs text-muted-foreground">Enhanced prompt:</p>
+                              <p className="text-sm bg-background/50 p-2 rounded border">
+                                {auraResponse.enhancedPrompt}
+                              </p>
+                              <label className="flex items-center gap-2 text-xs cursor-pointer">
+                                <input
+                                  type="checkbox"
+                                  checked={useEnhancedPrompt}
+                                  onChange={(e) => setUseEnhancedPrompt(e.target.checked)}
+                                  className="rounded"
+                                />
+                                Use enhanced prompt
+                              </label>
+                            </div>
+                          )}
+
+                          {auraResponse.suggestions && auraResponse.suggestions.length > 0 && (
+                            <div className="space-y-1">
+                              <p className="text-xs text-muted-foreground">Suggestions:</p>
+                              <ul className="text-xs space-y-1">
+                                {auraResponse.suggestions.slice(0, 3).map((s, i) => (
+                                  <li key={i} className="flex items-start gap-1">
+                                    <span className="text-primary">•</span>
+                                    {s}
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
 
                     {/* Style Selection */}
                     <div className="space-y-2">
@@ -461,6 +591,29 @@ export function AIMediaGeneratorModal({
                   </div>
                 ) : (
                   <div className="space-y-4">
+                    {/* Brand Profile Selector for Video */}
+                    {brandProfiles && brandProfiles.length > 0 && (
+                      <div className="space-y-2">
+                        <Label className="flex items-center gap-2">
+                          <Palette className="w-4 h-4" />
+                          Brand Profile
+                        </Label>
+                        <Select value={selectedBrandId} onValueChange={setSelectedBrandId}>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select brand for style guidance" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="">No brand</SelectItem>
+                            {brandProfiles.map((bp) => (
+                              <SelectItem key={bp.id} value={bp.id}>
+                                {bp.name} {bp.is_active && <Badge variant="secondary" className="ml-2 text-xs">Active</Badge>}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    )}
+
                     {/* Prompt Input */}
                     <div className="space-y-2">
                       <div className="flex items-center justify-between">
@@ -469,20 +622,65 @@ export function AIMediaGeneratorModal({
                           variant="ghost"
                           size="sm"
                           onClick={handleMagicWand}
-                          disabled={!context?.suggestedPrompt}
+                          disabled={isAuraLoading}
                           className="gap-1 text-xs"
                         >
-                          <Wand2 className="w-3 h-3" />
-                          Magic Prompt
+                          {isAuraLoading ? (
+                            <Loader2 className="w-3 h-3 animate-spin" />
+                          ) : (
+                            <Wand2 className="w-3 h-3" />
+                          )}
+                          {selectedBrandId ? "Enhance with Brand" : "Enhance Prompt"}
                         </Button>
                       </div>
                       <Input
                         placeholder="Smooth camera pan across a modern office space..."
                         value={prompt}
-                        onChange={(e) => setPrompt(e.target.value)}
+                        onChange={(e) => {
+                          setPrompt(e.target.value);
+                          setAuraResponse(null);
+                        }}
                         className="h-20"
                       />
                     </div>
+
+                    {/* Aura Suggestions for Video */}
+                    <AnimatePresence>
+                      {auraResponse && activeTab === "ai-video" && (
+                        <motion.div
+                          initial={{ opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: "auto" }}
+                          exit={{ opacity: 0, height: 0 }}
+                          className="space-y-3 p-3 rounded-lg bg-primary/5 border border-primary/20"
+                        >
+                          <div className="flex items-center gap-2 text-sm font-medium text-primary">
+                            <Lightbulb className="w-4 h-4" />
+                            Aura's Creative Direction
+                            {auraResponse.brandApplied && (
+                              <Badge variant="secondary" className="text-xs">Brand Applied</Badge>
+                            )}
+                          </div>
+                          
+                          {auraResponse.enhancedPrompt && (
+                            <div className="space-y-1">
+                              <p className="text-xs text-muted-foreground">Enhanced prompt:</p>
+                              <p className="text-sm bg-background/50 p-2 rounded border">
+                                {auraResponse.enhancedPrompt}
+                              </p>
+                              <label className="flex items-center gap-2 text-xs cursor-pointer">
+                                <input
+                                  type="checkbox"
+                                  checked={useEnhancedPrompt}
+                                  onChange={(e) => setUseEnhancedPrompt(e.target.checked)}
+                                  className="rounded"
+                                />
+                                Use enhanced prompt
+                              </label>
+                            </div>
+                          )}
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
 
                     {/* Style Selection */}
                     <div className="space-y-2">
