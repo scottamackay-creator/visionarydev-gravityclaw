@@ -22,7 +22,9 @@
     },
     "features": {
       "title": "Tudo que Você Precisa",
-      "subtitle": "Recursos poderosos para dar vida à sua visão"
+      "subtitle": "Recursos poderosos para dar vida à sua visão",
+      "clone": "Inspiração de Design Inteligente",
+      "cloneDesc": "Aprenda com qualquer site. Nossa IA extrai padrões e cria designs únicos e originais (transformação de 25%+)."
     },
     "howItWorks": {
       "title": "Como Funciona",

@@ -141,11 +141,11 @@ export const ADVANCED_COMMANDS: SlashCommand[] = [
     ],
   },
   
-  // Clone Website
+  // Smart Design Inspiration (formerly Clone)
   {
     name: 'clone',
     category: 'design',
-    description: 'Clone any website with smart copyright protection',
+    description: 'Reimagine any website with 25%+ originality transformation for legal compliance',
     syntax: '/clone [url]',
     examples: [
       '/clone stripe.com',
@@ -154,6 +154,7 @@ export const ADVANCED_COMMANDS: SlashCommand[] = [
     ],
     parameters: [
       { name: 'url', type: 'string', required: true },
+      { name: 'disclaimer', type: 'string', required: false, default: 'Designs are automatically transformed 25%+ to ensure originality.' },
     ],
   },
   
@@ -350,18 +351,19 @@ export const ADMIN_COMMANDS: SlashCommand[] = [
     ],
   },
   
-  // Unrestricted clone
+  // Full-fidelity clone for owned sites
   {
     name: 'godclone',
     category: 'admin',
-    description: 'Clone any website with zero restrictions',
+    description: 'Full design extraction for sites you own or have documented permission to reproduce. External sites still receive 25% transformation.',
     syntax: '/godclone [url]',
     examples: [
-      '/godclone stripe.com',
-      '/godclone apple.com'
+      '/godclone myownsite.com',
+      '/godclone client-site.com (with permission)'
     ],
     parameters: [
       { name: 'url', type: 'string', required: true },
+      { name: 'disclaimer', type: 'string', required: false, default: 'Full fidelity for owned sites only. External sites receive originality transformation.' },
     ],
   },
 ];

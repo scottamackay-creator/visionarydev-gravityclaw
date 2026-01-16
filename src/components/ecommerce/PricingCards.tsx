@@ -288,10 +288,10 @@ export function PricingCards() {
         </div>
       </div>
 
-      {/* Competitive Comparison */}
+      {/* Value Proposition */}
       <div className="mt-12 text-center">
         <Badge variant="outline" className="text-sm">
-          💰 5-10% cheaper than Lovable, v0, and Bolt with more features
+          💡 Transparent, no-surprise billing with generous free tier
         </Badge>
       </div>
     </div>

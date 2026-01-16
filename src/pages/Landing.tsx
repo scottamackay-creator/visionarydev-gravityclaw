@@ -29,17 +29,17 @@ const features = [
   {
     icon: Bot,
     title: "AI-Powered Chat",
-    description: "Describe what you want, and watch as AI builds it in real-time with intelligent suggestions."
+    description: "Describe what you want, and watch as AI helps build it in real-time with intelligent suggestions."
   },
   {
     icon: Globe,
-    title: "Clone Any Website",
-    description: "Instantly clone and customize any website. Extract design patterns and make them your own."
+    title: "Smart Design Inspiration",
+    description: "Learn from any website. Our AI extracts design patterns and reimagines them as unique, original creations (25%+ transformation)."
   },
   {
     icon: Shield,
     title: "Self-Healing Platform",
-    description: "Our AI automatically detects and fixes errors, keeping your projects running smoothly 24/7."
+    description: "Our AI monitors your site and typically fixes common issues within minutes, keeping your projects running smoothly."
   },
   {
     icon: Trophy,
