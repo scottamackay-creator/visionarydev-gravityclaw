@@ -19,7 +19,8 @@ import {
   MessageSquare,
   Bug,
   UserCheck,
-  Bot
+  Bot,
+  Scale
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -215,6 +216,26 @@ export default function AdminDashboard() {
               <Button asChild variant="outline" className="gap-2 border-green-500/50 text-green-500 hover:bg-green-500/10">
                 <Link to="/admin/security">
                   Open Security
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
+
+          <Card className="border-border/50 hover:border-blue-500/50 transition-colors">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Scale className="w-5 h-5 text-blue-500" />
+                Legal Lab
+              </CardTitle>
+              <CardDescription>
+                Agent Lex - Regional legal compliance auditor
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button asChild variant="outline" className="gap-2 border-blue-500/50 text-blue-500 hover:bg-blue-500/10">
+                <Link to="/admin/legal">
+                  Open Legal Lab
                   <ArrowRight className="w-4 h-4" />
                 </Link>
               </Button>
