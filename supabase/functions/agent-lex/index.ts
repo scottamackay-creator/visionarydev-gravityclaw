@@ -100,8 +100,9 @@ Deno.serve(async (req) => {
   }
 });
 
+// deno-lint-ignore no-explicit-any
 async function performAudit(
-  supabase: ReturnType<typeof createClient>,
+  supabase: any,
   userId: string,
   data: { region: string; projectId?: string }
 ) {
@@ -258,8 +259,9 @@ function getDefaultAnalysis() {
   };
 }
 
+// deno-lint-ignore no-explicit-any
 async function checkCompliance(
-  supabase: ReturnType<typeof createClient>,
+  supabase: any,
   data: { regulation: string; projectId?: string }
 ) {
   const { data: regulation } = await supabase
@@ -308,8 +310,9 @@ async function generateDocuments(data: { documentType: string; projectId?: strin
   );
 }
 
+// deno-lint-ignore no-explicit-any
 async function compareRegions(
-  supabase: ReturnType<typeof createClient>,
+  supabase: any,
   data: { regions: string[] }
 ) {
   const { data: regulations } = await supabase
