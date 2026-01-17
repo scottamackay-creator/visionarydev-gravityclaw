@@ -33,8 +33,21 @@ Response format for audits:
 You help creators stay compliant so they can build with confidence.`;
 
 interface LexRequest {
-  action: "audit" | "check_compliance" | "generate_documents" | "compare_regions";
+  action: "audit" | "check_compliance" | "generate_documents" | "compare_regions" | "send_alert" | "get_design_requirements";
   data?: Record<string, unknown>;
+}
+
+// Resend for email notifications
+const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
+
+interface ComplianceAlert {
+  userId: string;
+  email: string;
+  auditId: string;
+  score: number;
+  previousScore?: number;
+  criticalFindings: Array<{ requirement: string; description: string }>;
+  region: string;
 }
 
 Deno.serve(async (req) => {
