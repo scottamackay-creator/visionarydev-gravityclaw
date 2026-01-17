@@ -239,3 +239,6 @@ verify_jwt = false
 
 [functions.lex-scheduler]
 verify_jwt = false
+
+[functions.jade-evaluator]
+verify_jwt = false

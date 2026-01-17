@@ -1943,6 +1943,66 @@ export type Database = {
         }
         Relationships: []
       }
+      design_trend_library: {
+        Row: {
+          adoption_rate: number | null
+          created_at: string
+          css_patterns: Json | null
+          discovered_at: string
+          discovery_count: number | null
+          example_screenshot: string | null
+          extracted_patterns: Json | null
+          id: string
+          is_active: boolean | null
+          last_verified_at: string | null
+          popularity_score: number | null
+          source_name: string
+          source_url: string | null
+          trend_category: string
+          trend_description: string | null
+          trend_name: string
+          updated_at: string
+        }
+        Insert: {
+          adoption_rate?: number | null
+          created_at?: string
+          css_patterns?: Json | null
+          discovered_at?: string
+          discovery_count?: number | null
+          example_screenshot?: string | null
+          extracted_patterns?: Json | null
+          id?: string
+          is_active?: boolean | null
+          last_verified_at?: string | null
+          popularity_score?: number | null
+          source_name: string
+          source_url?: string | null
+          trend_category: string
+          trend_description?: string | null
+          trend_name: string
+          updated_at?: string
+        }
+        Update: {
+          adoption_rate?: number | null
+          created_at?: string
+          css_patterns?: Json | null
+          discovered_at?: string
+          discovery_count?: number | null
+          example_screenshot?: string | null
+          extracted_patterns?: Json | null
+          id?: string
+          is_active?: boolean | null
+          last_verified_at?: string | null
+          popularity_score?: number | null
+          source_name?: string
+          source_url?: string | null
+          trend_category?: string
+          trend_description?: string | null
+          trend_name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       device_messages: {
         Row: {
           created_at: string | null
@@ -3470,6 +3530,168 @@ export type Database = {
           title?: string
         }
         Relationships: []
+      }
+      jade_design_patterns: {
+        Row: {
+          confidence: number | null
+          created_at: string
+          examples_seen: number | null
+          id: string
+          is_deprecated: boolean | null
+          is_promoted: boolean | null
+          last_seen_at: string | null
+          pattern_category: string
+          pattern_description: string | null
+          pattern_indicators: Json | null
+          pattern_name: string
+          pattern_type: string
+          success_rate: number | null
+          updated_at: string
+          visual_examples: string[] | null
+        }
+        Insert: {
+          confidence?: number | null
+          created_at?: string
+          examples_seen?: number | null
+          id?: string
+          is_deprecated?: boolean | null
+          is_promoted?: boolean | null
+          last_seen_at?: string | null
+          pattern_category: string
+          pattern_description?: string | null
+          pattern_indicators?: Json | null
+          pattern_name: string
+          pattern_type: string
+          success_rate?: number | null
+          updated_at?: string
+          visual_examples?: string[] | null
+        }
+        Update: {
+          confidence?: number | null
+          created_at?: string
+          examples_seen?: number | null
+          id?: string
+          is_deprecated?: boolean | null
+          is_promoted?: boolean | null
+          last_seen_at?: string | null
+          pattern_category?: string
+          pattern_description?: string | null
+          pattern_indicators?: Json | null
+          pattern_name?: string
+          pattern_type?: string
+          success_rate?: number | null
+          updated_at?: string
+          visual_examples?: string[] | null
+        }
+        Relationships: []
+      }
+      jade_evolution: {
+        Row: {
+          accuracy_score: number | null
+          agent_id: string
+          created_at: string
+          evaluations_completed: number | null
+          evolution_goals: Json | null
+          evolution_stage: string | null
+          evolved_at: string | null
+          generation: number | null
+          id: string
+          knowledge_score: number | null
+          last_evaluation_at: string | null
+          last_trend_research_at: string | null
+          patterns_learned: number | null
+          specializations: string[] | null
+          trends_discovered: number | null
+          updated_at: string
+          user_agreement_rate: number | null
+        }
+        Insert: {
+          accuracy_score?: number | null
+          agent_id?: string
+          created_at?: string
+          evaluations_completed?: number | null
+          evolution_goals?: Json | null
+          evolution_stage?: string | null
+          evolved_at?: string | null
+          generation?: number | null
+          id?: string
+          knowledge_score?: number | null
+          last_evaluation_at?: string | null
+          last_trend_research_at?: string | null
+          patterns_learned?: number | null
+          specializations?: string[] | null
+          trends_discovered?: number | null
+          updated_at?: string
+          user_agreement_rate?: number | null
+        }
+        Update: {
+          accuracy_score?: number | null
+          agent_id?: string
+          created_at?: string
+          evaluations_completed?: number | null
+          evolution_goals?: Json | null
+          evolution_stage?: string | null
+          evolved_at?: string | null
+          generation?: number | null
+          id?: string
+          knowledge_score?: number | null
+          last_evaluation_at?: string | null
+          last_trend_research_at?: string | null
+          patterns_learned?: number | null
+          specializations?: string[] | null
+          trends_discovered?: number | null
+          updated_at?: string
+          user_agreement_rate?: number | null
+        }
+        Relationships: []
+      }
+      jade_learning_signals: {
+        Row: {
+          confidence_delta: number | null
+          context: Json | null
+          created_at: string
+          evaluation_id: string | null
+          id: string
+          outcome_positive: boolean | null
+          pattern_id: string | null
+          signal_type: string
+        }
+        Insert: {
+          confidence_delta?: number | null
+          context?: Json | null
+          created_at?: string
+          evaluation_id?: string | null
+          id?: string
+          outcome_positive?: boolean | null
+          pattern_id?: string | null
+          signal_type: string
+        }
+        Update: {
+          confidence_delta?: number | null
+          context?: Json | null
+          created_at?: string
+          evaluation_id?: string | null
+          id?: string
+          outcome_positive?: boolean | null
+          pattern_id?: string | null
+          signal_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "jade_learning_signals_evaluation_id_fkey"
+            columns: ["evaluation_id"]
+            isOneToOne: false
+            referencedRelation: "visual_quality_evaluations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jade_learning_signals_pattern_id_fkey"
+            columns: ["pattern_id"]
+            isOneToOne: false
+            referencedRelation: "jade_design_patterns"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       known_devices: {
         Row: {
@@ -7497,6 +7719,87 @@ export type Database = {
           },
         ]
       }
+      visual_quality_evaluations: {
+        Row: {
+          awwwards_ready: boolean | null
+          color_score: Json | null
+          comparison_sites: string[] | null
+          created_at: string
+          evaluator_agent_id: string
+          feedback_agreement: boolean | null
+          grade: string | null
+          id: string
+          improvements: string[] | null
+          layout_score: Json | null
+          media_score: Json | null
+          overall_score: number | null
+          polish_score: Json | null
+          project_id: string | null
+          project_url: string
+          quick_wins: string[] | null
+          screenshot_urls: string[] | null
+          strengths: string[] | null
+          trend_alignment: number | null
+          typography_score: Json | null
+          updated_at: string
+          user_feedback: Json | null
+          ux_score: Json | null
+          viewport_tested: string | null
+        }
+        Insert: {
+          awwwards_ready?: boolean | null
+          color_score?: Json | null
+          comparison_sites?: string[] | null
+          created_at?: string
+          evaluator_agent_id: string
+          feedback_agreement?: boolean | null
+          grade?: string | null
+          id?: string
+          improvements?: string[] | null
+          layout_score?: Json | null
+          media_score?: Json | null
+          overall_score?: number | null
+          polish_score?: Json | null
+          project_id?: string | null
+          project_url: string
+          quick_wins?: string[] | null
+          screenshot_urls?: string[] | null
+          strengths?: string[] | null
+          trend_alignment?: number | null
+          typography_score?: Json | null
+          updated_at?: string
+          user_feedback?: Json | null
+          ux_score?: Json | null
+          viewport_tested?: string | null
+        }
+        Update: {
+          awwwards_ready?: boolean | null
+          color_score?: Json | null
+          comparison_sites?: string[] | null
+          created_at?: string
+          evaluator_agent_id?: string
+          feedback_agreement?: boolean | null
+          grade?: string | null
+          id?: string
+          improvements?: string[] | null
+          layout_score?: Json | null
+          media_score?: Json | null
+          overall_score?: number | null
+          polish_score?: Json | null
+          project_id?: string | null
+          project_url?: string
+          quick_wins?: string[] | null
+          screenshot_urls?: string[] | null
+          strengths?: string[] | null
+          trend_alignment?: number | null
+          typography_score?: Json | null
+          updated_at?: string
+          user_feedback?: Json | null
+          ux_score?: Json | null
+          viewport_tested?: string | null
+        }
+        Relationships: []
+      }
       webhook_configs: {
         Row: {
           created_at: string | null
@@ -7746,6 +8049,7 @@ export type Database = {
         Returns: boolean
       }
       check_godmode_limit: { Args: { p_user_id: string }; Returns: boolean }
+      check_jade_evolution: { Args: never; Returns: Json }
       check_rate_limit: {
         Args: {
           p_endpoint: string
