@@ -100,6 +100,7 @@ Deno.serve(async (req) => {
   }
 });
 
+// deno-lint-ignore no-explicit-any
 async function performAudit(
   supabase: any,
   userId: string,
@@ -258,6 +259,7 @@ function getDefaultAnalysis() {
   };
 }
 
+// deno-lint-ignore no-explicit-any
 async function checkCompliance(
   supabase: any,
   data: { regulation: string; projectId?: string }
@@ -308,6 +310,7 @@ async function generateDocuments(data: { documentType: string; projectId?: strin
   );
 }
 
+// deno-lint-ignore no-explicit-any
 async function compareRegions(
   supabase: any,
   data: { regions: string[] }

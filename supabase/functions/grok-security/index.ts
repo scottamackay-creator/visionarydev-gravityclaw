@@ -197,7 +197,7 @@ async function scanProject(supabase: any, projectId?: string): Promise<Response>
   return scanCode(projectCode);
 }
 
-async function checkDependencies(): Promise<Response> {
+function checkDependencies(): Response {
   // This would integrate with npm audit or similar
   const vulnerabilities: SecurityVulnerability[] = [];
   
