@@ -27,7 +27,7 @@ export function LexLegalLab() {
   const [selectedRegion, setSelectedRegion] = useState("EU");
   const [detectedRegion, setDetectedRegion] = useState<DetectedRegion | null>(null);
   const { latestAudit, regulations, isRunning, runAudit, generateDocument } = useLegalAudit();
-  const { sendLearningSignal } = useLexMemory();
+  const lexMemory = useLexMemory();
   const printRef = useRef<HTMLDivElement>(null);
 
   // Auto-detect region on mount
@@ -137,7 +137,7 @@ export function LexLegalLab() {
     printWindow.print();
     
     // Log learning signal
-    sendLearningSignal('useful', { findingType: 'pdf_export', regulationCode: latestAudit.region });
+    lexMemory.sendLearningSignal('useful', { findingType: 'pdf_export', regulationCode: latestAudit.region });
     toast.success("PDF export ready");
   };
 
