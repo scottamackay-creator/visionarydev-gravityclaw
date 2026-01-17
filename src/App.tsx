@@ -35,6 +35,7 @@ const SyntheticLab = lazy(() => import("./pages/admin/SyntheticLab"));
 const AuraStudio = lazy(() => import("./pages/admin/AuraStudio"));
 const EcosystemHealth = lazy(() => import("./pages/admin/EcosystemHealth"));
 const CommanderDashboard = lazy(() => import("./pages/admin/CommanderDashboard"));
+const LegalLab = lazy(() => import("./pages/admin/LegalLab"));
 
 // Role and bug management
 const RoleManagement = lazy(() => import("./pages/admin/RoleManagement"));
@@ -143,6 +144,7 @@ const App = () => (
                   <Route path="/admin/commander" element={<AdminRoute><CommanderDashboard /></AdminRoute>} />
                   <Route path="/admin/roles" element={<AdminRoute><RoleManagement /></AdminRoute>} />
                   <Route path="/admin/bugs" element={<AdminRoute><BugReview /></AdminRoute>} />
+                  <Route path="/admin/legal" element={<AdminRoute><LegalLab /></AdminRoute>} />
                   
                         {/* Catch-all */}
                         <Route path="*" element={<NotFound />} />
