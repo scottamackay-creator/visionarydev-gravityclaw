@@ -469,6 +469,129 @@ export type Database = {
         }
         Relationships: []
       }
+      agent_graduation_log: {
+        Row: {
+          agent_id: string
+          ceremony_details: Json | null
+          created_at: string
+          from_stage: Database["public"]["Enums"]["evolution_stage"]
+          graduation_metrics: Json | null
+          id: string
+          knowledge_transferred: Json | null
+          successor_agent_id: string | null
+          to_stage: Database["public"]["Enums"]["evolution_stage"]
+        }
+        Insert: {
+          agent_id: string
+          ceremony_details?: Json | null
+          created_at?: string
+          from_stage: Database["public"]["Enums"]["evolution_stage"]
+          graduation_metrics?: Json | null
+          id?: string
+          knowledge_transferred?: Json | null
+          successor_agent_id?: string | null
+          to_stage: Database["public"]["Enums"]["evolution_stage"]
+        }
+        Update: {
+          agent_id?: string
+          ceremony_details?: Json | null
+          created_at?: string
+          from_stage?: Database["public"]["Enums"]["evolution_stage"]
+          graduation_metrics?: Json | null
+          id?: string
+          knowledge_transferred?: Json | null
+          successor_agent_id?: string | null
+          to_stage?: Database["public"]["Enums"]["evolution_stage"]
+        }
+        Relationships: []
+      }
+      agent_knowledge_base: {
+        Row: {
+          agent_lineage: string
+          confidence: number
+          created_at: string
+          discovered_by: string
+          generation_discovered: number
+          id: string
+          is_deprecated: boolean | null
+          is_promoted: boolean | null
+          knowledge_key: string
+          knowledge_type: Database["public"]["Enums"]["knowledge_type"]
+          knowledge_value: Json
+          success_rate: number | null
+          updated_at: string
+          usage_count: number
+        }
+        Insert: {
+          agent_lineage: string
+          confidence?: number
+          created_at?: string
+          discovered_by: string
+          generation_discovered?: number
+          id?: string
+          is_deprecated?: boolean | null
+          is_promoted?: boolean | null
+          knowledge_key: string
+          knowledge_type: Database["public"]["Enums"]["knowledge_type"]
+          knowledge_value: Json
+          success_rate?: number | null
+          updated_at?: string
+          usage_count?: number
+        }
+        Update: {
+          agent_lineage?: string
+          confidence?: number
+          created_at?: string
+          discovered_by?: string
+          generation_discovered?: number
+          id?: string
+          is_deprecated?: boolean | null
+          is_promoted?: boolean | null
+          knowledge_key?: string
+          knowledge_type?: Database["public"]["Enums"]["knowledge_type"]
+          knowledge_value?: Json
+          success_rate?: number | null
+          updated_at?: string
+          usage_count?: number
+        }
+        Relationships: []
+      }
+      agent_learning_signals: {
+        Row: {
+          agent_id: string
+          confidence_delta: number | null
+          context: Json | null
+          created_at: string
+          id: string
+          outcome_positive: boolean | null
+          pattern_category: string | null
+          pattern_fingerprint: string | null
+          signal_type: string
+        }
+        Insert: {
+          agent_id: string
+          confidence_delta?: number | null
+          context?: Json | null
+          created_at?: string
+          id?: string
+          outcome_positive?: boolean | null
+          pattern_category?: string | null
+          pattern_fingerprint?: string | null
+          signal_type: string
+        }
+        Update: {
+          agent_id?: string
+          confidence_delta?: number | null
+          context?: Json | null
+          created_at?: string
+          id?: string
+          outcome_positive?: boolean | null
+          pattern_category?: string | null
+          pattern_fingerprint?: string | null
+          signal_type?: string
+        }
+        Relationships: []
+      }
       api_keys: {
         Row: {
           created_at: string | null
@@ -6073,6 +6196,75 @@ export type Database = {
           },
         ]
       }
+      synthetic_agent_evolution: {
+        Row: {
+          accuracy_score: number | null
+          agent_id: string
+          bugs_confirmed: number
+          created_at: string
+          evolution_goals: Json | null
+          evolution_stage: Database["public"]["Enums"]["evolution_stage"]
+          evolved_at: string
+          false_positive_count: number
+          false_positive_rate: number | null
+          generation: number
+          id: string
+          knowledge_score: number | null
+          knowledge_snapshot: Json | null
+          lineage_id: string
+          mentor_agent_id: string | null
+          moderator_graduation_at: string | null
+          parent_agent_id: string | null
+          specializations: string[] | null
+          tests_completed: number
+          updated_at: string
+        }
+        Insert: {
+          accuracy_score?: number | null
+          agent_id: string
+          bugs_confirmed?: number
+          created_at?: string
+          evolution_goals?: Json | null
+          evolution_stage?: Database["public"]["Enums"]["evolution_stage"]
+          evolved_at?: string
+          false_positive_count?: number
+          false_positive_rate?: number | null
+          generation?: number
+          id?: string
+          knowledge_score?: number | null
+          knowledge_snapshot?: Json | null
+          lineage_id: string
+          mentor_agent_id?: string | null
+          moderator_graduation_at?: string | null
+          parent_agent_id?: string | null
+          specializations?: string[] | null
+          tests_completed?: number
+          updated_at?: string
+        }
+        Update: {
+          accuracy_score?: number | null
+          agent_id?: string
+          bugs_confirmed?: number
+          created_at?: string
+          evolution_goals?: Json | null
+          evolution_stage?: Database["public"]["Enums"]["evolution_stage"]
+          evolved_at?: string
+          false_positive_count?: number
+          false_positive_rate?: number | null
+          generation?: number
+          id?: string
+          knowledge_score?: number | null
+          knowledge_snapshot?: Json | null
+          lineage_id?: string
+          mentor_agent_id?: string | null
+          moderator_graduation_at?: string | null
+          parent_agent_id?: string | null
+          specializations?: string[] | null
+          tests_completed?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       synthetic_agent_metrics: {
         Row: {
           agent_id: string
@@ -6109,41 +6301,71 @@ export type Database = {
       synthetic_agents: {
         Row: {
           access_level: Database["public"]["Enums"]["synthetic_access_level"]
+          accuracy_score: number | null
           avatar_url: string | null
           behavior_config: Json
+          bugs_confirmed: number | null
           capabilities: string[]
           created_at: string
           description: string
+          evolution_goals: Json | null
+          evolution_stage: string | null
+          generation: number | null
           id: string
           is_active: boolean
+          knowledge_inheritance: Json | null
+          knowledge_score: number | null
+          lineage_id: string | null
+          mentor_agent_id: string | null
           name: string
           persona: Database["public"]["Enums"]["synthetic_agent_persona"]
+          tests_completed: number | null
           updated_at: string
         }
         Insert: {
           access_level?: Database["public"]["Enums"]["synthetic_access_level"]
+          accuracy_score?: number | null
           avatar_url?: string | null
           behavior_config?: Json
+          bugs_confirmed?: number | null
           capabilities?: string[]
           created_at?: string
           description: string
+          evolution_goals?: Json | null
+          evolution_stage?: string | null
+          generation?: number | null
           id: string
           is_active?: boolean
+          knowledge_inheritance?: Json | null
+          knowledge_score?: number | null
+          lineage_id?: string | null
+          mentor_agent_id?: string | null
           name: string
           persona: Database["public"]["Enums"]["synthetic_agent_persona"]
+          tests_completed?: number | null
           updated_at?: string
         }
         Update: {
           access_level?: Database["public"]["Enums"]["synthetic_access_level"]
+          accuracy_score?: number | null
           avatar_url?: string | null
           behavior_config?: Json
+          bugs_confirmed?: number | null
           capabilities?: string[]
           created_at?: string
           description?: string
+          evolution_goals?: Json | null
+          evolution_stage?: string | null
+          generation?: number | null
           id?: string
           is_active?: boolean
+          knowledge_inheritance?: Json | null
+          knowledge_score?: number | null
+          lineage_id?: string | null
+          mentor_agent_id?: string | null
           name?: string
           persona?: Database["public"]["Enums"]["synthetic_agent_persona"]
+          tests_completed?: number | null
           updated_at?: string
         }
         Relationships: []
@@ -7515,6 +7737,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      calculate_evolution_readiness: {
+        Args: { _agent_id: string }
+        Returns: Json
+      }
       can_run_synthetics: {
         Args: { p_project_id: string; p_user_id: string }
         Returns: boolean
@@ -7560,6 +7786,10 @@ export type Database = {
           p_severity: string
         }
         Returns: string
+      }
+      evolve_agent: {
+        Args: { _agent_id: string; _force?: boolean }
+        Returns: Json
       }
       get_admin_synthetic_stats: { Args: never; Returns: Json }
       get_all_project_tests: {
@@ -7779,6 +8009,21 @@ export type Database = {
       app_role: "admin" | "moderator" | "user" | "tester"
       blocked_entity_type: "ip" | "user"
       deploy_target: "r2" | "supabase_storage" | "self_host" | "custom_domain"
+      evolution_stage:
+        | "tester_novice"
+        | "tester_advanced"
+        | "tester_expert"
+        | "moderator_candidate"
+        | "moderator_active"
+        | "moderator_senior"
+        | "guardian_elite"
+      knowledge_type:
+        | "pattern"
+        | "edge_case"
+        | "false_positive"
+        | "technique"
+        | "specialization"
+        | "bug_signature"
       memory_entry_type:
         | "observation"
         | "decision"
@@ -7972,6 +8217,23 @@ export const Constants = {
       app_role: ["admin", "moderator", "user", "tester"],
       blocked_entity_type: ["ip", "user"],
       deploy_target: ["r2", "supabase_storage", "self_host", "custom_domain"],
+      evolution_stage: [
+        "tester_novice",
+        "tester_advanced",
+        "tester_expert",
+        "moderator_candidate",
+        "moderator_active",
+        "moderator_senior",
+        "guardian_elite",
+      ],
+      knowledge_type: [
+        "pattern",
+        "edge_case",
+        "false_positive",
+        "technique",
+        "specialization",
+        "bug_signature",
+      ],
       memory_entry_type: [
         "observation",
         "decision",
