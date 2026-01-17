@@ -177,23 +177,23 @@ export function useLexMemory() {
     key: string,
     value: Record<string, unknown>,
     category: string,
-    importance: number = 5
-  ): Promise<boolean> => {
+    importance?: number
+  ): Promise<LexMemoryEntry | null> => {
     setLoading(true);
     setError(null);
     try {
       const { data, error: fnError } = await supabase.functions.invoke('lex-evolve', {
         body: {
           action: 'inject_knowledge',
-          data: { key, value, category, importance },
+          data: { key, value, category, importance: importance ?? 5 },
         },
       });
       if (fnError) throw fnError;
-      return data?.success || false;
+      return data?.entry || null;
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Failed to inject knowledge';
       setError(message);
-      return false;
+      return null;
     } finally {
       setLoading(false);
     }

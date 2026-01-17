@@ -38,9 +38,13 @@ export class ErrorBoundary extends Component<Props, State> {
       // Dynamic import to avoid circular dependencies
       const { supabase } = await import("@/integrations/supabase/client");
       
+      // Get current user if available (may be null for unauthenticated users)
+      const { data: { user } } = await supabase.auth.getUser();
+      
       await supabase.from('audit_logs').insert({
         action: 'client_error',
         resource_type: 'frontend',
+        actor_id: user?.id || null,
         metadata: {
           message: error.message,
           stack: error.stack,
@@ -50,6 +54,7 @@ export class ErrorBoundary extends Component<Props, State> {
         },
       });
     } catch (e) {
+      // Silently fail - this is best-effort logging and shouldn't break the app
       console.error("Failed to log error:", e);
     }
   }
