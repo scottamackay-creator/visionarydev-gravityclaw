@@ -15,6 +15,7 @@ import {
   Play
 } from "lucide-react";
 import { Footer } from "@/components/Footer";
+import { AIAgentsShowcase } from "@/components/landing/AIAgentsShowcase";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { BackgroundEffects } from "@/components/ui/background-effects";
@@ -128,6 +129,9 @@ const Landing = () => {
               <span className="font-bold text-xl text-foreground">VisionaryDev.Pro</span>
             </div>
             <div className="flex items-center gap-2 sm:gap-3 overflow-x-auto scrollbar-hide max-w-[calc(100vw-180px)] sm:max-w-none">
+              <Link to="/agents" className="shrink-0">
+                <Button variant="ghost" size="sm" className="hidden sm:inline-flex">AI Team</Button>
+              </Link>
               <Link to="/marketplace" className="shrink-0">
                 <Button variant="ghost" size="sm" className="hidden sm:inline-flex">Templates</Button>
               </Link>
@@ -314,6 +318,9 @@ const Landing = () => {
           </div>
         </motion.div>
       </section>
+
+      {/* AI Agents Showcase */}
+      <AIAgentsShowcase />
 
       {/* How It Works */}
       <section className="py-20 px-4 bg-muted/50 border-y border-border">

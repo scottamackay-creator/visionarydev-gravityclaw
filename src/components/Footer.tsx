@@ -43,6 +43,12 @@ export const Footer = forwardRef<HTMLElement>((_, ref) => {
               </Link>
             )}
             <Link 
+              to="/agents" 
+              className="text-sm text-slate-400 hover:text-primary transition-colors"
+            >
+              AI Team
+            </Link>
+            <Link 
               to="/tutorials" 
               className="text-sm text-slate-400 hover:text-primary transition-colors"
             >
