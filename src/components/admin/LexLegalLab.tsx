@@ -6,8 +6,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Scale, Shield, FileText, Globe, AlertTriangle, CheckCircle, XCircle, Info, Loader2 } from "lucide-react";
+import { Scale, Shield, FileText, Globe, AlertTriangle, CheckCircle, XCircle, Info, Loader2, Sparkles } from "lucide-react";
 import { useLegalAudit } from "@/hooks/useLegalAudit";
+import { motion } from "framer-motion";
 
 const REGIONS = [
   { value: "EU", label: "European Union (GDPR)" },
@@ -43,29 +44,51 @@ export function LexLegalLab() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="p-2 bg-primary/10 rounded-lg">
-            <Scale className="h-6 w-6 text-primary" />
-          </div>
-          <div>
-            <h2 className="text-2xl font-bold">Agent Lex</h2>
-            <p className="text-muted-foreground">Legal Compliance Auditor</p>
-          </div>
+      {/* Enhanced Header with Gradient */}
+      <motion.div 
+        initial={{ opacity: 0, y: -10 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="relative overflow-hidden rounded-xl bg-gradient-to-r from-blue-500/10 via-cyan-500/10 to-teal-500/10 border border-blue-500/20 p-6"
+      >
+        {/* Animated background orbs */}
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute -top-20 -right-20 w-40 h-40 bg-blue-500/10 rounded-full blur-3xl animate-pulse" />
+          <div className="absolute -bottom-20 -left-20 w-40 h-40 bg-cyan-500/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: "1s" }} />
         </div>
-        <Badge variant="outline" className="text-xs">
-          <Shield className="h-3 w-3 mr-1" />
-          Guidance Only - Not Legal Advice
-        </Badge>
-      </div>
+        
+        <div className="relative flex items-center justify-between flex-wrap gap-4">
+          <div className="flex items-center gap-4">
+            <motion.div 
+              initial={{ scale: 0.8, rotate: -10 }}
+              animate={{ scale: 1, rotate: 0 }}
+              transition={{ type: "spring", stiffness: 200 }}
+              className="p-3 bg-gradient-to-br from-blue-500/20 to-cyan-500/20 rounded-xl border border-blue-500/30"
+            >
+              <Scale className="h-8 w-8 text-blue-500" />
+            </motion.div>
+            <div>
+              <h2 className="text-2xl font-bold bg-gradient-to-r from-blue-400 via-cyan-400 to-teal-400 bg-clip-text text-transparent">
+                Agent Lex
+              </h2>
+              <p className="text-muted-foreground flex items-center gap-2">
+                <Sparkles className="h-4 w-4 text-blue-400" />
+                "Seeing the fine print so you don't miss it"
+              </p>
+            </div>
+          </div>
+          <Badge variant="outline" className="border-blue-500/50 text-blue-400 bg-blue-500/5">
+            <Shield className="h-3 w-3 mr-1" />
+            Guidance Only - Not Legal Advice
+          </Badge>
+        </div>
+      </motion.div>
 
       <Tabs defaultValue="audit" className="space-y-4">
-        <TabsList>
-          <TabsTrigger value="audit">Run Audit</TabsTrigger>
-          <TabsTrigger value="results">Results</TabsTrigger>
-          <TabsTrigger value="documents">Documents</TabsTrigger>
-          <TabsTrigger value="regulations">Regulations</TabsTrigger>
+        <TabsList className="bg-blue-500/5 border border-blue-500/20">
+          <TabsTrigger value="audit" className="data-[state=active]:bg-blue-500/20 data-[state=active]:text-blue-400">Run Audit</TabsTrigger>
+          <TabsTrigger value="results" className="data-[state=active]:bg-blue-500/20 data-[state=active]:text-blue-400">Results</TabsTrigger>
+          <TabsTrigger value="documents" className="data-[state=active]:bg-blue-500/20 data-[state=active]:text-blue-400">Documents</TabsTrigger>
+          <TabsTrigger value="regulations" className="data-[state=active]:bg-blue-500/20 data-[state=active]:text-blue-400">Regulations</TabsTrigger>
         </TabsList>
 
         {/* Audit Tab */}
@@ -97,11 +120,12 @@ export function LexLegalLab() {
                 <Button
                   onClick={() => runAudit({ region: selectedRegion })}
                   disabled={isRunning}
+                  className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white border-0"
                 >
                   {isRunning ? (
                     <>
                       <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                      Analyzing...
+                      Lex is analyzing...
                     </>
                   ) : (
                     <>

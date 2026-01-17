@@ -36,6 +36,7 @@ const AuraStudio = lazy(() => import("./pages/admin/AuraStudio"));
 const EcosystemHealth = lazy(() => import("./pages/admin/EcosystemHealth"));
 const CommanderDashboard = lazy(() => import("./pages/admin/CommanderDashboard"));
 const LegalLab = lazy(() => import("./pages/admin/LegalLab"));
+const AITeam = lazy(() => import("./pages/AITeam"));
 
 // Role and bug management
 const RoleManagement = lazy(() => import("./pages/admin/RoleManagement"));
@@ -109,6 +110,7 @@ const App = () => (
                   <Route path="/pricing" element={<Pricing />} />
                   <Route path="/terms" element={<Terms />} />
                   <Route path="/privacy" element={<Privacy />} />
+                  <Route path="/agents" element={<AITeam />} />
                   <Route path="/payment-success" element={<PaymentSuccess />} />
                   
                   {/* Secret vault - isolated admin backdoor (no auth wrapper, handles its own auth) */}
