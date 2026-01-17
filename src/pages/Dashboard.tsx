@@ -50,6 +50,7 @@ import { OnboardingModal } from "@/components/onboarding/OnboardingModal";
 import { CreditDisplay } from "@/components/credits/CreditDisplay";
 import { QuickTopUpButton } from "@/components/credits/QuickTopUpButton";
 import { ReferralWidget } from "@/components/referrals/ReferralWidget";
+import { ComplianceWidget } from "@/components/dashboard/ComplianceWidget";
 import { Footer } from "@/components/Footer";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { AdminOnly } from "@/components/auth/AdminOnly";
@@ -306,6 +307,9 @@ const Dashboard = () => {
                 />
               </CardContent>
             </Card>
+
+            {/* Compliance Status - Agent Lex */}
+            <ComplianceWidget compact />
 
             {/* Daily Challenges */}
             <DailyChallenge compact />
