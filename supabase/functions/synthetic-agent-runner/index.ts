@@ -87,9 +87,10 @@ serve(async (req) => {
       }
     }
 
-    // Update agent metrics
+    // Update agent metrics and record learning signals
     if (agentId) {
       await updateAgentMetrics(supabase, agentId, results);
+      await recordLearningSignals(supabase, agentId, results, projectId);
     }
 
     return new Response(
@@ -766,5 +767,60 @@ async function updateAgentMetrics(supabase: any, agentId: string, results: any) 
         tests_run: 1,
         bugs_found: results.findings?.length || 0
       });
+  }
+}
+
+// Record learning signals for agent evolution system
+async function recordLearningSignals(supabase: any, agentId: string, results: any, projectId: string) {
+  const findings = results.findings || [];
+  
+  // Record each finding as a learning signal
+  for (const finding of findings) {
+    const patternFingerprint = `${agentId}_${finding.type}_${finding.severity}_${Date.now()}`;
+    
+    await supabase.from('agent_learning_signals').insert({
+      agent_id: agentId,
+      signal_type: 'finding_discovered',
+      pattern_category: finding.type || 'general',
+      pattern_fingerprint: patternFingerprint,
+      outcome_positive: true,
+      confidence_delta: finding.severity === 'critical' ? 0.1 : 
+                        finding.severity === 'high' ? 0.05 : 
+                        finding.severity === 'medium' ? 0.02 : 0.01,
+      context: {
+        project_id: projectId,
+        test_type: results.testType,
+        finding_title: finding.title,
+        finding_severity: finding.severity
+      }
+    }).catch((e: Error) => console.log('Learning signal insert error:', e.message));
+  }
+
+  // Update agent evolution metrics if findings were discovered
+  if (findings.length > 0) {
+    try {
+      // Increment patterns discovered and knowledge score
+      const { data: evolution } = await supabase
+        .from('synthetic_agent_evolution')
+        .select('*')
+        .eq('agent_id', agentId)
+        .single();
+
+      if (evolution) {
+        const newKnowledgeScore = Math.min(100, (evolution.knowledge_score || 0) + findings.length * 0.5);
+        const newPatternsLearned = (evolution.patterns_learned || 0) + findings.length;
+
+        await supabase
+          .from('synthetic_agent_evolution')
+          .update({
+            knowledge_score: newKnowledgeScore,
+            patterns_learned: newPatternsLearned,
+            last_evolution_check: new Date().toISOString()
+          })
+          .eq('agent_id', agentId);
+      }
+    } catch (e) {
+      console.log('Evolution update skipped:', e);
+    }
   }
 }
