@@ -144,17 +144,47 @@ serve(async (req) => {
           .single();
 
         if (finding) {
-          await supabase.from('grok_learning_signals').insert({
-            signal_type: review_data.was_valid ? 'positive' : 'negative',
-            pattern_category: 'synthetic_testing',
+          // Record to agent_learning_signals (correct table for evolution system)
+          await supabase.from('agent_learning_signals').insert({
+            agent_id: finding.agent_id,
+            signal_type: review_data.was_valid ? 'review_positive' : 'review_negative',
+            pattern_category: finding.type,
             pattern_fingerprint: `${finding.type}_${finding.severity}_${finding.agent_id}`,
             outcome_positive: review_data.was_valid,
-            source_project_id: finding.project_id
+            confidence_delta: review_data.was_valid ? 0.05 : -0.1,
+            context: {
+              finding_id: finding.id,
+              project_id: finding.project_id,
+              fix_applied: review_data.fix_applied
+            }
           });
+
+          // Also update agent knowledge base if pattern is valuable
+          if (review_data.was_valid) {
+            const patternKey = `${finding.type}_detection_${finding.title.toLowerCase().replace(/\s+/g, '_').substring(0, 30)}`;
+            
+            // Upsert to knowledge base
+            await supabase.from('agent_knowledge_base')
+              .upsert({
+                knowledge_key: patternKey,
+                knowledge_type: 'pattern',
+                knowledge_value: {
+                  type: finding.type,
+                  severity: finding.severity,
+                  title: finding.title,
+                  description: finding.description,
+                  suggested_fix: finding.ai_suggestion || review_data.fix_applied
+                },
+                agent_lineage: finding.agent_id,
+                discovered_by: finding.agent_id,
+                confidence: 0.8,
+                usage_count: 1
+              }, { onConflict: 'knowledge_key' });
+          }
         }
 
         return new Response(
-          JSON.stringify({ success: true, message: 'Learning signal recorded' }),
+          JSON.stringify({ success: true, message: 'Learning signal recorded to evolution system' }),
           { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );
       }
