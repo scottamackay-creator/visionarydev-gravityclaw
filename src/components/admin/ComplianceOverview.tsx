@@ -123,25 +123,21 @@ export function ComplianceOverview() {
     const avgScore = scores.length > 0 ? scores.reduce((a, b) => a + b, 0) / scores.length : 0;
     const needAttention = audited.filter(p => (p.latestAudit?.score || 0) < 70);
 
-    // Count common issues
-    const issueCount: Record<string, number> = {};
-    audited.forEach(p => {
-      if (p.latestAudit?.findings_count) {
-        // We'd need full findings data for this - simplified for now
-        issueCount["Privacy Policy"] = (issueCount["Privacy Policy"] || 0) + 1;
-        issueCount["Cookie Consent"] = (issueCount["Cookie Consent"] || 0) + 1;
-      }
-    });
+    // Count issue types based on actual findings data
+    const issuesByProject = audited.filter(p => p.latestAudit && p.latestAudit.findings_count > 0);
+    
+    // Since we only have counts, we estimate common issues based on projects with findings
+    const mostCommonIssues = issuesByProject.length > 0 ? [
+      { issue: "Compliance Review Needed", count: issuesByProject.length },
+      { issue: "Critical/High Findings", count: audited.filter(p => (p.latestAudit?.critical_count || 0) > 0).length }
+    ].filter(i => i.count > 0) : [];
 
     setStats({
       totalProjects: projectData.length,
       auditedProjects: audited.length,
       averageScore: Math.round(avgScore),
       projectsNeedingAttention: needAttention.length,
-      mostCommonIssues: Object.entries(issueCount)
-        .map(([issue, count]) => ({ issue, count }))
-        .sort((a, b) => b.count - a.count)
-        .slice(0, 5)
+      mostCommonIssues
     });
   };
 

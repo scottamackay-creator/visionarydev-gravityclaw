@@ -72,7 +72,7 @@ const Dashboard = () => {
   const navigate = useNavigate();
   const { user, profile, loading, signOut, subscriptionTier, isLifetime } = useAuth();
   const { skillLevel, setSkillLevel } = useSkillLevel();
-  const { sessionCount, isAdmin } = useSessionTracker();
+  const { sessionCount } = useSessionTracker();
   const [projects, setProjects] = useState<Project[]>([]);
   const [loadingProjects, setLoadingProjects] = useState(true);
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -478,7 +478,7 @@ const Dashboard = () => {
       {showQuickStart && (
         <QuickStartFlow
           onClose={() => setShowQuickStart(false)}
-          onProjectCreated={(projectId) => {
+          onProjectCreated={() => {
             setShowQuickStart(false);
             fetchProjects();
           }}

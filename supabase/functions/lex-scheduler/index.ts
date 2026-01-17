@@ -247,8 +247,7 @@ function calculateNextRun(frequency: string): string {
   return now.toISOString();
 }
 
-// deno-lint-ignore no-explicit-any
-function generateScheduledAnalysis(region: string, regulations: any[]) {
+function generateScheduledAnalysis(region: string, _regulations: unknown[]) {
   // Base analysis for scheduled runs
   const findings = [];
   let score = 75; // Base score

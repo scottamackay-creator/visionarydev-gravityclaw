@@ -26,7 +26,7 @@ const REGIONS = [
 export function LexLegalLab() {
   const [selectedRegion, setSelectedRegion] = useState("EU");
   const [detectedRegion, setDetectedRegion] = useState<DetectedRegion | null>(null);
-  const { audits, latestAudit, regulations, isRunning, runAudit, generateDocument } = useLegalAudit();
+  const { latestAudit, regulations, isRunning, runAudit, generateDocument } = useLegalAudit();
   const { sendLearningSignal } = useLexMemory();
   const printRef = useRef<HTMLDivElement>(null);
 
