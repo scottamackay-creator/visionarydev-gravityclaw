@@ -3442,6 +3442,7 @@ export type Database = {
       }
       legal_regulations: {
         Row: {
+          change_log: Json | null
           description: string | null
           id: string
           is_active: boolean | null
@@ -3451,8 +3452,10 @@ export type Database = {
           regulation_code: string
           regulation_name: string
           requirements: Json
+          version: number | null
         }
         Insert: {
+          change_log?: Json | null
           description?: string | null
           id?: string
           is_active?: boolean | null
@@ -3462,8 +3465,10 @@ export type Database = {
           regulation_code: string
           regulation_name: string
           requirements?: Json
+          version?: number | null
         }
         Update: {
+          change_log?: Json | null
           description?: string | null
           id?: string
           is_active?: boolean | null
@@ -3473,6 +3478,201 @@ export type Database = {
           regulation_code?: string
           regulation_name?: string
           requirements?: Json
+          version?: number | null
+        }
+        Relationships: []
+      }
+      lex_compliance_patterns: {
+        Row: {
+          acceptance_count: number | null
+          first_seen_at: string | null
+          id: string
+          is_deprecated: boolean | null
+          is_promoted: boolean | null
+          last_used_at: string | null
+          modification_count: number | null
+          pattern_fingerprint: string
+          pattern_name: string | null
+          pattern_parameters: Json | null
+          pattern_type: string
+          regulation_codes: string[] | null
+          rejection_count: number | null
+          success_rate: number | null
+          total_uses: number | null
+          updated_at: string | null
+        }
+        Insert: {
+          acceptance_count?: number | null
+          first_seen_at?: string | null
+          id?: string
+          is_deprecated?: boolean | null
+          is_promoted?: boolean | null
+          last_used_at?: string | null
+          modification_count?: number | null
+          pattern_fingerprint: string
+          pattern_name?: string | null
+          pattern_parameters?: Json | null
+          pattern_type: string
+          regulation_codes?: string[] | null
+          rejection_count?: number | null
+          success_rate?: number | null
+          total_uses?: number | null
+          updated_at?: string | null
+        }
+        Update: {
+          acceptance_count?: number | null
+          first_seen_at?: string | null
+          id?: string
+          is_deprecated?: boolean | null
+          is_promoted?: boolean | null
+          last_used_at?: string | null
+          modification_count?: number | null
+          pattern_fingerprint?: string
+          pattern_name?: string | null
+          pattern_parameters?: Json | null
+          pattern_type?: string
+          regulation_codes?: string[] | null
+          rejection_count?: number | null
+          success_rate?: number | null
+          total_uses?: number | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      lex_evolution_log: {
+        Row: {
+          after_state: Json | null
+          before_state: Json | null
+          created_at: string | null
+          evolution_type: string
+          growth_notes: string | null
+          id: string
+          knowledge_integrated: number | null
+          patterns_deprecated: number | null
+          patterns_promoted: number | null
+          success_metrics: Json | null
+          trigger: string
+          version_tag: string | null
+        }
+        Insert: {
+          after_state?: Json | null
+          before_state?: Json | null
+          created_at?: string | null
+          evolution_type: string
+          growth_notes?: string | null
+          id?: string
+          knowledge_integrated?: number | null
+          patterns_deprecated?: number | null
+          patterns_promoted?: number | null
+          success_metrics?: Json | null
+          trigger?: string
+          version_tag?: string | null
+        }
+        Update: {
+          after_state?: Json | null
+          before_state?: Json | null
+          created_at?: string | null
+          evolution_type?: string
+          growth_notes?: string | null
+          id?: string
+          knowledge_integrated?: number | null
+          patterns_deprecated?: number | null
+          patterns_promoted?: number | null
+          success_metrics?: Json | null
+          trigger?: string
+          version_tag?: string | null
+        }
+        Relationships: []
+      }
+      lex_learning_signals: {
+        Row: {
+          context: Json | null
+          created_at: string | null
+          finding_type: string | null
+          id: string
+          learning_weight: number | null
+          outcome_positive: boolean | null
+          regulation_code: string | null
+          signal_type: string
+          source_project_id: string | null
+          source_user_id: string | null
+        }
+        Insert: {
+          context?: Json | null
+          created_at?: string | null
+          finding_type?: string | null
+          id?: string
+          learning_weight?: number | null
+          outcome_positive?: boolean | null
+          regulation_code?: string | null
+          signal_type: string
+          source_project_id?: string | null
+          source_user_id?: string | null
+        }
+        Update: {
+          context?: Json | null
+          created_at?: string | null
+          finding_type?: string | null
+          id?: string
+          learning_weight?: number | null
+          outcome_positive?: boolean | null
+          regulation_code?: string | null
+          signal_type?: string
+          source_project_id?: string | null
+          source_user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lex_learning_signals_source_user_id_fkey"
+            columns: ["source_user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      lex_memory: {
+        Row: {
+          accessed_count: number | null
+          category: string
+          created_at: string | null
+          id: string
+          importance: number | null
+          is_active: boolean | null
+          key: string
+          last_accessed_at: string | null
+          source: string | null
+          updated_at: string | null
+          value: Json
+          version: number | null
+        }
+        Insert: {
+          accessed_count?: number | null
+          category?: string
+          created_at?: string | null
+          id?: string
+          importance?: number | null
+          is_active?: boolean | null
+          key: string
+          last_accessed_at?: string | null
+          source?: string | null
+          updated_at?: string | null
+          value: Json
+          version?: number | null
+        }
+        Update: {
+          accessed_count?: number | null
+          category?: string
+          created_at?: string | null
+          id?: string
+          importance?: number | null
+          is_active?: boolean | null
+          key?: string
+          last_accessed_at?: string | null
+          source?: string | null
+          updated_at?: string | null
+          value?: Json
+          version?: number | null
         }
         Relationships: []
       }
@@ -5147,6 +5347,62 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      scheduled_audits: {
+        Row: {
+          alert_threshold: number | null
+          created_at: string | null
+          email_on_complete: boolean | null
+          frequency: string
+          id: string
+          is_active: boolean | null
+          last_run: string | null
+          last_run_score: number | null
+          next_run: string
+          project_id: string | null
+          regions: string[]
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          alert_threshold?: number | null
+          created_at?: string | null
+          email_on_complete?: boolean | null
+          frequency: string
+          id?: string
+          is_active?: boolean | null
+          last_run?: string | null
+          last_run_score?: number | null
+          next_run: string
+          project_id?: string | null
+          regions: string[]
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          alert_threshold?: number | null
+          created_at?: string | null
+          email_on_complete?: boolean | null
+          frequency?: string
+          id?: string
+          is_active?: boolean | null
+          last_run?: string | null
+          last_run_score?: number | null
+          next_run?: string
+          project_id?: string | null
+          regions?: string[]
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "scheduled_audits_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
       }
       scraping_rate_limits: {
         Row: {
