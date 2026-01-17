@@ -233,3 +233,9 @@ verify_jwt = false
 
 [functions.agent-lex]
 verify_jwt = false
+
+[functions.lex-evolve]
+verify_jwt = false
+
+[functions.lex-scheduler]
+verify_jwt = false
