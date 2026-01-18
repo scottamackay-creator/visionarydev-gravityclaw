@@ -62,6 +62,7 @@ const ProtectionDashboard = lazy(() => import("./pages/ProtectionDashboard"));
 const AlexanderCurator = lazy(() => import("./pages/admin/AlexanderCurator"));
 const RevenueLab = lazy(() => import("./pages/admin/RevenueLab"));
 const AdStudio = lazy(() => import("./pages/admin/AdStudio"));
+const CloudflareUsage = lazy(() => import("./pages/admin/CloudflareUsage"));
 
 // Role and bug management
 const RoleManagement = lazy(() => import("./pages/admin/RoleManagement"));
@@ -459,6 +460,13 @@ const App = () => (
                             <AdminRoute>
                               <AdminLayout>
                                 <AlexanderCurator />
+                              </AdminLayout>
+                            </AdminRoute>
+                          } />
+                          <Route path="/admin/cloudflare" element={
+                            <AdminRoute>
+                              <AdminLayout>
+                                <CloudflareUsage />
                               </AdminLayout>
                             </AdminRoute>
                           } />

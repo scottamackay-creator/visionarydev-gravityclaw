@@ -26,6 +26,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { AdminGrokChat } from "@/components/admin/AdminGrokChat";
 import { WorkspaceModeSelector } from "@/components/admin/WorkspaceModeSelector";
+import { CloudflareQuickStats } from "@/components/admin/CloudflareQuickStats";
 import { Code } from "lucide-react";
 
 interface Stats {
@@ -453,6 +454,9 @@ export default function AdminDashboard() {
               </Button>
             </CardContent>
           </Card>
+
+          {/* Cloudflare Usage Widget */}
+          <CloudflareQuickStats />
         </div>
       </main>
     </div>

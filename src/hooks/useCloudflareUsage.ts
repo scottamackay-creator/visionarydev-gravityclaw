@@ -94,14 +94,25 @@ export function useCloudflareUsage() {
   });
 }
 
-export function useCloudflareHistory(_days = 30) {
-  // Note: cloudflare_usage_history table needs to be created via migration
-  // For now, return empty array until table is created
+export function useCloudflareHistory(days = 30) {
   return useQuery({
-    queryKey: ["cloudflare-history", _days],
+    queryKey: ["cloudflare-history", days],
     queryFn: async (): Promise<CloudflareUsageHistory[]> => {
-      // Table will be created via migration
-      return [];
+      const startDate = new Date();
+      startDate.setDate(startDate.getDate() - days);
+      
+      const { data, error } = await supabase
+        .from("cloudflare_usage_history")
+        .select("*")
+        .gte("period_start", startDate.toISOString().split("T")[0])
+        .order("period_start", { ascending: true });
+
+      if (error) {
+        console.error("Error fetching Cloudflare history:", error);
+        return [];
+      }
+
+      return data as CloudflareUsageHistory[];
     },
     staleTime: 1000 * 60 * 10,
   });

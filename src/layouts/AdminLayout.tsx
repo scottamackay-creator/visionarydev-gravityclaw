@@ -37,6 +37,7 @@ import {
   Database,
   Bell,
   ShieldCheck,
+  Cloud,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -96,6 +97,7 @@ const adminCategories = [
   {
     label: "System",
     items: [
+      { title: "Cloudflare", url: "/admin/cloudflare", icon: Cloud },
       { title: "Ecosystem Health", url: "/admin/ecosystem", icon: Heart },
       { title: "Agent Evolution", url: "/admin/evolution", icon: Activity },
       { title: "Settings", url: "/admin/settings", icon: Settings },
