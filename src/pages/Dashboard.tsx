@@ -55,6 +55,8 @@ import { Footer } from "@/components/Footer";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { AdminOnly } from "@/components/auth/AdminOnly";
 import { useSessionTracker } from "@/hooks/useSessionTracker";
+import { ShowcaseBadge } from "@/components/showcase/ShowcaseBadge";
+import { ShowcaseToggle } from "@/components/showcase/ShowcaseToggle";
 import type { SkillMode } from "@/data/tutorialContent";
 
 interface Project {
@@ -66,6 +68,9 @@ interface Project {
   published_url: string | null;
   created_at: string;
   updated_at: string;
+  showcase_enabled?: boolean;
+  showcase_tier?: string;
+  last_review_score?: number;
 }
 
 const Dashboard = () => {
@@ -142,12 +147,13 @@ const Dashboard = () => {
     
     const { data, error } = await supabase
       .from("projects")
-      .select("id, title, description, html_content, is_published, published_url, created_at, updated_at")
+      .select("id, title, description, html_content, is_published, published_url, created_at, updated_at, showcase_enabled, showcase_tier, last_review_score")
       .eq("user_id", user.id)
       .order("updated_at", { ascending: false });
 
     if (!error && data) {
-      setProjects(data);
+      // Cast to Project[] since the showcase columns may not be in types yet
+      setProjects(data as unknown as Project[]);
     }
     setLoadingProjects(false);
   };
@@ -418,10 +424,31 @@ const Dashboard = () => {
                           <Sparkles className="w-8 h-8 text-muted-foreground/30" />
                         </div>
                       )}
-                      {project.is_published && (
-                        <div className="absolute top-2 right-2 bg-green-500/90 text-white text-xs px-2 py-0.5 rounded-full flex items-center gap-1">
-                          <Globe className="w-3 h-3" />
-                          Live
+                      {/* Status badges */}
+                      <div className="absolute top-2 right-2 flex items-center gap-1.5">
+                        {project.showcase_tier && (
+                          <ShowcaseBadge tier={project.showcase_tier as any} size="sm" />
+                        )}
+                        {project.is_published && (
+                          <div className="bg-green-500/90 text-white text-xs px-2 py-0.5 rounded-full flex items-center gap-1">
+                            <Globe className="w-3 h-3" />
+                            Live
+                          </div>
+                        )}
+                      </div>
+                      {/* Showcase Toggle for eligible projects */}
+                      {project.last_review_score && project.last_review_score >= 80 && (
+                        <div className="absolute bottom-2 left-2" onClick={(e) => e.stopPropagation()}>
+                          <ShowcaseToggle
+                            projectId={project.id}
+                            projectTitle={project.title}
+                            score={project.last_review_score}
+                            onToggle={(enabled) => {
+                              setProjects(prev => prev.map(p => 
+                                p.id === project.id ? { ...p, showcase_enabled: enabled } : p
+                              ));
+                            }}
+                          />
                         </div>
                       )}
                     </div>
