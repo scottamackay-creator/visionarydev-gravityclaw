@@ -245,3 +245,27 @@ verify_jwt = false
 
 [functions.eggburt-evaluator]
 verify_jwt = false
+
+[functions.hermes-communicator]
+verify_jwt = false
+
+[functions.sage-knowledge]
+verify_jwt = false
+
+[functions.atlas-architect]
+verify_jwt = false
+
+[functions.phoenix-content]
+verify_jwt = false
+
+[functions.echo-advocate]
+verify_jwt = false
+
+[functions.tempo-orchestrator]
+verify_jwt = false
+
+[functions.lumen-accessibility]
+verify_jwt = false
+
+[functions.catalyst-growth]
+verify_jwt = false
