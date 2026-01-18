@@ -52,6 +52,7 @@ const LumenDashboard = lazy(() => import("./pages/admin/LumenDashboard"));
 const CatalystDashboard = lazy(() => import("./pages/admin/CatalystDashboard"));
 const AITeam = lazy(() => import("./pages/AITeam"));
 const ReviewBoardDashboard = lazy(() => import("./pages/admin/ReviewBoardDashboard"));
+const ProtectionDashboard = lazy(() => import("./pages/ProtectionDashboard"));
 
 // Role and bug management
 const RoleManagement = lazy(() => import("./pages/admin/RoleManagement"));
@@ -126,6 +127,7 @@ const App = () => (
                   <Route path="/terms" element={<Terms />} />
                   <Route path="/privacy" element={<Privacy />} />
                   <Route path="/agents" element={<AITeam />} />
+                  <Route path="/protection" element={<ProtectedRoute><ProtectionDashboard /></ProtectedRoute>} />
                   <Route path="/payment-success" element={<PaymentSuccess />} />
                   
                   {/* Secret vault - isolated admin backdoor (no auth wrapper, handles its own auth) */}

@@ -792,6 +792,115 @@ export type Database = {
         }
         Relationships: []
       }
+      alexander_configs: {
+        Row: {
+          alert_dashboard: boolean | null
+          alert_email: boolean | null
+          alert_sms: boolean | null
+          auto_heal_enabled: boolean | null
+          auto_heal_severity: string[] | null
+          created_at: string | null
+          custom_rules: Json | null
+          excluded_checks: string[] | null
+          id: string
+          scan_frequency: string | null
+          subscription_id: string
+          updated_at: string | null
+        }
+        Insert: {
+          alert_dashboard?: boolean | null
+          alert_email?: boolean | null
+          alert_sms?: boolean | null
+          auto_heal_enabled?: boolean | null
+          auto_heal_severity?: string[] | null
+          created_at?: string | null
+          custom_rules?: Json | null
+          excluded_checks?: string[] | null
+          id?: string
+          scan_frequency?: string | null
+          subscription_id: string
+          updated_at?: string | null
+        }
+        Update: {
+          alert_dashboard?: boolean | null
+          alert_email?: boolean | null
+          alert_sms?: boolean | null
+          auto_heal_enabled?: boolean | null
+          auto_heal_severity?: string[] | null
+          created_at?: string | null
+          custom_rules?: Json | null
+          excluded_checks?: string[] | null
+          id?: string
+          scan_frequency?: string | null
+          subscription_id?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "alexander_configs_subscription_id_fkey"
+            columns: ["subscription_id"]
+            isOneToOne: true
+            referencedRelation: "alexander_subscriptions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      alexander_subscriptions: {
+        Row: {
+          activated_at: string | null
+          created_at: string | null
+          expires_at: string | null
+          id: string
+          is_active: boolean | null
+          last_scan_at: string | null
+          next_scan_at: string | null
+          project_id: string | null
+          stripe_customer_id: string | null
+          stripe_subscription_id: string | null
+          tier: Database["public"]["Enums"]["protection_tier"]
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          activated_at?: string | null
+          created_at?: string | null
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          last_scan_at?: string | null
+          next_scan_at?: string | null
+          project_id?: string | null
+          stripe_customer_id?: string | null
+          stripe_subscription_id?: string | null
+          tier?: Database["public"]["Enums"]["protection_tier"]
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          activated_at?: string | null
+          created_at?: string | null
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          last_scan_at?: string | null
+          next_scan_at?: string | null
+          project_id?: string | null
+          stripe_customer_id?: string | null
+          stripe_subscription_id?: string | null
+          tier?: Database["public"]["Enums"]["protection_tier"]
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "alexander_subscriptions_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "admin_projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       api_keys: {
         Row: {
           created_at: string | null
@@ -4322,6 +4431,72 @@ export type Database = {
         }
         Relationships: []
       }
+      healing_actions_library: {
+        Row: {
+          action_key: string
+          auto_deploy: boolean | null
+          avg_execution_time_ms: number | null
+          category: string
+          created_at: string | null
+          created_by: string | null
+          description: string | null
+          failure_count: number | null
+          id: string
+          is_active: boolean | null
+          min_tier: Database["public"]["Enums"]["protection_tier"]
+          name: string
+          rollback_script: string | null
+          script_code: string
+          severity: string
+          success_count: number | null
+          trigger_conditions: Json | null
+          updated_at: string | null
+          version: number | null
+        }
+        Insert: {
+          action_key: string
+          auto_deploy?: boolean | null
+          avg_execution_time_ms?: number | null
+          category: string
+          created_at?: string | null
+          created_by?: string | null
+          description?: string | null
+          failure_count?: number | null
+          id?: string
+          is_active?: boolean | null
+          min_tier?: Database["public"]["Enums"]["protection_tier"]
+          name: string
+          rollback_script?: string | null
+          script_code: string
+          severity: string
+          success_count?: number | null
+          trigger_conditions?: Json | null
+          updated_at?: string | null
+          version?: number | null
+        }
+        Update: {
+          action_key?: string
+          auto_deploy?: boolean | null
+          avg_execution_time_ms?: number | null
+          category?: string
+          created_at?: string | null
+          created_by?: string | null
+          description?: string | null
+          failure_count?: number | null
+          id?: string
+          is_active?: boolean | null
+          min_tier?: Database["public"]["Enums"]["protection_tier"]
+          name?: string
+          rollback_script?: string | null
+          script_code?: string
+          severity?: string
+          success_count?: number | null
+          trigger_conditions?: Json | null
+          updated_at?: string | null
+          version?: number | null
+        }
+        Relationships: []
+      }
       health_predictions: {
         Row: {
           ai_recommendation: string | null
@@ -6743,6 +6918,181 @@ export type Database = {
             columns: ["chat_session_id"]
             isOneToOne: false
             referencedRelation: "chat_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      protection_badges: {
+        Row: {
+          badge_type: string
+          created_at: string | null
+          display_settings: Json | null
+          embed_code: string | null
+          id: string
+          is_active: boolean | null
+          subscription_id: string
+          updated_at: string | null
+          verification_token: string
+          verifications_count: number | null
+          views_count: number | null
+        }
+        Insert: {
+          badge_type: string
+          created_at?: string | null
+          display_settings?: Json | null
+          embed_code?: string | null
+          id?: string
+          is_active?: boolean | null
+          subscription_id: string
+          updated_at?: string | null
+          verification_token?: string
+          verifications_count?: number | null
+          views_count?: number | null
+        }
+        Update: {
+          badge_type?: string
+          created_at?: string | null
+          display_settings?: Json | null
+          embed_code?: string | null
+          id?: string
+          is_active?: boolean | null
+          subscription_id?: string
+          updated_at?: string | null
+          verification_token?: string
+          verifications_count?: number | null
+          views_count?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "protection_badges_subscription_id_fkey"
+            columns: ["subscription_id"]
+            isOneToOne: true
+            referencedRelation: "alexander_subscriptions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      protection_events: {
+        Row: {
+          action_taken: string | null
+          created_at: string | null
+          description: string | null
+          event_type: Database["public"]["Enums"]["protection_event_type"]
+          healing_action_id: string | null
+          healing_status:
+            | Database["public"]["Enums"]["healing_action_status"]
+            | null
+          id: string
+          metadata: Json | null
+          resolved_at: string | null
+          response_time_ms: number | null
+          severity: string | null
+          subscription_id: string
+          threat_category: string | null
+          threat_source: string | null
+          title: string
+        }
+        Insert: {
+          action_taken?: string | null
+          created_at?: string | null
+          description?: string | null
+          event_type: Database["public"]["Enums"]["protection_event_type"]
+          healing_action_id?: string | null
+          healing_status?:
+            | Database["public"]["Enums"]["healing_action_status"]
+            | null
+          id?: string
+          metadata?: Json | null
+          resolved_at?: string | null
+          response_time_ms?: number | null
+          severity?: string | null
+          subscription_id: string
+          threat_category?: string | null
+          threat_source?: string | null
+          title: string
+        }
+        Update: {
+          action_taken?: string | null
+          created_at?: string | null
+          description?: string | null
+          event_type?: Database["public"]["Enums"]["protection_event_type"]
+          healing_action_id?: string | null
+          healing_status?:
+            | Database["public"]["Enums"]["healing_action_status"]
+            | null
+          id?: string
+          metadata?: Json | null
+          resolved_at?: string | null
+          response_time_ms?: number | null
+          severity?: string | null
+          subscription_id?: string
+          threat_category?: string | null
+          threat_source?: string | null
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "protection_events_healing_action_id_fkey"
+            columns: ["healing_action_id"]
+            isOneToOne: false
+            referencedRelation: "healing_actions_library"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "protection_events_subscription_id_fkey"
+            columns: ["subscription_id"]
+            isOneToOne: false
+            referencedRelation: "alexander_subscriptions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      protection_health_scores: {
+        Row: {
+          compliance_score: number | null
+          healings_performed: number | null
+          id: string
+          overall_score: number
+          performance_score: number | null
+          recorded_at: string | null
+          reliability_score: number | null
+          scan_details: Json | null
+          security_score: number | null
+          subscription_id: string
+          threats_blocked: number | null
+        }
+        Insert: {
+          compliance_score?: number | null
+          healings_performed?: number | null
+          id?: string
+          overall_score: number
+          performance_score?: number | null
+          recorded_at?: string | null
+          reliability_score?: number | null
+          scan_details?: Json | null
+          security_score?: number | null
+          subscription_id: string
+          threats_blocked?: number | null
+        }
+        Update: {
+          compliance_score?: number | null
+          healings_performed?: number | null
+          id?: string
+          overall_score?: number
+          performance_score?: number | null
+          recorded_at?: string | null
+          reliability_score?: number | null
+          scan_details?: Json | null
+          security_score?: number | null
+          subscription_id?: string
+          threats_blocked?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "protection_health_scores_subscription_id_fkey"
+            columns: ["subscription_id"]
+            isOneToOne: false
+            referencedRelation: "alexander_subscriptions"
             referencedColumns: ["id"]
           },
         ]
@@ -10071,6 +10421,13 @@ export type Database = {
         Args: { _agent_id: string }
         Returns: Json
       }
+      calculate_next_scan_time: {
+        Args: {
+          frequency: string
+          tier: Database["public"]["Enums"]["protection_tier"]
+        }
+        Returns: string
+      }
       calculate_review_session_score: {
         Args: { p_session_id: string }
         Returns: Json
@@ -10140,6 +10497,10 @@ export type Database = {
           run_id: string
           status: string
         }[]
+      }
+      get_badge_type_for_tier: {
+        Args: { tier: Database["public"]["Enums"]["protection_tier"] }
+        Returns: string
       }
       get_grok_ethics_status: { Args: { p_session_id?: string }; Returns: Json }
       get_grok_evolution_stats: {
@@ -10352,6 +10713,12 @@ export type Database = {
         | "moderator_active"
         | "moderator_senior"
         | "guardian_elite"
+      healing_action_status:
+        | "pending"
+        | "running"
+        | "success"
+        | "failed"
+        | "skipped"
       knowledge_type:
         | "pattern"
         | "edge_case"
@@ -10368,6 +10735,14 @@ export type Database = {
         | "idea"
         | "design_choice"
         | "rejection"
+      protection_event_type:
+        | "threat_detected"
+        | "threat_blocked"
+        | "healing_executed"
+        | "scan_completed"
+        | "config_changed"
+        | "subscription_changed"
+      protection_tier: "shield" | "guardian" | "sentinel" | "fortress"
       scan_status: "running" | "completed" | "failed"
       security_event_type:
         | "brute_force"
@@ -10588,6 +10963,13 @@ export const Constants = {
         "moderator_senior",
         "guardian_elite",
       ],
+      healing_action_status: [
+        "pending",
+        "running",
+        "success",
+        "failed",
+        "skipped",
+      ],
       knowledge_type: [
         "pattern",
         "edge_case",
@@ -10606,6 +10988,15 @@ export const Constants = {
         "design_choice",
         "rejection",
       ],
+      protection_event_type: [
+        "threat_detected",
+        "threat_blocked",
+        "healing_executed",
+        "scan_completed",
+        "config_changed",
+        "subscription_changed",
+      ],
+      protection_tier: ["shield", "guardian", "sentinel", "fortress"],
       scan_status: ["running", "completed", "failed"],
       security_event_type: [
         "brute_force",
