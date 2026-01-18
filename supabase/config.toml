@@ -269,3 +269,6 @@ verify_jwt = false
 
 [functions.catalyst-growth]
 verify_jwt = false
+
+[functions.commander-agent]
+verify_jwt = false
