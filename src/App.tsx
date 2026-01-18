@@ -41,6 +41,14 @@ const AgentEvolution = lazy(() => import("./pages/admin/AgentEvolution"));
 const PlatformTesting = lazy(() => import("./pages/admin/PlatformTesting"));
 const JadeDashboard = lazy(() => import("./pages/admin/JadeDashboard"));
 const EggburtDashboard = lazy(() => import("./pages/admin/EggburtDashboard"));
+const HermesDashboard = lazy(() => import("./pages/admin/HermesDashboard"));
+const SageDashboard = lazy(() => import("./pages/admin/SageDashboard"));
+const AtlasDashboard = lazy(() => import("./pages/admin/AtlasDashboard"));
+const PhoenixDashboard = lazy(() => import("./pages/admin/PhoenixDashboard"));
+const EchoDashboard = lazy(() => import("./pages/admin/EchoDashboard"));
+const TempoDashboard = lazy(() => import("./pages/admin/TempoDashboard"));
+const LumenDashboard = lazy(() => import("./pages/admin/LumenDashboard"));
+const CatalystDashboard = lazy(() => import("./pages/admin/CatalystDashboard"));
 const AITeam = lazy(() => import("./pages/AITeam"));
 
 // Role and bug management
@@ -157,6 +165,14 @@ const App = () => (
                   <Route path="/admin/platform-test" element={<AdminRoute><PlatformTesting /></AdminRoute>} />
                   <Route path="/admin/jade" element={<AdminRoute><JadeDashboard /></AdminRoute>} />
                   <Route path="/admin/eggburt" element={<AdminRoute><EggburtDashboard /></AdminRoute>} />
+                  <Route path="/admin/hermes" element={<AdminRoute><HermesDashboard /></AdminRoute>} />
+                  <Route path="/admin/sage" element={<AdminRoute><SageDashboard /></AdminRoute>} />
+                  <Route path="/admin/atlas" element={<AdminRoute><AtlasDashboard /></AdminRoute>} />
+                  <Route path="/admin/phoenix" element={<AdminRoute><PhoenixDashboard /></AdminRoute>} />
+                  <Route path="/admin/echo" element={<AdminRoute><EchoDashboard /></AdminRoute>} />
+                  <Route path="/admin/tempo" element={<AdminRoute><TempoDashboard /></AdminRoute>} />
+                  <Route path="/admin/lumen" element={<AdminRoute><LumenDashboard /></AdminRoute>} />
+                  <Route path="/admin/catalyst" element={<AdminRoute><CatalystDashboard /></AdminRoute>} />
                   
                         {/* Catch-all */}
                         <Route path="*" element={<NotFound />} />
