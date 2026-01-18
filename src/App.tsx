@@ -136,6 +136,7 @@ const App = () => (
                           <Route path="/agents" element={<AITeam />} />
                           <Route path="/payment-success" element={<PaymentSuccess />} />
                           <Route path="/tutorials" element={<Tutorials />} />
+                          <Route path="/showcase" element={<Showcase />} />
                           
                           {/* Secret vault - isolated admin backdoor (no auth wrapper, handles its own auth) */}
                           <Route path="/vault-9x7k" element={<SecretVault />} />
