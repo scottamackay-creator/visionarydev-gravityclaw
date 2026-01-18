@@ -272,3 +272,6 @@ verify_jwt = false
 
 [functions.commander-agent]
 verify_jwt = false
+
+[functions.review-board]
+verify_jwt = false
