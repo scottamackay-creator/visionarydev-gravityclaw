@@ -19,7 +19,7 @@ export default defineConfig(({ mode }) => ({
     rollupOptions: {
       output: {
         manualChunks: {
-          'monaco': ['@monaco-editor/react', 'monaco-editor'],
+          'monaco': ['@monaco-editor/react'],
           'charts': ['recharts'],
           'motion': ['framer-motion'],
           'vendor': ['react', 'react-dom', 'react-router-dom'],
