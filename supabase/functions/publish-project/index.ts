@@ -8,10 +8,34 @@ const corsHeaders = {
 };
 
 serve(async (req) => {
+  const startTime = Date.now();
+  
   // Handle CORS preflight
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
+
+  // Create Supabase client early
+  const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+  const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  const supabase = createClient(supabaseUrl, supabaseServiceKey);
+  let userId: string | null = null;
+
+  // Helper to log usage (non-blocking)
+  const logUsage = async (statusCode: number) => {
+    if (userId) {
+      try {
+        await supabase.from('edge_function_logs').insert({
+          user_id: userId,
+          function_name: 'publish-project',
+          execution_time_ms: Date.now() - startTime,
+          status_code: statusCode
+        });
+      } catch (_e) {
+        // Ignore logging errors
+      }
+    }
+  };
 
   try {
     // Get auth header
@@ -23,11 +47,6 @@ serve(async (req) => {
       );
     }
 
-    // Create Supabase client
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const supabase = createClient(supabaseUrl, supabaseServiceKey);
-
     // Verify user token
     const token = authHeader.replace("Bearer ", "");
     const { data: { user }, error: userError } = await supabase.auth.getUser(token);
@@ -38,6 +57,7 @@ serve(async (req) => {
         { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
+    userId = user.id;
 
     // Parse request body
     const { projectId, htmlContent, cssContent, jsContent, action } = await req.json();
@@ -153,6 +173,9 @@ serve(async (req) => {
     if (updateError) {
       console.error("Update error:", updateError);
     }
+
+    // Log usage (non-blocking)
+    logUsage(200);
 
     return new Response(
       JSON.stringify({ 

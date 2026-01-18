@@ -204,10 +204,34 @@ function buildCompleteHtml(html: string, css: string, js: string, title: string)
 }
 
 serve(async (req) => {
+  const startTime = Date.now();
+  
   // Handle CORS preflight
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
+
+  // Initialize Supabase client early for logging
+  const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+  const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  const supabase = createClient(supabaseUrl, supabaseKey);
+  let userId: string | null = null;
+
+  // Helper to log usage (non-blocking)
+  const logUsage = async (statusCode: number) => {
+    if (userId) {
+      try {
+        await supabase.from('edge_function_logs').insert({
+          user_id: userId,
+          function_name: 'r2-deploy',
+          execution_time_ms: Date.now() - startTime,
+          status_code: statusCode
+        });
+      } catch (_e) {
+        // Ignore logging errors
+      }
+    }
+  };
 
   try {
     // Verify authentication
@@ -219,11 +243,6 @@ serve(async (req) => {
       });
     }
 
-    // Initialize Supabase client
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const supabase = createClient(supabaseUrl, supabaseKey);
-
     // Verify user
     const token = authHeader.replace("Bearer ", "");
     const { data: { user }, error: authError } = await supabase.auth.getUser(token);
@@ -233,6 +252,7 @@ serve(async (req) => {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+    userId = user.id;
 
     // Parse request body
     const { projectId, html, css, js, title, customDomain }: DeployRequest = await req.json();
@@ -340,6 +360,9 @@ serve(async (req) => {
     }
 
     console.log(`Project ${projectId} deployed successfully to ${publishedUrl}`);
+
+    // Log usage (non-blocking)
+    logUsage(200);
 
     return new Response(
       JSON.stringify({

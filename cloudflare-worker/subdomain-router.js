@@ -70,11 +70,32 @@ export default {
         
         if (object) {
           const html = await object.text();
+          const bytesServed = html.length;
+          
+          // Track the visit asynchronously (non-blocking)
+          ctx.waitUntil(
+            fetch(`${env.SUPABASE_URL}/functions/v1/track-site-visit`, {
+              method: 'POST',
+              headers: {
+                'Authorization': `Bearer ${env.SUPABASE_SERVICE_KEY}`,
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({
+                siteName: subdomain,
+                bytesServed,
+                country: request.cf?.country || 'unknown',
+                userAgent: request.headers.get('User-Agent'),
+                timestamp: new Date().toISOString()
+              })
+            }).catch(() => {}) // Ignore errors, don't block response
+          );
+          
           return new Response(html, {
             headers: {
               "Content-Type": "text/html; charset=utf-8",
               "Cache-Control": "public, max-age=300", // 5 min cache
               "X-Site-Name": subdomain,
+              "X-Bytes-Served": String(bytesServed),
             },
           });
         }
