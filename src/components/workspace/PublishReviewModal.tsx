@@ -38,7 +38,7 @@ const AGENT_ICONS: Record<string, typeof Shield> = {
   lumen: Eye,
   suezen: Scale,
   jade: Palette,
-  carl: Zap,
+  miles: Zap,
   phoenix: Globe,
   gabriel: Code,
   echo: Users
@@ -49,7 +49,7 @@ const AGENT_COLORS: Record<string, string> = {
   lumen: 'text-cyan-500',
   suezen: 'text-indigo-500',
   jade: 'text-pink-500',
-  carl: 'text-amber-500',
+  miles: 'text-amber-500',
   phoenix: 'text-orange-500',
   gabriel: 'text-blue-500',
   echo: 'text-violet-500'

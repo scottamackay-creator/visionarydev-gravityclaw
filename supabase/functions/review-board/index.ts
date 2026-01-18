@@ -45,8 +45,8 @@ const REVIEW_AGENTS = [
     description: 'Design quality, visual polish, consistency'
   },
   { 
-    id: 'carl', 
-    name: 'Carl - Performance Architect', 
+    id: 'miles', 
+    name: 'Miles - Performance Architect', 
     functionName: 'atlas-architect',
     weight: 1.2, 
     category: 'performance',

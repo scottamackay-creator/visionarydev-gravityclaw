@@ -56,7 +56,7 @@ const AGENT_ICONS: Record<string, typeof Shield> = {
   lumen: Eye,
   suezen: Scale,
   jade: Palette,
-  carl: Zap,
+  miles: Zap,
   phoenix: Globe,
   gabriel: Code,
   echo: Users
