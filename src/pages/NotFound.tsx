@@ -2,9 +2,11 @@ import { useLocation, Link } from "react-router-dom";
 import { useEffect } from "react";
 import { Home, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/contexts/AuthContext";
 
 const NotFound = () => {
   const location = useLocation();
+  const { isAdmin } = useAuth();
 
   useEffect(() => {
     console.error("404 Error: User attempted to access non-existent route:", location.pathname);
@@ -13,10 +15,19 @@ const NotFound = () => {
   // Suggest relevant pages based on URL pattern
   const getSuggestions = () => {
     const path = location.pathname.toLowerCase();
+    
+    // Only suggest admin routes to verified admins
     if (path.includes('admin')) {
+      if (isAdmin) {
+        return [
+          { to: '/admin', label: 'Admin Dashboard' },
+          { to: '/dashboard', label: 'User Dashboard' },
+        ];
+      }
+      // Non-admins get generic suggestions - no admin hints
       return [
-        { to: '/admin', label: 'Admin Dashboard' },
-        { to: '/dashboard', label: 'User Dashboard' },
+        { to: '/', label: 'Home' },
+        { to: '/dashboard', label: 'Dashboard' },
       ];
     }
     if (path.includes('chat') || path.includes('project')) {
