@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { 
   Shield, 
@@ -13,7 +14,8 @@ import {
   Clock,
   Code,
   ExternalLink,
-  Bug
+  Bug,
+  ArrowLeft
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -80,6 +82,17 @@ export default function ProtectionDashboard() {
 
   return (
     <div className="container mx-auto py-8 px-4 max-w-7xl">
+      {/* Back Navigation */}
+      <div className="mb-6">
+        <Link 
+          to="/agents" 
+          className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          Back to AI Team
+        </Link>
+      </div>
+
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
         <div className="flex items-center gap-4">
