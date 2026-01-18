@@ -40,6 +40,7 @@ const ComplianceDashboard = lazy(() => import("./pages/admin/ComplianceDashboard
 const AgentEvolution = lazy(() => import("./pages/admin/AgentEvolution"));
 const PlatformTesting = lazy(() => import("./pages/admin/PlatformTesting"));
 const JadeDashboard = lazy(() => import("./pages/admin/JadeDashboard"));
+const EggburtDashboard = lazy(() => import("./pages/admin/EggburtDashboard"));
 const AITeam = lazy(() => import("./pages/AITeam"));
 
 // Role and bug management
@@ -155,6 +156,7 @@ const App = () => (
                   <Route path="/admin/evolution" element={<AdminRoute><AgentEvolution /></AdminRoute>} />
                   <Route path="/admin/platform-test" element={<AdminRoute><PlatformTesting /></AdminRoute>} />
                   <Route path="/admin/jade" element={<AdminRoute><JadeDashboard /></AdminRoute>} />
+                  <Route path="/admin/eggburt" element={<AdminRoute><EggburtDashboard /></AdminRoute>} />
                   
                         {/* Catch-all */}
                         <Route path="*" element={<NotFound />} />
