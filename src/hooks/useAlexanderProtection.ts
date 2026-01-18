@@ -5,6 +5,36 @@ import { useAuth } from '@/contexts/AuthContext';
 
 export type ProtectionTier = 'shield' | 'guardian' | 'sentinel' | 'fortress';
 
+// Error reporting helper
+async function reportErrorToBackend(
+  error: unknown,
+  action: string,
+  context?: Record<string, unknown>
+) {
+  try {
+    await supabase.functions.invoke('alexander-suite', {
+      body: {
+        action: 'log_error',
+        errorData: {
+          error_message: error instanceof Error ? error.message : String(error),
+          error_stack: error instanceof Error ? error.stack : null,
+          error_code: error instanceof Error ? error.name : 'UNKNOWN',
+          action,
+          source: 'client_hook',
+          browser_info: {
+            userAgent: typeof navigator !== 'undefined' ? navigator.userAgent : 'unknown',
+            url: typeof window !== 'undefined' ? window.location.href : 'unknown',
+            timestamp: new Date().toISOString(),
+          },
+          ...context,
+        },
+      },
+    });
+  } catch (reportError) {
+    console.error('Failed to report error:', reportError);
+  }
+}
+
 export interface ProtectionSubscription {
   id: string;
   user_id: string;
@@ -149,6 +179,7 @@ export function useAlexanderProtection(projectId?: string) {
       setStatus(data);
     } catch (error) {
       console.error('Failed to fetch protection status:', error);
+      await reportErrorToBackend(error, 'get_protection_status', { projectId });
     } finally {
       setIsLoading(false);
     }
@@ -180,6 +211,7 @@ export function useAlexanderProtection(projectId?: string) {
       return data.subscription;
     } catch (error) {
       console.error('Failed to activate protection:', error);
+      await reportErrorToBackend(error, 'activate_protection', { projectId, tier });
       toast.error('Failed to activate protection');
       return null;
     } finally {
@@ -213,6 +245,7 @@ export function useAlexanderProtection(projectId?: string) {
       return data;
     } catch (error) {
       console.error('Failed to run scan:', error);
+      await reportErrorToBackend(error, 'run_scan', { subscriptionId: status?.subscription?.id });
       toast.error('Scan failed');
       return null;
     } finally {
@@ -247,6 +280,10 @@ export function useAlexanderProtection(projectId?: string) {
       return data;
     } catch (error) {
       console.error('Failed to execute healing:', error);
+      await reportErrorToBackend(error, 'execute_healing', { 
+        subscriptionId: status?.subscription?.id, 
+        actionId 
+      });
       toast.error('Healing failed');
       return null;
     } finally {
@@ -269,6 +306,7 @@ export function useAlexanderProtection(projectId?: string) {
       setEvents(data.events || []);
     } catch (error) {
       console.error('Failed to fetch events:', error);
+      await reportErrorToBackend(error, 'get_events', { subscriptionId: status?.subscription?.id });
     }
   }, [status]);
 
@@ -286,6 +324,7 @@ export function useAlexanderProtection(projectId?: string) {
       setHealingActions(data.actions || []);
     } catch (error) {
       console.error('Failed to fetch healing actions:', error);
+      await reportErrorToBackend(error, 'get_healing_actions', { tier: status?.subscription?.tier });
     }
   }, [status]);
 
@@ -311,6 +350,10 @@ export function useAlexanderProtection(projectId?: string) {
       return true;
     } catch (error) {
       console.error('Failed to update config:', error);
+      await reportErrorToBackend(error, 'update_config', { 
+        subscriptionId: status?.subscription?.id, 
+        config 
+      });
       toast.error('Failed to update configuration');
       return false;
     }
@@ -334,6 +377,9 @@ export function useAlexanderProtection(projectId?: string) {
       return true;
     } catch (error) {
       console.error('Failed to deactivate:', error);
+      await reportErrorToBackend(error, 'deactivate_protection', { 
+        subscriptionId: status?.subscription?.id 
+      });
       toast.error('Failed to deactivate protection');
       return false;
     }

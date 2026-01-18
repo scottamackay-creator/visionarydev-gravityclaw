@@ -845,6 +845,77 @@ export type Database = {
           },
         ]
       }
+      alexander_error_logs: {
+        Row: {
+          action: string | null
+          auto_resolved: boolean | null
+          browser_info: Json | null
+          created_at: string | null
+          endpoint: string | null
+          error_code: string | null
+          error_message: string
+          error_stack: string | null
+          error_type: string | null
+          id: string
+          request_payload: Json | null
+          resolution_notes: string | null
+          resolved_at: string | null
+          severity: string | null
+          source: string
+          status: string | null
+          subscription_id: string | null
+          user_id: string
+        }
+        Insert: {
+          action?: string | null
+          auto_resolved?: boolean | null
+          browser_info?: Json | null
+          created_at?: string | null
+          endpoint?: string | null
+          error_code?: string | null
+          error_message: string
+          error_stack?: string | null
+          error_type?: string | null
+          id?: string
+          request_payload?: Json | null
+          resolution_notes?: string | null
+          resolved_at?: string | null
+          severity?: string | null
+          source: string
+          status?: string | null
+          subscription_id?: string | null
+          user_id: string
+        }
+        Update: {
+          action?: string | null
+          auto_resolved?: boolean | null
+          browser_info?: Json | null
+          created_at?: string | null
+          endpoint?: string | null
+          error_code?: string | null
+          error_message?: string
+          error_stack?: string | null
+          error_type?: string | null
+          id?: string
+          request_payload?: Json | null
+          resolution_notes?: string | null
+          resolved_at?: string | null
+          severity?: string | null
+          source?: string
+          status?: string | null
+          subscription_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "alexander_error_logs_subscription_id_fkey"
+            columns: ["subscription_id"]
+            isOneToOne: false
+            referencedRelation: "alexander_subscriptions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       alexander_subscriptions: {
         Row: {
           activated_at: string | null

@@ -12,7 +12,8 @@ import {
   AlertTriangle,
   Clock,
   Code,
-  ExternalLink
+  ExternalLink,
+  Bug
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -27,6 +28,7 @@ import { ThreatTimeline } from '@/components/protection/ThreatTimeline';
 import { ProtectionBadge } from '@/components/protection/ProtectionBadge';
 import { HealingLog } from '@/components/protection/HealingLog';
 import { TierComparison } from '@/components/protection/TierComparison';
+import { ErrorMonitor } from '@/components/protection/ErrorMonitor';
 import { cn } from '@/lib/utils';
 
 export default function ProtectionDashboard() {
@@ -117,7 +119,7 @@ export default function ProtectionDashboard() {
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="grid w-full grid-cols-5 mb-8">
+        <TabsList className="grid w-full grid-cols-6 mb-8">
           <TabsTrigger value="overview" className="gap-2">
             <Activity className="w-4 h-4" />
             <span className="hidden sm:inline">Overview</span>
@@ -125,6 +127,10 @@ export default function ProtectionDashboard() {
           <TabsTrigger value="events" className="gap-2">
             <Clock className="w-4 h-4" />
             <span className="hidden sm:inline">Events</span>
+          </TabsTrigger>
+          <TabsTrigger value="errors" className="gap-2">
+            <Bug className="w-4 h-4" />
+            <span className="hidden sm:inline">Errors</span>
           </TabsTrigger>
           <TabsTrigger value="healing" className="gap-2">
             <Wrench className="w-4 h-4" />
@@ -215,6 +221,24 @@ export default function ProtectionDashboard() {
             </CardHeader>
             <CardContent>
               <ThreatTimeline events={events} maxHeight="600px" />
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Errors Tab */}
+        <TabsContent value="errors">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Bug className="w-5 h-5" />
+                Error Monitoring
+              </CardTitle>
+              <CardDescription>
+                Track, analyze, and resolve errors across your protection system
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ErrorMonitor subscriptionId={status.subscription.id} />
             </CardContent>
           </Card>
         </TabsContent>
