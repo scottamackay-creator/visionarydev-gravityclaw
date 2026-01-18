@@ -241,7 +241,13 @@ export default function AITeam() {
             secure, design, and comply—all from a single platform.
           </motion.p>
 
-          <motion.div variants={fadeUpVariant}>
+          <motion.div variants={fadeUpVariant} className="flex flex-wrap items-center justify-center gap-4">
+            <Link to="/">
+              <Button variant="outline" size="lg" className="gap-2">
+                <ArrowRight className="w-5 h-5 rotate-180" />
+                Back to Home
+              </Button>
+            </Link>
             <Link to="/auth">
               <Button size="lg" className="bg-primary hover:bg-primary/90 text-lg px-8">
                 Start Building Free

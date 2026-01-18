@@ -60,6 +60,8 @@ const AITeam = lazy(() => import("./pages/AITeam"));
 const ReviewBoardDashboard = lazy(() => import("./pages/admin/ReviewBoardDashboard"));
 const ProtectionDashboard = lazy(() => import("./pages/ProtectionDashboard"));
 const AlexanderCurator = lazy(() => import("./pages/admin/AlexanderCurator"));
+const RevenueLab = lazy(() => import("./pages/admin/RevenueLab"));
+const AdStudio = lazy(() => import("./pages/admin/AdStudio"));
 
 // Role and bug management
 const RoleManagement = lazy(() => import("./pages/admin/RoleManagement"));
@@ -303,6 +305,20 @@ const App = () => (
                             <AdminRoute>
                               <AdminLayout>
                                 <AuraStudio />
+                              </AdminLayout>
+                            </AdminRoute>
+                          } />
+                          <Route path="/admin/revenue" element={
+                            <AdminRoute>
+                              <AdminLayout>
+                                <RevenueLab />
+                              </AdminLayout>
+                            </AdminRoute>
+                          } />
+                          <Route path="/admin/advertising" element={
+                            <AdminRoute>
+                              <AdminLayout>
+                                <AdStudio />
                               </AdminLayout>
                             </AdminRoute>
                           } />
