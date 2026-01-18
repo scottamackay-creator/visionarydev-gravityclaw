@@ -1,0 +1,20 @@
+-- Add new persona types to the enum
+ALTER TYPE synthetic_agent_persona ADD VALUE IF NOT EXISTS 'quality_director';
+ALTER TYPE synthetic_agent_persona ADD VALUE IF NOT EXISTS 'basic_user_cautious';
+ALTER TYPE synthetic_agent_persona ADD VALUE IF NOT EXISTS 'basic_user_curious';
+ALTER TYPE synthetic_agent_persona ADD VALUE IF NOT EXISTS 'basic_user_impatient';
+ALTER TYPE synthetic_agent_persona ADD VALUE IF NOT EXISTS 'power_user_efficient';
+ALTER TYPE synthetic_agent_persona ADD VALUE IF NOT EXISTS 'power_user_thorough';
+ALTER TYPE synthetic_agent_persona ADD VALUE IF NOT EXISTS 'power_user_critical';
+ALTER TYPE synthetic_agent_persona ADD VALUE IF NOT EXISTS 'visitor_scanner';
+ALTER TYPE synthetic_agent_persona ADD VALUE IF NOT EXISTS 'visitor_shopper';
+ALTER TYPE synthetic_agent_persona ADD VALUE IF NOT EXISTS 'visitor_privacy';
+ALTER TYPE synthetic_agent_persona ADD VALUE IF NOT EXISTS 'admin_bulk';
+ALTER TYPE synthetic_agent_persona ADD VALUE IF NOT EXISTS 'admin_security';
+ALTER TYPE synthetic_agent_persona ADD VALUE IF NOT EXISTS 'admin_data';
+ALTER TYPE synthetic_agent_persona ADD VALUE IF NOT EXISTS 'mobile_touch';
+ALTER TYPE synthetic_agent_persona ADD VALUE IF NOT EXISTS 'mobile_offline';
+ALTER TYPE synthetic_agent_persona ADD VALUE IF NOT EXISTS 'mobile_lowband';
+ALTER TYPE synthetic_agent_persona ADD VALUE IF NOT EXISTS 'chaos_fuzzer';
+ALTER TYPE synthetic_agent_persona ADD VALUE IF NOT EXISTS 'chaos_clicker';
+ALTER TYPE synthetic_agent_persona ADD VALUE IF NOT EXISTS 'chaos_navigator';

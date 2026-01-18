@@ -1409,6 +1409,87 @@ export type Database = {
         }
         Relationships: []
       }
+      combined_quality_reviews: {
+        Row: {
+          approval_status: string | null
+          combined_recommendations: Json | null
+          combined_score: number | null
+          competitive_rank: string | null
+          created_at: string | null
+          eggburt_competitive_score: number | null
+          eggburt_function_score: number | null
+          eggburt_performance_score: number | null
+          eggburt_recommendations: Json | null
+          eggburt_review_id: string | null
+          final_grade: string | null
+          id: string
+          jade_evaluation_id: string | null
+          jade_grade: string | null
+          jade_recommendations: Json | null
+          jade_score: number | null
+          launch_ready: boolean | null
+          market_position: string | null
+          project_id: string | null
+          project_name: string | null
+          project_url: string | null
+          reviewed_by_eggburt_at: string | null
+          reviewed_by_jade_at: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          approval_status?: string | null
+          combined_recommendations?: Json | null
+          combined_score?: number | null
+          competitive_rank?: string | null
+          created_at?: string | null
+          eggburt_competitive_score?: number | null
+          eggburt_function_score?: number | null
+          eggburt_performance_score?: number | null
+          eggburt_recommendations?: Json | null
+          eggburt_review_id?: string | null
+          final_grade?: string | null
+          id?: string
+          jade_evaluation_id?: string | null
+          jade_grade?: string | null
+          jade_recommendations?: Json | null
+          jade_score?: number | null
+          launch_ready?: boolean | null
+          market_position?: string | null
+          project_id?: string | null
+          project_name?: string | null
+          project_url?: string | null
+          reviewed_by_eggburt_at?: string | null
+          reviewed_by_jade_at?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          approval_status?: string | null
+          combined_recommendations?: Json | null
+          combined_score?: number | null
+          competitive_rank?: string | null
+          created_at?: string | null
+          eggburt_competitive_score?: number | null
+          eggburt_function_score?: number | null
+          eggburt_performance_score?: number | null
+          eggburt_recommendations?: Json | null
+          eggburt_review_id?: string | null
+          final_grade?: string | null
+          id?: string
+          jade_evaluation_id?: string | null
+          jade_grade?: string | null
+          jade_recommendations?: Json | null
+          jade_score?: number | null
+          launch_ready?: boolean | null
+          market_position?: string | null
+          project_id?: string | null
+          project_name?: string | null
+          project_url?: string | null
+          reviewed_by_eggburt_at?: string | null
+          reviewed_by_jade_at?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       command_history: {
         Row: {
           affected_elements: Json | null
@@ -2033,6 +2114,240 @@ export type Database = {
           read_at?: string | null
           to_session_id?: string | null
           user_id?: string
+        }
+        Relationships: []
+      }
+      eggburt_agent_reviews: {
+        Row: {
+          accuracy_score: number | null
+          bug_discovery_score: number | null
+          cohort_rank: number | null
+          collaboration_score: number | null
+          coverage_score: number | null
+          created_at: string | null
+          efficiency_score: number | null
+          eggburt_commentary: string | null
+          id: string
+          improvements: Json | null
+          learning_score: number | null
+          overall_score: number | null
+          recommendations: string | null
+          review_period_end: string | null
+          review_period_start: string | null
+          review_type: string | null
+          reviewed_agent_id: string
+          reviewed_agent_name: string | null
+          strengths: Json | null
+        }
+        Insert: {
+          accuracy_score?: number | null
+          bug_discovery_score?: number | null
+          cohort_rank?: number | null
+          collaboration_score?: number | null
+          coverage_score?: number | null
+          created_at?: string | null
+          efficiency_score?: number | null
+          eggburt_commentary?: string | null
+          id?: string
+          improvements?: Json | null
+          learning_score?: number | null
+          overall_score?: number | null
+          recommendations?: string | null
+          review_period_end?: string | null
+          review_period_start?: string | null
+          review_type?: string | null
+          reviewed_agent_id: string
+          reviewed_agent_name?: string | null
+          strengths?: Json | null
+        }
+        Update: {
+          accuracy_score?: number | null
+          bug_discovery_score?: number | null
+          cohort_rank?: number | null
+          collaboration_score?: number | null
+          coverage_score?: number | null
+          created_at?: string | null
+          efficiency_score?: number | null
+          eggburt_commentary?: string | null
+          id?: string
+          improvements?: Json | null
+          learning_score?: number | null
+          overall_score?: number | null
+          recommendations?: string | null
+          review_period_end?: string | null
+          review_period_start?: string | null
+          review_type?: string | null
+          reviewed_agent_id?: string
+          reviewed_agent_name?: string | null
+          strengths?: Json | null
+        }
+        Relationships: []
+      }
+      eggburt_competitive_benchmarks: {
+        Row: {
+          analysis_count: number | null
+          competitor_name: string
+          competitor_url: string
+          created_at: string | null
+          excellence_patterns: Json | null
+          feature_score: number | null
+          id: string
+          industry: string | null
+          is_active: boolean | null
+          key_takeaways: string | null
+          last_analyzed_at: string | null
+          our_comparison: Json | null
+          overall_benchmark_score: number | null
+          performance_score: number | null
+          strengths: Json | null
+          updated_at: string | null
+          ux_score: number | null
+          visual_score: number | null
+          weaknesses: Json | null
+        }
+        Insert: {
+          analysis_count?: number | null
+          competitor_name: string
+          competitor_url: string
+          created_at?: string | null
+          excellence_patterns?: Json | null
+          feature_score?: number | null
+          id?: string
+          industry?: string | null
+          is_active?: boolean | null
+          key_takeaways?: string | null
+          last_analyzed_at?: string | null
+          our_comparison?: Json | null
+          overall_benchmark_score?: number | null
+          performance_score?: number | null
+          strengths?: Json | null
+          updated_at?: string | null
+          ux_score?: number | null
+          visual_score?: number | null
+          weaknesses?: Json | null
+        }
+        Update: {
+          analysis_count?: number | null
+          competitor_name?: string
+          competitor_url?: string
+          created_at?: string | null
+          excellence_patterns?: Json | null
+          feature_score?: number | null
+          id?: string
+          industry?: string | null
+          is_active?: boolean | null
+          key_takeaways?: string | null
+          last_analyzed_at?: string | null
+          our_comparison?: Json | null
+          overall_benchmark_score?: number | null
+          performance_score?: number | null
+          strengths?: Json | null
+          updated_at?: string | null
+          ux_score?: number | null
+          visual_score?: number | null
+          weaknesses?: Json | null
+        }
+        Relationships: []
+      }
+      eggburt_evolution: {
+        Row: {
+          accuracy_score: number | null
+          agent_id: string
+          agents_evaluated: number | null
+          competitors_analyzed: number | null
+          created_at: string | null
+          current_focus: string | null
+          evolution_goals: Json | null
+          evolution_stage: number | null
+          id: string
+          last_evolution_at: string | null
+          mentored_agents: number | null
+          reviews_completed: number | null
+          stage_name: string | null
+          standards_set: number | null
+          updated_at: string | null
+        }
+        Insert: {
+          accuracy_score?: number | null
+          agent_id?: string
+          agents_evaluated?: number | null
+          competitors_analyzed?: number | null
+          created_at?: string | null
+          current_focus?: string | null
+          evolution_goals?: Json | null
+          evolution_stage?: number | null
+          id?: string
+          last_evolution_at?: string | null
+          mentored_agents?: number | null
+          reviews_completed?: number | null
+          stage_name?: string | null
+          standards_set?: number | null
+          updated_at?: string | null
+        }
+        Update: {
+          accuracy_score?: number | null
+          agent_id?: string
+          agents_evaluated?: number | null
+          competitors_analyzed?: number | null
+          created_at?: string | null
+          current_focus?: string | null
+          evolution_goals?: Json | null
+          evolution_stage?: number | null
+          id?: string
+          last_evolution_at?: string | null
+          mentored_agents?: number | null
+          reviews_completed?: number | null
+          stage_name?: string | null
+          standards_set?: number | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      eggburt_quality_standards: {
+        Row: {
+          based_on_competitors: Json | null
+          created_at: string | null
+          description: string | null
+          elite_score: number | null
+          evaluation_criteria: Json | null
+          id: string
+          is_active: boolean | null
+          last_updated: string | null
+          minimum_score: number | null
+          priority: number | null
+          standard_category: string
+          standard_name: string
+          target_score: number | null
+        }
+        Insert: {
+          based_on_competitors?: Json | null
+          created_at?: string | null
+          description?: string | null
+          elite_score?: number | null
+          evaluation_criteria?: Json | null
+          id?: string
+          is_active?: boolean | null
+          last_updated?: string | null
+          minimum_score?: number | null
+          priority?: number | null
+          standard_category: string
+          standard_name: string
+          target_score?: number | null
+        }
+        Update: {
+          based_on_competitors?: Json | null
+          created_at?: string | null
+          description?: string | null
+          elite_score?: number | null
+          evaluation_criteria?: Json | null
+          id?: string
+          is_active?: boolean | null
+          last_updated?: string | null
+          minimum_score?: number | null
+          priority?: number | null
+          standard_category?: string
+          standard_name?: string
+          target_score?: number | null
         }
         Relationships: []
       }
@@ -8357,6 +8672,25 @@ export type Database = {
         | "chaos"
         | "mobile"
         | "creative"
+        | "quality_director"
+        | "basic_user_cautious"
+        | "basic_user_curious"
+        | "basic_user_impatient"
+        | "power_user_efficient"
+        | "power_user_thorough"
+        | "power_user_critical"
+        | "visitor_scanner"
+        | "visitor_shopper"
+        | "visitor_privacy"
+        | "admin_bulk"
+        | "admin_security"
+        | "admin_data"
+        | "mobile_touch"
+        | "mobile_offline"
+        | "mobile_lowband"
+        | "chaos_fuzzer"
+        | "chaos_clicker"
+        | "chaos_navigator"
       synthetic_finding_severity:
         | "critical"
         | "high"
@@ -8569,6 +8903,25 @@ export const Constants = {
         "chaos",
         "mobile",
         "creative",
+        "quality_director",
+        "basic_user_cautious",
+        "basic_user_curious",
+        "basic_user_impatient",
+        "power_user_efficient",
+        "power_user_thorough",
+        "power_user_critical",
+        "visitor_scanner",
+        "visitor_shopper",
+        "visitor_privacy",
+        "admin_bulk",
+        "admin_security",
+        "admin_data",
+        "mobile_touch",
+        "mobile_offline",
+        "mobile_lowband",
+        "chaos_fuzzer",
+        "chaos_clicker",
+        "chaos_navigator",
       ],
       synthetic_finding_severity: ["critical", "high", "medium", "low", "info"],
       synthetic_finding_status: [
