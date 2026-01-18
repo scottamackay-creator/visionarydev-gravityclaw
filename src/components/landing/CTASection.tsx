@@ -24,7 +24,7 @@ export function CTASection() {
           Ready to Build Something Amazing?
         </h2>
         <p className="text-lg text-slate-300 mb-8 max-w-2xl mx-auto">
-          Join thousands of creators building their dreams with AI. Start free, upgrade when you're ready.
+          Start building your vision with AI-powered creation tools. Start free, upgrade when you're ready.
         </p>
         
         <div className="flex flex-wrap justify-center gap-4 mb-8">
