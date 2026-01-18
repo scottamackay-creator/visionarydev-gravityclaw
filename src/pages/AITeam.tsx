@@ -227,7 +227,7 @@ export default function AITeam() {
             className="text-4xl sm:text-5xl md:text-6xl font-bold mb-6"
             variants={fadeUpVariant}
           >
-            <span className="text-foreground">Four Agents.</span>{" "}
+            <span className="text-foreground">Six Agents.</span>{" "}
             <span className="bg-gradient-to-r from-purple-500 via-pink-500 to-blue-500 bg-clip-text text-transparent">
               One Vision.
             </span>
