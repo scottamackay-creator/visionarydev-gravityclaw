@@ -79,7 +79,7 @@
     "listening": "Ouvindo...",
     "activated": "Voz ativada",
     "command": "Diga um comando",
-    "wakeWord": "Diga \"Hey Grok\" para ativar"
+    "wakeWord": "Diga \"Hey Gabriel\" para ativar"
   },
   "auth": {
     "signIn": "Entrar",

@@ -84,9 +84,9 @@ export function GrokChatInput({
     toggleWakeWordMode,
     deactivate: deactivateWakeWord,
   } = useVoiceWakeWord({
-    wakeWord: 'hey grok',
+    wakeWord: 'hey gabriel',
     onWakeWordDetected: () => {
-      toast.success("Hey Grok! I'm listening...", { icon: '🎤' });
+      toast.success("Hey Gabriel! I'm listening...", { icon: '🎤' });
     },
     onTranscript: (transcript) => {
       // Try to process as voice command first
@@ -422,7 +422,7 @@ export function GrokChatInput({
               <DropdownMenuItem 
                 onClick={() => {
                   toggleWakeWordMode();
-                  toast.info(isWakeWordMode ? "Wake word disabled" : "Say 'Hey Grok' to activate");
+                  toast.info(isWakeWordMode ? "Wake word disabled" : "Say 'Hey Gabriel' to activate");
                 }}
                 className={cn("gap-2", isWakeWordMode && "text-primary")}
               >

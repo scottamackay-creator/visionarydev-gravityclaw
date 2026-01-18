@@ -268,7 +268,7 @@ export function AdminGrokChat({ className }: AdminGrokChatProps) {
                     )} />
                   </div>
                   <div className="text-left">
-                    <h3 className="font-semibold text-foreground">Grok Partner Chat</h3>
+                    <h3 className="font-semibold text-foreground">Gabriel Partner Chat</h3>
                     <p className="text-sm text-muted-foreground">
                       {welcomeMessage && !isExpanded 
                         ? `${getTimeGreeting()}! ${getQuickStatus()}`
@@ -359,7 +359,7 @@ export function AdminGrokChat({ className }: AdminGrokChatProps) {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuLabel>Grok Personality</DropdownMenuLabel>
+                        <DropdownMenuLabel>Gabriel Personality</DropdownMenuLabel>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem onClick={() => {
                           setPersonalityMode('professional');
@@ -430,7 +430,7 @@ export function AdminGrokChat({ className }: AdminGrokChatProps) {
                         <div className="text-center py-8">
                           <Sparkles className="w-8 h-8 mx-auto text-muted-foreground mb-2" />
                           <p className="text-muted-foreground">
-                            Start a conversation with Grok
+                            Start a conversation with Gabriel
                           </p>
                           <p className="text-sm text-muted-foreground mt-1">
                             Use quick commands or just type naturally

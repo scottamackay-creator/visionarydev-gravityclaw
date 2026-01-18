@@ -79,7 +79,7 @@
     "listening": "أستمع...",
     "activated": "الصوت مفعل",
     "command": "قل أمراً",
-    "wakeWord": "قل \"Hey Grok\" للتفعيل"
+    "wakeWord": "قل \"Hey Gabriel\" للتفعيل"
   },
   "auth": {
     "signIn": "تسجيل الدخول",

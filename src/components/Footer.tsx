@@ -1,6 +1,7 @@
 import { forwardRef } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
+import { PoweredByGrok } from "@/components/ui/PoweredByGrok";
 
 export const Footer = forwardRef<HTMLElement>((_, ref) => {
   const { user } = useAuth();
@@ -16,6 +17,7 @@ export const Footer = forwardRef<HTMLElement>((_, ref) => {
             <span className="text-sm text-muted-foreground">
               © {new Date().getFullYear()} VisionaryDev.Pro. All rights reserved.
             </span>
+            <PoweredByGrok className="hidden sm:flex ml-2" />
           </div>
           
           <nav className="flex items-center gap-4 sm:gap-6 flex-wrap justify-center sm:justify-end">

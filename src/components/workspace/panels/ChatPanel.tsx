@@ -391,7 +391,7 @@ export function ChatPanel({
         <GrokChatInput 
           onSend={handleSendWithCheckpoint} 
           isLoading={isLoading} 
-          placeholder={chatMode === "chat" ? "Let's brainstorm ideas..." : "Ask Grok to help you build..."} 
+          placeholder={chatMode === "chat" ? "Let's brainstorm ideas..." : "Ask Gabriel to help you build..."} 
           currentContent={currentContent}
           showInlineSuggestions={messages.length > 0}
         />

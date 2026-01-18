@@ -79,7 +79,7 @@
     "listening": "正在听...",
     "activated": "语音已激活",
     "command": "说出命令",
-    "wakeWord": "说\"Hey Grok\"激活"
+    "wakeWord": "说\"Hey Gabriel\"激活"
   },
   "auth": {
     "signIn": "登录",

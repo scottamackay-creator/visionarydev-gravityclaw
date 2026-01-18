@@ -79,7 +79,7 @@
     "listening": "सुन रहा हूं...",
     "activated": "आवाज़ सक्रिय",
     "command": "एक कमांड बोलें",
-    "wakeWord": "सक्रिय करने के लिए \"Hey Grok\" बोलें"
+    "wakeWord": "सक्रिय करने के लिए \"Hey Gabriel\" बोलें"
   },
   "auth": {
     "signIn": "साइन इन",

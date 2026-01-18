@@ -237,7 +237,7 @@ async function performEvolution(supabase: any) {
     await supabase
       .from("grok_memory")
       .update({ 
-        value: { name: "Grok", role: "Supreme App Builder", version: newVersion },
+        value: { name: "Gabriel", role: "Supreme App Builder", version: newVersion },
         version: parseInt(newVersion.replace(/\./g, "")),
         updated_at: new Date().toISOString(),
       })

@@ -164,7 +164,7 @@ export function GrokChatMessage({
       <div className="flex-1 min-w-0 max-w-full overflow-hidden">
         <div className="flex items-center gap-2 mb-1">
           <span className="text-sm font-medium text-foreground">
-            {isUser ? "You" : `Grok ${persona === "beginner" ? "Mentor" : persona === "pro" ? "Pro" : "Mad Scientist"}`}
+            {isUser ? "You" : `Gabriel ${persona === "beginner" ? "(Guide)" : persona === "pro" ? "(Advanced)" : "(Experimental)"}`}
           </span>
           {timestamp && (
             <span className="text-xs text-muted-foreground/60">
