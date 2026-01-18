@@ -212,7 +212,8 @@ BEGIN
   NEW.updated_at = now();
   RETURN NEW;
 END;
-$$ LANGUAGE plpgsql;
+$$ LANGUAGE plpgsql
+SET search_path = public;
 
 CREATE TRIGGER update_${tableName}_updated_at_trigger
 BEFORE UPDATE ON public.${tableName}
