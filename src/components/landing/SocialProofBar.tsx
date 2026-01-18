@@ -1,11 +1,11 @@
 import { motion } from "framer-motion";
-import { Users, Folder, Zap, Star } from "lucide-react";
+import { Bot, Folder, Zap, Shield } from "lucide-react";
 
 const stats = [
-  { icon: Users, value: "5,000+", label: "Active Users" },
-  { icon: Folder, value: "10,000+", label: "Projects Created" },
-  { icon: Zap, value: "<5 min", label: "Avg. Build Time" },
-  { icon: Star, value: "4.9/5", label: "User Rating" },
+  { icon: Bot, value: "6", label: "AI Agents" },
+  { icon: Folder, value: "110+", label: "Edge Functions" },
+  { icon: Zap, value: "Real-Time", label: "Building" },
+  { icon: Shield, value: "5 Tiers", label: "Protection" },
 ];
 
 export function SocialProofBar() {

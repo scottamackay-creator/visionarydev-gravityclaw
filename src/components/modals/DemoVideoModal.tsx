@@ -42,16 +42,16 @@ export function DemoVideoModal({ open, onOpenChange }: DemoVideoModalProps) {
           
           <div className="mt-4 grid grid-cols-3 gap-3">
             <div className="p-3 bg-muted rounded-lg text-center">
-              <p className="text-2xl font-bold text-primary">10min</p>
-              <p className="text-xs text-muted-foreground">Average build time</p>
+              <p className="text-2xl font-bold text-primary">6</p>
+              <p className="text-xs text-muted-foreground">AI Agents</p>
             </div>
             <div className="p-3 bg-muted rounded-lg text-center">
               <p className="text-2xl font-bold text-primary">0</p>
               <p className="text-xs text-muted-foreground">Lines of code needed</p>
             </div>
             <div className="p-3 bg-muted rounded-lg text-center">
-              <p className="text-2xl font-bold text-primary">∞</p>
-              <p className="text-xs text-muted-foreground">Possibilities</p>
+              <p className="text-2xl font-bold text-primary">Real-Time</p>
+              <p className="text-xs text-muted-foreground">Collaboration</p>
             </div>
           </div>
         </div>
