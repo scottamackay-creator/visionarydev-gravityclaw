@@ -19,10 +19,10 @@ interface CollaborationGraphProps {
 
 const AGENT_COLORS: Record<string, string> = {
   commander: 'bg-yellow-500',
-  neo: 'bg-green-500',
+  alexander: 'bg-green-500',
   lumen: 'bg-cyan-500',
-  lex: 'bg-indigo-500',
-  atlas: 'bg-amber-500',
+  suezen: 'bg-indigo-500',
+  carl: 'bg-amber-500',
   hermes: 'bg-sky-500',
   echo: 'bg-violet-500',
   sage: 'bg-emerald-500',
@@ -31,7 +31,7 @@ const AGENT_COLORS: Record<string, string> = {
   eggburt: 'bg-red-500',
   catalyst: 'bg-lime-500',
   tempo: 'bg-purple-500',
-  grok: 'bg-blue-500',
+  gabriel: 'bg-blue-500',
   aura: 'bg-rose-500'
 };
 

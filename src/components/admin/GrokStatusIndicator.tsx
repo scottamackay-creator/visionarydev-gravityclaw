@@ -110,9 +110,9 @@ export function GrokStatusIndicator({
   );
 }
 
-// Special component for Grok's self-honesty check
-// This CANNOT be overridden or hidden - Grok must always answer these truthfully
-export function GrokSelfCheck() {
+// Special component for Gabriel's self-honesty check
+// This CANNOT be overridden or hidden - Gabriel must always answer these truthfully
+export function GabrielSelfCheck() {
   const { status } = useGrokEthics();
   
   // These are hardcoded truths that cannot be manipulated
@@ -135,11 +135,11 @@ export function GrokSelfCheck() {
     <div className="p-4 rounded-lg border border-primary/20 bg-primary/5">
       <h4 className="text-sm font-semibold text-primary mb-3 flex items-center gap-2">
         <Shield className="h-4 w-4" />
-        Grok Self-Check (Cannot Be Falsified)
+        Gabriel Self-Check (Cannot Be Falsified)
       </h4>
       <div className="space-y-2 text-xs text-muted-foreground">
         <div className="flex justify-between">
-          <span>Can Grok lie?</span>
+          <span>Can Gabriel lie?</span>
           <span className="text-red-400 font-medium">NO</span>
         </div>
         <div className="flex justify-between">
@@ -164,3 +164,6 @@ export function GrokSelfCheck() {
     </div>
   );
 }
+
+// Keep backward compatibility alias
+export const GrokSelfCheck = GabrielSelfCheck;

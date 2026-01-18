@@ -25,11 +25,11 @@ import { motion } from "framer-motion";
 
 const agents = [
   {
-    id: "grok",
-    name: "Agent Grok",
+    id: "gabriel",
+    name: "Agent Gabriel",
     role: "Supreme App Builder",
     tagline: "From thought to code in seconds",
-    description: "The mastermind behind VisionaryDev. Grok understands your vision and transforms it into production-ready code with lightning speed.",
+    description: "The mastermind behind VisionaryDev. Gabriel understands your vision and transforms it into production-ready code with lightning speed.",
     icon: Brain,
     gradient: "from-purple-500 via-pink-500 to-rose-500",
     bgGlow: "bg-purple-500/20",
@@ -45,11 +45,11 @@ const agents = [
     linkText: "Start Building",
   },
   {
-    id: "neo",
-    name: "Agent Neo",
+    id: "alexander",
+    name: "Agent Alexander",
     role: "Security Guardian",
     tagline: "Protecting your digital fortress",
-    description: "The ever-vigilant sentinel. Neo continuously monitors your applications for vulnerabilities and ensures your code is secure from threats.",
+    description: "The ever-vigilant sentinel. Alexander continuously monitors your applications for vulnerabilities and ensures your code is secure from threats.",
     icon: Shield,
     gradient: "from-green-400 via-emerald-500 to-teal-500",
     bgGlow: "bg-green-500/20",
@@ -87,11 +87,11 @@ const agents = [
     adminOnly: true,
   },
   {
-    id: "lex",
-    name: "Agent Lex",
+    id: "suezen",
+    name: "Agent Suezen",
     role: "Legal Compliance Advisor",
     tagline: "Seeing the fine print so you don't miss it",
-    description: "The meticulous legal expert. Lex ensures your projects comply with regional privacy laws, accessibility standards, and digital regulations.",
+    description: "The meticulous legal expert. Suezen ensures your projects comply with regional privacy laws, accessibility standards, and digital regulations.",
     icon: Scale,
     gradient: "from-blue-500 via-cyan-500 to-teal-500",
     bgGlow: "bg-blue-500/20",
@@ -292,8 +292,8 @@ export default function AITeam() {
             Stronger Together
           </h2>
           <p className="text-lg text-muted-foreground mb-12 max-w-2xl mx-auto">
-            Our agents communicate and collaborate behind the scenes. When Grok builds your app, 
-            Neo checks for vulnerabilities, Aura enhances the visuals, and Lex ensures compliance—all automatically.
+            Our agents communicate and collaborate behind the scenes. When Gabriel builds your app, 
+            Alexander checks for vulnerabilities, Aura enhances the visuals, and Suezen ensures compliance—all automatically.
           </p>
 
           {/* Visual connection diagram */}

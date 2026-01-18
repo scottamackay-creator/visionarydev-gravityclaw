@@ -9,8 +9,8 @@ const corsHeaders = {
 // Agent configuration with review responsibilities and weights
 const REVIEW_AGENTS = [
   { 
-    id: 'neo', 
-    name: 'Neo - Security Guardian', 
+    id: 'alexander', 
+    name: 'Alexander - Security Guardian', 
     functionName: 'agent-neo',
     weight: 2.0, 
     category: 'security',
@@ -27,8 +27,8 @@ const REVIEW_AGENTS = [
     description: 'WCAG compliance, screen reader compatibility, keyboard navigation'
   },
   { 
-    id: 'lex', 
-    name: 'Lex - Legal Compliance', 
+    id: 'suezen', 
+    name: 'Suezen - Legal Compliance', 
     functionName: 'agent-lex',
     weight: 1.5, 
     category: 'legal',
@@ -45,8 +45,8 @@ const REVIEW_AGENTS = [
     description: 'Design quality, visual polish, consistency'
   },
   { 
-    id: 'atlas', 
-    name: 'Atlas - Performance Architect', 
+    id: 'carl', 
+    name: 'Carl - Performance Architect', 
     functionName: 'atlas-architect',
     weight: 1.2, 
     category: 'performance',
@@ -63,8 +63,8 @@ const REVIEW_AGENTS = [
     description: 'Meta tags, headings, structured data, content quality'
   },
   { 
-    id: 'grok', 
-    name: 'Grok - Code Quality', 
+    id: 'gabriel', 
+    name: 'Gabriel - Code Quality', 
     functionName: 'grok-quality-check',
     weight: 1.0, 
     category: 'code',
