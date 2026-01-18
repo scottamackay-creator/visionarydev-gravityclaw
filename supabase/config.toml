@@ -242,3 +242,6 @@ verify_jwt = false
 
 [functions.jade-evaluator]
 verify_jwt = false
+
+[functions.eggburt-evaluator]
+verify_jwt = false
