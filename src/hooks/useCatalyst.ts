@@ -2,6 +2,21 @@ import { useState, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 
+export const CATALYST_STAGES = {
+  1: { label: 'Data Novice', icon: '🔬', color: 'bg-gray-500' },
+  2: { label: 'Growth Hacker', icon: '📊', color: 'bg-emerald-500' },
+  3: { label: 'Growth Expert', icon: '🧪', color: 'bg-green-500' },
+  4: { label: 'Optimization Master', icon: '🎯', color: 'bg-lime-500' },
+  5: { label: 'Growth Guardian', icon: '🚀', color: 'bg-gradient-to-r from-emerald-500 to-green-500' }
+};
+
+export const CATALYST_PERSONALITY = {
+  name: 'Catalyst',
+  title: 'Growth Hacker',
+  catchphrase: 'Every metric tells a story. I find the plot twist.',
+  traits: ['Data detective', 'Experiment junkie', 'Conversion optimizer', 'Insight generator', 'Growth mindset']
+};
+
 interface CatalystEvolution {
   id: string;
   stage: number;

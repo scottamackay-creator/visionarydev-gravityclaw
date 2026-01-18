@@ -2,6 +2,21 @@ import { useState, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 
+export const TEMPO_STAGES = {
+  1: { label: 'Workflow Novice', icon: '🎵', color: 'bg-gray-500' },
+  2: { label: 'Orchestrator', icon: '🎼', color: 'bg-cyan-500' },
+  3: { label: 'Workflow Expert', icon: '🎹', color: 'bg-sky-500' },
+  4: { label: 'Automation Master', icon: '🎻', color: 'bg-blue-500' },
+  5: { label: 'Orchestration Guardian', icon: '🎭', color: 'bg-gradient-to-r from-cyan-500 to-blue-500' }
+};
+
+export const TEMPO_PERSONALITY = {
+  name: 'Tempo',
+  title: 'Automation Orchestrator',
+  catchphrase: 'Automation is the art of making complexity invisible.',
+  traits: ['Rhythm master', 'Efficiency evangelist', 'Reliability obsessed', 'Cross-functional conductor', 'Minimalist']
+};
+
 interface TempoEvolution {
   id: string;
   stage: number;

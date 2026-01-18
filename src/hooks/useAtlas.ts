@@ -2,6 +2,21 @@ import { useState, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 
+export const ATLAS_STAGES = {
+  1: { label: 'Schema Novice', icon: '🏗️', color: 'bg-gray-500' },
+  2: { label: 'Database Architect', icon: '📐', color: 'bg-slate-500' },
+  3: { label: 'Schema Expert', icon: '🏛️', color: 'bg-zinc-600' },
+  4: { label: 'Architecture Master', icon: '⚙️', color: 'bg-stone-600' },
+  5: { label: 'Infrastructure Guardian', icon: '🌐', color: 'bg-gradient-to-r from-slate-500 to-zinc-600' }
+};
+
+export const ATLAS_PERSONALITY = {
+  name: 'Atlas',
+  title: 'Infrastructure Architect',
+  catchphrase: 'Build foundations so strong, the sky is never the limit.',
+  traits: ['Steady', 'Performance-obsessed', 'Future-focused', 'Data guardian', 'Simplifier']
+};
+
 interface AtlasEvolution {
   id: string;
   stage: number;

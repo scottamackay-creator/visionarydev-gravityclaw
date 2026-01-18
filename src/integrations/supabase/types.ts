@@ -469,6 +469,45 @@ export type Database = {
         }
         Relationships: []
       }
+      agent_collaboration_log: {
+        Row: {
+          action_requested: string | null
+          collaboration_type: string
+          completed_at: string | null
+          context: Json | null
+          created_at: string | null
+          from_agent: string
+          id: string
+          result: Json | null
+          status: string | null
+          to_agent: string
+        }
+        Insert: {
+          action_requested?: string | null
+          collaboration_type: string
+          completed_at?: string | null
+          context?: Json | null
+          created_at?: string | null
+          from_agent: string
+          id?: string
+          result?: Json | null
+          status?: string | null
+          to_agent: string
+        }
+        Update: {
+          action_requested?: string | null
+          collaboration_type?: string
+          completed_at?: string | null
+          context?: Json | null
+          created_at?: string | null
+          from_agent?: string
+          id?: string
+          result?: Json | null
+          status?: string | null
+          to_agent?: string
+        }
+        Relationships: []
+      }
       agent_graduation_log: {
         Row: {
           agent_id: string
