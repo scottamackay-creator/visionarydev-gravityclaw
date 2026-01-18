@@ -792,6 +792,63 @@ export type Database = {
         }
         Relationships: []
       }
+      agent_usage_log: {
+        Row: {
+          agent_id: string
+          agent_type: string
+          ai_model: string | null
+          bandwidth_bytes: number | null
+          created_at: string | null
+          error_message: string | null
+          execution_time_ms: number | null
+          function_name: string
+          id: string
+          invocation_time: string | null
+          metadata: Json | null
+          storage_bytes_used: number | null
+          success: boolean | null
+          tokens_input: number | null
+          tokens_output: number | null
+          user_id: string | null
+        }
+        Insert: {
+          agent_id: string
+          agent_type: string
+          ai_model?: string | null
+          bandwidth_bytes?: number | null
+          created_at?: string | null
+          error_message?: string | null
+          execution_time_ms?: number | null
+          function_name: string
+          id?: string
+          invocation_time?: string | null
+          metadata?: Json | null
+          storage_bytes_used?: number | null
+          success?: boolean | null
+          tokens_input?: number | null
+          tokens_output?: number | null
+          user_id?: string | null
+        }
+        Update: {
+          agent_id?: string
+          agent_type?: string
+          ai_model?: string | null
+          bandwidth_bytes?: number | null
+          created_at?: string | null
+          error_message?: string | null
+          execution_time_ms?: number | null
+          function_name?: string
+          id?: string
+          invocation_time?: string | null
+          metadata?: Json | null
+          storage_bytes_used?: number | null
+          success?: boolean | null
+          tokens_input?: number | null
+          tokens_output?: number | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       alexander_configs: {
         Row: {
           alert_dashboard: boolean | null
@@ -10671,6 +10728,22 @@ export type Database = {
       }
     }
     Views: {
+      agent_usage_daily: {
+        Row: {
+          agent_id: string | null
+          agent_type: string | null
+          avg_exec_time_ms: number | null
+          error_count: number | null
+          models_used: string[] | null
+          total_bandwidth: number | null
+          total_exec_time_ms: number | null
+          total_invocations: number | null
+          total_tokens_in: number | null
+          total_tokens_out: number | null
+          usage_date: string | null
+        }
+        Relationships: []
+      }
       builder_leaderboard: {
         Row: {
           avatar_url: string | null

@@ -1,6 +1,7 @@
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { trackAgentUsage } from "../_shared/usage-tracker.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -52,12 +53,17 @@ serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
+  const startTime = Date.now();
+  let actionSuccess = true;
+  let actionName = 'unknown';
+
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
     const { action, projectId, userId, data } = await req.json() as SterlingRequest;
+    actionName = action;
 
     console.log(`[Sterling] Action: ${action}, Project: ${projectId}, User: ${userId}`);
 
@@ -140,12 +146,40 @@ serve(async (req) => {
         result = { success: false, error: 'Unknown action' };
     }
 
+    // Track successful usage
+    await trackAgentUsage(supabase, {
+      agentId: 'sterling',
+      agentType: 'review_board',
+      functionName: 'sterling-revenue',
+      executionTimeMs: Date.now() - startTime,
+      success: true,
+      userId,
+      metadata: { action: actionName, projectId }
+    });
+
     return new Response(JSON.stringify(result), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   } catch (error: unknown) {
+    actionSuccess = false;
     const errorMessage = error instanceof Error ? error.message : 'Unknown error';
     console.error('[Sterling] Error:', error);
+    
+    // Track failed usage
+    const supabase = createClient(
+      Deno.env.get('SUPABASE_URL')!,
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+    );
+    await trackAgentUsage(supabase, {
+      agentId: 'sterling',
+      agentType: 'review_board',
+      functionName: 'sterling-revenue',
+      executionTimeMs: Date.now() - startTime,
+      success: false,
+      errorMessage,
+      metadata: { action: actionName }
+    });
+
     return new Response(JSON.stringify({ success: false, error: errorMessage }), {
       status: 500,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },

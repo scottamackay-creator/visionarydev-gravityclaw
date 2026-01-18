@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { trackAgentUsage } from "../_shared/usage-tracker.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -389,6 +390,16 @@ serve(async (req) => {
       metadata: { action, success: result.success }
     });
 
+    // Track usage for the dashboard
+    await trackAgentUsage(supabase, {
+      agentId: 'commander',
+      agentType: 'orchestrator',
+      functionName: 'commander-agent',
+      executionTimeMs: result.metrics.execution_time_ms,
+      success: result.success,
+      metadata: { action, confidence: result.metrics.confidence_score }
+    });
+
     return new Response(JSON.stringify(result), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' }
     });
@@ -396,6 +407,21 @@ serve(async (req) => {
   } catch (error: unknown) {
     const errorMessage = error instanceof Error ? error.message : 'Unknown error';
     console.error('Commander Agent Error:', error);
+    
+    // Track failed usage
+    const supabase = createClient(
+      Deno.env.get('SUPABASE_URL')!,
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+    );
+    await trackAgentUsage(supabase, {
+      agentId: 'commander',
+      agentType: 'orchestrator',
+      functionName: 'commander-agent',
+      executionTimeMs: Date.now() - startTime,
+      success: false,
+      errorMessage
+    });
+
     return new Response(JSON.stringify({
       success: false,
       error: errorMessage,
