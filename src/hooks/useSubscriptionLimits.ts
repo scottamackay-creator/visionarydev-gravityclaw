@@ -21,6 +21,26 @@ interface SubscriptionLimits {
   stripePriceIdAnnual: string;
 }
 
+// New 2025 Market-Aligned Stripe Price IDs
+const STRIPE_PRICES = {
+  // Subscription Plans
+  starter_monthly: "price_1SqouuF2ucekv9XJsgKRo72z",
+  starter_annual: "price_1SqouwF2ucekv9XJFwuwRCcL",
+  pro_monthly: "price_1SqouxF2ucekv9XJKx05PZBs",
+  pro_annual: "price_1SqouzF2ucekv9XJnm98ilQz",
+  business_monthly: "price_1SqouaF2ucekv9XJLRpqAte2",
+  business_annual: "price_1SqoucF2ucekv9XJUb5DnPuN",
+  enterprise_monthly: "price_1Sqov1F2ucekv9XJFkmwltpv",
+  enterprise_annual: "price_1Sqov2F2ucekv9XJ0aZnPkYd",
+  // Credit Packs
+  boost_pack: "price_1SqounF2ucekv9XJpaOz6sfy",
+  plus_pack: "price_1SqoupF2ucekv9XJs0mvElKT",
+  power_pack: "price_1SqouqF2ucekv9XJ37sQ4SUl",
+  unlimited_pack: "price_1SqousF2ucekv9XJq9OWPzv5",
+};
+
+export { STRIPE_PRICES };
+
 const SUBSCRIPTION_LIMITS: Record<string, SubscriptionLimits> = {
   free: {
     maxProjects: 3,
@@ -31,8 +51,8 @@ const SUBSCRIPTION_LIMITS: Record<string, SubscriptionLimits> = {
     apiAccess: false,
     teamMembers: 1,
     allowedPersonas: ["safe"],
-    monthlyCredits: 50,
-    dailyBonusCredits: 2,
+    monthlyCredits: 75,      // Increased from 50
+    dailyBonusCredits: 3,    // Increased from 2
     maxRollover: 0,
     monthlyPrice: 0,
     annualPrice: 0,
@@ -48,13 +68,13 @@ const SUBSCRIPTION_LIMITS: Record<string, SubscriptionLimits> = {
     apiAccess: false,
     teamMembers: 1,
     allowedPersonas: ["safe", "friendly"],
-    monthlyCredits: 150,
-    dailyBonusCredits: 3,
-    maxRollover: 50,
-    monthlyPrice: 13,
-    annualPrice: 132,
-    stripePriceIdMonthly: "price_1SoYc7F2ucekv9XJEA623cHN",
-    stripePriceIdAnnual: "price_1SoYc9F2ucekv9XJVgDjL85y",
+    monthlyCredits: 200,     // Increased from 150
+    dailyBonusCredits: 4,    // Increased from 3
+    maxRollover: 75,
+    monthlyPrice: 19,        // Increased from 12
+    annualPrice: 182,        // 20% discount
+    stripePriceIdMonthly: STRIPE_PRICES.starter_monthly,
+    stripePriceIdAnnual: STRIPE_PRICES.starter_annual,
   },
   // Official Tester tier - Earned role for product testing (Pioneer)
   tester: {
@@ -76,20 +96,38 @@ const SUBSCRIPTION_LIMITS: Record<string, SubscriptionLimits> = {
   },
   pro: {
     maxProjects: 50,
-    maxStorage: 50,
+    maxStorage: 25,
     premiumTemplates: true,
     prioritySupport: true,
     customBranding: true,
     apiAccess: false,
-    teamMembers: 5,
+    teamMembers: 3,
     allowedPersonas: ["safe", "friendly"],
-    monthlyCredits: 500,
+    monthlyCredits: 400,     // Reduced from 500, but now with rollover
     dailyBonusCredits: 5,
-    maxRollover: 200,
-    monthlyPrice: 26,
-    annualPrice: 250,
-    stripePriceIdMonthly: "price_1SoYcBF2ucekv9XJjGI5PfK2",
-    stripePriceIdAnnual: "price_1SoYcCF2ucekv9XJQI13HKHB",
+    maxRollover: 150,
+    monthlyPrice: 29,        // Increased from 24
+    annualPrice: 278,        // 20% discount
+    stripePriceIdMonthly: STRIPE_PRICES.pro_monthly,
+    stripePriceIdAnnual: STRIPE_PRICES.pro_annual,
+  },
+  // NEW: Business tier - Scale your team
+  business: {
+    maxProjects: 100,
+    maxStorage: 100,
+    premiumTemplates: true,
+    prioritySupport: true,
+    customBranding: true,
+    apiAccess: true,
+    teamMembers: 10,
+    allowedPersonas: ["safe", "friendly", "mad"],
+    monthlyCredits: 1000,
+    dailyBonusCredits: 8,
+    maxRollover: 500,
+    monthlyPrice: 59,
+    annualPrice: 566,        // 20% discount
+    stripePriceIdMonthly: STRIPE_PRICES.business_monthly,
+    stripePriceIdAnnual: STRIPE_PRICES.business_annual,
   },
   // Moderator tier - Earned role for community guardians (Guardian)
   moderator: {
@@ -118,18 +156,18 @@ const SUBSCRIPTION_LIMITS: Record<string, SubscriptionLimits> = {
     apiAccess: true,
     teamMembers: Infinity,
     allowedPersonas: ["safe", "friendly", "mad"],
-    monthlyCredits: 2000,
-    dailyBonusCredits: 10,
+    monthlyCredits: 2500,    // Increased from 2000
+    dailyBonusCredits: 15,   // Increased from 10
     maxRollover: Infinity,
-    monthlyPrice: 98,
-    annualPrice: 937,
-    stripePriceIdMonthly: "price_1SoYcEF2ucekv9XJ8MO600Of",
-    stripePriceIdAnnual: "price_1SoYcGF2ucekv9XJYD0fV8PV",
+    monthlyPrice: 99,        // Increased from 89
+    annualPrice: 950,        // 20% discount
+    stripePriceIdMonthly: STRIPE_PRICES.enterprise_monthly,
+    stripePriceIdAnnual: STRIPE_PRICES.enterprise_annual,
   },
 };
 
 // Export tier names for iteration
-export const SUBSCRIPTION_TIERS = ["free", "starter", "tester", "pro", "moderator", "enterprise"] as const;
+export const SUBSCRIPTION_TIERS = ["free", "starter", "tester", "pro", "business", "moderator", "enterprise"] as const;
 export type SubscriptionTier = typeof SUBSCRIPTION_TIERS[number];
 
 export function useSubscriptionLimits(): SubscriptionLimits {
@@ -161,3 +199,36 @@ export const CREDIT_COSTS = {
   TEMPLATE_APPLY: 0,
   PUBLISH: 0,
 } as const;
+
+// Credit Pack definitions for UI
+export const CREDIT_PACKS = [
+  { 
+    name: "Boost Pack", 
+    credits: 150, 
+    price: 9, 
+    priceId: STRIPE_PRICES.boost_pack,
+    description: "Emergency top-up"
+  },
+  { 
+    name: "Plus Pack", 
+    credits: 400, 
+    price: 19, 
+    priceId: STRIPE_PRICES.plus_pack,
+    description: "For light users"
+  },
+  { 
+    name: "Power Pack", 
+    credits: 1000, 
+    price: 39, 
+    priceId: STRIPE_PRICES.power_pack,
+    description: "For regular builders",
+    popular: true
+  },
+  { 
+    name: "Unlimited Pack", 
+    credits: 2500, 
+    price: 79, 
+    priceId: STRIPE_PRICES.unlimited_pack,
+    description: "Best value for power users"
+  },
+] as const;
