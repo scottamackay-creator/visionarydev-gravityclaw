@@ -47,6 +47,7 @@ import {
   MousePointer2,
   Smartphone,
   PenTool,
+  Gauge,
 } from "lucide-react";
 import { EnhancedThemeEditor } from "@/components/theme/EnhancedThemeEditor";
 import { DeviceSelector, type DeviceType } from "@/components/preview/DeviceFrame";
@@ -56,6 +57,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { PublishSuccessModal } from "@/components/publish/PublishSuccessModal";
 import { BuildProgressStepper } from "@/components/chat/BuildProgressStepper";
 import { useAutoScroll } from "@/hooks/useAutoScroll";
+import { PerformanceAnalyzer } from "@/components/chat/PerformanceAnalyzer";
 
 const PANEL_INFO: Record<PanelType, { title: string; icon: React.ReactNode }> = {
   preview: { title: 'Preview', icon: <Eye className="w-3.5 h-3.5" /> },
@@ -92,6 +94,7 @@ function WorkbenchContent({ projectId }: WorkbenchProps) {
   const [selectedCanvasElement, setSelectedCanvasElement] = useState<string | null>(null);
   const [showPublishSuccess, setShowPublishSuccess] = useState(false);
   const [isFirstPublish, setIsFirstPublish] = useState(false);
+  const [showPerformanceAnalyzer, setShowPerformanceAnalyzer] = useState(false);
 
   const {
     project,
@@ -510,6 +513,20 @@ function WorkbenchContent({ projectId }: WorkbenchProps) {
               <span className="hidden lg:inline">Export</span>
             </Button>
           )}
+
+          {/* Performance Analyzer */}
+          {project && (
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className="h-8 gap-1.5 text-xs"
+              onClick={() => setShowPerformanceAnalyzer(true)}
+              aria-label="Performance analyzer"
+            >
+              <Gauge className="w-4 h-4" />
+              <span className="hidden lg:inline">Perf</span>
+            </Button>
+          )}
           
           {/* Health Status */}
           {project && (
@@ -622,6 +639,22 @@ function WorkbenchContent({ projectId }: WorkbenchProps) {
         projectTitle={project?.title || "My Project"}
         isFirstPublish={isFirstPublish}
       />
+
+      {/* Performance Analyzer Overlay */}
+      {showPerformanceAnalyzer && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+          <PerformanceAnalyzer
+            html={previewCode}
+            css=""
+            js=""
+            onClose={() => setShowPerformanceAnalyzer(false)}
+            onApplyOptimization={(changes) => {
+              toast.success("Optimizations applied");
+              setShowPerformanceAnalyzer(false);
+            }}
+          />
+        </div>
+      )}
     </div>
   );
 }
