@@ -10703,13 +10703,15 @@ export type Database = {
         }[]
       }
       get_moderator_tier: { Args: { _user_id: string }; Returns: number }
-      get_session_limit: {
-        Args: { _user_id: string }
-        Returns: {
-          max_sessions: number
-          warn_on_exceed: boolean
-        }[]
-      }
+      get_session_limit:
+        | { Args: never; Returns: number }
+        | {
+            Args: { _user_id: string }
+            Returns: {
+              max_sessions: number
+              warn_on_exceed: boolean
+            }[]
+          }
       get_synthetic_run_stats: {
         Args: { p_project_id: string }
         Returns: {
