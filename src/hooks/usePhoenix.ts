@@ -24,6 +24,10 @@ interface PhoenixEvolution {
   total_actions: number;
   successful_actions: number;
   success_rate: number;
+  content_published?: number;
+  avg_seo_score?: number;
+  total_views?: number;
+  top_performing_keywords?: string;
 }
 
 interface Content {

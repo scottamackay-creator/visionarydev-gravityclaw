@@ -24,6 +24,10 @@ interface CatalystEvolution {
   total_actions: number;
   successful_actions: number;
   success_rate: number;
+  experiments_completed?: number;
+  winning_experiments?: number;
+  conversion_improvements?: number;
+  insights_actioned?: number;
 }
 
 interface Experiment {
