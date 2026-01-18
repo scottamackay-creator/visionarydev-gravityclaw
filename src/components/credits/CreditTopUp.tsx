@@ -1,68 +1,36 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Coins, Zap, Crown, Rocket } from "lucide-react";
+import { Coins, Zap, Rocket, Star, TrendingUp } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-
-interface CreditPack {
-  id: string;
-  name: string;
-  credits: number;
-  price_cents: number;
-  stripe_price_id: string | null;
-}
+import { CREDIT_PACKS } from "@/hooks/useSubscriptionLimits";
 
 const PACK_ICONS = {
-  "Small Pack": Coins,
-  "Medium Pack": Zap,
-  "Large Pack": Crown,
-  "Mega Pack": Rocket,
+  "Boost Pack": Zap,
+  "Plus Pack": Star,
+  "Power Pack": Rocket,
+  "Unlimited Pack": TrendingUp,
 };
 
 const PACK_COLORS = {
-  "Small Pack": "border-muted",
-  "Medium Pack": "border-blue-500/50",
-  "Large Pack": "border-purple-500/50",
-  "Mega Pack": "border-amber-500/50 shadow-amber-500/20 shadow-lg",
+  "Boost Pack": "border-muted",
+  "Plus Pack": "border-blue-500/50",
+  "Power Pack": "border-primary/50 shadow-primary/20 shadow-lg",
+  "Unlimited Pack": "border-amber-500/50",
 };
 
 export function CreditTopUp() {
-  const [packs, setPacks] = useState<CreditPack[]>([]);
   const [loading, setLoading] = useState<string | null>(null);
   const { toast } = useToast();
 
-  useEffect(() => {
-    fetchPacks();
-  }, []);
-
-  const fetchPacks = async () => {
-    const { data, error } = await supabase
-      .from("credit_packs")
-      .select("*")
-      .eq("is_active", true)
-      .order("credits", { ascending: true });
-
-    if (!error && data) {
-      setPacks(data);
-    }
-  };
-
-  const handlePurchase = async (pack: CreditPack) => {
-    if (!pack.stripe_price_id) {
-      toast({
-        title: "Coming Soon",
-        description: "Credit packs will be available for purchase soon!",
-      });
-      return;
-    }
-
-    setLoading(pack.id);
+  const handlePurchase = async (pack: typeof CREDIT_PACKS[number]) => {
+    setLoading(pack.name);
     try {
       const { data, error } = await supabase.functions.invoke("create-checkout", {
         body: {
-          priceId: pack.stripe_price_id,
+          priceId: pack.priceId,
           mode: "payment",
           successUrl: `${window.location.origin}/dashboard?credits_purchased=true`,
           cancelUrl: `${window.location.origin}/dashboard`,
@@ -85,26 +53,9 @@ export function CreditTopUp() {
     }
   };
 
-  const calculatePerCredit = (credits: number, priceCents: number) => {
-    return (priceCents / credits / 100).toFixed(3);
+  const calculatePerCredit = (credits: number, price: number) => {
+    return (price / credits).toFixed(3);
   };
-
-  const getBestValue = () => {
-    if (packs.length === 0) return null;
-    let best = packs[0];
-    let bestRate = packs[0].price_cents / packs[0].credits;
-    
-    for (const pack of packs) {
-      const rate = pack.price_cents / pack.credits;
-      if (rate < bestRate) {
-        bestRate = rate;
-        best = pack;
-      }
-    }
-    return best.id;
-  };
-
-  const bestValueId = getBestValue();
 
   return (
     <div className="space-y-4">
@@ -118,14 +69,14 @@ export function CreditTopUp() {
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {packs.map((pack) => {
+        {CREDIT_PACKS.map((pack) => {
           const Icon = PACK_ICONS[pack.name as keyof typeof PACK_ICONS] || Coins;
           const colorClass = PACK_COLORS[pack.name as keyof typeof PACK_COLORS] || "border-muted";
-          const isBestValue = pack.id === bestValueId;
+          const isBestValue = pack.name === "Power Pack";
 
           return (
             <Card 
-              key={pack.id} 
+              key={pack.name} 
               className={`relative transition-all hover:scale-105 ${colorClass} ${
                 isBestValue ? 'ring-2 ring-primary' : ''
               }`}
@@ -149,26 +100,30 @@ export function CreditTopUp() {
               <CardContent className="space-y-3 text-center">
                 <div>
                   <span className="text-2xl font-bold">
-                    ${(pack.price_cents / 100).toFixed(0)}
+                    ${pack.price}
                   </span>
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  ${calculatePerCredit(pack.credits, pack.price_cents)} per credit
+                  ${calculatePerCredit(pack.credits, pack.price)} per credit
                 </p>
                 <Button
                   className="w-full"
                   variant={isBestValue ? "default" : "outline"}
                   size="sm"
                   onClick={() => handlePurchase(pack)}
-                  disabled={loading === pack.id}
+                  disabled={loading === pack.name}
                 >
-                  {loading === pack.id ? "Processing..." : "Buy Now"}
+                  {loading === pack.name ? "Processing..." : "Buy Now"}
                 </Button>
               </CardContent>
             </Card>
           );
         })}
       </div>
+
+      <p className="text-xs text-muted-foreground text-center">
+        Credits never expire and can be used for any AI feature.
+      </p>
     </div>
   );
 }
