@@ -17,6 +17,11 @@ import { ConcurrentSessionWarning } from "@/components/auth/ConcurrentSessionWar
 import { RouteTracker } from "@/components/providers/RouteTracker";
 import { Loader2 } from "lucide-react";
 
+// Layouts
+import { PublicLayout } from "@/layouts/PublicLayout";
+import { AppLayout } from "@/layouts/AppLayout";
+import { AdminLayout } from "@/layouts/AdminLayout";
+
 // Lazy load pages for better initial load performance
 const Landing = lazy(() => import("./pages/Landing"));
 const Auth = lazy(() => import("./pages/Auth"));
@@ -119,72 +124,324 @@ const App = () => (
                     <RouteTracker>
                       <ConcurrentSessionWarning />
                       <Suspense fallback={<PageLoader />}>
-                      <Routes>
-                  {/* Public routes */}
-                  <Route path="/" element={<Landing />} />
-                  <Route path="/auth" element={<Auth />} />
-                  <Route path="/p/:projectId" element={<PublishedProject />} />
-                  <Route path="/pricing" element={<Pricing />} />
-                  <Route path="/terms" element={<Terms />} />
-                  <Route path="/privacy" element={<Privacy />} />
-                  <Route path="/agents" element={<AITeam />} />
-                  <Route path="/protection" element={<ProtectedRoute><ProtectionDashboard /></ProtectedRoute>} />
-                  <Route path="/payment-success" element={<PaymentSuccess />} />
-                  
-                  {/* Secret vault - isolated admin backdoor (no auth wrapper, handles its own auth) */}
-                  <Route path="/vault-9x7k" element={<SecretVault />} />
-                  
-                  {/* Protected routes */}
-                  <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
-                        <Route path="/chat" element={<ProtectedRoute><ChatBuilder /></ProtectedRoute>} />
-                        <Route path="/chat/:projectId" element={<ProtectedRoute><ChatBuilder /></ProtectedRoute>} />
-                        <Route path="/account" element={<ProtectedRoute><Account /></ProtectedRoute>} />
-                        <Route path="/marketplace" element={<ProtectedRoute><Marketplace /></ProtectedRoute>} />
-                        <Route path="/plugins" element={<ProtectedRoute><Plugins /></ProtectedRoute>} />
-                        <Route path="/editor/:projectId" element={<ProtectedRoute><Editor /></ProtectedRoute>} />
-                        <Route path="/affiliates" element={<ProtectedRoute><AffiliateDashboard /></ProtectedRoute>} />
-                        <Route path="/tutorials" element={<Tutorials />} />
-                        <Route path="/community" element={<ProtectedRoute><Community /></ProtectedRoute>} />
-                        
-                        {/* Admin routes */}
-                  <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
-                  <Route path="/admin/users" element={<AdminRoute><UserManagement /></AdminRoute>} />
-                  <Route path="/admin/settings" element={<AdminRoute><SystemSettings /></AdminRoute>} />
-                  <Route path="/admin/chat-logs" element={<AdminRoute><ChatLogs /></AdminRoute>} />
-                  <Route path="/admin/security" element={<AdminRoute><SecurityDashboard /></AdminRoute>} />
-                  <Route path="/admin/control-room" element={<AdminRoute><ControlRoom /></AdminRoute>} />
-                  <Route path="/admin/redemption-codes" element={<AdminRoute><RedemptionCodes /></AdminRoute>} />
-                  <Route path="/admin/system" element={<AdminRoute><SystemMonitor /></AdminRoute>} />
-                  <Route path="/admin/alerts" element={<AdminRoute><AlertCenter /></AdminRoute>} />
-                  <Route path="/admin/audit" element={<AdminRoute><AuditViewer /></AdminRoute>} />
-                  <Route path="/admin/dev-lab" element={<AdminRoute><DevLab /></AdminRoute>} />
-                  <Route path="/admin/synthetics" element={<AdminRoute><SyntheticLab /></AdminRoute>} />
-                  <Route path="/admin/aura" element={<AdminRoute><AuraStudio /></AdminRoute>} />
-                  <Route path="/admin/ecosystem" element={<AdminRoute><EcosystemHealth /></AdminRoute>} />
-                  <Route path="/admin/commander" element={<AdminRoute><CommanderDashboard /></AdminRoute>} />
-                  <Route path="/admin/roles" element={<AdminRoute><RoleManagement /></AdminRoute>} />
-                  <Route path="/admin/bugs" element={<AdminRoute><BugReview /></AdminRoute>} />
-                  <Route path="/admin/legal" element={<AdminRoute><LegalLab /></AdminRoute>} />
-                  <Route path="/admin/compliance" element={<AdminRoute><ComplianceDashboard /></AdminRoute>} />
-                  <Route path="/admin/evolution" element={<AdminRoute><AgentEvolution /></AdminRoute>} />
-                  <Route path="/admin/platform-test" element={<AdminRoute><PlatformTesting /></AdminRoute>} />
-                  <Route path="/admin/jade" element={<AdminRoute><JadeDashboard /></AdminRoute>} />
-                  <Route path="/admin/eggburt" element={<AdminRoute><EggburtDashboard /></AdminRoute>} />
-                  <Route path="/admin/hermes" element={<AdminRoute><HermesDashboard /></AdminRoute>} />
-                  <Route path="/admin/sage" element={<AdminRoute><SageDashboard /></AdminRoute>} />
-                  <Route path="/admin/atlas" element={<AdminRoute><AtlasDashboard /></AdminRoute>} />
-                  <Route path="/admin/phoenix" element={<AdminRoute><PhoenixDashboard /></AdminRoute>} />
-                  <Route path="/admin/echo" element={<AdminRoute><EchoDashboard /></AdminRoute>} />
-                  <Route path="/admin/tempo" element={<AdminRoute><TempoDashboard /></AdminRoute>} />
-                  <Route path="/admin/lumen" element={<AdminRoute><LumenDashboard /></AdminRoute>} />
-                  <Route path="/admin/catalyst" element={<AdminRoute><CatalystDashboard /></AdminRoute>} />
-                  <Route path="/admin/review-board" element={<AdminRoute><ReviewBoardDashboard /></AdminRoute>} />
-                  <Route path="/admin/alexander-curator" element={<AdminRoute><AlexanderCurator /></AdminRoute>} />
-                  
-                        {/* Catch-all */}
-                        <Route path="*" element={<NotFound />} />
-                      </Routes>
-                    </Suspense>
+                        <Routes>
+                          {/* Public routes - no layout wrapper (handled internally) */}
+                          <Route path="/" element={<Landing />} />
+                          <Route path="/auth" element={<Auth />} />
+                          <Route path="/p/:projectId" element={<PublishedProject />} />
+                          <Route path="/pricing" element={<Pricing />} />
+                          <Route path="/terms" element={<Terms />} />
+                          <Route path="/privacy" element={<Privacy />} />
+                          <Route path="/agents" element={<AITeam />} />
+                          <Route path="/payment-success" element={<PaymentSuccess />} />
+                          <Route path="/tutorials" element={<Tutorials />} />
+                          
+                          {/* Secret vault - isolated admin backdoor (no auth wrapper, handles its own auth) */}
+                          <Route path="/vault-9x7k" element={<SecretVault />} />
+                          
+                          {/* Protected routes - with AppLayout */}
+                          <Route path="/dashboard" element={
+                            <ProtectedRoute>
+                              <AppLayout>
+                                <Dashboard />
+                              </AppLayout>
+                            </ProtectedRoute>
+                          } />
+                          <Route path="/chat" element={
+                            <ProtectedRoute>
+                              <ChatBuilder />
+                            </ProtectedRoute>
+                          } />
+                          <Route path="/chat/:projectId" element={
+                            <ProtectedRoute>
+                              <ChatBuilder />
+                            </ProtectedRoute>
+                          } />
+                          <Route path="/protection" element={
+                            <ProtectedRoute>
+                              <AppLayout>
+                                <ProtectionDashboard />
+                              </AppLayout>
+                            </ProtectedRoute>
+                          } />
+                          <Route path="/account" element={
+                            <ProtectedRoute>
+                              <AppLayout>
+                                <Account />
+                              </AppLayout>
+                            </ProtectedRoute>
+                          } />
+                          <Route path="/marketplace" element={
+                            <ProtectedRoute>
+                              <AppLayout>
+                                <Marketplace />
+                              </AppLayout>
+                            </ProtectedRoute>
+                          } />
+                          <Route path="/plugins" element={
+                            <ProtectedRoute>
+                              <AppLayout>
+                                <Plugins />
+                              </AppLayout>
+                            </ProtectedRoute>
+                          } />
+                          <Route path="/editor/:projectId" element={
+                            <ProtectedRoute>
+                              <Editor />
+                            </ProtectedRoute>
+                          } />
+                          <Route path="/affiliates" element={
+                            <ProtectedRoute>
+                              <AppLayout>
+                                <AffiliateDashboard />
+                              </AppLayout>
+                            </ProtectedRoute>
+                          } />
+                          <Route path="/community" element={
+                            <ProtectedRoute>
+                              <AppLayout>
+                                <Community />
+                              </AppLayout>
+                            </ProtectedRoute>
+                          } />
+                          
+                          {/* Admin routes - with AdminLayout */}
+                          <Route path="/admin" element={
+                            <AdminRoute>
+                              <AdminLayout>
+                                <AdminDashboard />
+                              </AdminLayout>
+                            </AdminRoute>
+                          } />
+                          <Route path="/admin/users" element={
+                            <AdminRoute>
+                              <AdminLayout>
+                                <UserManagement />
+                              </AdminLayout>
+                            </AdminRoute>
+                          } />
+                          <Route path="/admin/settings" element={
+                            <AdminRoute>
+                              <AdminLayout>
+                                <SystemSettings />
+                              </AdminLayout>
+                            </AdminRoute>
+                          } />
+                          <Route path="/admin/chat-logs" element={
+                            <AdminRoute>
+                              <AdminLayout>
+                                <ChatLogs />
+                              </AdminLayout>
+                            </AdminRoute>
+                          } />
+                          <Route path="/admin/security" element={
+                            <AdminRoute>
+                              <AdminLayout>
+                                <SecurityDashboard />
+                              </AdminLayout>
+                            </AdminRoute>
+                          } />
+                          <Route path="/admin/control-room" element={
+                            <AdminRoute>
+                              <AdminLayout>
+                                <ControlRoom />
+                              </AdminLayout>
+                            </AdminRoute>
+                          } />
+                          <Route path="/admin/redemption-codes" element={
+                            <AdminRoute>
+                              <AdminLayout>
+                                <RedemptionCodes />
+                              </AdminLayout>
+                            </AdminRoute>
+                          } />
+                          <Route path="/admin/system" element={
+                            <AdminRoute>
+                              <AdminLayout>
+                                <SystemMonitor />
+                              </AdminLayout>
+                            </AdminRoute>
+                          } />
+                          <Route path="/admin/alerts" element={
+                            <AdminRoute>
+                              <AdminLayout>
+                                <AlertCenter />
+                              </AdminLayout>
+                            </AdminRoute>
+                          } />
+                          <Route path="/admin/audit" element={
+                            <AdminRoute>
+                              <AdminLayout>
+                                <AuditViewer />
+                              </AdminLayout>
+                            </AdminRoute>
+                          } />
+                          <Route path="/admin/dev-lab" element={
+                            <AdminRoute>
+                              <AdminLayout>
+                                <DevLab />
+                              </AdminLayout>
+                            </AdminRoute>
+                          } />
+                          <Route path="/admin/synthetics" element={
+                            <AdminRoute>
+                              <AdminLayout>
+                                <SyntheticLab />
+                              </AdminLayout>
+                            </AdminRoute>
+                          } />
+                          <Route path="/admin/aura" element={
+                            <AdminRoute>
+                              <AdminLayout>
+                                <AuraStudio />
+                              </AdminLayout>
+                            </AdminRoute>
+                          } />
+                          <Route path="/admin/ecosystem" element={
+                            <AdminRoute>
+                              <AdminLayout>
+                                <EcosystemHealth />
+                              </AdminLayout>
+                            </AdminRoute>
+                          } />
+                          <Route path="/admin/commander" element={
+                            <AdminRoute>
+                              <AdminLayout>
+                                <CommanderDashboard />
+                              </AdminLayout>
+                            </AdminRoute>
+                          } />
+                          <Route path="/admin/roles" element={
+                            <AdminRoute>
+                              <AdminLayout>
+                                <RoleManagement />
+                              </AdminLayout>
+                            </AdminRoute>
+                          } />
+                          <Route path="/admin/bugs" element={
+                            <AdminRoute>
+                              <AdminLayout>
+                                <BugReview />
+                              </AdminLayout>
+                            </AdminRoute>
+                          } />
+                          <Route path="/admin/legal" element={
+                            <AdminRoute>
+                              <AdminLayout>
+                                <LegalLab />
+                              </AdminLayout>
+                            </AdminRoute>
+                          } />
+                          <Route path="/admin/compliance" element={
+                            <AdminRoute>
+                              <AdminLayout>
+                                <ComplianceDashboard />
+                              </AdminLayout>
+                            </AdminRoute>
+                          } />
+                          <Route path="/admin/evolution" element={
+                            <AdminRoute>
+                              <AdminLayout>
+                                <AgentEvolution />
+                              </AdminLayout>
+                            </AdminRoute>
+                          } />
+                          <Route path="/admin/platform-test" element={
+                            <AdminRoute>
+                              <AdminLayout>
+                                <PlatformTesting />
+                              </AdminLayout>
+                            </AdminRoute>
+                          } />
+                          <Route path="/admin/jade" element={
+                            <AdminRoute>
+                              <AdminLayout>
+                                <JadeDashboard />
+                              </AdminLayout>
+                            </AdminRoute>
+                          } />
+                          <Route path="/admin/eggburt" element={
+                            <AdminRoute>
+                              <AdminLayout>
+                                <EggburtDashboard />
+                              </AdminLayout>
+                            </AdminRoute>
+                          } />
+                          <Route path="/admin/hermes" element={
+                            <AdminRoute>
+                              <AdminLayout>
+                                <HermesDashboard />
+                              </AdminLayout>
+                            </AdminRoute>
+                          } />
+                          <Route path="/admin/sage" element={
+                            <AdminRoute>
+                              <AdminLayout>
+                                <SageDashboard />
+                              </AdminLayout>
+                            </AdminRoute>
+                          } />
+                          <Route path="/admin/atlas" element={
+                            <AdminRoute>
+                              <AdminLayout>
+                                <AtlasDashboard />
+                              </AdminLayout>
+                            </AdminRoute>
+                          } />
+                          <Route path="/admin/phoenix" element={
+                            <AdminRoute>
+                              <AdminLayout>
+                                <PhoenixDashboard />
+                              </AdminLayout>
+                            </AdminRoute>
+                          } />
+                          <Route path="/admin/echo" element={
+                            <AdminRoute>
+                              <AdminLayout>
+                                <EchoDashboard />
+                              </AdminLayout>
+                            </AdminRoute>
+                          } />
+                          <Route path="/admin/tempo" element={
+                            <AdminRoute>
+                              <AdminLayout>
+                                <TempoDashboard />
+                              </AdminLayout>
+                            </AdminRoute>
+                          } />
+                          <Route path="/admin/lumen" element={
+                            <AdminRoute>
+                              <AdminLayout>
+                                <LumenDashboard />
+                              </AdminLayout>
+                            </AdminRoute>
+                          } />
+                          <Route path="/admin/catalyst" element={
+                            <AdminRoute>
+                              <AdminLayout>
+                                <CatalystDashboard />
+                              </AdminLayout>
+                            </AdminRoute>
+                          } />
+                          <Route path="/admin/review-board" element={
+                            <AdminRoute>
+                              <AdminLayout>
+                                <ReviewBoardDashboard />
+                              </AdminLayout>
+                            </AdminRoute>
+                          } />
+                          <Route path="/admin/alexander-curator" element={
+                            <AdminRoute>
+                              <AdminLayout>
+                                <AlexanderCurator />
+                              </AdminLayout>
+                            </AdminRoute>
+                          } />
+                          
+                          {/* Catch-all */}
+                          <Route path="*" element={<NotFound />} />
+                        </Routes>
+                      </Suspense>
                     </RouteTracker>
                   </BrowserRouter>
                 </TooltipProvider>
