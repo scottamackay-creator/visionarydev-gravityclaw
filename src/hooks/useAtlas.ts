@@ -11,7 +11,7 @@ export const ATLAS_STAGES = {
 };
 
 export const ATLAS_PERSONALITY = {
-  name: 'Atlas',
+  name: 'Miles',
   title: 'Infrastructure Architect',
   catchphrase: 'Build foundations so strong, the sky is never the limit.',
   traits: ['Steady', 'Performance-obsessed', 'Future-focused', 'Data guardian', 'Simplifier']

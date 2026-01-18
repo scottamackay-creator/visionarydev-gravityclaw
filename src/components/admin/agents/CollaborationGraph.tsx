@@ -22,7 +22,7 @@ const AGENT_COLORS: Record<string, string> = {
   alexander: 'bg-green-500',
   lumen: 'bg-cyan-500',
   suezen: 'bg-indigo-500',
-  carl: 'bg-amber-500',
+  miles: 'bg-amber-500',
   hermes: 'bg-sky-500',
   echo: 'bg-violet-500',
   sage: 'bg-emerald-500',

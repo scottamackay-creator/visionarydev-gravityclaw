@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Rocket, Loader2, ExternalLink, Copy, Check } from "lucide-react";
+import { Rocket, Loader2, ExternalLink, Copy, Check, ClipboardCheck } from "lucide-react";
 import { useR2Deploy } from "@/hooks/useR2Deploy";
+import { useReviewBoard } from "@/hooks/useReviewBoard";
+import { PublishReviewModal } from "@/components/workspace/PublishReviewModal";
 import {
   Dialog,
   DialogContent,
@@ -35,10 +37,46 @@ export function R2DeployButton({
   className,
 }: R2DeployButtonProps) {
   const { deploy, isDeploying, lastDeployment } = useR2Deploy();
+  const { initiateReview, checkEligibility, loading: reviewLoading } = useReviewBoard();
+  
   const [showSuccessDialog, setShowSuccessDialog] = useState(false);
+  const [showReviewModal, setShowReviewModal] = useState(false);
+  const [reviewSessionId, setReviewSessionId] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
   const handleDeploy = async () => {
+    try {
+      // Check if we have a recent approved review
+      const eligibility = await checkEligibility(projectId);
+      
+      if (eligibility.reviewRequired) {
+        // Initiate a new review
+        const reviewResult = await initiateReview(
+          projectId,
+          undefined, // projectUrl - will be available after deploy
+          title,
+          html,
+          css,
+          js
+        );
+        
+        if (reviewResult?.sessionId) {
+          setReviewSessionId(reviewResult.sessionId);
+          setShowReviewModal(true);
+          return;
+        }
+      }
+      
+      // If we have an approved review or no review required, deploy directly
+      await performDeploy();
+    } catch (error) {
+      console.error('[R2Deploy] Error checking eligibility:', error);
+      // If eligibility check fails, proceed with deploy anyway
+      await performDeploy();
+    }
+  };
+
+  const performDeploy = async () => {
     const result = await deploy({
       projectId,
       html,
@@ -52,6 +90,21 @@ export function R2DeployButton({
     }
   };
 
+  const handleReviewComplete = async (approved: boolean) => {
+    setShowReviewModal(false);
+    setReviewSessionId(null);
+    
+    if (approved) {
+      await performDeploy();
+    }
+  };
+
+  const handlePublishAnyway = async () => {
+    setShowReviewModal(false);
+    setReviewSessionId(null);
+    await performDeploy();
+  };
+
   const copyUrl = () => {
     if (lastDeployment?.url) {
       navigator.clipboard.writeText(lastDeployment.url);
@@ -60,19 +113,21 @@ export function R2DeployButton({
     }
   };
 
+  const isLoading = isDeploying || reviewLoading;
+
   return (
     <>
       <Button
         onClick={handleDeploy}
-        disabled={isDeploying || !html}
+        disabled={isLoading || !html}
         variant={variant}
         size={size}
         className={className}
       >
-        {isDeploying ? (
+        {isLoading ? (
           <>
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            Deploying...
+            {reviewLoading ? 'Checking...' : 'Deploying...'}
           </>
         ) : (
           <>
@@ -82,6 +137,18 @@ export function R2DeployButton({
         )}
       </Button>
 
+      {/* Review Modal */}
+      {reviewSessionId && (
+        <PublishReviewModal
+          open={showReviewModal}
+          onOpenChange={setShowReviewModal}
+          sessionId={reviewSessionId}
+          onPublishAnyway={handlePublishAnyway}
+          onReviewComplete={handleReviewComplete}
+        />
+      )}
+
+      {/* Success Dialog */}
       <Dialog open={showSuccessDialog} onOpenChange={setShowSuccessDialog}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>

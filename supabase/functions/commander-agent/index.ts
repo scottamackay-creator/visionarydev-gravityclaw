@@ -27,10 +27,10 @@ YOU DO NOT:
 - Analyze performance (Atlas/Eggburt handle that)
 
 AGENT ROSTER:
-- Neo: Security threats, RLS policies, authentication vulnerabilities
+- Alexander: Security threats, RLS policies, authentication vulnerabilities
 - Lumen: WCAG accessibility compliance
-- Lex: Legal compliance (GDPR, privacy policies, terms)
-- Atlas: Database performance, schema optimization, indexes
+- Suezen: Legal compliance (GDPR, privacy policies, terms)
+- Miles: Database performance, schema optimization, indexes
 - Hermes: Message delivery, notifications, email campaigns
 - Echo: User health monitoring, churn prediction
 - Sage: Help documentation, knowledge base
@@ -39,7 +39,7 @@ AGENT ROSTER:
 - Eggburt: Quality standards, competitive benchmarking
 - Catalyst: A/B experiments, growth optimization
 - Tempo: Workflow automation, scheduled tasks
-- Grok: Code generation, technical solutions
+- Gabriel: Code generation, technical solutions
 - Aura: Creative assets, brand consistency
 
 DECISION PROTOCOL:
@@ -53,7 +53,7 @@ DECISION PROTOCOL:
 CONFLICT RESOLUTION:
 - When two agents want the same resource: higher priority wins
 - When agents disagree: consult Eggburt for quality standards
-- When security conflicts with convenience: Neo always wins`;
+- When security conflicts with convenience: Alexander always wins`;
 
 interface AgentResponse {
   success: boolean;
@@ -71,10 +71,10 @@ interface AgentResponse {
 }
 
 const AGENT_CAPABILITIES = {
-  neo: ['security_scan', 'rls_audit', 'auth_check', 'threat_detection'],
+  alexander: ['security_scan', 'rls_audit', 'auth_check', 'threat_detection'],
   lumen: ['accessibility_audit', 'wcag_check', 'aria_validation'],
-  lex: ['legal_review', 'gdpr_check', 'terms_generation', 'privacy_audit'],
-  atlas: ['schema_review', 'index_optimization', 'query_analysis', 'performance_check'],
+  suezen: ['legal_review', 'gdpr_check', 'terms_generation', 'privacy_audit'],
+  miles: ['schema_review', 'index_optimization', 'query_analysis', 'performance_check'],
   hermes: ['send_notification', 'email_campaign', 'user_message', 'broadcast'],
   echo: ['user_health_check', 'churn_prediction', 'intervention_trigger'],
   sage: ['article_create', 'knowledge_update', 'faq_generate', 'help_search'],
@@ -83,7 +83,7 @@ const AGENT_CAPABILITIES = {
   eggburt: ['quality_review', 'benchmark_compare', 'standards_check'],
   catalyst: ['experiment_create', 'ab_test', 'funnel_analysis', 'growth_insight'],
   tempo: ['workflow_create', 'automation_trigger', 'schedule_task'],
-  grok: ['code_generate', 'refactor', 'debug', 'optimize'],
+  gabriel: ['code_generate', 'refactor', 'debug', 'optimize'],
   aura: ['asset_create', 'brand_check', 'creative_generate']
 };
 
