@@ -24,6 +24,10 @@ interface TempoEvolution {
   total_actions: number;
   successful_actions: number;
   success_rate: number;
+  workflows_created?: number;
+  automations_run?: number;
+  time_saved_hours?: number;
+  cross_agent_orchestrations?: number;
 }
 
 interface Workflow {
@@ -44,6 +48,7 @@ interface ExecutionLog {
   completed_at: string | null;
   error_message: string | null;
   actions_executed: number;
+  duration_ms?: number;
 }
 
 export function useTempo() {

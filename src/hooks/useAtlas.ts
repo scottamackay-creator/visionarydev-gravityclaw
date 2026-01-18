@@ -24,6 +24,10 @@ interface AtlasEvolution {
   total_actions: number;
   successful_actions: number;
   success_rate: number;
+  optimizations_applied?: number;
+  performance_improvements?: number;
+  schema_health_trend?: number;
+  downtime_prevented?: number;
 }
 
 interface Optimization {
@@ -44,6 +48,7 @@ interface SchemaReview {
   findings: Record<string, unknown>;
   recommendations: string[];
   severity: string;
+  overall_health_score?: number;
   created_at: string;
 }
 

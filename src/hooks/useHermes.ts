@@ -25,6 +25,10 @@ interface HermesEvolution {
   total_actions: number;
   successful_actions: number;
   success_rate: number;
+  open_rate_avg?: number;
+  click_rate_avg?: number;
+  unsubscribe_rate?: number;
+  best_performing_template?: string;
 }
 
 interface Campaign {

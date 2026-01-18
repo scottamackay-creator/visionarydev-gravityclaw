@@ -24,6 +24,10 @@ interface SageEvolution {
   total_actions: number;
   successful_actions: number;
   success_rate: number;
+  articles_published?: number;
+  avg_helpfulness_score?: number;
+  knowledge_gaps_filled?: number;
+  search_success_rate?: number;
 }
 
 interface Article {

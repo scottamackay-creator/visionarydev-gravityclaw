@@ -24,6 +24,10 @@ interface LumenEvolution {
   total_actions: number;
   successful_actions: number;
   success_rate: number;
+  pages_audited?: number;
+  issues_fixed?: number;
+  wcag_compliance_rate?: number;
+  accessibility_score_improvement?: number;
 }
 
 interface Audit {
@@ -46,6 +50,7 @@ interface Issue {
   wcag_criterion: string;
   fix_suggestion: string;
   is_fixed: boolean;
+  status?: string;
 }
 
 export function useLumen() {
