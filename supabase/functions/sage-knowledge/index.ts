@@ -190,7 +190,7 @@ serve(async (req) => {
             response_source: 'escalated',
           };
         }
-        await incrementAction(supabase, relevantArticles && relevantArticles.length > 0);
+        await incrementAction(supabase, !!(relevantArticles && relevantArticles.length > 0));
         break;
 
       case 'get_knowledge_gaps':
@@ -234,7 +234,8 @@ serve(async (req) => {
     });
   } catch (error) {
     console.error('Sage error:', error);
-    return new Response(JSON.stringify({ error: error.message }), {
+    const message = error instanceof Error ? error.message : 'Unknown error';
+    return new Response(JSON.stringify({ error: message }), {
       status: 500,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
