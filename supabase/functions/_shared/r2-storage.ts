@@ -19,7 +19,9 @@ async function hmacSha256(key: Uint8Array, message: string): Promise<Uint8Array>
 
 async function sha256Hash(data: Uint8Array | string): Promise<string> {
   const buffer = typeof data === 'string' ? new TextEncoder().encode(data) : data;
-  const hashBuffer = await crypto.subtle.digest("SHA-256", buffer.buffer);
+  // Create a proper ArrayBuffer slice to satisfy TypeScript's strict BufferSource type
+  const arrayBuffer = buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength) as ArrayBuffer;
+  const hashBuffer = await crypto.subtle.digest("SHA-256", arrayBuffer);
   return Array.from(new Uint8Array(hashBuffer))
     .map((b) => b.toString(16).padStart(2, "0"))
     .join("");
