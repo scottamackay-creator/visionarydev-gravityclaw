@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { Footer } from "@/components/Footer";
 import { AIAgentsShowcase } from "@/components/landing/AIAgentsShowcase";
+import { AlexanderShowcase } from "@/components/landing/AlexanderShowcase";
 import { CommunityShowcase } from "@/components/landing/CommunityShowcase";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
@@ -322,6 +323,9 @@ const Landing = () => {
 
       {/* AI Agents Showcase */}
       <AIAgentsShowcase />
+
+      {/* Alexander Protection Suite */}
+      <AlexanderShowcase />
 
       {/* Community Showcase - Top Projects */}
       <CommunityShowcase />
