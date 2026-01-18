@@ -6280,8 +6280,6 @@ export type Database = {
           credits_rollover: number | null
           credits_used_this_month: number | null
           display_name: string | null
-          figma_access_token: string | null
-          figma_connected_at: string | null
           id: string
           is_lifetime_subscription: boolean | null
           last_active_at: string | null
@@ -6319,8 +6317,6 @@ export type Database = {
           credits_rollover?: number | null
           credits_used_this_month?: number | null
           display_name?: string | null
-          figma_access_token?: string | null
-          figma_connected_at?: string | null
           id?: string
           is_lifetime_subscription?: boolean | null
           last_active_at?: string | null
@@ -6358,8 +6354,6 @@ export type Database = {
           credits_rollover?: number | null
           credits_used_this_month?: number | null
           display_name?: string | null
-          figma_access_token?: string | null
-          figma_connected_at?: string | null
           id?: string
           is_lifetime_subscription?: boolean | null
           last_active_at?: string | null
@@ -10381,6 +10375,45 @@ export type Database = {
         }
         Relationships: []
       }
+      user_integrations: {
+        Row: {
+          connected_at: string | null
+          created_at: string | null
+          encrypted_token: string | null
+          expires_at: string | null
+          id: string
+          integration_type: string
+          is_active: boolean | null
+          token_metadata: Json | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          connected_at?: string | null
+          created_at?: string | null
+          encrypted_token?: string | null
+          expires_at?: string | null
+          id?: string
+          integration_type: string
+          is_active?: boolean | null
+          token_metadata?: Json | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          connected_at?: string | null
+          created_at?: string | null
+          encrypted_token?: string | null
+          expires_at?: string | null
+          id?: string
+          integration_type?: string
+          is_active?: boolean | null
+          token_metadata?: Json | null
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_plugins: {
         Row: {
           id: string
@@ -10996,6 +11029,10 @@ export type Database = {
           total_evolutions: number
           web_trends_integrated: number
         }[]
+      }
+      get_integration_token: {
+        Args: { p_integration_type: string }
+        Returns: string
       }
       get_moderator_tier: { Args: { _user_id: string }; Returns: number }
       get_session_limit:
