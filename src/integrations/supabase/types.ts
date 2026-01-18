@@ -6566,6 +6566,239 @@ export type Database = {
         }
         Relationships: []
       }
+      review_board_agent_reports: {
+        Row: {
+          agent_commentary: string | null
+          agent_id: string
+          agent_name: string
+          blocking_issues: Json | null
+          completed_at: string | null
+          confidence_score: number | null
+          created_at: string | null
+          error_message: string | null
+          grade: string | null
+          id: string
+          passed: boolean | null
+          quick_wins: Json | null
+          review_duration_ms: number | null
+          score: number | null
+          session_id: string | null
+          status: string | null
+          suggestions: Json | null
+          warnings: Json | null
+          weight: number | null
+          weighted_score: number | null
+        }
+        Insert: {
+          agent_commentary?: string | null
+          agent_id: string
+          agent_name: string
+          blocking_issues?: Json | null
+          completed_at?: string | null
+          confidence_score?: number | null
+          created_at?: string | null
+          error_message?: string | null
+          grade?: string | null
+          id?: string
+          passed?: boolean | null
+          quick_wins?: Json | null
+          review_duration_ms?: number | null
+          score?: number | null
+          session_id?: string | null
+          status?: string | null
+          suggestions?: Json | null
+          warnings?: Json | null
+          weight?: number | null
+          weighted_score?: number | null
+        }
+        Update: {
+          agent_commentary?: string | null
+          agent_id?: string
+          agent_name?: string
+          blocking_issues?: Json | null
+          completed_at?: string | null
+          confidence_score?: number | null
+          created_at?: string | null
+          error_message?: string | null
+          grade?: string | null
+          id?: string
+          passed?: boolean | null
+          quick_wins?: Json | null
+          review_duration_ms?: number | null
+          score?: number | null
+          session_id?: string | null
+          status?: string | null
+          suggestions?: Json | null
+          warnings?: Json | null
+          weight?: number | null
+          weighted_score?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "review_board_agent_reports_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "review_board_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      review_board_sessions: {
+        Row: {
+          blocking_issues: number | null
+          bypass_reason: string | null
+          bypassed_at: string | null
+          bypassed_by: string | null
+          commander_summary: string | null
+          completed_at: string | null
+          created_at: string | null
+          eggburt_final_verdict: string | null
+          id: string
+          improvement_priorities: Json | null
+          initiated_by: string | null
+          overall_grade: string | null
+          overall_score: number | null
+          project_id: string
+          project_title: string | null
+          project_url: string | null
+          publish_approved: boolean | null
+          started_at: string | null
+          status: string | null
+          trigger_type: string
+          updated_at: string | null
+          user_bypassed: boolean | null
+          warning_issues: number | null
+        }
+        Insert: {
+          blocking_issues?: number | null
+          bypass_reason?: string | null
+          bypassed_at?: string | null
+          bypassed_by?: string | null
+          commander_summary?: string | null
+          completed_at?: string | null
+          created_at?: string | null
+          eggburt_final_verdict?: string | null
+          id?: string
+          improvement_priorities?: Json | null
+          initiated_by?: string | null
+          overall_grade?: string | null
+          overall_score?: number | null
+          project_id: string
+          project_title?: string | null
+          project_url?: string | null
+          publish_approved?: boolean | null
+          started_at?: string | null
+          status?: string | null
+          trigger_type: string
+          updated_at?: string | null
+          user_bypassed?: boolean | null
+          warning_issues?: number | null
+        }
+        Update: {
+          blocking_issues?: number | null
+          bypass_reason?: string | null
+          bypassed_at?: string | null
+          bypassed_by?: string | null
+          commander_summary?: string | null
+          completed_at?: string | null
+          created_at?: string | null
+          eggburt_final_verdict?: string | null
+          id?: string
+          improvement_priorities?: Json | null
+          initiated_by?: string | null
+          overall_grade?: string | null
+          overall_score?: number | null
+          project_id?: string
+          project_title?: string | null
+          project_url?: string | null
+          publish_approved?: boolean | null
+          started_at?: string | null
+          status?: string | null
+          trigger_type?: string
+          updated_at?: string | null
+          user_bypassed?: boolean | null
+          warning_issues?: number | null
+        }
+        Relationships: []
+      }
+      review_improvement_items: {
+        Row: {
+          agent_id: string
+          auto_fix_action: Json | null
+          auto_fixable: boolean | null
+          category: string | null
+          code_snippet: string | null
+          created_at: string | null
+          description: string | null
+          file_path: string | null
+          fixed_at: string | null
+          fixed_by: string | null
+          id: string
+          line_number: number | null
+          report_id: string | null
+          session_id: string | null
+          severity: string | null
+          status: string | null
+          suggested_fix: string | null
+          title: string
+        }
+        Insert: {
+          agent_id: string
+          auto_fix_action?: Json | null
+          auto_fixable?: boolean | null
+          category?: string | null
+          code_snippet?: string | null
+          created_at?: string | null
+          description?: string | null
+          file_path?: string | null
+          fixed_at?: string | null
+          fixed_by?: string | null
+          id?: string
+          line_number?: number | null
+          report_id?: string | null
+          session_id?: string | null
+          severity?: string | null
+          status?: string | null
+          suggested_fix?: string | null
+          title: string
+        }
+        Update: {
+          agent_id?: string
+          auto_fix_action?: Json | null
+          auto_fixable?: boolean | null
+          category?: string | null
+          code_snippet?: string | null
+          created_at?: string | null
+          description?: string | null
+          file_path?: string | null
+          fixed_at?: string | null
+          fixed_by?: string | null
+          id?: string
+          line_number?: number | null
+          report_id?: string | null
+          session_id?: string | null
+          severity?: string | null
+          status?: string | null
+          suggested_fix?: string | null
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "review_improvement_items_report_id_fkey"
+            columns: ["report_id"]
+            isOneToOne: false
+            referencedRelation: "review_board_agent_reports"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "review_improvement_items_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "review_board_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       role_applications: {
         Row: {
           application_text: string | null
@@ -9205,6 +9438,10 @@ export type Database = {
       }
       calculate_evolution_readiness: {
         Args: { _agent_id: string }
+        Returns: Json
+      }
+      calculate_review_session_score: {
+        Args: { p_session_id: string }
         Returns: Json
       }
       can_run_synthetics: {
