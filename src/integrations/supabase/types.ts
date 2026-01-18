@@ -544,6 +544,36 @@ export type Database = {
         }
         Relationships: []
       }
+      agent_health_metrics: {
+        Row: {
+          agent_id: string
+          id: string
+          measured_at: string | null
+          metadata: Json | null
+          metric_type: string
+          metric_value: number
+          sample_window: string | null
+        }
+        Insert: {
+          agent_id: string
+          id?: string
+          measured_at?: string | null
+          metadata?: Json | null
+          metric_type: string
+          metric_value: number
+          sample_window?: string | null
+        }
+        Update: {
+          agent_id?: string
+          id?: string
+          measured_at?: string | null
+          metadata?: Json | null
+          metric_type?: string
+          metric_value?: number
+          sample_window?: string | null
+        }
+        Relationships: []
+      }
       agent_knowledge_base: {
         Row: {
           agent_lineage: string
@@ -631,6 +661,137 @@ export type Database = {
         }
         Relationships: []
       }
+      agent_peer_feedback: {
+        Row: {
+          acknowledged: boolean | null
+          collaboration_id: string | null
+          created_at: string | null
+          feedback_text: string | null
+          feedback_type: string | null
+          from_agent: string
+          id: string
+          rating: number | null
+          to_agent: string
+        }
+        Insert: {
+          acknowledged?: boolean | null
+          collaboration_id?: string | null
+          created_at?: string | null
+          feedback_text?: string | null
+          feedback_type?: string | null
+          from_agent: string
+          id?: string
+          rating?: number | null
+          to_agent: string
+        }
+        Update: {
+          acknowledged?: boolean | null
+          collaboration_id?: string | null
+          created_at?: string | null
+          feedback_text?: string | null
+          feedback_type?: string | null
+          from_agent?: string
+          id?: string
+          rating?: number | null
+          to_agent?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agent_peer_feedback_collaboration_id_fkey"
+            columns: ["collaboration_id"]
+            isOneToOne: false
+            referencedRelation: "agent_collaboration_log"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      agent_pending_actions: {
+        Row: {
+          action_type: string
+          agent: string
+          claimed_at: string | null
+          completed_at: string | null
+          created_at: string | null
+          expires_at: string | null
+          id: string
+          payload: Json | null
+          priority: number | null
+          result: Json | null
+          status: string | null
+          target: string
+          target_id: string | null
+        }
+        Insert: {
+          action_type: string
+          agent: string
+          claimed_at?: string | null
+          completed_at?: string | null
+          created_at?: string | null
+          expires_at?: string | null
+          id?: string
+          payload?: Json | null
+          priority?: number | null
+          result?: Json | null
+          status?: string | null
+          target: string
+          target_id?: string | null
+        }
+        Update: {
+          action_type?: string
+          agent?: string
+          claimed_at?: string | null
+          completed_at?: string | null
+          created_at?: string | null
+          expires_at?: string | null
+          id?: string
+          payload?: Json | null
+          priority?: number | null
+          result?: Json | null
+          status?: string | null
+          target?: string
+          target_id?: string | null
+        }
+        Relationships: []
+      }
+      agent_shared_context: {
+        Row: {
+          context_key: string
+          context_type: string
+          context_value: Json
+          created_at: string | null
+          created_by: string
+          expires_at: string | null
+          id: string
+          last_updated_by: string
+          updated_at: string | null
+          version: number | null
+        }
+        Insert: {
+          context_key: string
+          context_type: string
+          context_value: Json
+          created_at?: string | null
+          created_by: string
+          expires_at?: string | null
+          id?: string
+          last_updated_by: string
+          updated_at?: string | null
+          version?: number | null
+        }
+        Update: {
+          context_key?: string
+          context_type?: string
+          context_value?: Json
+          created_at?: string | null
+          created_by?: string
+          expires_at?: string | null
+          id?: string
+          last_updated_by?: string
+          updated_at?: string | null
+          version?: number | null
+        }
+        Relationships: []
+      }
       api_keys: {
         Row: {
           created_at: string | null
@@ -667,6 +828,72 @@ export type Database = {
           name?: string
           permissions?: Json | null
           user_id?: string | null
+        }
+        Relationships: []
+      }
+      atlas_evolution: {
+        Row: {
+          agent_id: string | null
+          avg_response_time_ms: number | null
+          collaboration_count: number | null
+          collaboration_success_rate: number | null
+          created_at: string | null
+          current_focus: string | null
+          evolution_goals: Json | null
+          evolution_stage: number | null
+          failed_actions: number | null
+          id: string
+          indexes_created: number | null
+          last_evolution_at: string | null
+          optimizations_applied: number | null
+          performance_improvement_avg: number | null
+          queries_analyzed: number | null
+          stage_name: string | null
+          successful_actions: number | null
+          total_actions: number | null
+          updated_at: string | null
+        }
+        Insert: {
+          agent_id?: string | null
+          avg_response_time_ms?: number | null
+          collaboration_count?: number | null
+          collaboration_success_rate?: number | null
+          created_at?: string | null
+          current_focus?: string | null
+          evolution_goals?: Json | null
+          evolution_stage?: number | null
+          failed_actions?: number | null
+          id?: string
+          indexes_created?: number | null
+          last_evolution_at?: string | null
+          optimizations_applied?: number | null
+          performance_improvement_avg?: number | null
+          queries_analyzed?: number | null
+          stage_name?: string | null
+          successful_actions?: number | null
+          total_actions?: number | null
+          updated_at?: string | null
+        }
+        Update: {
+          agent_id?: string | null
+          avg_response_time_ms?: number | null
+          collaboration_count?: number | null
+          collaboration_success_rate?: number | null
+          created_at?: string | null
+          current_focus?: string | null
+          evolution_goals?: Json | null
+          evolution_stage?: number | null
+          failed_actions?: number | null
+          id?: string
+          indexes_created?: number | null
+          last_evolution_at?: string | null
+          optimizations_applied?: number | null
+          performance_improvement_avg?: number | null
+          queries_analyzed?: number | null
+          stage_name?: string | null
+          successful_actions?: number | null
+          total_actions?: number | null
+          updated_at?: string | null
         }
         Relationships: []
       }
@@ -1265,6 +1492,72 @@ export type Database = {
           },
         ]
       }
+      catalyst_evolution: {
+        Row: {
+          agent_id: string | null
+          avg_response_time_ms: number | null
+          collaboration_count: number | null
+          collaboration_success_rate: number | null
+          conversion_lift_avg: number | null
+          created_at: string | null
+          current_focus: string | null
+          evolution_goals: Json | null
+          evolution_stage: number | null
+          experiments_run: number | null
+          failed_actions: number | null
+          id: string
+          insights_generated: number | null
+          last_evolution_at: string | null
+          stage_name: string | null
+          successful_actions: number | null
+          successful_experiments: number | null
+          total_actions: number | null
+          updated_at: string | null
+        }
+        Insert: {
+          agent_id?: string | null
+          avg_response_time_ms?: number | null
+          collaboration_count?: number | null
+          collaboration_success_rate?: number | null
+          conversion_lift_avg?: number | null
+          created_at?: string | null
+          current_focus?: string | null
+          evolution_goals?: Json | null
+          evolution_stage?: number | null
+          experiments_run?: number | null
+          failed_actions?: number | null
+          id?: string
+          insights_generated?: number | null
+          last_evolution_at?: string | null
+          stage_name?: string | null
+          successful_actions?: number | null
+          successful_experiments?: number | null
+          total_actions?: number | null
+          updated_at?: string | null
+        }
+        Update: {
+          agent_id?: string | null
+          avg_response_time_ms?: number | null
+          collaboration_count?: number | null
+          collaboration_success_rate?: number | null
+          conversion_lift_avg?: number | null
+          created_at?: string | null
+          current_focus?: string | null
+          evolution_goals?: Json | null
+          evolution_stage?: number | null
+          experiments_run?: number | null
+          failed_actions?: number | null
+          id?: string
+          insights_generated?: number | null
+          last_evolution_at?: string | null
+          stage_name?: string | null
+          successful_actions?: number | null
+          successful_experiments?: number | null
+          total_actions?: number | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       chat_messages: {
         Row: {
           content: string
@@ -1581,6 +1874,126 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      commander_evolution: {
+        Row: {
+          agent_id: string | null
+          agent_utilization_balance: number | null
+          avg_task_completion_time_ms: number | null
+          conflicts_resolved: number | null
+          created_at: string | null
+          current_focus: string | null
+          escalation_rate: number | null
+          evolution_goals: Json | null
+          evolution_stage: number | null
+          failed_actions: number | null
+          id: string
+          last_evolution_at: string | null
+          stage_name: string | null
+          successful_actions: number | null
+          tasks_decomposed: number | null
+          tasks_synthesized: number | null
+          total_actions: number | null
+          updated_at: string | null
+        }
+        Insert: {
+          agent_id?: string | null
+          agent_utilization_balance?: number | null
+          avg_task_completion_time_ms?: number | null
+          conflicts_resolved?: number | null
+          created_at?: string | null
+          current_focus?: string | null
+          escalation_rate?: number | null
+          evolution_goals?: Json | null
+          evolution_stage?: number | null
+          failed_actions?: number | null
+          id?: string
+          last_evolution_at?: string | null
+          stage_name?: string | null
+          successful_actions?: number | null
+          tasks_decomposed?: number | null
+          tasks_synthesized?: number | null
+          total_actions?: number | null
+          updated_at?: string | null
+        }
+        Update: {
+          agent_id?: string | null
+          agent_utilization_balance?: number | null
+          avg_task_completion_time_ms?: number | null
+          conflicts_resolved?: number | null
+          created_at?: string | null
+          current_focus?: string | null
+          escalation_rate?: number | null
+          evolution_goals?: Json | null
+          evolution_stage?: number | null
+          failed_actions?: number | null
+          id?: string
+          last_evolution_at?: string | null
+          stage_name?: string | null
+          successful_actions?: number | null
+          tasks_decomposed?: number | null
+          tasks_synthesized?: number | null
+          total_actions?: number | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      commander_tasks: {
+        Row: {
+          assigned_agents: string[] | null
+          completed_at: string | null
+          confidence_score: number | null
+          created_at: string | null
+          escalated_to_human: boolean | null
+          escalation_reason: string | null
+          final_response: string | null
+          id: string
+          original_request: string | null
+          priority: number | null
+          results: Json | null
+          started_at: string | null
+          status: string | null
+          subtasks: Json | null
+          task_type: string
+          updated_at: string | null
+        }
+        Insert: {
+          assigned_agents?: string[] | null
+          completed_at?: string | null
+          confidence_score?: number | null
+          created_at?: string | null
+          escalated_to_human?: boolean | null
+          escalation_reason?: string | null
+          final_response?: string | null
+          id?: string
+          original_request?: string | null
+          priority?: number | null
+          results?: Json | null
+          started_at?: string | null
+          status?: string | null
+          subtasks?: Json | null
+          task_type: string
+          updated_at?: string | null
+        }
+        Update: {
+          assigned_agents?: string[] | null
+          completed_at?: string | null
+          confidence_score?: number | null
+          created_at?: string | null
+          escalated_to_human?: boolean | null
+          escalation_reason?: string | null
+          final_response?: string | null
+          id?: string
+          original_request?: string | null
+          priority?: number | null
+          results?: Json | null
+          started_at?: string | null
+          status?: string | null
+          subtasks?: Json | null
+          task_type?: string
+          updated_at?: string | null
+        }
+        Relationships: []
       }
       community_comments: {
         Row: {
@@ -2153,6 +2566,72 @@ export type Database = {
           read_at?: string | null
           to_session_id?: string | null
           user_id?: string
+        }
+        Relationships: []
+      }
+      echo_evolution: {
+        Row: {
+          agent_id: string | null
+          avg_response_time_ms: number | null
+          churn_prevented: number | null
+          collaboration_count: number | null
+          collaboration_success_rate: number | null
+          created_at: string | null
+          current_focus: string | null
+          evolution_goals: Json | null
+          evolution_stage: number | null
+          failed_actions: number | null
+          id: string
+          interventions_triggered: number | null
+          last_evolution_at: string | null
+          prediction_accuracy: number | null
+          stage_name: string | null
+          successful_actions: number | null
+          total_actions: number | null
+          updated_at: string | null
+          users_monitored: number | null
+        }
+        Insert: {
+          agent_id?: string | null
+          avg_response_time_ms?: number | null
+          churn_prevented?: number | null
+          collaboration_count?: number | null
+          collaboration_success_rate?: number | null
+          created_at?: string | null
+          current_focus?: string | null
+          evolution_goals?: Json | null
+          evolution_stage?: number | null
+          failed_actions?: number | null
+          id?: string
+          interventions_triggered?: number | null
+          last_evolution_at?: string | null
+          prediction_accuracy?: number | null
+          stage_name?: string | null
+          successful_actions?: number | null
+          total_actions?: number | null
+          updated_at?: string | null
+          users_monitored?: number | null
+        }
+        Update: {
+          agent_id?: string | null
+          avg_response_time_ms?: number | null
+          churn_prevented?: number | null
+          collaboration_count?: number | null
+          collaboration_success_rate?: number | null
+          created_at?: string | null
+          current_focus?: string | null
+          evolution_goals?: Json | null
+          evolution_stage?: number | null
+          failed_actions?: number | null
+          id?: string
+          interventions_triggered?: number | null
+          last_evolution_at?: string | null
+          prediction_accuracy?: number | null
+          stage_name?: string | null
+          successful_actions?: number | null
+          total_actions?: number | null
+          updated_at?: string | null
+          users_monitored?: number | null
         }
         Relationships: []
       }
@@ -3885,6 +4364,72 @@ export type Database = {
         }
         Relationships: []
       }
+      hermes_evolution: {
+        Row: {
+          agent_id: string | null
+          avg_response_time_ms: number | null
+          best_performing_template: string | null
+          click_rate_avg: number | null
+          collaboration_count: number | null
+          collaboration_success_rate: number | null
+          created_at: string | null
+          current_focus: string | null
+          evolution_goals: Json | null
+          evolution_stage: number | null
+          failed_actions: number | null
+          id: string
+          last_evolution_at: string | null
+          messages_sent: number | null
+          open_rate_avg: number | null
+          stage_name: string | null
+          successful_actions: number | null
+          total_actions: number | null
+          updated_at: string | null
+        }
+        Insert: {
+          agent_id?: string | null
+          avg_response_time_ms?: number | null
+          best_performing_template?: string | null
+          click_rate_avg?: number | null
+          collaboration_count?: number | null
+          collaboration_success_rate?: number | null
+          created_at?: string | null
+          current_focus?: string | null
+          evolution_goals?: Json | null
+          evolution_stage?: number | null
+          failed_actions?: number | null
+          id?: string
+          last_evolution_at?: string | null
+          messages_sent?: number | null
+          open_rate_avg?: number | null
+          stage_name?: string | null
+          successful_actions?: number | null
+          total_actions?: number | null
+          updated_at?: string | null
+        }
+        Update: {
+          agent_id?: string | null
+          avg_response_time_ms?: number | null
+          best_performing_template?: string | null
+          click_rate_avg?: number | null
+          collaboration_count?: number | null
+          collaboration_success_rate?: number | null
+          created_at?: string | null
+          current_focus?: string | null
+          evolution_goals?: Json | null
+          evolution_stage?: number | null
+          failed_actions?: number | null
+          id?: string
+          last_evolution_at?: string | null
+          messages_sent?: number | null
+          open_rate_avg?: number | null
+          stage_name?: string | null
+          successful_actions?: number | null
+          total_actions?: number | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       jade_design_patterns: {
         Row: {
           confidence: number | null
@@ -4530,6 +5075,72 @@ export type Database = {
         }
         Relationships: []
       }
+      lumen_evolution: {
+        Row: {
+          agent_id: string | null
+          audits_completed: number | null
+          avg_response_time_ms: number | null
+          collaboration_count: number | null
+          collaboration_success_rate: number | null
+          created_at: string | null
+          current_focus: string | null
+          evolution_goals: Json | null
+          evolution_stage: number | null
+          failed_actions: number | null
+          id: string
+          issues_fixed: number | null
+          issues_found: number | null
+          last_evolution_at: string | null
+          stage_name: string | null
+          successful_actions: number | null
+          total_actions: number | null
+          updated_at: string | null
+          wcag_compliance_avg: number | null
+        }
+        Insert: {
+          agent_id?: string | null
+          audits_completed?: number | null
+          avg_response_time_ms?: number | null
+          collaboration_count?: number | null
+          collaboration_success_rate?: number | null
+          created_at?: string | null
+          current_focus?: string | null
+          evolution_goals?: Json | null
+          evolution_stage?: number | null
+          failed_actions?: number | null
+          id?: string
+          issues_fixed?: number | null
+          issues_found?: number | null
+          last_evolution_at?: string | null
+          stage_name?: string | null
+          successful_actions?: number | null
+          total_actions?: number | null
+          updated_at?: string | null
+          wcag_compliance_avg?: number | null
+        }
+        Update: {
+          agent_id?: string | null
+          audits_completed?: number | null
+          avg_response_time_ms?: number | null
+          collaboration_count?: number | null
+          collaboration_success_rate?: number | null
+          created_at?: string | null
+          current_focus?: string | null
+          evolution_goals?: Json | null
+          evolution_stage?: number | null
+          failed_actions?: number | null
+          id?: string
+          issues_fixed?: number | null
+          issues_found?: number | null
+          last_evolution_at?: string | null
+          stage_name?: string | null
+          successful_actions?: number | null
+          total_actions?: number | null
+          updated_at?: string | null
+          wcag_compliance_avg?: number | null
+        }
+        Relationships: []
+      }
       marketplace_listings: {
         Row: {
           category: string
@@ -4703,6 +5314,72 @@ export type Database = {
           notes?: string | null
           started_at?: string
           status?: string | null
+        }
+        Relationships: []
+      }
+      phoenix_evolution: {
+        Row: {
+          agent_id: string | null
+          avg_response_time_ms: number | null
+          collaboration_count: number | null
+          collaboration_success_rate: number | null
+          content_created: number | null
+          created_at: string | null
+          current_focus: string | null
+          engagement_rate_avg: number | null
+          evolution_goals: Json | null
+          evolution_stage: number | null
+          failed_actions: number | null
+          id: string
+          last_evolution_at: string | null
+          seo_score_avg: number | null
+          stage_name: string | null
+          successful_actions: number | null
+          top_performing_keywords: string[] | null
+          total_actions: number | null
+          updated_at: string | null
+        }
+        Insert: {
+          agent_id?: string | null
+          avg_response_time_ms?: number | null
+          collaboration_count?: number | null
+          collaboration_success_rate?: number | null
+          content_created?: number | null
+          created_at?: string | null
+          current_focus?: string | null
+          engagement_rate_avg?: number | null
+          evolution_goals?: Json | null
+          evolution_stage?: number | null
+          failed_actions?: number | null
+          id?: string
+          last_evolution_at?: string | null
+          seo_score_avg?: number | null
+          stage_name?: string | null
+          successful_actions?: number | null
+          top_performing_keywords?: string[] | null
+          total_actions?: number | null
+          updated_at?: string | null
+        }
+        Update: {
+          agent_id?: string | null
+          avg_response_time_ms?: number | null
+          collaboration_count?: number | null
+          collaboration_success_rate?: number | null
+          content_created?: number | null
+          created_at?: string | null
+          current_focus?: string | null
+          engagement_rate_avg?: number | null
+          evolution_goals?: Json | null
+          evolution_stage?: number | null
+          failed_actions?: number | null
+          id?: string
+          last_evolution_at?: string | null
+          seo_score_avg?: number | null
+          stage_name?: string | null
+          successful_actions?: number | null
+          top_performing_keywords?: string[] | null
+          total_actions?: number | null
+          updated_at?: string | null
         }
         Relationships: []
       }
@@ -6044,6 +6721,72 @@ export type Database = {
           role?: Database["public"]["Enums"]["app_role"]
           subscription_tier?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      sage_evolution: {
+        Row: {
+          agent_id: string | null
+          articles_created: number | null
+          articles_updated: number | null
+          avg_response_time_ms: number | null
+          collaboration_count: number | null
+          collaboration_success_rate: number | null
+          created_at: string | null
+          current_focus: string | null
+          evolution_goals: Json | null
+          evolution_stage: number | null
+          failed_actions: number | null
+          id: string
+          knowledge_gaps_filled: number | null
+          last_evolution_at: string | null
+          stage_name: string | null
+          successful_actions: number | null
+          total_actions: number | null
+          updated_at: string | null
+          user_satisfaction_avg: number | null
+        }
+        Insert: {
+          agent_id?: string | null
+          articles_created?: number | null
+          articles_updated?: number | null
+          avg_response_time_ms?: number | null
+          collaboration_count?: number | null
+          collaboration_success_rate?: number | null
+          created_at?: string | null
+          current_focus?: string | null
+          evolution_goals?: Json | null
+          evolution_stage?: number | null
+          failed_actions?: number | null
+          id?: string
+          knowledge_gaps_filled?: number | null
+          last_evolution_at?: string | null
+          stage_name?: string | null
+          successful_actions?: number | null
+          total_actions?: number | null
+          updated_at?: string | null
+          user_satisfaction_avg?: number | null
+        }
+        Update: {
+          agent_id?: string | null
+          articles_created?: number | null
+          articles_updated?: number | null
+          avg_response_time_ms?: number | null
+          collaboration_count?: number | null
+          collaboration_success_rate?: number | null
+          created_at?: string | null
+          current_focus?: string | null
+          evolution_goals?: Json | null
+          evolution_stage?: number | null
+          failed_actions?: number | null
+          id?: string
+          knowledge_gaps_filled?: number | null
+          last_evolution_at?: string | null
+          stage_name?: string | null
+          successful_actions?: number | null
+          total_actions?: number | null
+          updated_at?: string | null
+          user_satisfaction_avg?: number | null
         }
         Relationships: []
       }
@@ -7586,6 +8329,72 @@ export type Database = {
           original_author_id?: string | null
           remix_count?: number | null
           thumbnail_url?: string | null
+        }
+        Relationships: []
+      }
+      tempo_evolution: {
+        Row: {
+          agent_id: string | null
+          automations_executed: number | null
+          avg_response_time_ms: number | null
+          collaboration_count: number | null
+          collaboration_success_rate: number | null
+          created_at: string | null
+          current_focus: string | null
+          evolution_goals: Json | null
+          evolution_stage: number | null
+          failed_actions: number | null
+          id: string
+          last_evolution_at: string | null
+          reliability_score: number | null
+          stage_name: string | null
+          successful_actions: number | null
+          time_saved_hours: number | null
+          total_actions: number | null
+          updated_at: string | null
+          workflows_created: number | null
+        }
+        Insert: {
+          agent_id?: string | null
+          automations_executed?: number | null
+          avg_response_time_ms?: number | null
+          collaboration_count?: number | null
+          collaboration_success_rate?: number | null
+          created_at?: string | null
+          current_focus?: string | null
+          evolution_goals?: Json | null
+          evolution_stage?: number | null
+          failed_actions?: number | null
+          id?: string
+          last_evolution_at?: string | null
+          reliability_score?: number | null
+          stage_name?: string | null
+          successful_actions?: number | null
+          time_saved_hours?: number | null
+          total_actions?: number | null
+          updated_at?: string | null
+          workflows_created?: number | null
+        }
+        Update: {
+          agent_id?: string | null
+          automations_executed?: number | null
+          avg_response_time_ms?: number | null
+          collaboration_count?: number | null
+          collaboration_success_rate?: number | null
+          created_at?: string | null
+          current_focus?: string | null
+          evolution_goals?: Json | null
+          evolution_stage?: number | null
+          failed_actions?: number | null
+          id?: string
+          last_evolution_at?: string | null
+          reliability_score?: number | null
+          stage_name?: string | null
+          successful_actions?: number | null
+          time_saved_hours?: number | null
+          total_actions?: number | null
+          updated_at?: string | null
+          workflows_created?: number | null
         }
         Relationships: []
       }
