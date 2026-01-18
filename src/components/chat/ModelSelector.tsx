@@ -7,70 +7,45 @@ import {
 } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { Zap, Brain, Sparkles, Cpu, FlaskConical } from 'lucide-react';
+import { Zap, Brain, Eye } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export interface AIModel {
   id: string;
   name: string;
-  provider: 'google' | 'openai' | 'xai';
+  provider: 'xai';
   description: string;
   icon: React.ReactNode;
-  tier: 'fast' | 'balanced' | 'quality' | 'experimental';
+  tier: 'fast' | 'balanced' | 'quality' | 'vision';
   badge?: string;
 }
 
+// All models are now xAI Grok - powered by your premium API key
 export const AVAILABLE_MODELS: AIModel[] = [
   {
-    id: 'google/gemini-2.5-flash',
-    name: 'Gemini Flash',
-    provider: 'google',
-    description: 'Fast & efficient, great for most tasks',
+    id: 'xai/grok-4-fast',
+    name: 'Grok 4 Fast',
+    provider: 'xai',
+    description: 'Lightning fast, perfect for most tasks',
     icon: <Zap className="w-3.5 h-3.5" />,
     tier: 'fast',
     badge: 'Recommended',
   },
   {
-    id: 'google/gemini-2.5-pro',
-    name: 'Gemini Pro',
-    provider: 'google',
-    description: 'Top-tier reasoning & multimodal',
+    id: 'xai/grok-4',
+    name: 'Grok 4',
+    provider: 'xai',
+    description: 'Maximum capability and reasoning power',
     icon: <Brain className="w-3.5 h-3.5" />,
     tier: 'quality',
   },
   {
-    id: 'google/gemini-3-pro-preview',
-    name: 'Gemini 3 Pro',
-    provider: 'google',
-    description: 'Next-gen preview model',
-    icon: <FlaskConical className="w-3.5 h-3.5" />,
-    tier: 'experimental',
-    badge: 'Preview',
-  },
-  {
-    id: 'openai/gpt-5-mini',
-    name: 'GPT-5 Mini',
-    provider: 'openai',
-    description: 'Balanced performance & cost',
-    icon: <Cpu className="w-3.5 h-3.5" />,
-    tier: 'balanced',
-  },
-  {
-    id: 'openai/gpt-5',
-    name: 'GPT-5',
-    provider: 'openai',
-    description: 'Powerful all-rounder, best accuracy',
-    icon: <Sparkles className="w-3.5 h-3.5" />,
-    tier: 'quality',
-  },
-  {
-    id: 'openai/gpt-5.2',
-    name: 'GPT-5.2',
-    provider: 'openai',
-    description: 'Enhanced reasoning capabilities',
-    icon: <Brain className="w-3.5 h-3.5" />,
-    tier: 'quality',
-    badge: 'New',
+    id: 'xai/grok-vision-preview',
+    name: 'Grok Vision',
+    provider: 'xai',
+    description: 'Image understanding and analysis',
+    icon: <Eye className="w-3.5 h-3.5" />,
+    tier: 'vision',
   },
 ];
 
@@ -97,8 +72,8 @@ export function ModelSelector({
         return 'text-blue-500';
       case 'quality':
         return 'text-purple-500';
-      case 'experimental':
-        return 'text-orange-500';
+      case 'vision':
+        return 'text-cyan-500';
       default:
         return 'text-muted-foreground';
     }

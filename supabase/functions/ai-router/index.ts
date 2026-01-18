@@ -18,50 +18,50 @@ interface RouteRequest {
   };
 }
 
-// Model routing based on task characteristics
+// Model routing based on task characteristics - ALL xAI Grok models
 const MODEL_ROUTING: Record<string, { model: string; priority: number; capabilities: string[] }> = {
   'code-generation': {
-    model: 'openai/gpt-5',
+    model: 'xai/grok-4',
     priority: 1,
     capabilities: ['code', 'reasoning', 'long-context']
   },
   'design-analysis': {
-    model: 'google/gemini-2.5-pro',
+    model: 'xai/grok-vision-preview',
     priority: 1,
     capabilities: ['vision', 'multimodal', 'design']
   },
   'quick-edits': {
-    model: 'google/gemini-2.5-flash-lite',
+    model: 'xai/grok-4-fast',
     priority: 2,
     capabilities: ['fast', 'simple-tasks']
   },
   'image-generation': {
-    model: 'google/gemini-3-pro-image-preview',
+    model: 'xai/grok-4',
     priority: 1,
     capabilities: ['image-gen', 'creative']
   },
   'complex-reasoning': {
-    model: 'openai/gpt-5.2',
+    model: 'xai/grok-4',
     priority: 1,
     capabilities: ['reasoning', 'analysis', 'problem-solving']
   },
   'real-time-chat': {
-    model: 'google/gemini-3-flash-preview',
+    model: 'xai/grok-4-fast',
     priority: 1,
     capabilities: ['fast', 'conversational', 'streaming']
   },
   'multimodal-analysis': {
-    model: 'google/gemini-2.5-pro',
+    model: 'xai/grok-vision-preview',
     priority: 1,
     capabilities: ['vision', 'text', 'reasoning']
   },
   'summarization': {
-    model: 'google/gemini-2.5-flash',
+    model: 'xai/grok-4-fast',
     priority: 2,
     capabilities: ['fast', 'summarization', 'extraction']
   },
   'classification': {
-    model: 'google/gemini-2.5-flash-lite',
+    model: 'xai/grok-4-fast',
     priority: 3,
     capabilities: ['classification', 'fast', 'simple']
   }
@@ -180,7 +180,7 @@ serve(async (req) => {
       JSON.stringify({ 
         success: false, 
         error: errorMessage,
-        fallbackModel: 'google/gemini-2.5-flash'
+        fallbackModel: 'xai/grok-4-fast'
       }),
       { 
         status: 500, 

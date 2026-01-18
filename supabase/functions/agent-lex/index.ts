@@ -218,17 +218,21 @@ async function performAudit(
 }
 
 async function analyzeWithAI(data: Record<string, unknown>) {
-  const projectId = Deno.env.get("PROJECT_ID") || Deno.env.get("SUPABASE_PROJECT_ID") || "";
+  const grokApiKey = Deno.env.get("GROK_API_KEY");
+
+  if (!grokApiKey) {
+    throw new Error("GROK_API_KEY not configured");
+  }
 
   try {
-    const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+    const response = await fetch("https://api.x.ai/v1/chat/completions", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "X-Lovable-Project-Id": projectId,
+        "Authorization": `Bearer ${grokApiKey}`,
       },
       body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
+        model: "grok-4-fast",
         messages: [
           { role: "system", content: LEX_SYSTEM_PROMPT },
           {

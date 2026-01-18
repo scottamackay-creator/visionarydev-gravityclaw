@@ -713,24 +713,24 @@ async function runEvolutionCheck(supabase: any) {
   );
 }
 
-// Helper: Analyze screenshot with Vision AI
+// Helper: Analyze screenshot with Vision AI (xAI Grok)
 async function analyzeWithVision(screenshotUrl: string, systemPrompt: string) {
-  const lovableKey = Deno.env.get('LOVABLE_API_KEY');
+  const grokApiKey = Deno.env.get('GROK_API_KEY');
   
-  if (!lovableKey) {
-    console.error('[Jade] LOVABLE_API_KEY not configured');
+  if (!grokApiKey) {
+    console.error('[Jade] GROK_API_KEY not configured');
     return null;
   }
 
   try {
-    const response = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
+    const response = await fetch('https://api.x.ai/v1/chat/completions', {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${lovableKey}`,
+        'Authorization': `Bearer ${grokApiKey}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'google/gemini-2.5-pro', // Best for visual analysis
+        model: 'grok-vision-preview', // xAI vision model
         messages: [
           { role: 'system', content: systemPrompt },
           { 
@@ -746,7 +746,7 @@ async function analyzeWithVision(screenshotUrl: string, systemPrompt: string) {
     });
 
     if (!response.ok) {
-      console.error('[Jade] Vision API error:', response.status);
+      console.error('[Jade] xAI Vision API error:', response.status);
       return null;
     }
 
@@ -771,11 +771,11 @@ async function analyzeWithVision(screenshotUrl: string, systemPrompt: string) {
   }
 }
 
-// Helper: Analyze content for trends
+// Helper: Analyze content for trends (xAI Grok)
 async function analyzeForTrends(markdown: string, screenshotUrl?: string) {
-  const lovableKey = Deno.env.get('LOVABLE_API_KEY');
+  const grokApiKey = Deno.env.get('GROK_API_KEY');
   
-  if (!lovableKey) {
+  if (!grokApiKey) {
     return null;
   }
 
@@ -799,14 +799,14 @@ async function analyzeForTrends(markdown: string, screenshotUrl?: string) {
       };
     }
 
-    const response = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
+    const response = await fetch('https://api.x.ai/v1/chat/completions', {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${lovableKey}`,
+        'Authorization': `Bearer ${grokApiKey}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'google/gemini-2.5-flash',
+        model: screenshotUrl ? 'grok-vision-preview' : 'grok-4-fast',
         messages,
         max_tokens: 1500,
       }),
