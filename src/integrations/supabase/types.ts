@@ -6247,6 +6247,71 @@ export type Database = {
           },
         ]
       }
+      project_showcases: {
+        Row: {
+          builder_display_name: string | null
+          category: string | null
+          created_at: string
+          featured_at: string | null
+          id: string
+          is_featured: boolean | null
+          preview_image_url: string | null
+          project_id: string
+          score: number
+          show_builder_name: boolean | null
+          tags: string[] | null
+          tier: string
+          updated_at: string
+          upvotes: number | null
+          user_id: string
+          view_count: number | null
+        }
+        Insert: {
+          builder_display_name?: string | null
+          category?: string | null
+          created_at?: string
+          featured_at?: string | null
+          id?: string
+          is_featured?: boolean | null
+          preview_image_url?: string | null
+          project_id: string
+          score: number
+          show_builder_name?: boolean | null
+          tags?: string[] | null
+          tier: string
+          updated_at?: string
+          upvotes?: number | null
+          user_id: string
+          view_count?: number | null
+        }
+        Update: {
+          builder_display_name?: string | null
+          category?: string | null
+          created_at?: string
+          featured_at?: string | null
+          id?: string
+          is_featured?: boolean | null
+          preview_image_url?: string | null
+          project_id?: string
+          score?: number
+          show_builder_name?: boolean | null
+          tags?: string[] | null
+          tier?: string
+          updated_at?: string
+          upvotes?: number | null
+          user_id?: string
+          view_count?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_showcases_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: true
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       project_versions: {
         Row: {
           branch: string | null
@@ -9412,7 +9477,19 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      builder_leaderboard: {
+        Row: {
+          avatar_url: string | null
+          avg_score: number | null
+          builder_name: string | null
+          last_showcase_at: string | null
+          showcase_count: number | null
+          total_upvotes: number | null
+          total_views: number | null
+          user_id: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       add_credits: {
