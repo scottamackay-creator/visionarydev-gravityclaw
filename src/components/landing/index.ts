@@ -1,0 +1,9 @@
+export { HeroSection } from "./HeroSection";
+export { FeatureBento } from "./FeatureBento";
+export { SocialProofBar } from "./SocialProofBar";
+export { HowItWorks } from "./HowItWorks";
+export { CTASection } from "./CTASection";
+export { FAQSection } from "./FAQSection";
+export { AIAgentsShowcase } from "./AIAgentsShowcase";
+export { AlexanderShowcase } from "./AlexanderShowcase";
+export { CommunityShowcase } from "./CommunityShowcase";
