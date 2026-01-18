@@ -49,7 +49,7 @@ export function GrokChatInput({
   showInlineSuggestions = true,
   onCloneApply,
   showModelSelector = true,
-  defaultModel = AVAILABLE_MODELS[0].id,
+  defaultModel = 'xai/grok-4-fast',
 }: GrokChatInputProps) {
   const [input, setInput] = useState("");
   const [isListening, setIsListening] = useState(false);

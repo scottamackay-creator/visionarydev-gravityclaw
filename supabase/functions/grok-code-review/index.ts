@@ -1,3 +1,5 @@
+import { grokJSON } from "../_shared/xai-client.ts";
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -41,40 +43,17 @@ Deno.serve(async (req) => {
       );
     }
 
-    const reviewPrompt = getReviewPrompt(reviewType, language, context);
+    const reviewPrompt = getReviewPrompt(reviewType, language);
+    const userPrompt = `Review this ${language} code:\n\n\`\`\`${language}\n${code}\n\`\`\`${context ? `\n\nContext: ${context}` : ""}`;
 
-    const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-Lovable-Project-Id": Deno.env.get("PROJECT_ID") || Deno.env.get("SUPABASE_PROJECT_ID") || "",
-      },
-      body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
-        messages: [
-          {
-            role: "system",
-            content: reviewPrompt,
-          },
-          {
-            role: "user",
-            content: `Review this ${language} code:\n\n\`\`\`${language}\n${code}\n\`\`\`${context ? `\n\nContext: ${context}` : ""}`,
-          },
-        ],
-        max_tokens: 4000,
-        response_format: { type: "json_object" },
-      }),
-    });
-
-    if (!response.ok) {
-      throw new Error(`AI review failed: ${response.status}`);
-    }
-
-    const data = await response.json();
     let review: ReviewResult;
 
     try {
-      review = JSON.parse(data.choices?.[0]?.message?.content || "{}");
+      review = await grokJSON<ReviewResult>(userPrompt, {
+        system: reviewPrompt,
+        model: 'grok-4-fast',
+        temperature: 0.3,
+      });
     } catch {
       review = {
         overallScore: 75,
@@ -104,8 +83,8 @@ Deno.serve(async (req) => {
   }
 });
 
-function getReviewPrompt(reviewType: string, language: string, _context: string): string {
-  const basePrompt = `You are Grok, the supreme code reviewer. Analyze the provided ${language} code and provide a comprehensive review.
+function getReviewPrompt(reviewType: string, language: string): string {
+  const basePrompt = `You are Grok, the supreme code reviewer powered by xAI. Analyze the provided ${language} code and provide a comprehensive review.
 
 Output JSON with this exact structure:
 {

@@ -160,8 +160,14 @@ async function generateCreativeResponse(
   prompt: string, 
   intent: string, 
   brand: BrandProfile | null,
-  apiKey: string
+  _apiKey: string
 ): Promise<{ response: string; enhancedPrompt?: string; suggestions?: string[] }> {
+  const grokApiKey = Deno.env.get("GROK_API_KEY");
+  
+  if (!grokApiKey) {
+    throw new Error("GROK_API_KEY not configured");
+  }
+  
   const enhancedPrompt = enhancePromptWithBrand(prompt, brand, intent);
   
   const messages = [
@@ -172,21 +178,21 @@ async function generateCreativeResponse(
     }
   ];
 
-  const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+  const response = await fetch("https://api.x.ai/v1/chat/completions", {
     method: "POST",
     headers: {
-      Authorization: `Bearer ${apiKey}`,
+      "Authorization": `Bearer ${grokApiKey}`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      model: "google/gemini-2.5-flash",
+      model: "grok-4-fast",
       messages,
       temperature: 0.85,
     }),
   });
 
   if (!response.ok) {
-    throw new Error(`AI Gateway error: ${response.status}`);
+    throw new Error(`xAI Grok error: ${response.status}`);
   }
 
   const data = await response.json();

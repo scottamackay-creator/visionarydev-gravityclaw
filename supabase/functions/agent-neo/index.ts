@@ -283,22 +283,27 @@ async function performSecurityScan(supabase: any, triggeredBy: string) {
 }
 
 async function analyzeWithGrok(data: Record<string, unknown>): Promise<string> {
-  const projectId = Deno.env.get("PROJECT_ID") || Deno.env.get("SUPABASE_PROJECT_ID") || "";
+  const grokApiKey = Deno.env.get("GROK_API_KEY");
+  
+  if (!grokApiKey) {
+    console.warn("[Neo] GROK_API_KEY not configured, skipping AI analysis");
+    return "⚠️ AI analysis unavailable. Review findings manually.";
+  }
   
   try {
     // Use AbortController for timeout (30 seconds)
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 30000);
 
-    // Use Lovable AI Gateway instead of hardcoded Grok API
-    const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+    // Use xAI Grok API directly
+    const response = await fetch("https://api.x.ai/v1/chat/completions", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "X-Lovable-Project-Id": projectId,
+        "Authorization": `Bearer ${grokApiKey}`,
       },
       body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
+        model: "grok-4-fast",
         messages: [
           { role: "system", content: NEO_SYSTEM_PROMPT },
           { 
@@ -315,7 +320,7 @@ async function analyzeWithGrok(data: Record<string, unknown>): Promise<string> {
     clearTimeout(timeoutId);
 
     if (!response.ok) {
-      console.error("AI Gateway error:", await response.text());
+      console.error("xAI Grok error:", await response.text());
       return "⚠️ AI analysis unavailable. Review findings manually.";
     }
 

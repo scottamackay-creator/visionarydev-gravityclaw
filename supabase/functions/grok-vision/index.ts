@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { grokVision } from "../_shared/xai-client.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -21,19 +22,7 @@ serve(async (req) => {
       );
     }
 
-    // Use Lovable AI Gateway with vision model
-    const response = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${Deno.env.get('LOVABLE_API_KEY')}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: 'google/gemini-2.5-flash',
-        messages: [
-          {
-            role: 'system',
-            content: `You are an expert UI/UX designer and web developer. Analyze the provided image and describe the design in detail so it can be recreated.
+    const systemPrompt = `You are an expert UI/UX designer and web developer. Analyze the provided image and describe the design in detail so it can be recreated.
 
 Focus on:
 1. Layout structure (grid, flexbox, positioning)
@@ -45,36 +34,13 @@ Focus on:
 7. Responsive considerations
 
 Provide your analysis as a detailed description that a developer could use to recreate this design.
-Also provide specific CSS properties and HTML structure recommendations.`
-          },
-          {
-            role: 'user',
-            content: [
-              {
-                type: 'text',
-                text: instruction || 'Analyze this design and describe how to recreate it as a web component.'
-              },
-              {
-                type: 'image_url',
-                image_url: {
-                  url: image
-                }
-              }
-            ]
-          }
-        ],
-        max_tokens: 2000,
-      }),
-    });
+Also provide specific CSS properties and HTML structure recommendations.`;
 
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error('Vision API error:', errorText);
-      throw new Error(`Vision API failed: ${response.status}`);
-    }
-
-    const data = await response.json();
-    const description = data.choices?.[0]?.message?.content || 'Could not analyze image';
+    const description = await grokVision(
+      image,
+      instruction || 'Analyze this design and describe how to recreate it as a web component.',
+      { system: systemPrompt, maxTokens: 2000 }
+    );
 
     // Generate a structured prompt for the main chat
     const structuredPrompt = `Based on the uploaded image, here's the design analysis:
