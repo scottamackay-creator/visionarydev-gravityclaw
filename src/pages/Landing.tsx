@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { Footer } from "@/components/Footer";
 import { AIAgentsShowcase } from "@/components/landing/AIAgentsShowcase";
+import { CommunityShowcase } from "@/components/landing/CommunityShowcase";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { BackgroundEffects } from "@/components/ui/background-effects";
@@ -321,6 +322,9 @@ const Landing = () => {
 
       {/* AI Agents Showcase */}
       <AIAgentsShowcase />
+
+      {/* Community Showcase - Top Projects */}
+      <CommunityShowcase />
 
       {/* How It Works */}
       <section className="py-20 px-4 bg-muted/50 border-y border-border">
