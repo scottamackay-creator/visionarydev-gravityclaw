@@ -1758,6 +1758,45 @@ export type Database = {
           },
         ]
       }
+      cloud_usage: {
+        Row: {
+          bandwidth_bytes: number | null
+          build_minutes: number | null
+          created_at: string | null
+          edge_function_calls: number | null
+          id: string
+          period_end: string
+          period_start: string
+          storage_bytes: number | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          bandwidth_bytes?: number | null
+          build_minutes?: number | null
+          created_at?: string | null
+          edge_function_calls?: number | null
+          id?: string
+          period_end: string
+          period_start: string
+          storage_bytes?: number | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          bandwidth_bytes?: number | null
+          build_minutes?: number | null
+          created_at?: string | null
+          edge_function_calls?: number | null
+          id?: string
+          period_end?: string
+          period_start?: string
+          storage_bytes?: number | null
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       code_redemptions: {
         Row: {
           benefit_applied: Json
@@ -2741,6 +2780,33 @@ export type Database = {
           total_actions?: number | null
           updated_at?: string | null
           users_monitored?: number | null
+        }
+        Relationships: []
+      }
+      edge_function_logs: {
+        Row: {
+          created_at: string | null
+          execution_time_ms: number | null
+          function_name: string
+          id: string
+          status_code: number | null
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          execution_time_ms?: number | null
+          function_name: string
+          id?: string
+          status_code?: number | null
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          execution_time_ms?: number | null
+          function_name?: string
+          id?: string
+          status_code?: number | null
+          user_id?: string | null
         }
         Relationships: []
       }

@@ -278,3 +278,6 @@ verify_jwt = false
 
 [functions.alexander-suite]
 verify_jwt = false
+
+[functions.track-site-visit]
+verify_jwt = false

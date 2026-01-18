@@ -26,6 +26,7 @@ import { AdminLayout } from "@/layouts/AdminLayout";
 const Landing = lazy(() => import("./pages/Landing"));
 const Auth = lazy(() => import("./pages/Auth"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
+const Sites = lazy(() => import("./pages/Sites"));
 const ChatBuilder = lazy(() => import("./pages/ChatBuilder"));
 const PublishedProject = lazy(() => import("./pages/PublishedProject"));
 const NotFound = lazy(() => import("./pages/NotFound"));
@@ -161,6 +162,13 @@ const App = () => (
                             <ProtectedRoute>
                               <AppLayout>
                                 <ProtectionDashboard />
+                              </AppLayout>
+                            </ProtectedRoute>
+                          } />
+                          <Route path="/sites" element={
+                            <ProtectedRoute>
+                              <AppLayout>
+                                <Sites />
                               </AppLayout>
                             </ProtectedRoute>
                           } />
