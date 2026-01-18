@@ -4,12 +4,13 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ArrowLeft, Beaker, Shield, BarChart3, Settings2 } from 'lucide-react';
+import { ArrowLeft, Beaker, Shield, BarChart3, Settings2, Hammer } from 'lucide-react';
 import { SyntheticLab as SyntheticLabComponent } from '@/components/synthetics/SyntheticLab';
 import { AdminSyntheticsDashboard } from '@/components/admin/synthetics/AdminSyntheticsDashboard';
 import { AgentManagement } from '@/components/admin/synthetics/AgentManagement';
 import { TestScheduler } from '@/components/admin/synthetics/TestScheduler';
 import { CrossProjectAnalytics } from '@/components/admin/synthetics/CrossProjectAnalytics';
+import { DailyBuildStats } from '@/components/admin/synthetics/DailyBuildStats';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 
@@ -85,6 +86,10 @@ export default function SyntheticLabPage() {
               <Shield className="w-4 h-4" />
               <span className="hidden sm:inline">Dashboard</span>
             </TabsTrigger>
+            <TabsTrigger value="daily-builds" className="gap-2 shrink-0">
+              <Hammer className="w-4 h-4" />
+              <span className="hidden sm:inline">Daily Builds</span>
+            </TabsTrigger>
             <TabsTrigger value="test" className="gap-2 shrink-0">
               <Beaker className="w-4 h-4" />
               <span className="hidden sm:inline">Test Lab</span>
@@ -106,6 +111,11 @@ export default function SyntheticLabPage() {
           {/* Dashboard Tab - Cross-project overview */}
           <TabsContent value="dashboard">
             <AdminSyntheticsDashboard />
+          </TabsContent>
+
+          {/* Daily Builds Tab */}
+          <TabsContent value="daily-builds">
+            <DailyBuildStats />
           </TabsContent>
 
           {/* Test Lab Tab - Per-project testing */}

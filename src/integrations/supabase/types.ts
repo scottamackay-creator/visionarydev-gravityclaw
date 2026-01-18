@@ -8957,6 +8957,45 @@ export type Database = {
         }
         Relationships: []
       }
+      synthetic_app_ideas: {
+        Row: {
+          avg_score: number | null
+          category: string
+          complexity: string | null
+          created_at: string | null
+          features: Json | null
+          id: string
+          idea: string
+          last_built_at: string | null
+          times_built: number | null
+          updated_at: string | null
+        }
+        Insert: {
+          avg_score?: number | null
+          category: string
+          complexity?: string | null
+          created_at?: string | null
+          features?: Json | null
+          id?: string
+          idea: string
+          last_built_at?: string | null
+          times_built?: number | null
+          updated_at?: string | null
+        }
+        Update: {
+          avg_score?: number | null
+          category?: string
+          complexity?: string | null
+          created_at?: string | null
+          features?: Json | null
+          id?: string
+          idea?: string
+          last_built_at?: string | null
+          times_built?: number | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       synthetic_certifications: {
         Row: {
           certification_type: string
@@ -9004,6 +9043,89 @@ export type Database = {
             columns: ["run_id"]
             isOneToOne: false
             referencedRelation: "synthetic_test_runs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      synthetic_daily_builds: {
+        Row: {
+          agent_id: string
+          build_date: string | null
+          build_quality_score: number | null
+          completed_at: string | null
+          created_at: string | null
+          error_message: string | null
+          findings_count: number | null
+          generated_html: string | null
+          generation_time_ms: number | null
+          id: string
+          idea_id: string | null
+          idea_text: string | null
+          improvements_suggested: Json | null
+          patterns_discovered: Json | null
+          publish_time_ms: number | null
+          published_url: string | null
+          site_name: string | null
+          status: string | null
+          test_run_id: string | null
+          test_score: number | null
+          test_time_ms: number | null
+          total_time_ms: number | null
+        }
+        Insert: {
+          agent_id: string
+          build_date?: string | null
+          build_quality_score?: number | null
+          completed_at?: string | null
+          created_at?: string | null
+          error_message?: string | null
+          findings_count?: number | null
+          generated_html?: string | null
+          generation_time_ms?: number | null
+          id?: string
+          idea_id?: string | null
+          idea_text?: string | null
+          improvements_suggested?: Json | null
+          patterns_discovered?: Json | null
+          publish_time_ms?: number | null
+          published_url?: string | null
+          site_name?: string | null
+          status?: string | null
+          test_run_id?: string | null
+          test_score?: number | null
+          test_time_ms?: number | null
+          total_time_ms?: number | null
+        }
+        Update: {
+          agent_id?: string
+          build_date?: string | null
+          build_quality_score?: number | null
+          completed_at?: string | null
+          created_at?: string | null
+          error_message?: string | null
+          findings_count?: number | null
+          generated_html?: string | null
+          generation_time_ms?: number | null
+          id?: string
+          idea_id?: string | null
+          idea_text?: string | null
+          improvements_suggested?: Json | null
+          patterns_discovered?: Json | null
+          publish_time_ms?: number | null
+          published_url?: string | null
+          site_name?: string | null
+          status?: string | null
+          test_run_id?: string | null
+          test_score?: number | null
+          test_time_ms?: number | null
+          total_time_ms?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "synthetic_daily_builds_idea_id_fkey"
+            columns: ["idea_id"]
+            isOneToOne: false
+            referencedRelation: "synthetic_app_ideas"
             referencedColumns: ["id"]
           },
         ]
