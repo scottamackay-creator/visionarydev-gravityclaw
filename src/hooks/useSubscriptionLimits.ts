@@ -19,6 +19,17 @@ interface SubscriptionLimits {
   annualPrice: number;
   stripePriceIdMonthly: string;
   stripePriceIdAnnual: string;
+  // Cloud Services
+  hostedSites: number;
+  bandwidthGB: number;
+  buildMinutes: number;
+  edgeFunctionCalls: number;
+  storageGB: number;
+  customDomains: number;
+  cdnType: 'standard' | 'priority' | 'dedicated';
+  uptimeSLA: string;
+  backupFrequency: 'none' | 'weekly' | 'daily' | 'hourly' | 'continuous';
+  analyticsRetentionDays: number;
 }
 
 // New 2025 Market-Aligned Stripe Price IDs
@@ -51,13 +62,24 @@ const SUBSCRIPTION_LIMITS: Record<string, SubscriptionLimits> = {
     apiAccess: false,
     teamMembers: 1,
     allowedPersonas: ["safe"],
-    monthlyCredits: 75,      // Increased from 50
-    dailyBonusCredits: 3,    // Increased from 2
+    monthlyCredits: 75,
+    dailyBonusCredits: 3,
     maxRollover: 0,
     monthlyPrice: 0,
     annualPrice: 0,
     stripePriceIdMonthly: "",
     stripePriceIdAnnual: "",
+    // Cloud Services
+    hostedSites: 1,
+    bandwidthGB: 10,
+    buildMinutes: 100,
+    edgeFunctionCalls: 10000,
+    storageGB: 1,
+    customDomains: 0,
+    cdnType: 'standard',
+    uptimeSLA: '-',
+    backupFrequency: 'none',
+    analyticsRetentionDays: 7,
   },
   starter: {
     maxProjects: 10,
@@ -68,13 +90,24 @@ const SUBSCRIPTION_LIMITS: Record<string, SubscriptionLimits> = {
     apiAccess: false,
     teamMembers: 1,
     allowedPersonas: ["safe", "friendly"],
-    monthlyCredits: 200,     // Increased from 150
-    dailyBonusCredits: 4,    // Increased from 3
+    monthlyCredits: 200,
+    dailyBonusCredits: 4,
     maxRollover: 75,
-    monthlyPrice: 19,        // Increased from 12
-    annualPrice: 182,        // 20% discount
+    monthlyPrice: 19,
+    annualPrice: 182,
     stripePriceIdMonthly: STRIPE_PRICES.starter_monthly,
     stripePriceIdAnnual: STRIPE_PRICES.starter_annual,
+    // Cloud Services
+    hostedSites: 5,
+    bandwidthGB: 100,
+    buildMinutes: 500,
+    edgeFunctionCalls: 100000,
+    storageGB: 5,
+    customDomains: 3,
+    cdnType: 'standard',
+    uptimeSLA: '-',
+    backupFrequency: 'weekly',
+    analyticsRetentionDays: 30,
   },
   // Official Tester tier - Earned role for product testing (Pioneer)
   tester: {
@@ -93,6 +126,17 @@ const SUBSCRIPTION_LIMITS: Record<string, SubscriptionLimits> = {
     annualPrice: 0,
     stripePriceIdMonthly: "",
     stripePriceIdAnnual: "",
+    // Cloud Services
+    hostedSites: 10,
+    bandwidthGB: 200,
+    buildMinutes: 1000,
+    edgeFunctionCalls: 200000,
+    storageGB: 10,
+    customDomains: 5,
+    cdnType: 'standard',
+    uptimeSLA: '-',
+    backupFrequency: 'daily',
+    analyticsRetentionDays: 60,
   },
   pro: {
     maxProjects: 50,
@@ -103,13 +147,24 @@ const SUBSCRIPTION_LIMITS: Record<string, SubscriptionLimits> = {
     apiAccess: false,
     teamMembers: 3,
     allowedPersonas: ["safe", "friendly"],
-    monthlyCredits: 400,     // Reduced from 500, but now with rollover
+    monthlyCredits: 400,
     dailyBonusCredits: 5,
     maxRollover: 150,
-    monthlyPrice: 29,        // Increased from 24
-    annualPrice: 278,        // 20% discount
+    monthlyPrice: 29,
+    annualPrice: 278,
     stripePriceIdMonthly: STRIPE_PRICES.pro_monthly,
     stripePriceIdAnnual: STRIPE_PRICES.pro_annual,
+    // Cloud Services
+    hostedSites: 25,
+    bandwidthGB: 500,
+    buildMinutes: 2000,
+    edgeFunctionCalls: 500000,
+    storageGB: 25,
+    customDomains: 10,
+    cdnType: 'priority',
+    uptimeSLA: '99.5%',
+    backupFrequency: 'daily',
+    analyticsRetentionDays: 90,
   },
   // NEW: Business tier - Scale your team
   business: {
@@ -125,9 +180,20 @@ const SUBSCRIPTION_LIMITS: Record<string, SubscriptionLimits> = {
     dailyBonusCredits: 8,
     maxRollover: 500,
     monthlyPrice: 59,
-    annualPrice: 566,        // 20% discount
+    annualPrice: 566,
     stripePriceIdMonthly: STRIPE_PRICES.business_monthly,
     stripePriceIdAnnual: STRIPE_PRICES.business_annual,
+    // Cloud Services
+    hostedSites: 50,
+    bandwidthGB: 2000,
+    buildMinutes: 5000,
+    edgeFunctionCalls: 2000000,
+    storageGB: 100,
+    customDomains: 50,
+    cdnType: 'priority',
+    uptimeSLA: '99.9%',
+    backupFrequency: 'hourly',
+    analyticsRetentionDays: 365,
   },
   // Moderator tier - Earned role for community guardians (Guardian)
   moderator: {
@@ -146,6 +212,17 @@ const SUBSCRIPTION_LIMITS: Record<string, SubscriptionLimits> = {
     annualPrice: 0,
     stripePriceIdMonthly: "",
     stripePriceIdAnnual: "",
+    // Cloud Services
+    hostedSites: 25,
+    bandwidthGB: 500,
+    buildMinutes: 2000,
+    edgeFunctionCalls: 500000,
+    storageGB: 50,
+    customDomains: 10,
+    cdnType: 'priority',
+    uptimeSLA: '99.5%',
+    backupFrequency: 'daily',
+    analyticsRetentionDays: 90,
   },
   enterprise: {
     maxProjects: Infinity,
@@ -156,13 +233,24 @@ const SUBSCRIPTION_LIMITS: Record<string, SubscriptionLimits> = {
     apiAccess: true,
     teamMembers: Infinity,
     allowedPersonas: ["safe", "friendly", "mad"],
-    monthlyCredits: 2500,    // Increased from 2000
-    dailyBonusCredits: 15,   // Increased from 10
+    monthlyCredits: 2500,
+    dailyBonusCredits: 15,
     maxRollover: Infinity,
-    monthlyPrice: 99,        // Increased from 89
-    annualPrice: 950,        // 20% discount
+    monthlyPrice: 99,
+    annualPrice: 950,
     stripePriceIdMonthly: STRIPE_PRICES.enterprise_monthly,
     stripePriceIdAnnual: STRIPE_PRICES.enterprise_annual,
+    // Cloud Services
+    hostedSites: Infinity,
+    bandwidthGB: Infinity,
+    buildMinutes: Infinity,
+    edgeFunctionCalls: Infinity,
+    storageGB: Infinity,
+    customDomains: Infinity,
+    cdnType: 'dedicated',
+    uptimeSLA: '99.99%',
+    backupFrequency: 'continuous',
+    analyticsRetentionDays: Infinity,
   },
 };
 

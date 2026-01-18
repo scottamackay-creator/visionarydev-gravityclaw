@@ -16,6 +16,7 @@ import {
   Zap,
   Bot,
   ShieldCheck,
+  Globe,
 } from "lucide-react";
 import {
   Sidebar,
@@ -42,6 +43,7 @@ import { useState } from "react";
 const mainNavItems = [
   { title: "Home", url: "/", icon: Home },
   { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
+  { title: "Sites", url: "/sites", icon: Globe },
   { title: "AI Team", url: "/agents", icon: Bot },
   { title: "Protection", url: "/protection", icon: ShieldCheck },
 ];
