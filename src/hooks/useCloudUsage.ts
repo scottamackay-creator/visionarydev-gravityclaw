@@ -58,17 +58,28 @@ export function useCloudUsage(): CloudUsage {
         .eq("period_start", periodStart)
         .maybeSingle();
 
-      // For hosted sites count, we'll query with a simplified approach
-      // to avoid TypeScript depth issues with the projects table
-      const hostedSitesCount = 0; // TODO: Implement when projects table is simpler
+      // Fetch hosted sites count using admin_projects for now
+      // (The projects table has type depth issues)
+      const { data: sitesData } = await supabase
+        .from("admin_projects")
+        .select("id")
+        .eq("admin_id", user.id)
+        .eq("is_published", true);
+
+      // Fetch custom domains count from admin_projects
+      const { data: domainsData } = await supabase
+        .from("admin_projects")
+        .select("id")
+        .eq("admin_id", user.id)
+        .not("custom_domain", "is", null);
 
       return {
         bandwidthBytes: usage?.bandwidth_bytes || 0,
         edgeFunctionCalls: usage?.edge_function_calls || 0,
         buildMinutes: usage?.build_minutes || 0,
         storageBytes: usage?.storage_bytes || 0,
-        hostedSites: hostedSitesCount,
-        customDomains: 0,
+        hostedSites: sitesData?.length || 0,
+        customDomains: domainsData?.length || 0,
       };
     },
     enabled: !!user?.id,
@@ -111,9 +122,11 @@ export function useCloudUsage(): CloudUsage {
     formatNumber
   );
 
-  const hostedSites = createMetric(data?.hostedSites || 0, limits.hostedSites);
+  const hostedSitesUsed = typeof data?.hostedSites === 'number' ? data.hostedSites : 0;
+  const hostedSites = createMetric(hostedSitesUsed, limits.hostedSites);
 
-  const customDomains = createMetric(data?.customDomains || 0, limits.customDomains);
+  const domainsUsed = typeof data?.customDomains === 'number' ? data.customDomains : 0;
+  const customDomains = createMetric(domainsUsed, limits.customDomains);
 
   // Generate warnings
   if (bandwidth.percentage >= 80) warnings.push("Bandwidth usage is above 80%");

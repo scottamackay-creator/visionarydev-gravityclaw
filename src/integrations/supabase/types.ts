@@ -10744,6 +10744,18 @@ export type Database = {
         }
         Returns: boolean
       }
+      upsert_cloud_usage: {
+        Args: {
+          p_bandwidth_bytes?: number
+          p_build_minutes?: number
+          p_edge_function_calls?: number
+          p_period_end: string
+          p_period_start: string
+          p_storage_bytes?: number
+          p_user_id: string
+        }
+        Returns: undefined
+      }
       vacuum_stale_sessions: { Args: never; Returns: number }
       validate_api_key: {
         Args: { p_key_hash: string }
