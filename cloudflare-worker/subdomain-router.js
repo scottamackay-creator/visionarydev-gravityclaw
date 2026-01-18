@@ -90,12 +90,28 @@ export default {
             }).catch(() => {}) // Ignore errors, don't block response
           );
           
+          // Determine cache control based on content/path
+          let cacheControl = "public, max-age=300"; // Default 5 min for HTML
+          const path = url.pathname.toLowerCase();
+          
+          if (path.match(/\.(jpg|jpeg|png|gif|webp|avif|svg|ico)$/)) {
+            cacheControl = "public, max-age=2592000, immutable"; // 30 days for images
+          } else if (path.match(/\.(js|mjs)$/)) {
+            cacheControl = "public, max-age=604800, immutable"; // 7 days for JS
+          } else if (path.match(/\.(css)$/)) {
+            cacheControl = "public, max-age=604800, immutable"; // 7 days for CSS
+          } else if (path.match(/\.(woff|woff2|ttf|eot|otf)$/)) {
+            cacheControl = "public, max-age=2592000, immutable"; // 30 days for fonts
+          }
+          
           return new Response(html, {
             headers: {
               "Content-Type": "text/html; charset=utf-8",
-              "Cache-Control": "public, max-age=300", // 5 min cache
+              "Cache-Control": cacheControl,
               "X-Site-Name": subdomain,
               "X-Bytes-Served": String(bytesServed),
+              "X-Content-Type-Options": "nosniff",
+              "X-Frame-Options": "SAMEORIGIN",
             },
           });
         }

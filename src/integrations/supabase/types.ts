@@ -1949,6 +1949,54 @@ export type Database = {
         }
         Relationships: []
       }
+      cloudflare_usage_history: {
+        Row: {
+          estimated_cost_usd: number | null
+          id: string
+          images_delivered: number | null
+          images_stored: number | null
+          images_transforms: number | null
+          period_end: string
+          period_start: string
+          r2_bandwidth_bytes: number | null
+          r2_object_count: number | null
+          r2_operations_read: number | null
+          r2_operations_write: number | null
+          r2_storage_bytes: number | null
+          recorded_at: string | null
+        }
+        Insert: {
+          estimated_cost_usd?: number | null
+          id?: string
+          images_delivered?: number | null
+          images_stored?: number | null
+          images_transforms?: number | null
+          period_end: string
+          period_start: string
+          r2_bandwidth_bytes?: number | null
+          r2_object_count?: number | null
+          r2_operations_read?: number | null
+          r2_operations_write?: number | null
+          r2_storage_bytes?: number | null
+          recorded_at?: string | null
+        }
+        Update: {
+          estimated_cost_usd?: number | null
+          id?: string
+          images_delivered?: number | null
+          images_stored?: number | null
+          images_transforms?: number | null
+          period_end?: string
+          period_start?: string
+          r2_bandwidth_bytes?: number | null
+          r2_object_count?: number | null
+          r2_operations_read?: number | null
+          r2_operations_write?: number | null
+          r2_storage_bytes?: number | null
+          recorded_at?: string | null
+        }
+        Relationships: []
+      }
       code_redemptions: {
         Row: {
           benefit_applied: Json

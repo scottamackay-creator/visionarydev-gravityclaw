@@ -281,3 +281,18 @@ verify_jwt = false
 
 [functions.track-site-visit]
 verify_jwt = false
+
+[functions.cloudflare-images]
+verify_jwt = false
+
+[functions.cloudflare-analytics]
+verify_jwt = false
+
+[functions.log-cloudflare-usage]
+verify_jwt = false
+
+[functions.migrate-to-r2]
+verify_jwt = false
+
+[functions.cf-workers-ai]
+verify_jwt = false
