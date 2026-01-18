@@ -1,5 +1,5 @@
-import { useState, useCallback, useEffect, useRef } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useState, useEffect, useRef } from "react";
+import { Link } from "react-router-dom";
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from "@/components/ui/resizable";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,19 +14,11 @@ import { useSkillLevel } from "@/hooks/useSkillLevel";
 import {
   ArrowLeft,
   Sparkles,
-  Loader2,
   ExternalLink,
   RefreshCw,
   Cloud,
   Settings,
-  MoreHorizontal,
 } from "lucide-react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 
 interface Message {
@@ -104,7 +96,6 @@ export function LovableWorkspace({
   onSettingsClick,
   children,
 }: LovableWorkspaceProps) {
-  const navigate = useNavigate();
   const [editingTitle, setEditingTitle] = useState(false);
   const [titleValue, setTitleValue] = useState(title);
   const [previewDevice, setPreviewDevice] = useState<DeviceType>("desktop");
