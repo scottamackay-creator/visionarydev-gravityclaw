@@ -8691,6 +8691,14 @@ export type Database = {
         | "chaos_fuzzer"
         | "chaos_clicker"
         | "chaos_navigator"
+        | "hermes"
+        | "sage"
+        | "atlas"
+        | "phoenix"
+        | "echo"
+        | "tempo"
+        | "lumen"
+        | "catalyst"
       synthetic_finding_severity:
         | "critical"
         | "high"
@@ -8922,6 +8930,14 @@ export const Constants = {
         "chaos_fuzzer",
         "chaos_clicker",
         "chaos_navigator",
+        "hermes",
+        "sage",
+        "atlas",
+        "phoenix",
+        "echo",
+        "tempo",
+        "lumen",
+        "catalyst",
       ],
       synthetic_finding_severity: ["critical", "high", "medium", "low", "info"],
       synthetic_finding_status: [
