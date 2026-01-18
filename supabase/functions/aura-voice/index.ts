@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { encode as base64Encode } from "https://deno.land/std@0.168.0/encoding/base64.ts";
+import { trackAgentUsage } from "../_shared/usage-tracker.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -83,6 +84,8 @@ serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
+
+  const startTime = Date.now();
 
   try {
     const ELEVENLABS_API_KEY = Deno.env.get("ELEVENLABS_API_KEY");
@@ -244,6 +247,22 @@ serve(async (req) => {
       }).then(() => {}, () => {}); // Non-blocking
     }
 
+    // Track usage
+    await trackAgentUsage(supabase, {
+      agentId: 'aura',
+      agentType: 'domain',
+      functionName: 'aura-voice',
+      executionTimeMs: Date.now() - startTime,
+      success: true,
+      userId: userId || undefined,
+      bandwidthBytes: audioBuffer.byteLength,
+      metadata: { 
+        voicePreset, 
+        textLength: text.length,
+        creditsUsed: creditCost 
+      }
+    });
+
     // Return as base64 JSON or raw audio
     if (returnBase64) {
       const base64Audio = base64Encode(audioBuffer);
@@ -272,6 +291,21 @@ serve(async (req) => {
   } catch (error: unknown) {
     const errorMessage = error instanceof Error ? error.message : "Voice generation failed";
     console.error("Aura Voice error:", errorMessage);
+    
+    // Track failed usage
+    const supabase = createClient(
+      Deno.env.get('SUPABASE_URL') ?? '',
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+    );
+    await trackAgentUsage(supabase, {
+      agentId: 'aura',
+      agentType: 'domain',
+      functionName: 'aura-voice',
+      executionTimeMs: Date.now() - startTime,
+      success: false,
+      errorMessage
+    });
+
     return new Response(
       JSON.stringify({
         success: false,

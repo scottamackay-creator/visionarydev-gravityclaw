@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient, SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { trackAgentUsage } from "../_shared/usage-tracker.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -127,6 +128,8 @@ serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
+
+  const startTime = Date.now();
 
   try {
     const supabase = createClient(
@@ -433,6 +436,17 @@ serve(async (req) => {
         throw new Error(`Unknown action: ${action}`);
     }
 
+    // Track usage
+    await trackAgentUsage(supabase, {
+      agentId: 'review_board',
+      agentType: 'orchestrator',
+      functionName: 'review-board',
+      executionTimeMs: Date.now() - startTime,
+      success: true,
+      userId: params.userId,
+      metadata: { action, projectId: params.projectId }
+    });
+
     return new Response(JSON.stringify(result), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' }
     });
@@ -440,6 +454,21 @@ serve(async (req) => {
   } catch (error) {
     console.error('[Review Board] Error:', error);
     const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    
+    // Track failed usage
+    const supabase = createClient(
+      Deno.env.get('SUPABASE_URL') ?? '',
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+    );
+    await trackAgentUsage(supabase, {
+      agentId: 'review_board',
+      agentType: 'orchestrator',
+      functionName: 'review-board',
+      executionTimeMs: Date.now() - startTime,
+      success: false,
+      errorMessage
+    });
+
     return new Response(
       JSON.stringify({ success: false, error: errorMessage }),
       { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
