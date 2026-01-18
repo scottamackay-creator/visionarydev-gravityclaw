@@ -10491,6 +10491,13 @@ export type Database = {
             referencedRelation: "whitelabel_configs"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "whitelabel_users_whitelabel_id_fkey"
+            columns: ["whitelabel_id"]
+            isOneToOne: false
+            referencedRelation: "whitelabel_configs_safe"
+            referencedColumns: ["id"]
+          },
         ]
       }
       workspace_members: {
@@ -10579,6 +10586,75 @@ export type Database = {
           total_upvotes: number | null
           total_views: number | null
           user_id: string | null
+        }
+        Relationships: []
+      }
+      whitelabel_configs_safe: {
+        Row: {
+          brand_name: string | null
+          created_at: string | null
+          custom_domain: string | null
+          custom_footer: string | null
+          custom_support_email: string | null
+          custom_support_url: string | null
+          domain_verified: boolean | null
+          enable_billing: boolean | null
+          favicon_url: string | null
+          hide_powered_by: boolean | null
+          id: string | null
+          is_active: boolean | null
+          logo_url: string | null
+          max_projects: number | null
+          max_users: number | null
+          owner_id: string | null
+          primary_color: string | null
+          secondary_color: string | null
+          ssl_enabled: boolean | null
+          stripe_account_id: string | null
+        }
+        Insert: {
+          brand_name?: string | null
+          created_at?: string | null
+          custom_domain?: string | null
+          custom_footer?: string | null
+          custom_support_email?: string | null
+          custom_support_url?: string | null
+          domain_verified?: boolean | null
+          enable_billing?: boolean | null
+          favicon_url?: string | null
+          hide_powered_by?: boolean | null
+          id?: string | null
+          is_active?: boolean | null
+          logo_url?: string | null
+          max_projects?: number | null
+          max_users?: number | null
+          owner_id?: string | null
+          primary_color?: string | null
+          secondary_color?: string | null
+          ssl_enabled?: boolean | null
+          stripe_account_id?: never
+        }
+        Update: {
+          brand_name?: string | null
+          created_at?: string | null
+          custom_domain?: string | null
+          custom_footer?: string | null
+          custom_support_email?: string | null
+          custom_support_url?: string | null
+          domain_verified?: boolean | null
+          enable_billing?: boolean | null
+          favicon_url?: string | null
+          hide_powered_by?: boolean | null
+          id?: string | null
+          is_active?: boolean | null
+          logo_url?: string | null
+          max_projects?: number | null
+          max_users?: number | null
+          owner_id?: string | null
+          primary_color?: string | null
+          secondary_color?: string | null
+          ssl_enabled?: boolean | null
+          stripe_account_id?: never
         }
         Relationships: []
       }
@@ -10686,10 +10762,12 @@ export type Database = {
           status: string
         }[]
       }
-      get_badge_type_for_tier: {
-        Args: { tier: Database["public"]["Enums"]["protection_tier"] }
-        Returns: string
-      }
+      get_badge_type_for_tier:
+        | {
+            Args: { tier: Database["public"]["Enums"]["protection_tier"] }
+            Returns: string
+          }
+        | { Args: { tier_name: string }; Returns: string }
       get_grok_ethics_status: { Args: { p_session_id?: string }; Returns: Json }
       get_grok_evolution_stats: {
         Args: never
@@ -10766,6 +10844,14 @@ export type Database = {
       is_workspace_owner: {
         Args: { p_user_id: string; p_workspace_id: string }
         Returns: boolean
+      }
+      list_changes: {
+        Args: never
+        Returns: {
+          change_type: string
+          created_at: string
+          id: string
+        }[]
       }
       log_audit: {
         Args: {
