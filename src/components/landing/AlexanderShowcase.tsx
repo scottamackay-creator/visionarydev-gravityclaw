@@ -74,10 +74,10 @@ const features = [
 ];
 
 const stats = [
-  { value: "99.9%", label: "Uptime Protected" },
-  { value: "10K+", label: "Threats Blocked" },
-  { value: "<50ms", label: "Response Time" },
-  { value: "500+", label: "Protected Sites" }
+  { value: "24/7", label: "Monitoring" },
+  { value: "5", label: "Protection Tiers" },
+  { value: "Auto", label: "Self-Healing" },
+  { value: "Real-Time", label: "Threat Detection" }
 ];
 
 const fadeUpVariant = {
@@ -214,7 +214,7 @@ export function AlexanderShowcase() {
           <div className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-green-500/10 to-emerald-500/10 border border-green-500/30 mb-6">
             <Sparkles className="w-5 h-5 text-green-500" />
             <span className="text-foreground font-medium">
-              Join 500+ sites already protected by Alexander
+              Be among the first to activate Alexander protection
             </span>
           </div>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">

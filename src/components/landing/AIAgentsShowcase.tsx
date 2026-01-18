@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Brain, Shield, Sparkles, Scale, ArrowRight, Bot } from "lucide-react";
+import { Brain, Shield, Sparkles, Scale, ArrowRight, Bot, DollarSign, Megaphone } from "lucide-react";
 import { motion } from "framer-motion";
 
 const agents = [
@@ -37,6 +37,22 @@ const agents = [
     gradient: "from-blue-500 to-cyan-500",
     description: "Ensures compliance",
   },
+  {
+    id: "sterling",
+    name: "Sterling",
+    role: "Revenue Strategist",
+    icon: DollarSign,
+    gradient: "from-yellow-400 to-amber-500",
+    description: "Optimizes monetization",
+  },
+  {
+    id: "madison",
+    name: "Madison",
+    role: "Ad Architect",
+    icon: Megaphone,
+    gradient: "from-orange-400 to-rose-500",
+    description: "Creates smart ad strategies",
+  },
 ];
 
 const fadeUpVariant = {
@@ -68,11 +84,11 @@ export function AIAgentsShowcase() {
             Meet Your AI Dream Team
           </h2>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Four specialized AI agents working together to build, secure, design, and ensure compliance.
+            Six specialized AI agents working together to build, secure, design, monetize, and ensure compliance.
           </p>
         </motion.div>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
           {agents.map((agent) => (
             <motion.div key={agent.id} variants={fadeUpVariant}>
               <Card className="h-full bg-card/50 backdrop-blur-sm border border-border hover:border-primary/50 transition-all group hover:shadow-lg">

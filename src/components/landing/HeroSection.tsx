@@ -69,19 +69,19 @@ export function HeroSection() {
               </Button>
             </div>
 
-            {/* Social Proof */}
+            {/* Feature Stats */}
             <div className="flex items-center gap-6 mt-8 pt-8 border-t border-border/50">
               <div className="text-center">
-                <div className="text-2xl font-bold text-foreground">10K+</div>
-                <div className="text-sm text-muted-foreground">Projects Built</div>
+                <div className="text-2xl font-bold text-foreground">6</div>
+                <div className="text-sm text-muted-foreground">AI Agents</div>
               </div>
               <div className="text-center">
-                <div className="text-2xl font-bold text-foreground">99.9%</div>
-                <div className="text-sm text-muted-foreground">Uptime</div>
+                <div className="text-2xl font-bold text-foreground">110+</div>
+                <div className="text-sm text-muted-foreground">Functions</div>
               </div>
               <div className="text-center">
-                <div className="text-2xl font-bold text-foreground">5K+</div>
-                <div className="text-sm text-muted-foreground">Happy Users</div>
+                <div className="text-2xl font-bold text-foreground">Real-Time</div>
+                <div className="text-sm text-muted-foreground">Building</div>
               </div>
             </div>
           </motion.div>
