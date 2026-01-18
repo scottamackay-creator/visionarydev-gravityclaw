@@ -143,7 +143,7 @@ if (localStorage.getItem('cookie-consent')) {
       <button class="px-6 py-3 bg-gray-900 text-white rounded-lg hover:bg-gray-800 transition font-medium">
         Opt Out of Sale
       </button>
-      <p class="text-xs text-gray-500 mt-3">To make a verifiable request, please contact us at privacy@example.com</p>
+      <p class="text-xs text-gray-500 mt-3">To make a verifiable request, please contact us at privacy@visionarydev.pro</p>
     </div>
   </div>
 </section>`
@@ -202,7 +202,7 @@ if (localStorage.getItem('cookie-consent')) {
     <section class="mb-8">
       <h2 class="text-2xl font-semibold mb-4">6. Contact Us</h2>
       <p>For privacy-related inquiries:</p>
-      <p class="mt-2">Email: <a href="mailto:privacy@example.com" class="text-blue-600 hover:underline">privacy@example.com</a></p>
+      <p class="mt-2">Email: <a href="mailto:privacy@visionarydev.pro" class="text-blue-600 hover:underline">privacy@visionarydev.pro</a></p>
     </section>
   </div>
 </article>`
@@ -260,7 +260,7 @@ if (localStorage.getItem('cookie-consent')) {
     
     <section class="mb-8">
       <h2 class="text-2xl font-semibold mb-4">7. Contact</h2>
-      <p>Questions about these terms? Contact us at <a href="mailto:legal@example.com" class="text-blue-600 hover:underline">legal@example.com</a></p>
+      <p>Questions about these terms? Contact us at <a href="mailto:legal@visionarydev.pro" class="text-blue-600 hover:underline">legal@visionarydev.pro</a></p>
     </section>
   </div>
 </article>`
