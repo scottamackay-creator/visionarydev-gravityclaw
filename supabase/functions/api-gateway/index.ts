@@ -19,6 +19,35 @@ async function hashApiKey(key: string): Promise<string> {
   return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
+// Simple in-memory rate limiter for API key validation attempts
+const rateLimitStore = new Map<string, { count: number; resetTime: number }>();
+const RATE_LIMIT_WINDOW_MS = 60000; // 1 minute
+const MAX_ATTEMPTS_PER_WINDOW = 10; // 10 attempts per minute per IP
+
+function checkRateLimit(ip: string): { allowed: boolean; remaining: number } {
+  const now = Date.now();
+  const record = rateLimitStore.get(ip);
+  
+  // Cleanup old entries periodically
+  if (rateLimitStore.size > 10000) {
+    for (const [key, val] of rateLimitStore.entries()) {
+      if (val.resetTime < now) rateLimitStore.delete(key);
+    }
+  }
+  
+  if (!record || record.resetTime < now) {
+    rateLimitStore.set(ip, { count: 1, resetTime: now + RATE_LIMIT_WINDOW_MS });
+    return { allowed: true, remaining: MAX_ATTEMPTS_PER_WINDOW - 1 };
+  }
+  
+  if (record.count >= MAX_ATTEMPTS_PER_WINDOW) {
+    return { allowed: false, remaining: 0 };
+  }
+  
+  record.count++;
+  return { allowed: true, remaining: MAX_ATTEMPTS_PER_WINDOW - record.count };
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -28,6 +57,11 @@ Deno.serve(async (req) => {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
+    
+    // Get client IP for rate limiting
+    const clientIp = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 
+                     req.headers.get('cf-connecting-ip') || 
+                     'unknown';
 
     // Parse the URL to get the endpoint
     const url = new URL(req.url);
@@ -40,6 +74,34 @@ Deno.serve(async (req) => {
     let apiKeyPermissions: string[] = [];
 
     if (!publicEndpoints.includes(endpoint)) {
+      // Check rate limit BEFORE processing API key
+      const rateLimit = checkRateLimit(clientIp);
+      if (!rateLimit.allowed) {
+        console.warn(`Rate limit exceeded for IP: ${clientIp}`);
+        await supabase.from('audit_logs').insert({
+          action: 'api_rate_limit_exceeded',
+          actor_ip: clientIp,
+          resource_type: 'api_gateway',
+          resource_id: endpoint,
+          metadata: { reason: 'too_many_validation_attempts' }
+        });
+        return new Response(
+          JSON.stringify({ 
+            error: "Rate limit exceeded. Please try again later.", 
+            code: "RATE_LIMIT_EXCEEDED",
+            retry_after_seconds: 60
+          }),
+          { 
+            status: 429, 
+            headers: { 
+              ...corsHeaders, 
+              "Content-Type": "application/json",
+              "Retry-After": "60"
+            } 
+          }
+        );
+      }
+
       // Validate API key for non-public endpoints
       const apiKey = req.headers.get("x-api-key");
       if (!apiKey) {
