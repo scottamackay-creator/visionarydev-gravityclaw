@@ -53,6 +53,7 @@ const CatalystDashboard = lazy(() => import("./pages/admin/CatalystDashboard"));
 const AITeam = lazy(() => import("./pages/AITeam"));
 const ReviewBoardDashboard = lazy(() => import("./pages/admin/ReviewBoardDashboard"));
 const ProtectionDashboard = lazy(() => import("./pages/ProtectionDashboard"));
+const AlexanderCurator = lazy(() => import("./pages/admin/AlexanderCurator"));
 
 // Role and bug management
 const RoleManagement = lazy(() => import("./pages/admin/RoleManagement"));
@@ -178,6 +179,7 @@ const App = () => (
                   <Route path="/admin/lumen" element={<AdminRoute><LumenDashboard /></AdminRoute>} />
                   <Route path="/admin/catalyst" element={<AdminRoute><CatalystDashboard /></AdminRoute>} />
                   <Route path="/admin/review-board" element={<AdminRoute><ReviewBoardDashboard /></AdminRoute>} />
+                  <Route path="/admin/alexander-curator" element={<AdminRoute><AlexanderCurator /></AdminRoute>} />
                   
                         {/* Catch-all */}
                         <Route path="*" element={<NotFound />} />
