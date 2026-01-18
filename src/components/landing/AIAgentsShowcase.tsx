@@ -6,16 +6,16 @@ import { motion } from "framer-motion";
 
 const agents = [
   {
-    id: "grok",
-    name: "Grok",
+    id: "gabriel",
+    name: "Gabriel",
     role: "App Builder",
     icon: Brain,
     gradient: "from-purple-500 to-pink-500",
     description: "Transforms ideas into code",
   },
   {
-    id: "neo",
-    name: "Neo",
+    id: "alexander",
+    name: "Alexander",
     role: "Security Guardian",
     icon: Shield,
     gradient: "from-green-400 to-emerald-500",
@@ -30,8 +30,8 @@ const agents = [
     description: "Generates stunning visuals",
   },
   {
-    id: "lex",
-    name: "Lex",
+    id: "suezen",
+    name: "Suezen",
     role: "Legal Advisor",
     icon: Scale,
     gradient: "from-blue-500 to-cyan-500",
