@@ -65,6 +65,8 @@ export function useCredits() {
     fetchTransactions();
   }, [fetchBalance, fetchTransactions]);
 
+  // SECURITY: Use Edge Function instead of direct RPC call
+  // This prevents users from manipulating the p_user_id parameter
   const consumeCredits = useCallback(async (
     amount: number,
     description: string,
@@ -80,14 +82,13 @@ export function useCredits() {
       return false;
     }
 
-    const { data, error } = await supabase.rpc("consume_credits", {
-      p_user_id: user.id,
-      p_amount: amount,
-      p_description: description,
-      p_metadata: metadata,
+    // Call the secure Edge Function
+    const { data, error } = await supabase.functions.invoke("consume-credits", {
+      body: { amount, description, metadata },
     });
 
     if (error) {
+      console.error("Error consuming credits:", error);
       toast({
         title: "Error",
         description: "Failed to consume credits. Please try again.",
@@ -96,7 +97,7 @@ export function useCredits() {
       return false;
     }
 
-    if (data === true) {
+    if (data?.success === true) {
       setBalance(prev => prev ? {
         ...prev,
         balance: prev.balance - amount,
@@ -105,13 +106,24 @@ export function useCredits() {
       return true;
     }
 
+    // Handle insufficient credits response
+    if (data?.error === "Insufficient credits") {
+      toast({
+        title: "Insufficient Credits",
+        description: data.message || "You don't have enough credits. Please top up!",
+        variant: "destructive",
+      });
+    }
+
     return false;
   }, [user, balance, toast]);
 
+  // SECURITY: Use Edge Function instead of direct RPC call
+  // This prevents users from claiming bonuses for other users
   const claimDailyBonus = useCallback(async (): Promise<number> => {
     if (!user) return 0;
 
-    // Check if already claimed today
+    // Check if already claimed today (client-side check for better UX)
     if (balance?.lastDailyBonus) {
       const lastBonus = new Date(balance.lastDailyBonus);
       const today = new Date();
@@ -124,11 +136,13 @@ export function useCredits() {
       }
     }
 
-    const { data, error } = await supabase.rpc("claim_daily_bonus", {
-      p_user_id: user.id,
+    // Call the secure Edge Function
+    const { data, error } = await supabase.functions.invoke("claim-daily-bonus", {
+      body: {},
     });
 
     if (error) {
+      console.error("Error claiming daily bonus:", error);
       toast({
         title: "Error",
         description: "Failed to claim daily bonus. Please try again.",
@@ -137,7 +151,15 @@ export function useCredits() {
       return 0;
     }
 
-    const bonusAmount = data as number;
+    if (data?.success === false) {
+      toast({
+        title: "Already Claimed",
+        description: data.message || "You've already claimed your daily bonus today!",
+      });
+      return 0;
+    }
+
+    const bonusAmount = data?.bonus_amount as number || 0;
     if (bonusAmount > 0) {
       setBalance(prev => prev ? {
         ...prev,

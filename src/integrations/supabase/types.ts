@@ -972,6 +972,30 @@ export type Database = {
           },
         ]
       }
+      api_key_validation_attempts: {
+        Row: {
+          attempted_at: string
+          id: string
+          ip_address: string
+          key_prefix: string | null
+          success: boolean | null
+        }
+        Insert: {
+          attempted_at?: string
+          id?: string
+          ip_address: string
+          key_prefix?: string | null
+          success?: boolean | null
+        }
+        Update: {
+          attempted_at?: string
+          id?: string
+          ip_address?: string
+          key_prefix?: string | null
+          success?: boolean | null
+        }
+        Relationships: []
+      }
       api_keys: {
         Row: {
           created_at: string | null
@@ -10793,6 +10817,7 @@ export type Database = {
       }
       claim_daily_bonus: { Args: { p_user_id: string }; Returns: number }
       cleanup_inactive_sessions: { Args: never; Returns: undefined }
+      cleanup_old_api_attempts: { Args: never; Returns: undefined }
       cleanup_old_device_messages: { Args: never; Returns: undefined }
       cleanup_stale_sessions: { Args: never; Returns: undefined }
       consume_credits: {

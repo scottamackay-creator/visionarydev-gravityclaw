@@ -139,12 +139,15 @@ export function BugReviewQueue() {
           metadata: { bug_id: selectedBug.id, severity: finalSeverity }
         });
 
-      // Update user credits using add_credits RPC with correct parameter names
-      await supabase.rpc('add_credits', { 
-        p_user_id: selectedBug.reporterId, 
-        p_amount: creditAmount,
-        p_type: 'bug_bounty',
-        p_description: `Bug bounty reward for ${finalSeverity} bug`
+      // SECURITY: Use Edge Function instead of direct RPC call
+      // This ensures only admins can add credits (verified server-side)
+      await supabase.functions.invoke('add-credits', {
+        body: {
+          user_id: selectedBug.reporterId,
+          amount: creditAmount,
+          type: 'bug_bounty',
+          description: `Bug bounty reward for ${finalSeverity} bug`
+        }
       });
 
       // Update user XP points
