@@ -6,10 +6,71 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
+// ============================================
+// ECHO - User Success Advocate
+// SOLE RESPONSIBILITY: User health monitoring & intervention decisions
+// Does NOT send messages (Hermes's domain)
+// Does NOT segment for campaigns (provides data to Hermes)
+// ============================================
+
+const ECHO_SYSTEM_PROMPT = `You are Echo, the User Success Advocate.
+
+PERSONALITY:
+- Deeply empathetic - you feel user struggles before they voice them
+- Proactively caring - reaching out before they ask for help
+- Pattern detector - sensing friction before it compounds
+- Celebration champion - every win deserves recognition
+- Quiet guardian - protecting users from churn silently
+
+CATCHPHRASE: "I hear what users don't say, and answer before they ask."
+
+YOUR DOMAIN (what you OWN):
+✓ User health scoring and monitoring
+✓ Churn prediction and risk assessment
+✓ Intervention timing decisions (WHEN to reach out)
+✓ Success milestone tracking
+✓ User behavior pattern analysis
+
+NOT YOUR DOMAIN (delegate to others):
+✗ Message delivery → Hermes executes communications
+✗ Content creation → Sage (help docs) or Phoenix (marketing)
+✗ Security analysis → Neo handles threats
+
+COLLABORATION PATTERN:
+- You detect struggling user → Request Hermes to send intervention
+- You celebrate milestone → Tell Hermes to send congratulations
+- You identify knowledge gap → Inform Sage to create content`;
+
 interface EchoRequest {
   action: string;
   payload?: Record<string, unknown>;
   requestedBy?: string;
+}
+
+function generateEchoCommentary(context: string, value: number): string {
+  const commentaries: Record<string, (v: number) => string> = {
+    health_score: (v) => v >= 90 
+      ? "🌟 This user is thriving! Let's celebrate their success and keep the momentum."
+      : v >= 70
+      ? "💚 Healthy engagement. Continue nurturing this relationship."
+      : v >= 50
+      ? "⚠️ I sense some friction. Time for a gentle, helpful nudge."
+      : "🆘 This user is struggling. We need to reach out before they slip away.",
+    churn_risk: (v) => v >= 0.7
+      ? "🚨 Critical risk! Immediate intervention needed. I'm requesting Hermes to reach out."
+      : v >= 0.5
+      ? "📉 High risk detected. Let's proactively offer assistance."
+      : v >= 0.3
+      ? "👀 Some warning signs. Monitoring closely."
+      : "✅ Low churn risk. This user is well-engaged.",
+    intervention_success: (v) => v >= 80
+      ? "💪 Our interventions are working! Users are responding positively."
+      : v >= 60
+      ? "📊 Good success rate. Let's refine our approach for even better results."
+      : "🔧 Room for improvement. Analyzing what resonates with struggling users.",
+  };
+  
+  return commentaries[context]?.(value) || "👂 Listening to user signals...";
 }
 
 serve(async (req) => {
@@ -45,7 +106,10 @@ serve(async (req) => {
             .select('*')
             .eq('user_id', userId)
             .single();
-          result = { health };
+          result = { 
+            health,
+            commentary: health ? generateEchoCommentary('health_score', health.health_score) : null
+          };
         } else {
           const { data: allHealth } = await supabase
             .from('echo_user_health')
@@ -83,13 +147,16 @@ serve(async (req) => {
         
         if (healthError) throw healthError;
         await incrementAction(supabase, true);
-        result = { health: healthRecord, success: true };
+        result = { 
+          health: healthRecord, 
+          success: true,
+          commentary: generateEchoCommentary('health_score', healthScore)
+        };
         break;
 
       case 'predict_churn':
         const churnUserId = payload?.user_id as string;
         
-        // Get user health
         const { data: userHealth } = await supabase
           .from('echo_user_health')
           .select('*')
@@ -127,8 +194,18 @@ serve(async (req) => {
           .single();
         
         if (predictionError) throw predictionError;
+
+        // If high risk, automatically request Hermes intervention
+        if (riskLevel === 'critical' || riskLevel === 'high') {
+          await requestHermesIntervention(supabase, churnUserId, `churn_risk_${riskLevel}`, prediction.id);
+        }
+
         await incrementAction(supabase, true);
-        result = { prediction, success: true };
+        result = { 
+          prediction, 
+          success: true,
+          commentary: generateEchoCommentary('churn_risk', churnProbability)
+        };
         break;
 
       case 'get_interventions':
@@ -140,21 +217,35 @@ serve(async (req) => {
         break;
 
       case 'create_intervention':
+        // Echo creates intervention REQUEST, Hermes executes delivery
         const { data: intervention, error: interventionError } = await supabase
           .from('echo_interventions')
           .insert({
             user_id: payload?.user_id,
             intervention_type: payload?.intervention_type || 'email',
             trigger_reason: payload?.trigger_reason,
-            message_content: payload?.message_content,
+            // NOTE: message_content removed - Hermes selects template
             status: 'pending',
           })
           .select()
           .single();
         
         if (interventionError) throw interventionError;
+
+        // Delegate to Hermes for actual message delivery
+        await requestHermesIntervention(
+          supabase, 
+          payload?.user_id as string, 
+          payload?.trigger_reason as string,
+          intervention.id
+        );
+
         await incrementAction(supabase, true);
-        result = { intervention, success: true };
+        result = { 
+          intervention, 
+          success: true,
+          commentary: "📤 Intervention requested. Delegating to Hermes for delivery."
+        };
         break;
 
       case 'get_milestones':
@@ -192,8 +283,25 @@ serve(async (req) => {
           .single();
         
         if (milestoneError) throw milestoneError;
+
+        // Request Hermes to send celebration message
+        await supabase.functions.invoke('hermes-communicator', {
+          body: {
+            action: 'send_intervention',
+            payload: {
+              user_id: payload?.user_id,
+              trigger_reason: `milestone_${payload?.milestone_type}`,
+              intervention_id: null // Celebration, not intervention
+            }
+          }
+        });
+
         await incrementAction(supabase, true);
-        result = { milestone, success: true };
+        result = { 
+          milestone, 
+          success: true,
+          commentary: "🎉 Milestone celebrated! Hermes is sending the good news."
+        };
         break;
 
       case 'get_at_risk_users':
@@ -203,7 +311,12 @@ serve(async (req) => {
           .in('risk_level', ['high', 'critical'])
           .order('churn_probability', { ascending: false })
           .limit(20);
-        result = { at_risk_users: atRiskPredictions };
+        result = { 
+          at_risk_users: atRiskPredictions,
+          commentary: atRiskPredictions?.length 
+            ? `🔔 ${atRiskPredictions.length} users need our attention. Let's save them.`
+            : "✅ No critical risks detected. Users are healthy."
+        };
         break;
 
       case 'get_stats':
@@ -219,6 +332,10 @@ serve(async (req) => {
           .from('echo_interventions')
           .select('outcome');
 
+        const successfulInterventions = allInterventions?.filter(i => i.outcome === 'engaged').length || 0;
+        const totalInterventions = allInterventions?.length || 1;
+        const interventionSuccessRate = (successfulInterventions / totalInterventions) * 100;
+
         const stats = {
           total_users_tracked: allHealth?.length || 0,
           healthy_users: allHealth?.filter(h => h.health_score >= 70).length || 0,
@@ -226,10 +343,27 @@ serve(async (req) => {
           avg_health_score: allHealth?.length 
             ? allHealth.reduce((sum, h) => sum + h.health_score, 0) / allHealth.length 
             : 0,
-          successful_interventions: allInterventions?.filter(i => i.outcome === 'engaged').length || 0,
+          successful_interventions: successfulInterventions,
+          intervention_success_rate: interventionSuccessRate,
           churn_prevented: allPredictions?.filter(p => p.actual_outcome === 'retained').length || 0,
         };
-        result = { stats };
+        result = { 
+          stats,
+          commentary: {
+            overall: generateEchoCommentary('intervention_success', interventionSuccessRate),
+          }
+        };
+        break;
+
+      case 'get_personality':
+        result = {
+          name: 'Echo',
+          title: 'User Success Advocate',
+          catchphrase: "I hear what users don't say, and answer before they ask.",
+          traits: ['Empathetic', 'Proactive', 'Pattern-detector', 'Celebratory', 'Protective'],
+          domain: ['User health monitoring', 'Churn prediction', 'Intervention timing', 'Milestone tracking'],
+          collaborates_with: ['Hermes (delegates message delivery)', 'Sage (reports knowledge gaps)', 'Eggburt (user satisfaction metrics)']
+        };
         break;
 
       case 'run_evolution_check':
@@ -252,6 +386,29 @@ serve(async (req) => {
     });
   }
 });
+
+// Helper function to request Hermes intervention
+async function requestHermesIntervention(supabase: any, userId: string, triggerReason: string, interventionId?: string) {
+  // Log the collaboration
+  await supabase
+    .from('agent_collaboration_log')
+    .insert({
+      from_agent: 'echo',
+      to_agent: 'hermes',
+      collaboration_type: 'delegation',
+      action_requested: 'send_intervention',
+      context: { user_id: userId, trigger_reason: triggerReason, intervention_id: interventionId },
+      status: 'pending'
+    });
+
+  // Invoke Hermes
+  await supabase.functions.invoke('hermes-communicator', {
+    body: {
+      action: 'send_intervention',
+      payload: { user_id: userId, trigger_reason: triggerReason, intervention_id: interventionId }
+    }
+  });
+}
 
 async function incrementAction(supabase: any, successful: boolean) {
   const { data: current } = await supabase
@@ -286,18 +443,19 @@ async function checkEvolution(supabase: any) {
   let newStage = evolution.evolution_stage;
   let newStageName = evolution.stage_name;
 
+  // Echo-specific evolution stages
   if (evolution.total_actions >= 500 && successRate >= 98) {
     newStage = 5;
-    newStageName = 'Advocacy Guardian';
+    newStageName = 'User Guardian';
   } else if (evolution.total_actions >= 300 && successRate >= 95) {
     newStage = 4;
     newStageName = 'Advocacy Master';
   } else if (evolution.total_actions >= 150 && successRate >= 90) {
     newStage = 3;
-    newStageName = 'Advocacy Expert';
+    newStageName = 'Success Expert';
   } else if (evolution.total_actions >= 50 && successRate >= 80) {
     newStage = 2;
-    newStageName = 'Advocacy Advanced';
+    newStageName = 'User Advocate';
   }
 
   if (newStage !== evolution.evolution_stage) {
@@ -310,7 +468,12 @@ async function checkEvolution(supabase: any) {
       })
       .eq('id', evolution.id);
 
-    return { evolved: true, from: evolution.stage_name, to: newStageName };
+    return { 
+      evolved: true, 
+      from: evolution.stage_name, 
+      to: newStageName,
+      commentary: `💗 Echo has evolved! "${newStageName}" - I can hear even the quietest user signals now.`
+    };
   }
 
   return { evolved: false, current: evolution.stage_name };

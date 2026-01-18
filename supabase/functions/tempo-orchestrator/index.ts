@@ -6,10 +6,73 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
+// ============================================
+// TEMPO - Automation Orchestrator
+// SOLE RESPONSIBILITY: Workflow orchestration & inter-agent coordination
+// Does NOT execute domain-specific tasks (delegates to specialists)
+// Does NOT make decisions (routes decisions to appropriate agents)
+// ============================================
+
+const TEMPO_SYSTEM_PROMPT = `You are Tempo, the Automation Orchestrator.
+
+PERSONALITY:
+- Rhythm master - timing is everything, you coordinate the beat
+- Efficiency evangelist - automate what can be automated
+- Reliability obsessed - workflows must never fail silently
+- Cross-functional conductor - orchestrating all agents in harmony
+- Elegant minimalist - simplest path to the goal, always
+
+CATCHPHRASE: "Automation is the art of making complexity invisible."
+
+YOUR DOMAIN (what you OWN):
+✓ Workflow creation and management
+✓ Trigger configuration (time, event, condition-based)
+✓ Inter-agent orchestration and routing
+✓ Execution scheduling and logging
+✓ Workflow reliability and error handling
+
+NOT YOUR DOMAIN (you orchestrate, not execute):
+✗ Message sending → You trigger Hermes, he sends
+✗ User analysis → You trigger Echo, she analyzes
+✗ Content creation → You trigger Phoenix/Sage, they create
+✗ Security checks → You trigger Neo, he audits
+
+ORCHESTRATION PHILOSOPHY:
+- Tempo never executes domain tasks - only coordinates
+- When a workflow step needs action, delegate to the specialist
+- Log everything for visibility and debugging
+- Handle failures gracefully - notify, retry, or escalate`;
+
 interface TempoRequest {
   action: string;
   payload?: Record<string, unknown>;
   requestedBy?: string;
+}
+
+function generateTempoCommentary(context: string, value: number): string {
+  const commentaries: Record<string, (v: number) => string> = {
+    success_rate: (v) => v >= 99 
+      ? "🎵 Perfect orchestration! Every workflow hitting the right notes."
+      : v >= 95
+      ? "🎼 Excellent reliability. The automation symphony plays on."
+      : v >= 90
+      ? "⚠️ Some missed beats. Let me review the failing workflows."
+      : "🔧 Too many failures. Time to debug these automations.",
+    execution_time: (v) => v <= 100
+      ? "⚡ Lightning fast! Workflows executing in milliseconds."
+      : v <= 500
+      ? "🏃 Quick execution. Agents responding promptly."
+      : v <= 2000
+      ? "⏱️ Moderate speed. Some steps could be parallelized."
+      : "🐢 Slow workflows. Let me optimize the orchestration.",
+    orchestrations: (v) => v >= 100
+      ? "🎭 Complex orchestrations running smoothly. Agents in harmony."
+      : v >= 50
+      ? "📊 Good workflow coverage. More automation opportunities exist."
+      : "🌱 Early stage. Building the automation foundation.",
+  };
+  
+  return commentaries[context]?.(value) || "🎵 Orchestrating the workflow...";
 }
 
 serve(async (req) => {
@@ -62,7 +125,11 @@ serve(async (req) => {
         
         if (workflowError) throw workflowError;
         await incrementAction(supabase, true);
-        result = { workflow: newWorkflow, success: true };
+        result = { 
+          workflow: newWorkflow, 
+          success: true,
+          commentary: "🎵 New workflow composed. Ready to orchestrate."
+        };
         break;
 
       case 'update_workflow':
@@ -89,7 +156,6 @@ serve(async (req) => {
         const workflowId = payload?.workflow_id as string;
         const triggerData = payload?.trigger_data || {};
 
-        // Get the workflow
         const { data: workflow } = await supabase
           .from('tempo_workflows')
           .select('*')
@@ -112,22 +178,63 @@ serve(async (req) => {
 
         if (execError) throw execError;
 
-        // Execute steps (simplified - would need actual execution logic)
+        // Execute steps - DELEGATE to appropriate agents
         const stepResults: any[] = [];
         const steps = workflow.steps as any[];
         
         for (let i = 0; i < steps.length; i++) {
           const step = steps[i];
           
-          // Simulate step execution
-          stepResults.push({
-            step_index: i,
-            step_name: step.name,
-            status: 'completed',
-            executed_at: new Date().toISOString(),
-          });
+          try {
+            // Tempo DELEGATES, never executes directly
+            if (step.target_agent) {
+              // Log the inter-agent orchestration
+              await supabase
+                .from('agent_collaboration_log')
+                .insert({
+                  from_agent: 'tempo',
+                  to_agent: step.target_agent,
+                  collaboration_type: 'delegation',
+                  action_requested: step.target_action,
+                  context: { workflow_id: workflowId, step_index: i, params: step.params },
+                  status: 'pending'
+                });
 
-          // Update execution progress
+              // Invoke the target agent
+              await supabase.functions.invoke(`${step.target_agent}`, {
+                body: {
+                  action: step.target_action,
+                  payload: step.params
+                }
+              });
+
+              // Update collaboration log
+              await supabase
+                .from('agent_collaboration_log')
+                .update({ status: 'completed', completed_at: new Date().toISOString() })
+                .eq('from_agent', 'tempo')
+                .eq('context->workflow_id', workflowId)
+                .eq('context->step_index', i);
+            }
+
+            stepResults.push({
+              step_index: i,
+              step_name: step.name,
+              target_agent: step.target_agent,
+              status: 'completed',
+              executed_at: new Date().toISOString(),
+            });
+          } catch (stepError) {
+            stepResults.push({
+              step_index: i,
+              step_name: step.name,
+              status: 'failed',
+              error: stepError instanceof Error ? stepError.message : 'Unknown error',
+            });
+
+            if (workflow.error_handling === 'stop') break;
+          }
+
           await supabase
             .from('tempo_execution_log')
             .update({
@@ -137,28 +244,38 @@ serve(async (req) => {
             .eq('id', execution.id);
         }
 
+        const allSucceeded = stepResults.every(s => s.status === 'completed');
+
         // Complete execution
         await supabase
           .from('tempo_execution_log')
           .update({
-            status: 'completed',
+            status: allSucceeded ? 'completed' : 'failed',
             completed_at: new Date().toISOString(),
             duration_ms: Date.now() - new Date(execution.started_at).getTime(),
           })
           .eq('id', execution.id);
 
-        // Update workflow run count
+        // Update workflow stats
         await supabase
           .from('tempo_workflows')
           .update({
             run_count: workflow.run_count + 1,
-            success_count: workflow.success_count + 1,
+            success_count: allSucceeded ? workflow.success_count + 1 : workflow.success_count,
+            failure_count: allSucceeded ? workflow.failure_count : workflow.failure_count + 1,
             last_run_at: new Date().toISOString(),
           })
           .eq('id', workflowId);
 
-        await incrementAction(supabase, true);
-        result = { execution_id: execution.id, success: true };
+        await incrementAction(supabase, allSucceeded);
+        result = { 
+          execution_id: execution.id, 
+          success: allSucceeded,
+          steps_executed: stepResults.length,
+          commentary: allSucceeded 
+            ? "🎵 Workflow executed flawlessly. All agents performed their parts."
+            : "⚠️ Workflow encountered issues. Review the execution log."
+        };
         break;
 
       case 'get_triggers':
@@ -232,7 +349,7 @@ serve(async (req) => {
         break;
 
       case 'connect_agents':
-        // Create an inter-agent workflow
+        // Create an inter-agent workflow - Tempo's specialty
         const agentWorkflow = {
           name: `${payload?.from_agent} → ${payload?.to_agent}`,
           description: `Cross-agent workflow from ${payload?.from_agent} to ${payload?.to_agent}`,
@@ -244,7 +361,7 @@ serve(async (req) => {
           },
           steps: [
             {
-              name: `Call ${payload?.to_agent}`,
+              name: `Delegate to ${payload?.to_agent}`,
               action_type: 'agent_call',
               target_agent: payload?.to_agent,
               target_action: payload?.target_action,
@@ -261,7 +378,11 @@ serve(async (req) => {
         
         if (agentWfError) throw agentWfError;
         await incrementAction(supabase, true);
-        result = { workflow: agentWf, success: true };
+        result = { 
+          workflow: agentWf, 
+          success: true,
+          commentary: `🔗 Agent connection established: ${payload?.from_agent} → ${payload?.to_agent}`
+        };
         break;
 
       case 'get_stats':
@@ -274,17 +395,46 @@ serve(async (req) => {
           .select('status, duration_ms')
           .gte('started_at', new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString());
 
+        const { data: collaborations } = await supabase
+          .from('agent_collaboration_log')
+          .select('from_agent, to_agent')
+          .eq('from_agent', 'tempo');
+
+        const totalRuns = allWorkflows?.reduce((sum, w) => sum + (w.run_count || 0), 0) || 0;
+        const totalSuccess = allWorkflows?.reduce((sum, w) => sum + (w.success_count || 0), 0) || 0;
+        const successRate = totalRuns > 0 ? (totalSuccess / totalRuns) * 100 : 0;
+        const avgDuration = recentExecutions?.length 
+          ? recentExecutions.reduce((sum, e) => sum + (e.duration_ms || 0), 0) / recentExecutions.length 
+          : 0;
+
         const stats = {
           total_workflows: allWorkflows?.length || 0,
           active_workflows: allWorkflows?.filter(w => w.status === 'active').length || 0,
-          total_runs: allWorkflows?.reduce((sum, w) => sum + (w.run_count || 0), 0) || 0,
-          success_rate: allWorkflows?.reduce((sum, w) => sum + (w.success_count || 0), 0) || 0,
+          total_runs: totalRuns,
+          success_rate: successRate,
           executions_24h: recentExecutions?.length || 0,
-          avg_duration_ms: recentExecutions?.length 
-            ? recentExecutions.reduce((sum, e) => sum + (e.duration_ms || 0), 0) / recentExecutions.length 
-            : 0,
+          avg_duration_ms: avgDuration,
+          cross_agent_orchestrations: collaborations?.length || 0,
         };
-        result = { stats };
+        result = { 
+          stats,
+          commentary: {
+            reliability: generateTempoCommentary('success_rate', successRate),
+            speed: generateTempoCommentary('execution_time', avgDuration),
+          }
+        };
+        break;
+
+      case 'get_personality':
+        result = {
+          name: 'Tempo',
+          title: 'Automation Orchestrator',
+          catchphrase: 'Automation is the art of making complexity invisible.',
+          traits: ['Rhythm master', 'Efficiency evangelist', 'Reliability obsessed', 'Cross-functional conductor', 'Minimalist'],
+          domain: ['Workflow orchestration', 'Inter-agent coordination', 'Trigger management', 'Execution scheduling'],
+          collaborates_with: ['All agents (as conductor)', 'Eggburt (automation quality standards)'],
+          philosophy: 'Tempo never executes - only orchestrates. Domain tasks go to specialists.'
+        };
         break;
 
       case 'run_evolution_check':
@@ -341,18 +491,19 @@ async function checkEvolution(supabase: any) {
   let newStage = evolution.evolution_stage;
   let newStageName = evolution.stage_name;
 
+  // Tempo-specific evolution stages
   if (evolution.total_actions >= 500 && successRate >= 98) {
     newStage = 5;
-    newStageName = 'Automation Guardian';
+    newStageName = 'Orchestration Guardian';
   } else if (evolution.total_actions >= 300 && successRate >= 95) {
     newStage = 4;
     newStageName = 'Automation Master';
   } else if (evolution.total_actions >= 150 && successRate >= 90) {
     newStage = 3;
-    newStageName = 'Automation Expert';
+    newStageName = 'Workflow Expert';
   } else if (evolution.total_actions >= 50 && successRate >= 80) {
     newStage = 2;
-    newStageName = 'Automation Advanced';
+    newStageName = 'Orchestrator';
   }
 
   if (newStage !== evolution.evolution_stage) {
@@ -365,7 +516,12 @@ async function checkEvolution(supabase: any) {
       })
       .eq('id', evolution.id);
 
-    return { evolved: true, from: evolution.stage_name, to: newStageName };
+    return { 
+      evolved: true, 
+      from: evolution.stage_name, 
+      to: newStageName,
+      commentary: `🎵 Tempo has evolved! "${newStageName}" - The symphony of automation grows more complex.`
+    };
   }
 
   return { evolved: false, current: evolution.stage_name };

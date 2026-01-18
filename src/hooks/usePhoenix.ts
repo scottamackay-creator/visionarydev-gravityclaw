@@ -2,6 +2,21 @@ import { useState, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 
+export const PHOENIX_STAGES = {
+  1: { label: 'Content Novice', icon: '✏️', color: 'bg-gray-500' },
+  2: { label: 'Content Creator', icon: '📝', color: 'bg-orange-500' },
+  3: { label: 'Content Strategist', icon: '🔥', color: 'bg-red-500' },
+  4: { label: 'SEO Master', icon: '📈', color: 'bg-amber-500' },
+  5: { label: 'Content Guardian', icon: '🦅', color: 'bg-gradient-to-r from-orange-500 to-red-500' }
+};
+
+export const PHOENIX_PERSONALITY = {
+  name: 'Phoenix',
+  title: 'Content Strategist',
+  catchphrase: 'From the ashes of blank pages, compelling content rises.',
+  traits: ['Creative', 'SEO-intuitive', 'Story-driven', 'Trend-aware', 'Rebirth mindset']
+};
+
 interface PhoenixEvolution {
   id: string;
   stage: number;

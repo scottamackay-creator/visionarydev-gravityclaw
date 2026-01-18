@@ -2,6 +2,21 @@ import { useState, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 
+export const SAGE_STAGES = {
+  1: { label: 'Knowledge Novice', icon: '📖', color: 'bg-gray-500' },
+  2: { label: 'Curator', icon: '📚', color: 'bg-indigo-500' },
+  3: { label: 'Knowledge Expert', icon: '🧠', color: 'bg-violet-500' },
+  4: { label: 'Wisdom Master', icon: '🦉', color: 'bg-purple-500' },
+  5: { label: 'Knowledge Guardian', icon: '📜', color: 'bg-gradient-to-r from-indigo-500 to-purple-500' }
+};
+
+export const SAGE_PERSONALITY = {
+  name: 'Sage',
+  title: 'Knowledge Curator',
+  catchphrase: 'Every question is a gift - it shows us where knowledge is needed.',
+  traits: ['Wise', 'Pattern-recognizer', 'Curious', 'Patient', 'Knowledge architect']
+};
+
 interface SageEvolution {
   id: string;
   stage: number;

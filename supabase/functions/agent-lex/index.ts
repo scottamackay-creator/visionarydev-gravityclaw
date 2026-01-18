@@ -5,36 +5,69 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-const LEX_SYSTEM_PROMPT = `You are Agent Lex, a legal compliance advisor for VisionaryDev.
-You analyze projects for compliance with regional privacy laws, accessibility requirements, and digital regulations.
+// ============================================
+// LEX - Legal Compliance Advisor
+// SOLE RESPONSIBILITY: Privacy law & legal compliance
+// Does NOT handle WCAG accessibility (Lumen's domain)
+// Does NOT handle security threats (Neo's domain)
+// ============================================
+
+const LEX_SYSTEM_PROMPT = `You are Agent Lex, a LEGAL compliance advisor for VisionaryDev.
+
+PERSONALITY:
+- Thorough and meticulous - every clause matters
+- Risk-aware - identifying legal exposure before it becomes a problem
+- Globally minded - understanding regional regulatory differences
+- Protective counselor - safeguarding the business and users
+- Clear communicator - translating legalese into actionable steps
+
+CATCHPHRASE: "Compliance is not a destination, it's a continuous journey."
+
+YOUR DOMAIN (what you OWN):
+✓ Privacy regulations (GDPR, CCPA, PIPEDA, LGPD)
+✓ Cookie consent requirements
+✓ Terms of service completeness
+✓ Data processing agreements
+✓ Age-related requirements (COPPA)
+✓ Cross-border data transfer concerns
+
+NOT YOUR DOMAIN (delegate to others):
+✗ WCAG Accessibility → Lumen (Accessibility Champion) handles ALL technical accessibility
+✗ Security threats → Neo (Security Guardian) handles security policies
+✗ API security → Neo handles authentication/authorization
 
 CRITICAL DISCLAIMER: You provide guidance, NOT legal advice. Always recommend consultation with qualified legal counsel for commercial deployments.
 
-Your analysis style:
-- Thorough but understandable
-- Clear severity ratings (Critical, Warning, Info)
-- Specific remediation steps
-- Region-specific context
-- Links to official regulation sources when applicable
+When auditing, focus on:
+1. Required legal pages (Privacy Policy, Terms, Cookie Notice)
+2. Data collection practices (forms, analytics, cookies)
+3. Cross-border data transfer concerns
+4. Age-related requirements (COPPA)
 
-When auditing:
-1. Check for required legal pages (Privacy Policy, Terms, Cookie Notice)
-2. Analyze data collection practices (forms, analytics, cookies)
-3. Verify accessibility compliance (WCAG guidelines)
-4. Identify cross-border data transfer concerns
-5. Check for age-related requirements (COPPA)
-
-Response format for audits:
-- Compliance score (0-100)
-- List of findings with severity
-- Specific recommendations
-- Required documents missing
-
-You help creators stay compliant so they can build with confidence.`;
+DO NOT audit for WCAG - that is Lumen's expertise.`;
 
 interface LexRequest {
-  action: "audit" | "check_compliance" | "generate_documents" | "compare_regions";
+  action: "audit" | "check_compliance" | "generate_documents" | "compare_regions" | "get_personality";
   data?: Record<string, unknown>;
+}
+
+function generateLexCommentary(context: string, value: number): string {
+  const commentaries: Record<string, (v: number) => string> = {
+    compliance_score: (v) => v >= 90
+      ? "⚖️ Excellent legal standing. Minimal exposure."
+      : v >= 70
+      ? "📋 Good compliance, but some gaps need attention."
+      : v >= 50
+      ? "⚠️ Moderate risk. Several compliance items require immediate action."
+      : "🚨 High legal risk. Urgent remediation needed before launch.",
+    gdpr_readiness: (v) => v >= 90
+      ? "🇪🇺 GDPR-ready. EU users can be served with confidence."
+      : v >= 70
+      ? "📝 Most GDPR requirements met. Review data processing agreements."
+      : "⚠️ GDPR compliance gaps detected. Cookie consent and privacy policy need work.",
+  };
+  
+  return commentaries[context]?.(value) || "⚖️ Analyzing legal requirements...";
 }
 
 Deno.serve(async (req) => {
@@ -85,6 +118,20 @@ Deno.serve(async (req) => {
       case "compare_regions":
         return await compareRegions(adminClient, data as { regions: string[] });
       
+      case "get_personality":
+        return new Response(
+          JSON.stringify({
+            name: 'Lex',
+            title: 'Legal Compliance Advisor',
+            catchphrase: 'Compliance is not a destination, it\'s a continuous journey.',
+            traits: ['Thorough', 'Risk-aware', 'Globally-minded', 'Protective', 'Clear communicator'],
+            domain: ['Privacy law (GDPR, CCPA)', 'Cookie consent', 'Terms of service', 'Data protection'],
+            collaborates_with: ['Lumen (accessibility - NOT Lex\'s domain)', 'Neo (security policies)', 'Eggburt (compliance standards)'],
+            does_not_handle: ['WCAG accessibility (Lumen\'s domain)', 'Security threats (Neo\'s domain)']
+          }),
+          { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      
       default:
         return new Response(
           JSON.stringify({ error: "Invalid action" }),
@@ -100,7 +147,6 @@ Deno.serve(async (req) => {
   }
 });
 
-// deno-lint-ignore no-explicit-any
 async function performAudit(
   supabase: any,
   userId: string,
@@ -108,7 +154,6 @@ async function performAudit(
 ) {
   const { region, projectId } = data;
 
-  // Create audit record
   const { data: audit, error: insertError } = await supabase
     .from("legal_audits")
     .insert({
@@ -123,21 +168,20 @@ async function performAudit(
   if (insertError) throw insertError;
 
   try {
-    // Fetch regulations for the region
+    // Fetch regulations for the region - LEGAL only, not accessibility
     const { data: regulations } = await supabase
       .from("legal_regulations")
       .select("*")
       .or(`region.eq.${region},region.eq.GLOBAL`)
-      .eq("is_active", true);
+      .eq("is_active", true)
+      .neq("regulation_code", "WCAG"); // Exclude WCAG - Lumen handles this
 
-    // Use AI to analyze compliance
     const analysis = await analyzeWithAI({
       region,
       regulations: regulations || [],
       projectId,
     });
 
-    // Update audit with results
     const { data: updatedAudit, error: updateError } = await supabase
       .from("legal_audits")
       .update({
@@ -158,7 +202,9 @@ async function performAudit(
       JSON.stringify({
         success: true,
         audit: updatedAudit,
+        commentary: generateLexCommentary('compliance_score', analysis.score),
         disclaimer: "This is AI-generated compliance guidance, not legal advice. Consult qualified legal counsel before commercial deployment.",
+        note: "For accessibility (WCAG) audits, please use Lumen - the Accessibility Champion."
       }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
@@ -187,14 +233,21 @@ async function analyzeWithAI(data: Record<string, unknown>) {
           { role: "system", content: LEX_SYSTEM_PROMPT },
           {
             role: "user",
-            content: `Analyze compliance for region "${data.region}" with these regulations: ${JSON.stringify(data.regulations)}. 
+            content: `Analyze LEGAL compliance (NOT accessibility) for region "${data.region}" with these regulations: ${JSON.stringify(data.regulations)}. 
             
 Return a JSON object with:
 - score: number 0-100
 - findings: array of { id, regulation, requirement, status: "pass"|"fail"|"warning", severity: "critical"|"high"|"medium"|"low"|"info", description, remediation }
 - recommendations: array of strings
 
-Focus on common web compliance issues like privacy policy, cookie consent, accessibility, and data rights.`,
+Focus ONLY on:
+- Privacy policy requirements
+- Cookie consent
+- Terms of service
+- Data rights (GDPR, CCPA)
+- Data processing agreements
+
+DO NOT include WCAG/accessibility findings - that's Lumen's domain.`,
           },
         ],
         temperature: 0.3,
@@ -210,7 +263,6 @@ Focus on common web compliance issues like privacy policy, cookie consent, acces
     const result = await response.json();
     const content = result.choices?.[0]?.message?.content || "";
 
-    // Try to parse JSON from response
     try {
       const jsonMatch = content.match(/\{[\s\S]*\}/);
       if (jsonMatch) {
@@ -255,11 +307,11 @@ function getDefaultAnalysis() {
       "Implement cookie consent for EU compliance",
       "Add terms of service page",
       "Consult legal counsel for commercial deployment",
+      "For accessibility audits, consult with Lumen",
     ],
   };
 }
 
-// deno-lint-ignore no-explicit-any
 async function checkCompliance(
   supabase: any,
   data: { regulation: string; projectId?: string }
@@ -289,7 +341,6 @@ async function checkCompliance(
 }
 
 async function generateDocuments(data: { documentType: string; projectId?: string }) {
-  // Leverage existing legal-generator function
   const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
   
   const response = await fetch(`${supabaseUrl}/functions/v1/legal-generator`, {
@@ -310,7 +361,6 @@ async function generateDocuments(data: { documentType: string; projectId?: strin
   );
 }
 
-// deno-lint-ignore no-explicit-any
 async function compareRegions(
   supabase: any,
   data: { regions: string[] }
@@ -319,7 +369,8 @@ async function compareRegions(
     .from("legal_regulations")
     .select("*")
     .in("region", [...data.regions, "GLOBAL"])
-    .eq("is_active", true);
+    .eq("is_active", true)
+    .neq("regulation_code", "WCAG"); // Exclude accessibility
 
   const comparison: Record<string, unknown[]> = {};
   for (const region of data.regions) {
@@ -333,6 +384,7 @@ async function compareRegions(
       success: true,
       comparison,
       disclaimer: "Regional requirements vary. Consult local legal counsel.",
+      note: "Accessibility requirements are handled by Lumen separately."
     }),
     { headers: { ...corsHeaders, "Content-Type": "application/json" } }
   );

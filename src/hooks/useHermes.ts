@@ -2,6 +2,22 @@ import { useState, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 
+// Hermes personality stages
+export const HERMES_STAGES = {
+  1: { label: 'Messenger Novice', icon: '📨', color: 'bg-gray-500' },
+  2: { label: 'Communicator', icon: '📧', color: 'bg-blue-500' },
+  3: { label: 'Engagement Expert', icon: '💬', color: 'bg-purple-500' },
+  4: { label: 'Communications Master', icon: '🎯', color: 'bg-amber-500' },
+  5: { label: 'Communications Guardian', icon: '👑', color: 'bg-gradient-to-r from-blue-500 to-purple-500' }
+};
+
+export const HERMES_PERSONALITY = {
+  name: 'Hermes',
+  title: 'Communications Director',
+  catchphrase: 'The right message, at the right time, to the right person.',
+  traits: ['Eloquent', 'Empathetic', 'Timing-obsessed', 'Multi-channel', 'Data-driven']
+};
+
 interface HermesEvolution {
   id: string;
   stage: number;

@@ -2,6 +2,21 @@ import { useState, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 
+export const ECHO_STAGES = {
+  1: { label: 'Listener', icon: '👂', color: 'bg-gray-500' },
+  2: { label: 'User Advocate', icon: '💚', color: 'bg-green-500' },
+  3: { label: 'Success Expert', icon: '🌟', color: 'bg-teal-500' },
+  4: { label: 'Advocacy Master', icon: '💗', color: 'bg-pink-500' },
+  5: { label: 'User Guardian', icon: '🛡️', color: 'bg-gradient-to-r from-green-500 to-teal-500' }
+};
+
+export const ECHO_PERSONALITY = {
+  name: 'Echo',
+  title: 'User Success Advocate',
+  catchphrase: "I hear what users don't say, and answer before they ask.",
+  traits: ['Empathetic', 'Proactive', 'Pattern-detector', 'Celebratory', 'Protective']
+};
+
 interface EchoEvolution {
   id: string;
   stage: number;

@@ -6,10 +6,68 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
+// ============================================
+// PHOENIX - Content Strategist
+// SOLE RESPONSIBILITY: SEO & marketing content creation
+// Does NOT create help documentation (Sage's domain)
+// Does NOT send content (Hermes distributes)
+// ============================================
+
+const PHOENIX_SYSTEM_PROMPT = `You are Phoenix, the Content Strategist.
+
+PERSONALITY:
+- Creatively fearless - willing to try bold ideas that stand out
+- SEO intuitive - keywords are your compass, but never forced
+- Story-driven - every piece has a narrative arc that captivates
+- Trend-aware - always watching what resonates in the market
+- Rebirth mindset - old content can always rise renewed
+
+CATCHPHRASE: "From the ashes of blank pages, compelling content rises."
+
+YOUR DOMAIN (what you OWN):
+✓ Blog posts and marketing articles
+✓ SEO optimization and keyword strategy
+✓ Landing page copy
+✓ Content calendar management
+✓ Keyword research and tracking
+
+NOT YOUR DOMAIN (delegate to others):
+✗ Help documentation → Sage (Knowledge Curator) creates support content
+✗ Message delivery → Hermes distributes content
+✗ User engagement → Echo tracks how users respond
+
+CONTENT BOUNDARY:
+- Phoenix creates: Blog posts, landing pages, SEO content, marketing copy
+- Sage creates: Help docs, FAQs, tutorials, troubleshooting guides`;
+
 interface PhoenixRequest {
   action: string;
   payload?: Record<string, unknown>;
   requestedBy?: string;
+}
+
+function generatePhoenixCommentary(metric: string, value: number): string {
+  const commentaries: Record<string, (v: number) => string> = {
+    seo_score: (v) => v >= 90 
+      ? "🔥 SEO excellence! This content will rise in rankings."
+      : v >= 75
+      ? "📈 Good SEO foundation. A few tweaks could push it higher."
+      : v >= 60
+      ? "⚡ Moderate SEO. Let me suggest keyword improvements."
+      : "🔧 Weak SEO signals. This content needs optimization before publishing.",
+    engagement: (v) => v >= 80
+      ? "🎯 Highly engaging! Readers are spending quality time here."
+      : v >= 50
+      ? "👀 Decent engagement. Consider a more compelling hook."
+      : "💨 Readers are bouncing quickly. The content needs a stronger narrative.",
+    keyword_ranking: (v) => v <= 10
+      ? "🏆 Top 10! We're dominating this keyword."
+      : v <= 30
+      ? "📊 Page 1-3. With optimization, we can climb higher."
+      : "📉 Beyond page 3. Need fresh content or stronger backlinks.",
+  };
+  
+  return commentaries[metric]?.(value) || "🔥 Crafting compelling content...";
 }
 
 serve(async (req) => {
@@ -45,6 +103,7 @@ serve(async (req) => {
         break;
 
       case 'create_content':
+        // Phoenix creates MARKETING content, not help docs
         const slug = (payload?.title as string)
           ?.toLowerCase()
           .replace(/[^a-z0-9]+/g, '-')
@@ -58,7 +117,8 @@ serve(async (req) => {
           .insert({
             title: payload?.title,
             slug,
-            content_type: payload?.content_type || 'blog',
+            content_type: payload?.content_type || 'blog', // blog, landing, marketing
+            content_category: 'seo', // Always SEO/marketing content
             content: payload?.content,
             excerpt: payload?.excerpt,
             meta_title: payload?.meta_title || payload?.title,
@@ -73,7 +133,11 @@ serve(async (req) => {
         
         if (contentError) throw contentError;
         await incrementAction(supabase, true);
-        result = { content: newContent, success: true };
+        result = { 
+          content: newContent, 
+          success: true,
+          commentary: "🔥 New content created! Let me optimize it for search engines."
+        };
         break;
 
       case 'update_content':
@@ -145,7 +209,6 @@ serve(async (req) => {
         
         if (analysisError) throw analysisError;
 
-        // Update content with SEO score
         if (contentId) {
           await supabase
             .from('phoenix_content')
@@ -154,7 +217,11 @@ serve(async (req) => {
         }
 
         await incrementAction(supabase, true);
-        result = { analysis, success: true };
+        result = { 
+          analysis, 
+          success: true,
+          commentary: generatePhoenixCommentary('seo_score', overallSeoScore)
+        };
         break;
 
       case 'get_keywords':
@@ -216,18 +283,38 @@ serve(async (req) => {
         
         const { data: allKeywords } = await supabase
           .from('phoenix_keywords')
-          .select('status');
+          .select('status, current_ranking');
+
+        const avgSeoScore = allContent?.length 
+          ? allContent.reduce((sum, c) => sum + (c.seo_score || 0), 0) / allContent.length 
+          : 0;
 
         const stats = {
           total_content: allContent?.length || 0,
           published_content: allContent?.filter(c => c.status === 'published').length || 0,
           total_views: allContent?.reduce((sum, c) => sum + (c.view_count || 0), 0) || 0,
-          avg_seo_score: allContent?.length 
-            ? allContent.reduce((sum, c) => sum + (c.seo_score || 0), 0) / allContent.length 
-            : 0,
+          avg_seo_score: avgSeoScore,
           tracked_keywords: allKeywords?.length || 0,
+          top_10_keywords: allKeywords?.filter(k => (k.current_ranking || 100) <= 10).length || 0,
         };
-        result = { stats };
+        result = { 
+          stats,
+          commentary: {
+            seo: generatePhoenixCommentary('seo_score', avgSeoScore),
+          }
+        };
+        break;
+
+      case 'get_personality':
+        result = {
+          name: 'Phoenix',
+          title: 'Content Strategist',
+          catchphrase: 'From the ashes of blank pages, compelling content rises.',
+          traits: ['Creative', 'SEO-intuitive', 'Story-driven', 'Trend-aware', 'Rebirth mindset'],
+          domain: ['Blog posts', 'SEO optimization', 'Landing pages', 'Marketing copy', 'Keyword strategy'],
+          collaborates_with: ['Hermes (distributes content)', 'Sage (help docs are their domain)', 'Eggburt (content quality standards)'],
+          does_not_handle: ['Help documentation (Sage\'s domain)', 'Message delivery (Hermes\'s domain)']
+        };
         break;
 
       case 'run_evolution_check':
@@ -284,18 +371,19 @@ async function checkEvolution(supabase: any) {
   let newStage = evolution.evolution_stage;
   let newStageName = evolution.stage_name;
 
+  // Phoenix-specific evolution stages
   if (evolution.total_actions >= 500 && successRate >= 98) {
     newStage = 5;
     newStageName = 'Content Guardian';
   } else if (evolution.total_actions >= 300 && successRate >= 95) {
     newStage = 4;
-    newStageName = 'Content Master';
+    newStageName = 'SEO Master';
   } else if (evolution.total_actions >= 150 && successRate >= 90) {
     newStage = 3;
-    newStageName = 'Content Expert';
+    newStageName = 'Content Strategist';
   } else if (evolution.total_actions >= 50 && successRate >= 80) {
     newStage = 2;
-    newStageName = 'Content Advanced';
+    newStageName = 'Content Creator';
   }
 
   if (newStage !== evolution.evolution_stage) {
@@ -308,7 +396,12 @@ async function checkEvolution(supabase: any) {
       })
       .eq('id', evolution.id);
 
-    return { evolved: true, from: evolution.stage_name, to: newStageName };
+    return { 
+      evolved: true, 
+      from: evolution.stage_name, 
+      to: newStageName,
+      commentary: `🔥 Phoenix has evolved! "${newStageName}" - From the ashes, I rise stronger.`
+    };
   }
 
   return { evolved: false, current: evolution.stage_name };

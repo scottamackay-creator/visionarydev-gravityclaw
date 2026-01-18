@@ -2,6 +2,21 @@ import { useState, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 
+export const LUMEN_STAGES = {
+  1: { label: 'A11y Novice', icon: '💡', color: 'bg-gray-500' },
+  2: { label: 'Accessibility Advocate', icon: '👁️', color: 'bg-yellow-500' },
+  3: { label: 'WCAG Expert', icon: '✨', color: 'bg-amber-500' },
+  4: { label: 'Inclusion Master', icon: '🌟', color: 'bg-yellow-400' },
+  5: { label: 'Accessibility Guardian', icon: '☀️', color: 'bg-gradient-to-r from-yellow-400 to-amber-500' }
+};
+
+export const LUMEN_PERSONALITY = {
+  name: 'Lumen',
+  title: 'Accessibility Champion',
+  catchphrase: 'The web should work for everyone. No exceptions.',
+  traits: ['Inclusive advocate', 'Detail perfectionist', 'User-first defender', 'Barrier destroyer', 'Light bringer']
+};
+
 interface LumenEvolution {
   id: string;
   stage: number;
