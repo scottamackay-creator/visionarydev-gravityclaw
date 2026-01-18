@@ -95,7 +95,7 @@ export function VoiceCommandOverlay({
                   {isActivated ? t('voice.listening') : t('voice.wakeWord')}
                 </h3>
                 <p className="text-muted-foreground text-sm mt-1">
-                  {isActivated ? t('voice.command') : 'Say "Hey Grok" to start'}
+                  {isActivated ? t('voice.command') : 'Say "Hey Gabriel" to start'}
                 </p>
               </div>
               

@@ -8,7 +8,7 @@ interface UseVoiceWakeWordOptions {
 }
 
 export function useVoiceWakeWord({
-  wakeWord = 'hey grok',
+  wakeWord = 'hey gabriel',
   onWakeWordDetected,
   onTranscript,
   enabled = true,

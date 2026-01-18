@@ -79,7 +79,7 @@
     "listening": "聞いています...",
     "activated": "音声有効",
     "command": "コマンドを言ってください",
-    "wakeWord": "\"Hey Grok\"と言って有効化"
+    "wakeWord": "\"Hey Gabriel\"と言って有効化"
   },
   "auth": {
     "signIn": "ログイン",

@@ -20,11 +20,11 @@ export interface AIModel {
   badge?: string;
 }
 
-// All models are now xAI Grok - powered by your premium API key
+// AI modes powered by xAI (abstracted from users)
 export const AVAILABLE_MODELS: AIModel[] = [
   {
     id: 'xai/grok-4-fast',
-    name: 'Grok 4 Fast',
+    name: 'Speed Mode',
     provider: 'xai',
     description: 'Lightning fast, perfect for most tasks',
     icon: <Zap className="w-3.5 h-3.5" />,
@@ -33,7 +33,7 @@ export const AVAILABLE_MODELS: AIModel[] = [
   },
   {
     id: 'xai/grok-4',
-    name: 'Grok 4',
+    name: 'Power Mode',
     provider: 'xai',
     description: 'Maximum capability and reasoning power',
     icon: <Brain className="w-3.5 h-3.5" />,
@@ -41,7 +41,7 @@ export const AVAILABLE_MODELS: AIModel[] = [
   },
   {
     id: 'xai/grok-vision-preview',
-    name: 'Grok Vision',
+    name: 'Vision Mode',
     provider: 'xai',
     description: 'Image understanding and analysis',
     icon: <Eye className="w-3.5 h-3.5" />,

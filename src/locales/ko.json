@@ -79,7 +79,7 @@
     "listening": "듣고 있습니다...",
     "activated": "음성 활성화",
     "command": "명령을 말하세요",
-    "wakeWord": "\"Hey Grok\"이라고 말해 활성화"
+    "wakeWord": "\"Hey Gabriel\"이라고 말해 활성화"
   },
   "auth": {
     "signIn": "로그인",
