@@ -275,3 +275,6 @@ verify_jwt = false
 
 [functions.review-board]
 verify_jwt = false
+
+[functions.alexander-suite]
+verify_jwt = false
