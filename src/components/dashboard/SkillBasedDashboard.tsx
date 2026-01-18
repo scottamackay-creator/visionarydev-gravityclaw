@@ -249,9 +249,7 @@ const MadScientistDashboard = React.forwardRef<HTMLDivElement, { analytics?: Ana
         <Card className="border-dashed border-purple-500/30">
           <CardContent className="py-4 text-center">
             <p className="text-xs text-purple-400 font-mono">
-              // TODO: Add neural network analytics<br />
-              // TODO: Implement quantum optimization<br />
-              // TODO: Enable time travel debugging
+              Advanced analytics and optimization features coming soon...
             </p>
           </CardContent>
         </Card>

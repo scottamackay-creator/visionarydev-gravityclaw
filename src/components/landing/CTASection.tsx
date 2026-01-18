@@ -1,3 +1,4 @@
+import { forwardRef } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Check } from "lucide-react";
@@ -10,9 +11,9 @@ const features = [
   "Priority support",
 ];
 
-export function CTASection() {
+export const CTASection = forwardRef<HTMLElement>((_, ref) => {
   return (
-    <section className="py-20 px-4 bg-gradient-to-br from-slate-900 to-slate-800 dark:from-slate-950 dark:to-slate-900">
+    <section ref={ref} className="py-20 px-4 bg-gradient-to-br from-slate-900 to-slate-800 dark:from-slate-950 dark:to-slate-900">
       <motion.div 
         className="max-w-4xl mx-auto text-center"
         initial={{ opacity: 0, y: 30 }}
@@ -52,4 +53,6 @@ export function CTASection() {
       </motion.div>
     </section>
   );
-}
+});
+
+CTASection.displayName = "CTASection";

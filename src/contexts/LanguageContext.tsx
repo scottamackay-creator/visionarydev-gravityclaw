@@ -112,7 +112,7 @@ const translations: Record<Language, Record<string, string>> = {
     'voice.listening': 'Listening...',
     'voice.activated': 'Voice activated',
     'voice.command': 'Say a command',
-    'voice.wakeWord': 'Say "Hey Grok" to activate',
+    'voice.wakeWord': 'Say "Hey Gabriel" to activate',
   },
   es: {
     'nav.home': 'Inicio',

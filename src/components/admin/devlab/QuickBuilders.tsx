@@ -178,9 +178,9 @@ body { font-family: system-ui, sans-serif; }
     </div>
   </header>
   <div class="post-content">
-    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+    <p>Building websites has never been easier. With the right tools and approach, anyone can create stunning web experiences that captivate users.</p>
     <h2>Getting Started</h2>
-    <p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
+    <p>Start by defining your goals and understanding your audience. Then, choose the right technologies and design patterns to bring your vision to life.</p>
   </div>
 </article>`,
     css: `* { margin: 0; padding: 0; box-sizing: border-box; }

@@ -18,7 +18,7 @@ interface BuildLog {
 export function useBuildProject(projectId?: string | null) {
   const [building, setBuilding] = useState(false);
   const [buildLogs, setBuildLogs] = useState<BuildLog[]>([]);
-  const [currentBuild, setCurrentBuild] = useState<BuildLog | null>(null);
+  const [currentBuild] = useState<BuildLog | null>(null);
 
   const fetchBuildLogs = useCallback(async () => {
     if (!projectId) return;

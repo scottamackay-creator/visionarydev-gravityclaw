@@ -162,7 +162,7 @@ export function DevLabChat({ onCodeGenerated, projectContext, projectId }: DevLa
             <Bot className="w-4 h-4 text-primary-foreground" />
           </div>
           <div>
-            <h3 className="font-semibold text-sm">Grok DevLab</h3>
+            <h3 className="font-semibold text-sm">Gabriel DevLab</h3>
             <p className="text-xs text-muted-foreground">Godmode enabled</p>
           </div>
         </div>

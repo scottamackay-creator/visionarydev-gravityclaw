@@ -164,8 +164,8 @@ export function BrandingPanel({ projectId }: BrandingPanelProps) {
             <div className="text-right text-[10px] text-muted-foreground/60">
               <div>© {currentYear} {siteName || "Your Site"}</div>
               {!hideBranding && (
-                <a href="#" className="text-muted-foreground/60 hover:underline">
-                  Built with VisionaryDev.pro
+                <a href="https://visionarydev.lovable.app" target="_blank" rel="noopener noreferrer" className="text-muted-foreground/60 hover:underline">
+                  Built with VisionaryDev.Pro
                 </a>
               )}
             </div>
