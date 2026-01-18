@@ -76,14 +76,15 @@ serve(async (req) => {
     }
 
     // Check if user owns project or is admin
-    const { data: profile } = await supabase
-      .from("profiles")
+    const { data: adminRole } = await supabase
+      .from("user_roles")
       .select("role")
-      .eq("id", user.id)
-      .single();
+      .eq("user_id", user.id)
+      .eq("role", "admin")
+      .maybeSingle();
 
     const isOwner = project.user_id === user.id;
-    const isAdmin = profile?.role === "admin" || profile?.role === "super_admin";
+    const isAdmin = adminRole !== null;
 
     if (!isOwner && !isAdmin) {
       return new Response(JSON.stringify({ error: "Access denied" }), {
