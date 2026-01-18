@@ -528,6 +528,51 @@ serve(async (req) => {
         });
       }
 
+      case 'log_error': {
+        const body = await req.clone().json();
+        const { errorData } = body;
+        
+        if (!errorData) {
+          return new Response(JSON.stringify({ error: 'Error data required' }), {
+            status: 400,
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          });
+        }
+
+        // Get subscription ID if user has one
+        let subId = subscriptionId;
+        if (!subId && userId) {
+          const { data: sub } = await supabase
+            .from('alexander_subscriptions')
+            .select('id')
+            .eq('user_id', userId)
+            .eq('is_active', true)
+            .maybeSingle();
+          subId = sub?.id || null;
+        }
+
+        await supabase.from('alexander_error_logs').insert({
+          subscription_id: subId || null,
+          user_id: userId,
+          error_code: errorData.error_code || null,
+          error_message: errorData.error_message,
+          error_stack: errorData.error_stack || null,
+          error_type: errorData.error_type || 'runtime',
+          severity: errorData.severity || 'error',
+          source: errorData.source || 'client_hook',
+          action: errorData.action || null,
+          endpoint: errorData.endpoint || null,
+          request_payload: errorData.request_payload || null,
+          browser_info: errorData.browser_info || null,
+        });
+
+        console.log('Error logged:', errorData.error_message);
+
+        return new Response(JSON.stringify({ success: true }), {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+
       default:
         return new Response(JSON.stringify({ error: 'Unknown action' }), {
           status: 400,
@@ -536,13 +581,97 @@ serve(async (req) => {
     }
 
   } catch (error: unknown) {
+    // Try to log error to database (but don't fail if this fails)
+    try {
+      const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+      const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+      const supabaseClient = createClient(supabaseUrl, supabaseKey);
+      
+      await supabaseClient.from('alexander_error_logs').insert({
+        user_id: null,
+        error_code: error instanceof Error ? error.name : 'UNKNOWN',
+        error_message: error instanceof Error ? error.message : String(error),
+        error_stack: error instanceof Error ? error.stack : null,
+        error_type: 'runtime',
+        severity: 'critical',
+        source: 'edge_function',
+        action: 'unknown',
+      });
+    } catch (logError) {
+      console.error('Failed to log error:', logError);
+    }
+
     console.error('Alexander Suite error:', error);
-    return new Response(JSON.stringify({ error: error instanceof Error ? error.message : 'Unknown error' }), {
+    return new Response(JSON.stringify({ 
+      error: error instanceof Error ? error.message : 'Unknown error',
+      error_code: error instanceof Error ? error.name : 'UNKNOWN_ERROR'
+    }), {
       status: 500,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
 });
+
+// Error logging helper
+async function logAlexanderError(
+  supabase: any,
+  userId: string | null,
+  subscriptionId: string | null,
+  error: unknown,
+  context: {
+    action: string;
+    source: 'edge_function' | 'scheduled_task';
+    requestPayload?: Record<string, unknown>;
+  }
+) {
+  try {
+    const errorData = {
+      subscription_id: subscriptionId,
+      user_id: userId,
+      error_code: error instanceof Error ? error.name : 'UNKNOWN',
+      error_message: error instanceof Error ? error.message : String(error),
+      error_stack: error instanceof Error ? error.stack : null,
+      error_type: categorizeError(error),
+      severity: getSeverityFromError(context.action, error),
+      source: context.source,
+      action: context.action,
+      request_payload: context.requestPayload || null,
+    };
+
+    await supabase.from('alexander_error_logs').insert(errorData);
+
+    // If critical, also create a protection_event
+    if (errorData.severity === 'critical' && subscriptionId) {
+      await logProtectionEvent(supabase, subscriptionId, 'system_error', {
+        title: 'Critical Error Detected',
+        description: errorData.error_message,
+        severity: 'critical',
+        metadata: { error_code: errorData.error_code },
+      });
+    }
+  } catch (logError) {
+    console.error('Failed to log error:', logError);
+  }
+}
+
+function categorizeError(error: unknown): string {
+  const message = error instanceof Error ? error.message.toLowerCase() : '';
+  if (message.includes('auth') || message.includes('jwt')) return 'auth';
+  if (message.includes('network') || message.includes('fetch') || message.includes('timeout')) return 'network';
+  if (message.includes('validation') || message.includes('invalid')) return 'validation';
+  if (message.includes('pgrst') || message.includes('database') || message.includes('sql')) return 'database';
+  return 'runtime';
+}
+
+function getSeverityFromError(action: string, error: unknown): string {
+  const criticalActions = ['activate_protection', 'run_scan', 'execute_healing'];
+  if (criticalActions.includes(action)) return 'critical';
+  
+  const message = error instanceof Error ? error.message.toLowerCase() : '';
+  if (message.includes('auth') || message.includes('permission')) return 'error';
+  
+  return 'error';
+}
 
 // Helper functions
 function calculateNextScan(tier: string): string {
