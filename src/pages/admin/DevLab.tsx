@@ -1,205 +1,239 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useState, useCallback, useEffect } from "react";
+import { LovableWorkspace } from "@/components/workspace/LovableWorkspace";
 import { Button } from "@/components/ui/button";
-import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from "@/components/ui/resizable";
-import { ArrowLeft, FlaskConical, Grid, LayoutDashboard } from "lucide-react";
 import { useAdminProjects, AdminProject } from "@/hooks/useAdminProjects";
-import { AdminProjectList } from "@/components/admin/devlab/AdminProjectList";
-import { DevLabChat } from "@/components/admin/devlab/DevLabChat";
-import { DevLabPreview } from "@/components/admin/devlab/DevLabPreview";
-import { DevLabCodeEditor } from "@/components/admin/devlab/DevLabCodeEditor";
-import { AdminDeployPanel } from "@/components/admin/devlab/AdminDeployPanel";
-import { QuickBuilders, QuickTemplate } from "@/components/admin/devlab/QuickBuilders";
-import { AdminProjectCard } from "@/components/admin/devlab/AdminProjectCard";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useGrokChat } from "@/hooks/useGrokChat";
+import { FlaskConical, Loader2, Grid, ChevronDown, Plus, Trash2 } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { toast } from "sonner";
 
 export default function DevLab() {
   const [selectedProject, setSelectedProject] = useState<AdminProject | null>(null);
-  const [viewMode, setViewMode] = useState<"editor" | "portfolio">("editor");
-  const [localCode, setLocalCode] = useState({ html: "", css: "", js: "" });
 
   const {
     projects,
-    loading,
+    loading: projectsLoading,
     createProject,
     updateProject,
     deleteProject,
-    duplicateProject,
   } = useAdminProjects();
+
+  const {
+    messages,
+    isLoading,
+    isStreaming,
+    sendMessage,
+    clearChat,
+  } = useGrokChat({
+    onError: (error) => console.error("Chat error:", error),
+  });
+
+  // Auto-select first project on load
+  useEffect(() => {
+    if (projects.length > 0 && !selectedProject) {
+      setSelectedProject(projects[0]);
+    }
+  }, [projects, selectedProject]);
+
+  // Extract code from AI response
+  const extractCode = (content: string) => {
+    const htmlMatch = content.match(/```html\n([\s\S]*?)```/);
+    const cssMatch = content.match(/```css\n([\s\S]*?)```/);
+    const jsMatch = content.match(/```(?:javascript|js)\n([\s\S]*?)```/);
+
+    if (htmlMatch || cssMatch || jsMatch) {
+      return {
+        html: htmlMatch?.[1] || "",
+        css: cssMatch?.[1] || "",
+        js: jsMatch?.[1] || "",
+      };
+    }
+    return null;
+  };
+
+  // Build preview document
+  const buildPreviewDocument = useCallback(() => {
+    if (!selectedProject) return "";
+
+    const { html_content, css_content, js_content, title } = selectedProject;
+    const hasHtmlTag = html_content?.toLowerCase().includes("<html");
+
+    if (hasHtmlTag) {
+      let doc = html_content || "";
+      if (css_content && !doc.includes(css_content)) {
+        doc = doc.replace("</head>", `<style>${css_content}</style></head>`);
+      }
+      if (js_content && !doc.includes(js_content)) {
+        doc = doc.replace("</body>", `<script>${js_content}</script></body>`);
+      }
+      return doc;
+    }
+
+    return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${title}</title>
+  <style>${css_content || ""}</style>
+</head>
+<body>
+  ${html_content || ""}
+  <script>${js_content || ""}</script>
+</body>
+</html>`;
+  }, [selectedProject]);
+
+  const handleSendMessage = async (content: string) => {
+    const message = selectedProject
+      ? `[Project Context: ${selectedProject.title}]\n\n${content}`
+      : content;
+
+    await sendMessage(message, "pro");
+
+    // Check if AI response contains code
+    const lastMessage = messages[messages.length - 1];
+    if (lastMessage?.role === "assistant") {
+      const code = extractCode(lastMessage.content);
+      if (code && selectedProject) {
+        await updateProject(selectedProject.id, {
+          html_content: code.html || selectedProject.html_content,
+          css_content: code.css || selectedProject.css_content,
+          js_content: code.js || selectedProject.js_content,
+        });
+        // Refresh selected project
+        setSelectedProject((prev) =>
+          prev
+            ? {
+                ...prev,
+                html_content: code.html || prev.html_content,
+                css_content: code.css || prev.css_content,
+                js_content: code.js || prev.js_content,
+              }
+            : null
+        );
+      }
+    }
+  };
+
+  const handleCreateProject = async () => {
+    const project = await createProject({
+      title: "New Project",
+      description: "Created from Dev Lab",
+      html_content: "<h1>Hello World</h1>",
+      css_content: "body { font-family: sans-serif; }",
+      js_content: "",
+    });
+    if (project) {
+      setSelectedProject(project);
+      clearChat();
+      toast.success("Project created");
+    }
+  };
 
   const handleSelectProject = (project: AdminProject) => {
     setSelectedProject(project);
-    setLocalCode({
-      html: project.html_content,
-      css: project.css_content,
-      js: project.js_content,
-    });
-    setViewMode("editor");
+    clearChat();
   };
 
-  const handleCodeGenerated = (code: { html: string; css: string; js: string }) => {
-    setLocalCode(code);
-    if (selectedProject) {
-      updateProject(selectedProject.id, {
-        html_content: code.html,
-        css_content: code.css,
-        js_content: code.js,
-      });
+  const handleDeleteProject = async () => {
+    if (!selectedProject) return;
+    await deleteProject(selectedProject.id);
+    setSelectedProject(null);
+    toast.success("Project deleted");
+  };
+
+  const handleTitleChange = async (title: string) => {
+    if (!selectedProject) return;
+    await updateProject(selectedProject.id, { title });
+    setSelectedProject((prev) => (prev ? { ...prev, title } : null));
+  };
+
+  const openPreviewExternal = () => {
+    const doc = buildPreviewDocument();
+    if (doc) {
+      const blob = new Blob([doc], { type: "text/html" });
+      const url = URL.createObjectURL(blob);
+      window.open(url, "_blank");
     }
   };
 
-  const handleCodeChange = (code: { html: string; css: string; js: string }) => {
-    setLocalCode(code);
-  };
-
-  const handleSaveCode = async () => {
-    if (selectedProject) {
-      await updateProject(selectedProject.id, {
-        html_content: localCode.html,
-        css_content: localCode.css,
-        js_content: localCode.js,
-      });
-    }
-  };
-
-  const handleQuickTemplate = async (template: QuickTemplate) => {
-    const project = await createProject({
-      title: template.name,
-      description: template.description,
-      html_content: template.html,
-      css_content: template.css,
-      js_content: template.js,
-    });
-    if (project) {
-      handleSelectProject(project);
-    }
-  };
+  if (projectsLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
-      {/* Header */}
-      <header className="border-b bg-card px-4 py-3 flex items-center justify-between shrink-0">
-        <div className="flex items-center gap-4">
-          <Link to="/admin">
-            <Button variant="ghost" size="icon">
-              <ArrowLeft className="w-4 h-4" />
-            </Button>
-          </Link>
-          <div className="flex items-center gap-2">
-            <FlaskConical className="w-5 h-5 text-primary" />
-            <h1 className="font-bold text-lg">Admin Dev Lab</h1>
-          </div>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button
-            variant={viewMode === "editor" ? "secondary" : "ghost"}
-            size="sm"
-            onClick={() => setViewMode("editor")}
-          >
-            <LayoutDashboard className="w-4 h-4 mr-1" />
-            Editor
-          </Button>
-          <Button
-            variant={viewMode === "portfolio" ? "secondary" : "ghost"}
-            size="sm"
-            onClick={() => setViewMode("portfolio")}
-          >
-            <Grid className="w-4 h-4 mr-1" />
-            Portfolio
-          </Button>
-        </div>
-      </header>
-
-      {/* Main Content */}
-      {viewMode === "editor" ? (
-        <ResizablePanelGroup direction="horizontal" className="flex-1">
-          {/* Left: Project List */}
-          <ResizablePanel defaultSize={20} minSize={15} maxSize={30}>
-            <div className="h-full p-2">
-              <AdminProjectList
-                projects={projects}
-                selectedProject={selectedProject}
-                onSelect={handleSelectProject}
-                onCreate={createProject}
-                loading={loading}
-              />
-            </div>
-          </ResizablePanel>
-
-          <ResizableHandle withHandle />
-
-          {/* Center: Chat + Editor */}
-          <ResizablePanel defaultSize={40}>
-            <div className="h-full p-2 flex flex-col gap-2">
-              <div className="flex-1 min-h-0">
-                <DevLabChat
-                  onCodeGenerated={handleCodeGenerated}
-                  projectContext={selectedProject?.title}
-                />
-              </div>
-              <div className="h-[300px]">
-                <DevLabCodeEditor
-                  html={localCode.html}
-                  css={localCode.css}
-                  js={localCode.js}
-                  onChange={handleCodeChange}
-                  onSave={handleSaveCode}
-                />
-              </div>
-            </div>
-          </ResizablePanel>
-
-          <ResizableHandle withHandle />
-
-          {/* Right: Preview + Deploy */}
-          <ResizablePanel defaultSize={40}>
-            <div className="h-full p-2 flex flex-col gap-2">
-              <div className="flex-1 min-h-0">
-                <DevLabPreview
-                  html={localCode.html}
-                  css={localCode.css}
-                  js={localCode.js}
-                  title={selectedProject?.title || "Preview"}
-                />
-              </div>
-              <div className="shrink-0">
-                <Tabs defaultValue="deploy">
-                  <TabsList className="w-full">
-                    <TabsTrigger value="deploy" className="flex-1">Deploy</TabsTrigger>
-                    <TabsTrigger value="quick" className="flex-1">Quick Start</TabsTrigger>
-                  </TabsList>
-                  <TabsContent value="deploy" className="mt-2">
-                    <AdminDeployPanel
-                      project={selectedProject}
-                      onUpdateProject={updateProject}
-                    />
-                  </TabsContent>
-                  <TabsContent value="quick" className="mt-2">
-                    <QuickBuilders onSelect={handleQuickTemplate} />
-                  </TabsContent>
-                </Tabs>
-              </div>
-            </div>
-          </ResizablePanel>
-        </ResizablePanelGroup>
-      ) : (
-        /* Portfolio View */
-        <div className="flex-1 p-6 overflow-auto">
-          <div className="max-w-7xl mx-auto">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+    <LovableWorkspace
+      title={selectedProject?.title || "Dev Lab"}
+      backTo="/admin"
+      titleIcon={<FlaskConical className="w-4 h-4 text-primary" />}
+      onTitleChange={selectedProject ? handleTitleChange : undefined}
+      messages={messages}
+      isLoading={isLoading}
+      isStreaming={isStreaming}
+      onSendMessage={handleSendMessage}
+      inputPlaceholder="Describe what you want to build..."
+      emptyStateTitle="Admin Dev Lab"
+      emptyStateDescription="Build and iterate on projects with Gabriel's full power."
+      quickPrompts={[
+        "Build a landing page",
+        "Create a component library",
+        "Design a dashboard",
+        "Clone a website",
+      ]}
+      previewCode={buildPreviewDocument()}
+      onOpenExternal={openPreviewExternal}
+      statusIndicator={isLoading ? "loading" : isStreaming ? "loading" : "success"}
+      statusLabel={isStreaming ? "Building..." : isLoading ? "Thinking..." : undefined}
+      headerActions={
+        <>
+          {/* Project Selector Dropdown */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" size="sm" className="h-8 gap-1.5 text-xs">
+                <Grid className="w-3.5 h-3.5" />
+                Projects
+                <ChevronDown className="w-3 h-3" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56 bg-popover">
               {projects.map((project) => (
-                <AdminProjectCard
+                <DropdownMenuItem
                   key={project.id}
-                  project={project}
-                  onEdit={handleSelectProject}
-                  onDuplicate={duplicateProject}
-                  onDelete={deleteProject}
-                />
+                  onClick={() => handleSelectProject(project)}
+                  className={selectedProject?.id === project.id ? "bg-muted" : ""}
+                >
+                  <span className="truncate">{project.title}</span>
+                </DropdownMenuItem>
               ))}
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
+              {projects.length > 0 && <DropdownMenuSeparator />}
+              <DropdownMenuItem onClick={handleCreateProject}>
+                <Plus className="w-3.5 h-3.5 mr-2" />
+                New Project
+              </DropdownMenuItem>
+              {selectedProject && (
+                <DropdownMenuItem
+                  onClick={handleDeleteProject}
+                  className="text-destructive focus:text-destructive"
+                >
+                  <Trash2 className="w-3.5 h-3.5 mr-2" />
+                  Delete Current
+                </DropdownMenuItem>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </>
+      }
+    />
   );
 }
