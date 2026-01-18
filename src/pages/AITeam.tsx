@@ -16,7 +16,13 @@ import {
   Code,
   Eye,
   Globe,
-  CheckCircle
+  CheckCircle,
+  DollarSign,
+  Megaphone,
+  TrendingUp,
+  Store,
+  Target,
+  BarChart3
 } from "lucide-react";
 import { Footer } from "@/components/Footer";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
@@ -105,6 +111,48 @@ const agents = [
     ],
     link: "/admin/legal",
     linkText: "Open Legal Lab",
+    adminOnly: true,
+  },
+  {
+    id: "sterling",
+    name: "Agent Sterling",
+    role: "Revenue Strategist",
+    tagline: "Let's turn your vision into revenue",
+    description: "The monetization mastermind. Sterling helps you build profitable business models, optimize pricing, and create checkout flows that convert.",
+    icon: DollarSign,
+    gradient: "from-yellow-400 via-amber-500 to-orange-500",
+    bgGlow: "bg-yellow-500/20",
+    borderColor: "border-yellow-500/50",
+    textColor: "text-yellow-500",
+    capabilities: [
+      { icon: TrendingUp, text: "Pricing optimization" },
+      { icon: Store, text: "Store & checkout setup" },
+      { icon: BarChart3, text: "Revenue analytics" },
+      { icon: DollarSign, text: "Market insights" },
+    ],
+    link: "/admin/revenue",
+    linkText: "Open Revenue Lab",
+    adminOnly: true,
+  },
+  {
+    id: "madison",
+    name: "Agent Madison",
+    role: "Advertising Architect",
+    tagline: "Ads that users actually appreciate",
+    description: "The UX-conscious ad expert. Madison creates advertising strategies that generate revenue without compromising user experience.",
+    icon: Megaphone,
+    gradient: "from-orange-400 via-rose-500 to-pink-500",
+    bgGlow: "bg-orange-500/20",
+    borderColor: "border-orange-500/50",
+    textColor: "text-orange-500",
+    capabilities: [
+      { icon: Target, text: "Strategic ad placement" },
+      { icon: Eye, text: "UX impact analysis" },
+      { icon: Megaphone, text: "Campaign optimization" },
+      { icon: BarChart3, text: "Performance tracking" },
+    ],
+    link: "/admin/advertising",
+    linkText: "Open Ad Studio",
     adminOnly: true,
   },
 ];

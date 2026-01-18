@@ -5141,6 +5141,286 @@ export type Database = {
         }
         Relationships: []
       }
+      madison_ad_placements: {
+        Row: {
+          config: Json
+          created_at: string | null
+          estimated_revenue_cents: number | null
+          id: string
+          is_active: boolean | null
+          performance_metrics: Json | null
+          placement_type: string
+          position: string
+          project_id: string | null
+          updated_at: string | null
+          user_id: string
+          ux_impact_score: number | null
+        }
+        Insert: {
+          config: Json
+          created_at?: string | null
+          estimated_revenue_cents?: number | null
+          id?: string
+          is_active?: boolean | null
+          performance_metrics?: Json | null
+          placement_type: string
+          position: string
+          project_id?: string | null
+          updated_at?: string | null
+          user_id: string
+          ux_impact_score?: number | null
+        }
+        Update: {
+          config?: Json
+          created_at?: string | null
+          estimated_revenue_cents?: number | null
+          id?: string
+          is_active?: boolean | null
+          performance_metrics?: Json | null
+          placement_type?: string
+          position?: string
+          project_id?: string | null
+          updated_at?: string | null
+          user_id?: string
+          ux_impact_score?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "madison_ad_placements_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      madison_campaign_templates: {
+        Row: {
+          avg_roas: number | null
+          budget_recommendation: Json | null
+          campaign_type: string
+          created_at: string | null
+          description: string | null
+          expected_metrics: Json | null
+          id: string
+          is_featured: boolean | null
+          name: string
+          platform: string | null
+          target_audience: Json | null
+          template_config: Json
+          updated_at: string | null
+          usage_count: number | null
+        }
+        Insert: {
+          avg_roas?: number | null
+          budget_recommendation?: Json | null
+          campaign_type: string
+          created_at?: string | null
+          description?: string | null
+          expected_metrics?: Json | null
+          id?: string
+          is_featured?: boolean | null
+          name: string
+          platform?: string | null
+          target_audience?: Json | null
+          template_config: Json
+          updated_at?: string | null
+          usage_count?: number | null
+        }
+        Update: {
+          avg_roas?: number | null
+          budget_recommendation?: Json | null
+          campaign_type?: string
+          created_at?: string | null
+          description?: string | null
+          expected_metrics?: Json | null
+          id?: string
+          is_featured?: boolean | null
+          name?: string
+          platform?: string | null
+          target_audience?: Json | null
+          template_config?: Json
+          updated_at?: string | null
+          usage_count?: number | null
+        }
+        Relationships: []
+      }
+      madison_evolution: {
+        Row: {
+          ad_placements_optimized: number | null
+          agent_id: string | null
+          avg_ctr_improvement: number | null
+          avg_ux_score: number | null
+          campaigns_created: number | null
+          collaboration_count: number | null
+          collaboration_success_rate: number | null
+          created_at: string | null
+          current_focus: string | null
+          evolution_goals: Json | null
+          evolution_stage: number | null
+          failed_actions: number | null
+          flow_analyses_completed: number | null
+          id: string
+          last_evolution_at: string | null
+          stage_name: string | null
+          successful_actions: number | null
+          total_actions: number | null
+          updated_at: string | null
+        }
+        Insert: {
+          ad_placements_optimized?: number | null
+          agent_id?: string | null
+          avg_ctr_improvement?: number | null
+          avg_ux_score?: number | null
+          campaigns_created?: number | null
+          collaboration_count?: number | null
+          collaboration_success_rate?: number | null
+          created_at?: string | null
+          current_focus?: string | null
+          evolution_goals?: Json | null
+          evolution_stage?: number | null
+          failed_actions?: number | null
+          flow_analyses_completed?: number | null
+          id?: string
+          last_evolution_at?: string | null
+          stage_name?: string | null
+          successful_actions?: number | null
+          total_actions?: number | null
+          updated_at?: string | null
+        }
+        Update: {
+          ad_placements_optimized?: number | null
+          agent_id?: string | null
+          avg_ctr_improvement?: number | null
+          avg_ux_score?: number | null
+          campaigns_created?: number | null
+          collaboration_count?: number | null
+          collaboration_success_rate?: number | null
+          created_at?: string | null
+          current_focus?: string | null
+          evolution_goals?: Json | null
+          evolution_stage?: number | null
+          failed_actions?: number | null
+          flow_analyses_completed?: number | null
+          id?: string
+          last_evolution_at?: string | null
+          stage_name?: string | null
+          successful_actions?: number | null
+          total_actions?: number | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      madison_flow_analysis: {
+        Row: {
+          ad_impact_score: number | null
+          analysis_data: Json
+          bottlenecks: Json | null
+          created_at: string | null
+          flow_type: string
+          id: string
+          project_id: string | null
+          recommendations: Json | null
+          user_id: string
+          ux_score: number | null
+        }
+        Insert: {
+          ad_impact_score?: number | null
+          analysis_data: Json
+          bottlenecks?: Json | null
+          created_at?: string | null
+          flow_type: string
+          id?: string
+          project_id?: string | null
+          recommendations?: Json | null
+          user_id: string
+          ux_score?: number | null
+        }
+        Update: {
+          ad_impact_score?: number | null
+          analysis_data?: Json
+          bottlenecks?: Json | null
+          created_at?: string | null
+          flow_type?: string
+          id?: string
+          project_id?: string | null
+          recommendations?: Json | null
+          user_id?: string
+          ux_score?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "madison_flow_analysis_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      madison_performance_metrics: {
+        Row: {
+          bounce_rate_impact: number | null
+          clicks: number | null
+          created_at: string | null
+          ctr: number | null
+          id: string
+          impressions: number | null
+          page_speed_impact_ms: number | null
+          period_end: string
+          period_start: string
+          placement_id: string | null
+          project_id: string | null
+          revenue_cents: number | null
+          rpm: number | null
+        }
+        Insert: {
+          bounce_rate_impact?: number | null
+          clicks?: number | null
+          created_at?: string | null
+          ctr?: number | null
+          id?: string
+          impressions?: number | null
+          page_speed_impact_ms?: number | null
+          period_end: string
+          period_start: string
+          placement_id?: string | null
+          project_id?: string | null
+          revenue_cents?: number | null
+          rpm?: number | null
+        }
+        Update: {
+          bounce_rate_impact?: number | null
+          clicks?: number | null
+          created_at?: string | null
+          ctr?: number | null
+          id?: string
+          impressions?: number | null
+          page_speed_impact_ms?: number | null
+          period_end?: string
+          period_start?: string
+          placement_id?: string | null
+          project_id?: string | null
+          revenue_cents?: number | null
+          rpm?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "madison_performance_metrics_placement_id_fkey"
+            columns: ["placement_id"]
+            isOneToOne: false
+            referencedRelation: "madison_ad_placements"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "madison_performance_metrics_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       marketplace_listings: {
         Row: {
           category: string
@@ -7578,6 +7858,280 @@ export type Database = {
           upvotes?: number | null
         }
         Relationships: []
+      }
+      sterling_evolution: {
+        Row: {
+          agent_id: string | null
+          avg_conversion_improvement: number | null
+          checkout_audits: number | null
+          collaboration_count: number | null
+          collaboration_success_rate: number | null
+          created_at: string | null
+          current_focus: string | null
+          evolution_goals: Json | null
+          evolution_stage: number | null
+          failed_actions: number | null
+          id: string
+          last_evolution_at: string | null
+          market_insights_generated: number | null
+          pricing_optimizations: number | null
+          revenue_generated_cents: number | null
+          stage_name: string | null
+          stores_created: number | null
+          successful_actions: number | null
+          total_actions: number | null
+          updated_at: string | null
+        }
+        Insert: {
+          agent_id?: string | null
+          avg_conversion_improvement?: number | null
+          checkout_audits?: number | null
+          collaboration_count?: number | null
+          collaboration_success_rate?: number | null
+          created_at?: string | null
+          current_focus?: string | null
+          evolution_goals?: Json | null
+          evolution_stage?: number | null
+          failed_actions?: number | null
+          id?: string
+          last_evolution_at?: string | null
+          market_insights_generated?: number | null
+          pricing_optimizations?: number | null
+          revenue_generated_cents?: number | null
+          stage_name?: string | null
+          stores_created?: number | null
+          successful_actions?: number | null
+          total_actions?: number | null
+          updated_at?: string | null
+        }
+        Update: {
+          agent_id?: string | null
+          avg_conversion_improvement?: number | null
+          checkout_audits?: number | null
+          collaboration_count?: number | null
+          collaboration_success_rate?: number | null
+          created_at?: string | null
+          current_focus?: string | null
+          evolution_goals?: Json | null
+          evolution_stage?: number | null
+          failed_actions?: number | null
+          id?: string
+          last_evolution_at?: string | null
+          market_insights_generated?: number | null
+          pricing_optimizations?: number | null
+          revenue_generated_cents?: number | null
+          stage_name?: string | null
+          stores_created?: number | null
+          successful_actions?: number | null
+          total_actions?: number | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      sterling_market_insights: {
+        Row: {
+          category: string
+          created_at: string | null
+          data: Json
+          expires_at: string | null
+          id: string
+          industry: string | null
+          insight_type: string
+          is_verified: boolean | null
+          relevance_score: number | null
+          source_name: string | null
+          summary: string | null
+          title: string
+          updated_at: string | null
+        }
+        Insert: {
+          category: string
+          created_at?: string | null
+          data: Json
+          expires_at?: string | null
+          id?: string
+          industry?: string | null
+          insight_type: string
+          is_verified?: boolean | null
+          relevance_score?: number | null
+          source_name?: string | null
+          summary?: string | null
+          title: string
+          updated_at?: string | null
+        }
+        Update: {
+          category?: string
+          created_at?: string | null
+          data?: Json
+          expires_at?: string | null
+          id?: string
+          industry?: string | null
+          insight_type?: string
+          is_verified?: boolean | null
+          relevance_score?: number | null
+          source_name?: string | null
+          summary?: string | null
+          title?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      sterling_monetization_profiles: {
+        Row: {
+          business_model: string | null
+          checkout_config: Json | null
+          created_at: string | null
+          current_revenue_cents: number | null
+          id: string
+          payment_provider: string | null
+          pricing_strategy: string | null
+          pricing_tiers: Json | null
+          project_id: string | null
+          revenue_goals: Json | null
+          target_market: string | null
+          updated_at: string | null
+          upsell_strategies: Json | null
+          user_id: string
+        }
+        Insert: {
+          business_model?: string | null
+          checkout_config?: Json | null
+          created_at?: string | null
+          current_revenue_cents?: number | null
+          id?: string
+          payment_provider?: string | null
+          pricing_strategy?: string | null
+          pricing_tiers?: Json | null
+          project_id?: string | null
+          revenue_goals?: Json | null
+          target_market?: string | null
+          updated_at?: string | null
+          upsell_strategies?: Json | null
+          user_id: string
+        }
+        Update: {
+          business_model?: string | null
+          checkout_config?: Json | null
+          created_at?: string | null
+          current_revenue_cents?: number | null
+          id?: string
+          payment_provider?: string | null
+          pricing_strategy?: string | null
+          pricing_tiers?: Json | null
+          project_id?: string | null
+          revenue_goals?: Json | null
+          target_market?: string | null
+          updated_at?: string | null
+          upsell_strategies?: Json | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sterling_monetization_profiles_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sterling_pricing_templates: {
+        Row: {
+          avg_conversion_rate: number | null
+          category: string
+          created_at: string | null
+          description: string | null
+          id: string
+          is_featured: boolean | null
+          name: string
+          success_metrics: Json | null
+          template_config: Json
+          updated_at: string | null
+          usage_count: number | null
+        }
+        Insert: {
+          avg_conversion_rate?: number | null
+          category: string
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          is_featured?: boolean | null
+          name: string
+          success_metrics?: Json | null
+          template_config: Json
+          updated_at?: string | null
+          usage_count?: number | null
+        }
+        Update: {
+          avg_conversion_rate?: number | null
+          category?: string
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          is_featured?: boolean | null
+          name?: string
+          success_metrics?: Json | null
+          template_config?: Json
+          updated_at?: string | null
+          usage_count?: number | null
+        }
+        Relationships: []
+      }
+      sterling_revenue_audits: {
+        Row: {
+          audit_type: string
+          completed_at: string | null
+          created_at: string | null
+          findings: Json | null
+          id: string
+          implemented_actions: Json | null
+          priority_actions: Json | null
+          project_id: string | null
+          recommendations: Json | null
+          revenue_opportunity_cents: number | null
+          score: number | null
+          status: string | null
+          user_id: string
+        }
+        Insert: {
+          audit_type: string
+          completed_at?: string | null
+          created_at?: string | null
+          findings?: Json | null
+          id?: string
+          implemented_actions?: Json | null
+          priority_actions?: Json | null
+          project_id?: string | null
+          recommendations?: Json | null
+          revenue_opportunity_cents?: number | null
+          score?: number | null
+          status?: string | null
+          user_id: string
+        }
+        Update: {
+          audit_type?: string
+          completed_at?: string | null
+          created_at?: string | null
+          findings?: Json | null
+          id?: string
+          implemented_actions?: Json | null
+          priority_actions?: Json | null
+          project_id?: string | null
+          recommendations?: Json | null
+          revenue_opportunity_cents?: number | null
+          score?: number | null
+          status?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sterling_revenue_audits_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       store_orders: {
         Row: {
