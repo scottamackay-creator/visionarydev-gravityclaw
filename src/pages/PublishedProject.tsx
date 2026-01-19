@@ -24,10 +24,10 @@ export default function PublishedProject() {
       }
 
       try {
-        // Fetch project with branding info
+        // Fetch project from secure public view (excludes user_id and sensitive context fields)
         const { data, error: fetchError } = await supabase
-          .from("projects")
-          .select("html_content, css_content, js_content, title, is_published, published_url, user_id, site_name, hide_branding")
+          .from("projects_public")
+          .select("id, html_content, css_content, js_content, title, is_published, published_url, site_name, hide_branding")
           .eq("id", projectId)
           .single();
 
@@ -45,22 +45,16 @@ export default function PublishedProject() {
 
         setProjectTitle(data.title || "Published Project");
 
-        // Check if user can hide branding (Pro/Enterprise tier)
-        let canHideBranding = false;
-        if (data.user_id) {
-          const { data: profileData } = await supabase
-            .from("profiles")
-            .select("subscription_tier")
-            .eq("user_id", data.user_id)
-            .single();
-          
-          if (profileData) {
-            canHideBranding = profileData.subscription_tier === "pro" || 
-                             profileData.subscription_tier === "enterprise";
-          }
+        // Check branding permissions via secure RPC (doesn't expose user_id)
+        let showBranding = true;
+        const { data: brandingData } = await supabase
+          .rpc("get_project_branding_info", { project_id: projectId });
+        
+        if (brandingData && brandingData.length > 0) {
+          const { can_hide_branding, hide_branding } = brandingData[0];
+          showBranding = !(can_hide_branding && hide_branding);
         }
 
-        const showBranding = !(canHideBranding && data.hide_branding);
         const siteName = data.site_name || data.title || "Your Site";
 
         // If there's a storage URL, use it directly via iframe src
