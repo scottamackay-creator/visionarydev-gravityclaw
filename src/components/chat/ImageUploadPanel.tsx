@@ -73,7 +73,7 @@ export function ImageUploadPanel({
 
     try {
       // Call the vision API to analyze the image
-      const response = await fetch('https://didqlskmpdqtjhlghwir.supabase.co/functions/v1/grok-vision', {
+      const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/grok-vision`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
