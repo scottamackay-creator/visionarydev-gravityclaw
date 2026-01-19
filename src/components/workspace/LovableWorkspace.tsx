@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from "@/components/ui/resizable";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,8 @@ import { DeviceSelector, type DeviceType, DeviceFrame } from "@/components/previ
 import { useGrokThinking } from "@/hooks/useGrokThinking";
 import { useAutoScroll } from "@/hooks/useAutoScroll";
 import { useSkillLevel } from "@/hooks/useSkillLevel";
+import { useGrokLearning } from "@/hooks/useGrokLearning";
+import { useGrokFeedback } from "@/hooks/useGrokFeedback";
 import {
   ArrowLeft,
   Sparkles,
@@ -61,6 +63,10 @@ interface LovableWorkspaceProps {
   showSettings?: boolean;
   onSettingsClick?: () => void;
   children?: React.ReactNode;
+  
+  // Learning context
+  projectId?: string;
+  sessionId?: string;
 }
 
 const DEFAULT_QUICK_PROMPTS = [
@@ -68,6 +74,29 @@ const DEFAULT_QUICK_PROMPTS = [
   "Create a dashboard",
   "Design a contact form",
   "Add authentication",
+];
+
+// Acceptance patterns for learning
+const ACCEPTANCE_PATTERNS = [
+  /^(yes|yeah|yep|yup|y)$/i,
+  /^(perfect|love it|great|awesome|excellent|beautiful|amazing)$/i,
+  /^(go|do it|proceed|implement|build)$/i,
+  /^(👍|✅|🚀|💪|👌|🎉|❤️)$/,
+  /^(sure|ok|okay|k|looks good|sounds good)$/i,
+];
+
+// Rejection patterns for learning
+const REJECTION_PATTERNS = [
+  /^(no|nope|wrong|not what|start over)$/i,
+  /regenerate|try again|redo|undo/i,
+  /that's not|doesn't work|broken/i,
+];
+
+// Frustration patterns
+const FRUSTRATION_PATTERNS = [
+  /^[A-Z\s!]{10,}$/, // ALL CAPS messages
+  /ugh|argh|ffs|wtf|omg/i,
+  /still wrong|still not|again\?|seriously\?/i,
 ];
 
 export function LovableWorkspace({
@@ -95,21 +124,125 @@ export function LovableWorkspace({
   showSettings,
   onSettingsClick,
   children,
+  projectId,
+  sessionId,
 }: LovableWorkspaceProps) {
   const [editingTitle, setEditingTitle] = useState(false);
   const [titleValue, setTitleValue] = useState(title);
   const [previewDevice, setPreviewDevice] = useState<DeviceType>("desktop");
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  const messageTimestamps = useRef<number[]>([]);
 
   // Thinking indicator
   const thinking = useGrokThinking();
   const { isBeginnerMode } = useSkillLevel();
+  
+  // Learning hooks
+  const { 
+    startSession: startLearningSession,
+    trackAcceptance, 
+    trackRejection, 
+    trackModification,
+    detectPromptCategory,
+  } = useGrokLearning();
+  
+  const { 
+    trackGeneration,
+    trackFrustration,
+    trackPositiveFeedback,
+  } = useGrokFeedback();
 
   // Auto-scroll for chat
   const { scrollRef, scrollToBottom } = useAutoScroll({
     behavior: "auto",
     isStreaming,
   });
+
+  // Start learning session on mount
+  useEffect(() => {
+    startLearningSession();
+  }, [startLearningSession]);
+  
+  // Track generation completion
+  useEffect(() => {
+    if (!isLoading && !isStreaming && messages.length > 0) {
+      const lastMessage = messages[messages.length - 1];
+      if (lastMessage.role === 'assistant' && lastMessage.content.includes('```html')) {
+        trackGeneration({
+          sessionId,
+          messageId: lastMessage.id,
+          generatedHtml: lastMessage.content,
+        });
+      }
+    }
+  }, [isLoading, isStreaming, messages, sessionId, trackGeneration]);
+
+  // Detect user signals and track learning
+  const detectAndTrackSignals = useCallback((content: string) => {
+    const lowerContent = content.toLowerCase().trim();
+    
+    // Check for acceptance
+    if (ACCEPTANCE_PATTERNS.some(p => p.test(lowerContent))) {
+      const lastAssistantMsg = messages.filter(m => m.role === 'assistant').pop();
+      if (lastAssistantMsg?.content.includes('```html')) {
+        trackAcceptance(lastAssistantMsg.content, detectPromptCategory(content), projectId);
+        trackPositiveFeedback({ sessionId, messageId: lastAssistantMsg.id });
+      }
+      return;
+    }
+    
+    // Check for rejection
+    if (REJECTION_PATTERNS.some(p => p.test(lowerContent))) {
+      trackRejection(detectPromptCategory(content), projectId);
+      return;
+    }
+    
+    // Check for modification (change X to Y patterns)
+    const modificationMatch = content.match(/change (the )?(.*?) to (.*)/i) ||
+                              content.match(/make (it |the )?(.*?) (bigger|smaller|darker|lighter)/i);
+    if (modificationMatch) {
+      const lastAssistantMsg = messages.filter(m => m.role === 'assistant').pop();
+      if (lastAssistantMsg) {
+        trackModification(
+          modificationMatch[2] || 'style',
+          lastAssistantMsg.content,
+          detectPromptCategory(content),
+          projectId
+        );
+      }
+    }
+  }, [messages, projectId, sessionId, trackAcceptance, trackRejection, trackModification, trackPositiveFeedback, detectPromptCategory]);
+
+  // Detect frustration
+  const detectFrustration = useCallback((content: string) => {
+    const now = Date.now();
+    messageTimestamps.current.push(now);
+    messageTimestamps.current = messageTimestamps.current.slice(-5);
+    
+    const recentMessages = messageTimestamps.current.filter(t => now - t < 30000);
+    const frustrationIndicators: string[] = [];
+    
+    // Rapid messages (5 within 30 seconds)
+    if (recentMessages.length >= 5) {
+      frustrationIndicators.push('rapid_messages');
+    }
+    
+    // Frustration language
+    if (FRUSTRATION_PATTERNS.some(p => p.test(content))) {
+      frustrationIndicators.push('frustration_language');
+    }
+    
+    if (frustrationIndicators.length > 0) {
+      trackFrustration({ sessionId }, frustrationIndicators);
+    }
+  }, [sessionId, trackFrustration]);
+
+  // Enhanced send message handler with learning tracking
+  const handleSendMessage = useCallback((content: string) => {
+    detectAndTrackSignals(content);
+    detectFrustration(content);
+    onSendMessage(content);
+  }, [detectAndTrackSignals, detectFrustration, onSendMessage]);
 
   // Update thinking state
   useEffect(() => {
@@ -247,7 +380,7 @@ export function LovableWorkspace({
                           variant="outline"
                           size="sm"
                           className="h-auto py-2 px-3 text-left justify-start text-xs"
-                          onClick={() => onSendMessage(prompt)}
+                          onClick={() => handleSendMessage(prompt)}
                         >
                           {prompt}
                         </Button>
@@ -262,7 +395,7 @@ export function LovableWorkspace({
                       content={message.content}
                       persona="pro"
                       isStreaming={isStreaming && index === messages.length - 1 && message.role === "assistant"}
-                      onActionSelect={onSendMessage}
+                      onActionSelect={handleSendMessage}
                     />
                   ))
                 )}
@@ -272,7 +405,7 @@ export function LovableWorkspace({
             {/* Input */}
             <div className="shrink-0 border-t border-border/30">
               <GrokChatInput
-                onSend={onSendMessage}
+                onSend={handleSendMessage}
                 isLoading={isLoading}
                 placeholder={inputPlaceholder}
               />
