@@ -7327,6 +7327,7 @@ export type Database = {
           project_context: string | null
           published_at: string | null
           published_url: string | null
+          r2_key: string | null
           site_name: string | null
           template_id: string | null
           title: string
@@ -7351,6 +7352,7 @@ export type Database = {
           project_context?: string | null
           published_at?: string | null
           published_url?: string | null
+          r2_key?: string | null
           site_name?: string | null
           template_id?: string | null
           title: string
@@ -7375,6 +7377,7 @@ export type Database = {
           project_context?: string | null
           published_at?: string | null
           published_url?: string | null
+          r2_key?: string | null
           site_name?: string | null
           template_id?: string | null
           title?: string
