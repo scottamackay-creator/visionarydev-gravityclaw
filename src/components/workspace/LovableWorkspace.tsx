@@ -365,9 +365,9 @@ export function LovableWorkspace({
 
             {/* Messages */}
             <ScrollArea className="flex-1 min-h-0" ref={scrollRef}>
-              <div className="px-3 py-3 space-y-3">
+              <div className="px-3 py-3 space-y-3 min-h-full flex flex-col">
                 {messages.length === 0 ? (
-                  <div className="flex flex-col items-center justify-center py-12 text-center px-4">
+                  <div className="flex flex-col items-center justify-center py-6 text-center px-4 flex-1">
                     <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center mb-4">
                       <Sparkles className="w-7 h-7 text-primary" />
                     </div>
@@ -390,16 +390,18 @@ export function LovableWorkspace({
                     </div>
                   </div>
                 ) : (
-                  messages.map((message, index) => (
-                    <GrokChatMessage
-                      key={message.id || index}
-                      role={message.role}
-                      content={message.content}
-                      persona="pro"
-                      isStreaming={isStreaming && index === messages.length - 1 && message.role === "assistant"}
-                      onActionSelect={handleSendMessage}
-                    />
-                  ))
+                  <div className="flex-1">
+                    {messages.map((message, index) => (
+                      <GrokChatMessage
+                        key={message.id || index}
+                        role={message.role}
+                        content={message.content}
+                        persona="pro"
+                        isStreaming={isStreaming && index === messages.length - 1 && message.role === "assistant"}
+                        onActionSelect={handleSendMessage}
+                      />
+                    ))}
+                  </div>
                 )}
               </div>
             </ScrollArea>
