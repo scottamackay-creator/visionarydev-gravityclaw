@@ -4,7 +4,6 @@ import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from "@/componen
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { GrokChatMessage } from "@/components/chat/GrokChatMessage";
 import { GrokChatInput } from "@/components/chat/GrokChatInput";
 import { GrokThinkingIndicator } from "@/components/chat/GrokThinkingIndicator";
@@ -21,7 +20,6 @@ import {
   RefreshCw,
   Cloud,
   Settings,
-  MessageSquare,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -134,18 +132,8 @@ export function LovableWorkspace({
   const [editingTitle, setEditingTitle] = useState(false);
   const [titleValue, setTitleValue] = useState(title);
   const [previewDevice, setPreviewDevice] = useState<DeviceType>("desktop");
-  const [isMobile, setIsMobile] = useState(false);
-  const [chatOpen, setChatOpen] = useState(false);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const messageTimestamps = useRef<number[]>([]);
-
-  // Mobile detection
-  useEffect(() => {
-    const checkMobile = () => setIsMobile(window.innerWidth < 768);
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
-  }, []);
 
   // Thinking indicator
   const thinking = useGrokThinking();
@@ -358,271 +346,142 @@ export function LovableWorkspace({
         </div>
       </header>
 
-      {/* Main Content */}
-      {isMobile ? (
-        // Mobile: Full preview with slide-up chat sheet
-        <div className="flex-1 flex flex-col relative overflow-hidden">
-          {/* Preview Content - Full Screen */}
-          <div className="flex-1 bg-[#1a1a2e] flex items-center justify-center p-4 overflow-auto">
-            {previewUrl || previewCode ? (
-              <DeviceFrame device="mobile" className="h-full max-h-full">
-                <iframe
-                  ref={iframeRef}
-                  src={previewUrl}
-                  srcDoc={!previewUrl ? previewCode : undefined}
-                  title="Preview"
-                  className="w-full h-full border-0 bg-white"
-                  sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
-                  onLoad={onPreviewLoad}
+      {/* Main Content - Two Panel Layout */}
+      <ResizablePanelGroup direction="horizontal" className="flex-1">
+        {/* Chat Panel - Left */}
+        <ResizablePanel defaultSize={35} minSize={25} maxSize={50}>
+          <div className="flex flex-col h-full bg-card/20">
+            {/* Thinking indicator */}
+            {thinking.isThinking && (
+              <div className="px-3 py-2 shrink-0 border-b border-border/30">
+                <GrokThinkingIndicator
+                  phase={thinking.phase}
+                  progress={thinking.progress}
+                  thoughts={thinking.thoughts}
+                  showThinking={isBeginnerMode}
                 />
-              </DeviceFrame>
-            ) : (
-              <div className="text-center text-muted-foreground">
-                <div className="w-16 h-16 rounded-2xl bg-muted/30 flex items-center justify-center mx-auto mb-4">
-                  <Sparkles className="w-8 h-8 opacity-50" />
-                </div>
-                <p className="text-sm">Your preview will appear here</p>
-                <p className="text-xs mt-1 opacity-70">Start a conversation to build something</p>
               </div>
             )}
-          </div>
 
-          {/* Optional children (e.g., publish button) */}
-          {children}
-
-          {/* Floating Chat Button + Sheet */}
-          <Sheet open={chatOpen} onOpenChange={setChatOpen}>
-            <SheetTrigger asChild>
-              <Button 
-                className="fixed bottom-4 right-4 h-14 w-14 rounded-full shadow-lg z-50 bg-primary hover:bg-primary/90"
-                size="icon"
-              >
-                <MessageSquare className="w-6 h-6" />
-                {messages.length > 0 && (
-                  <span className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-destructive text-destructive-foreground text-xs flex items-center justify-center">
-                    {messages.filter(m => m.role === 'assistant').length}
-                  </span>
-                )}
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="bottom" className="h-[85vh] p-0 flex flex-col">
-              {/* Chat Header */}
-              <div className="flex items-center justify-between px-4 py-3 border-b border-border/30 shrink-0">
-                <div className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-primary" />
-                  <span className="font-medium text-sm">Chat</span>
-                </div>
-                {thinking.isThinking && (
-                  <span className="text-xs text-muted-foreground animate-pulse">Building...</span>
-                )}
-              </div>
-
-              {/* Thinking indicator */}
-              {thinking.isThinking && (
-                <div className="px-3 py-2 shrink-0 border-b border-border/30">
-                  <GrokThinkingIndicator
-                    phase={thinking.phase}
-                    progress={thinking.progress}
-                    thoughts={thinking.thoughts}
-                    showThinking={isBeginnerMode}
-                  />
-                </div>
-              )}
-
-              {/* Messages */}
-              <ScrollArea className="flex-1 min-h-0" ref={scrollRef}>
-                <div className="px-3 py-3 space-y-3 min-h-full flex flex-col">
-                  {messages.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center py-6 text-center px-4 flex-1">
-                      <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center mb-4">
-                        <Sparkles className="w-7 h-7 text-primary" />
-                      </div>
-                      <h2 className="text-base font-semibold mb-1">{emptyStateTitle}</h2>
-                      <p className="text-sm text-muted-foreground max-w-xs mb-6">
-                        {emptyStateDescription}
-                      </p>
-                      <div className="grid grid-cols-1 gap-2 w-full max-w-xs">
-                        {quickPrompts.map((prompt, index) => (
-                          <Button
-                            key={index}
-                            variant="outline"
-                            size="sm"
-                            className="h-auto py-2 px-3 text-left justify-start text-xs"
-                            onClick={() => {
-                              handleSendMessage(prompt);
-                            }}
-                          >
-                            {prompt}
-                          </Button>
-                        ))}
-                      </div>
+            {/* Messages */}
+            <ScrollArea className="flex-1 min-h-0" ref={scrollRef}>
+              <div className="px-3 py-3 space-y-3 min-h-full flex flex-col">
+                {messages.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center py-6 text-center px-4 flex-1">
+                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center mb-4">
+                      <Sparkles className="w-7 h-7 text-primary" />
                     </div>
-                  ) : (
-                    <div className="flex-1">
-                      {messages.map((message, index) => (
-                        <GrokChatMessage
-                          key={message.id || index}
-                          role={message.role}
-                          content={message.content}
-                          persona="pro"
-                          isStreaming={isStreaming && index === messages.length - 1 && message.role === "assistant"}
-                          onActionSelect={handleSendMessage}
-                        />
+                    <h2 className="text-base font-semibold mb-1">{emptyStateTitle}</h2>
+                    <p className="text-sm text-muted-foreground max-w-xs mb-6">
+                      {emptyStateDescription}
+                    </p>
+                    <div className="grid grid-cols-1 gap-2 w-full max-w-xs">
+                      {quickPrompts.map((prompt, index) => (
+                        <Button
+                          key={index}
+                          variant="outline"
+                          size="sm"
+                          className="h-auto py-2 px-3 text-left justify-start text-xs"
+                          onClick={() => handleSendMessage(prompt)}
+                        >
+                          {prompt}
+                        </Button>
                       ))}
                     </div>
-                  )}
-                </div>
-              </ScrollArea>
-
-              {/* Input */}
-              <div className="shrink-0 border-t border-border/30">
-                <GrokChatInput
-                  onSend={handleSendMessage}
-                  isLoading={isLoading}
-                  placeholder={inputPlaceholder}
-                />
-              </div>
-            </SheetContent>
-          </Sheet>
-        </div>
-      ) : (
-        // Desktop: Two Panel Layout
-        <ResizablePanelGroup direction="horizontal" className="flex-1">
-          {/* Chat Panel - Left */}
-          <ResizablePanel defaultSize={35} minSize={25} maxSize={50}>
-            <div className="flex flex-col h-full bg-card/20">
-              {/* Thinking indicator */}
-              {thinking.isThinking && (
-                <div className="px-3 py-2 shrink-0 border-b border-border/30">
-                  <GrokThinkingIndicator
-                    phase={thinking.phase}
-                    progress={thinking.progress}
-                    thoughts={thinking.thoughts}
-                    showThinking={isBeginnerMode}
-                  />
-                </div>
-              )}
-
-              {/* Messages */}
-              <ScrollArea className="flex-1 min-h-0" ref={scrollRef}>
-                <div className="px-3 py-3 space-y-3 min-h-full flex flex-col">
-                  {messages.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center py-6 text-center px-4 flex-1">
-                      <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center mb-4">
-                        <Sparkles className="w-7 h-7 text-primary" />
-                      </div>
-                      <h2 className="text-base font-semibold mb-1">{emptyStateTitle}</h2>
-                      <p className="text-sm text-muted-foreground max-w-xs mb-6">
-                        {emptyStateDescription}
-                      </p>
-                      <div className="grid grid-cols-1 gap-2 w-full max-w-xs">
-                        {quickPrompts.map((prompt, index) => (
-                          <Button
-                            key={index}
-                            variant="outline"
-                            size="sm"
-                            className="h-auto py-2 px-3 text-left justify-start text-xs"
-                            onClick={() => handleSendMessage(prompt)}
-                          >
-                            {prompt}
-                          </Button>
-                        ))}
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="flex-1">
-                      {messages.map((message, index) => (
-                        <GrokChatMessage
-                          key={message.id || index}
-                          role={message.role}
-                          content={message.content}
-                          persona="pro"
-                          isStreaming={isStreaming && index === messages.length - 1 && message.role === "assistant"}
-                          onActionSelect={handleSendMessage}
-                        />
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </ScrollArea>
-
-              {/* Input */}
-              <div className="shrink-0 border-t border-border/30">
-                <GrokChatInput
-                  onSend={handleSendMessage}
-                  isLoading={isLoading}
-                  placeholder={inputPlaceholder}
-                />
-              </div>
-            </div>
-          </ResizablePanel>
-
-          <ResizableHandle withHandle />
-
-          {/* Preview Panel - Right */}
-          <ResizablePanel defaultSize={65} minSize={40}>
-            <div className="flex flex-col h-full bg-muted/20 relative">
-              {/* Preview Header */}
-              <div className="flex items-center justify-between px-3 py-2 border-b border-border/30 shrink-0">
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-medium text-muted-foreground">Preview</span>
-                  {isPublished && publishedUrl && (
-                    <a
-                      href={publishedUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-1 text-xs text-green-600 hover:underline"
-                    >
-                      <Cloud className="w-3 h-3" />
-                      Live
-                    </a>
-                  )}
-                </div>
-                <div className="flex items-center gap-1">
-                  {onRefreshPreview && (
-                    <Button variant="ghost" size="sm" className="h-7 w-7 p-0" onClick={onRefreshPreview}>
-                      <RefreshCw className="w-3.5 h-3.5" />
-                    </Button>
-                  )}
-                  {onOpenExternal && (
-                    <Button variant="ghost" size="sm" className="h-7 w-7 p-0" onClick={onOpenExternal}>
-                      <ExternalLink className="w-3.5 h-3.5" />
-                    </Button>
-                  )}
-                </div>
-              </div>
-
-              {/* Preview Content */}
-              <div className="flex-1 bg-[#1a1a2e] flex items-center justify-center p-4 overflow-auto">
-                {previewUrl || previewCode ? (
-                  <DeviceFrame device={previewDevice} className="h-full max-h-full">
-                    <iframe
-                      ref={iframeRef}
-                      src={previewUrl}
-                      srcDoc={!previewUrl ? previewCode : undefined}
-                      title="Preview"
-                      className="w-full h-full border-0 bg-white"
-                      sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
-                      onLoad={onPreviewLoad}
-                    />
-                  </DeviceFrame>
+                  </div>
                 ) : (
-                  <div className="text-center text-muted-foreground">
-                    <div className="w-16 h-16 rounded-2xl bg-muted/30 flex items-center justify-center mx-auto mb-4">
-                      <Sparkles className="w-8 h-8 opacity-50" />
-                    </div>
-                    <p className="text-sm">Your preview will appear here</p>
-                    <p className="text-xs mt-1 opacity-70">Start a conversation to build something</p>
+                  <div className="flex-1">
+                    {messages.map((message, index) => (
+                      <GrokChatMessage
+                        key={message.id || index}
+                        role={message.role}
+                        content={message.content}
+                        persona="pro"
+                        isStreaming={isStreaming && index === messages.length - 1 && message.role === "assistant"}
+                        onActionSelect={handleSendMessage}
+                      />
+                    ))}
                   </div>
                 )}
               </div>
+            </ScrollArea>
 
-              {/* Optional children (e.g., publish button) */}
-              {children}
+            {/* Input */}
+            <div className="shrink-0 border-t border-border/30">
+              <GrokChatInput
+                onSend={handleSendMessage}
+                isLoading={isLoading}
+                placeholder={inputPlaceholder}
+              />
             </div>
-          </ResizablePanel>
-        </ResizablePanelGroup>
-      )}
+          </div>
+        </ResizablePanel>
+
+        <ResizableHandle withHandle />
+
+        {/* Preview Panel - Right */}
+        <ResizablePanel defaultSize={65} minSize={40}>
+          <div className="flex flex-col h-full bg-muted/20 relative">
+            {/* Preview Header */}
+            <div className="flex items-center justify-between px-3 py-2 border-b border-border/30 shrink-0">
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-medium text-muted-foreground">Preview</span>
+                {isPublished && publishedUrl && (
+                  <a
+                    href={publishedUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-1 text-xs text-green-600 hover:underline"
+                  >
+                    <Cloud className="w-3 h-3" />
+                    Live
+                  </a>
+                )}
+              </div>
+              <div className="flex items-center gap-1">
+                {onRefreshPreview && (
+                  <Button variant="ghost" size="sm" className="h-7 w-7 p-0" onClick={onRefreshPreview}>
+                    <RefreshCw className="w-3.5 h-3.5" />
+                  </Button>
+                )}
+                {onOpenExternal && (
+                  <Button variant="ghost" size="sm" className="h-7 w-7 p-0" onClick={onOpenExternal}>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </Button>
+                )}
+              </div>
+            </div>
+
+            {/* Preview Content */}
+            <div className="flex-1 bg-[#1a1a2e] flex items-center justify-center p-4 overflow-auto">
+              {previewUrl || previewCode ? (
+                <DeviceFrame device={previewDevice} className="h-full max-h-full">
+                  <iframe
+                    ref={iframeRef}
+                    src={previewUrl}
+                    srcDoc={!previewUrl ? previewCode : undefined}
+                    title="Preview"
+                    className="w-full h-full border-0 bg-white"
+                    sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+                    onLoad={onPreviewLoad}
+                  />
+                </DeviceFrame>
+              ) : (
+                <div className="text-center text-muted-foreground">
+                  <div className="w-16 h-16 rounded-2xl bg-muted/30 flex items-center justify-center mx-auto mb-4">
+                    <Sparkles className="w-8 h-8 opacity-50" />
+                  </div>
+                  <p className="text-sm">Your preview will appear here</p>
+                  <p className="text-xs mt-1 opacity-70">Start a conversation to build something</p>
+                </div>
+              )}
+            </div>
+
+            {/* Optional children (e.g., publish button) */}
+            {children}
+          </div>
+        </ResizablePanel>
+      </ResizablePanelGroup>
     </div>
   );
 }
