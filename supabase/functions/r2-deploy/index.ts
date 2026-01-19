@@ -301,12 +301,50 @@ serve(async (req) => {
       });
     }
 
+    // Helper to generate site_name from title
+    const generateSiteName = (projectTitle: string): string => {
+      return projectTitle
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '')
+        .substring(0, 63); // DNS label max length
+    };
+
+    // Ensure project has a site_name for subdomain routing
+    let siteName = project.site_name;
+    if (!siteName) {
+      siteName = generateSiteName(title || project.title || projectId);
+      console.log(`Generating site_name "${siteName}" for project ${projectId}`);
+      
+      // Check if site_name is already taken
+      const { data: existingSite } = await supabase
+        .from("projects")
+        .select("id")
+        .eq("site_name", siteName)
+        .neq("id", projectId)
+        .maybeSingle();
+      
+      if (existingSite) {
+        // Append a unique suffix if taken
+        siteName = `${siteName}-${projectId.substring(0, 8)}`;
+      }
+      
+      // Update project with generated site_name
+      const { error: siteNameError } = await supabase
+        .from("projects")
+        .update({ site_name: siteName })
+        .eq("id", projectId);
+      
+      if (siteNameError) {
+        console.error("Failed to update site_name:", siteNameError);
+      }
+    }
+
     // Build complete HTML
     const completeHtml = buildCompleteHtml(html, css || "", js || "", title || project.title);
 
-    // Use site_name for subdomain routing if available, otherwise fall back to projectId
-    const siteKey = project.site_name || projectId;
-    const key = `sites/${siteKey}/index.html`;
+    // Use site_name for subdomain routing
+    const key = `sites/${siteName}/index.html`;
 
     // Upload to R2 with custom domain
     console.log(`Uploading project ${projectId} to R2...`);
@@ -327,29 +365,20 @@ serve(async (req) => {
       });
     }
 
-    // Determine published URL:
-    // 1. If site_name exists, use subdomain URL (e.g., my-site.visionarydev.pro)
-    // 2. Otherwise fall back to path-based URL
-    let publishedUrl: string;
-    let subdomainUrl: string | undefined;
+    // Determine published URL - always use subdomain for proper routing
+    const subdomainUrl = `https://${siteName}.${subdomainBaseDomain}`;
     
-    if (project.site_name) {
-      // Subdomain-based URL (primary for sites with site_name)
-      subdomainUrl = `https://${project.site_name}.${subdomainBaseDomain}`;
-      publishedUrl = subdomainUrl;
-    } else if (r2CustomDomain) {
-      publishedUrl = `https://${r2CustomDomain}/sites/${projectId}/index.html`;
-    } else if (customDomain) {
-      publishedUrl = `https://${customDomain}/sites/${projectId}/index.html`;
-    } else {
-      publishedUrl = uploadResult.url!;
-    }
+    // Also store the direct R2 URL for fallback
+    const r2DirectUrl = r2CustomDomain 
+      ? `https://${r2CustomDomain}/${key}`
+      : uploadResult.url!;
 
     const { error: updateError } = await supabase
       .from("projects")
       .update({
         is_published: true,
-        published_url: publishedUrl,
+        published_url: subdomainUrl,
+        r2_key: key,
         published_at: new Date().toISOString(),
       })
       .eq("id", projectId);
@@ -359,7 +388,7 @@ serve(async (req) => {
       // Don't fail the request, file is already uploaded
     }
 
-    console.log(`Project ${projectId} deployed successfully to ${publishedUrl}`);
+    console.log(`Project ${projectId} deployed successfully to ${subdomainUrl}`);
 
     // Log usage (non-blocking)
     logUsage(200);
@@ -367,11 +396,11 @@ serve(async (req) => {
     return new Response(
       JSON.stringify({
         success: true,
-        url: publishedUrl,
+        url: subdomainUrl,
         subdomainUrl,
-        r2Url: uploadResult.url,
+        r2Url: r2DirectUrl,
         key,
-        siteName: project.site_name,
+        siteName,
         deployedAt: new Date().toISOString(),
       }),
       {
