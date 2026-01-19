@@ -1171,9 +1171,239 @@ Provide:
           name,
           category: getToolCategory(name),
         })),
-        categories: ['search', 'image', 'payment', 'email', 'database', 'api', 'voice', 'analysis', 'seo', 'accessibility', 'performance', 'legal', 'deployment', 'orchestration'],
+        categories: ['search', 'image', 'payment', 'email', 'database', 'api', 'voice', 'analysis', 'seo', 'accessibility', 'performance', 'legal', 'deployment', 'orchestration', 'intelligence', 'learning'],
       },
     };
+  },
+
+  // ========== INTELLIGENCE & INSTRUCTION READING ==========
+
+  read_project_instructions: async (params: { projectId: string }): Promise<ToolResult> => {
+    try {
+      const supabase = getSupabase();
+      
+      // Get project details
+      const { data: project } = await supabase
+        .from('projects')
+        .select('id, title, project_context, description, initial_context, html_content')
+        .eq('id', params.projectId)
+        .maybeSingle();
+      
+      if (!project) {
+        return { success: false, error: "Project not found. Ask the user for the project ID or context." };
+      }
+      
+      // Get project memory (vision, decisions, styles)
+      const { data: memory } = await supabase
+        .from('grok_project_memory')
+        .select('*')
+        .eq('project_id', params.projectId)
+        .maybeSingle();
+      
+      // Get important memory entries
+      const { data: entries } = await supabase
+        .from('grok_memory_entries')
+        .select('entry_type, content, importance, created_at')
+        .eq('project_id', params.projectId)
+        .gte('importance', 5)
+        .order('created_at', { ascending: false })
+        .limit(20);
+      
+      return {
+        success: true,
+        data: {
+          projectName: project.title,
+          instructions: project.project_context,
+          description: project.description,
+          initialContext: project.initial_context,
+          hasExistingCode: !!project.html_content,
+          vision: memory?.project_vision,
+          currentPhase: memory?.current_phase,
+          establishedStyles: memory?.established_styles,
+          keyDecisions: memory?.key_decisions,
+          rejectedApproaches: memory?.rejected_approaches,
+          nextSteps: memory?.next_steps,
+          importantNotes: entries?.map((e: Record<string, unknown>) => ({
+            type: e.entry_type,
+            content: e.content,
+            importance: e.importance
+          })) || []
+        }
+      };
+    } catch (error) {
+      return { success: false, error: error instanceof Error ? error.message : "Failed to read instructions" };
+    }
+  },
+
+  search_knowledge: async (params: { query: string; category?: string }): Promise<ToolResult> => {
+    try {
+      const supabase = getSupabase();
+      const searchTerm = `%${params.query}%`;
+      
+      // Search solution knowledge
+      const { data: solutions } = await supabase
+        .from('solution_knowledge')
+        .select('problem_description, solution_explanation, solution_code, success_count')
+        .or(`problem_description.ilike.${searchTerm},solution_explanation.ilike.${searchTerm}`)
+        .order('success_count', { ascending: false })
+        .limit(5);
+      
+      // Search tutorials
+      const { data: tutorials } = await supabase
+        .from('tutorials')
+        .select('title, description, category, difficulty, steps')
+        .ilike('title', searchTerm)
+        .limit(5);
+      
+      // Search promoted patterns
+      const { data: patterns } = await supabase
+        .from('grok_pattern_success')
+        .select('pattern_name, pattern_category, pattern_code_template, success_rate')
+        .eq('is_promoted', true)
+        .ilike('pattern_category', searchTerm)
+        .order('success_rate', { ascending: false })
+        .limit(5);
+      
+      return {
+        success: true,
+        data: {
+          solutions: solutions || [],
+          tutorials: tutorials || [],
+          promotedPatterns: patterns || [],
+          totalResults: (solutions?.length || 0) + (tutorials?.length || 0) + (patterns?.length || 0)
+        }
+      };
+    } catch (error) {
+      return { success: false, error: error instanceof Error ? error.message : "Knowledge search failed" };
+    }
+  },
+
+  read_current_code: async (params: { projectId: string }): Promise<ToolResult> => {
+    try {
+      const supabase = getSupabase();
+      
+      const { data: project } = await supabase
+        .from('projects')
+        .select('html_content, css_content, js_content')
+        .eq('id', params.projectId)
+        .maybeSingle();
+      
+      if (!project) {
+        return { success: false, error: "Project not found" };
+      }
+      
+      // Analyze the code for patterns
+      const analysis = {
+        hasHtml: !!project.html_content,
+        hasCss: !!project.css_content,
+        hasJs: !!project.js_content,
+        htmlLength: project.html_content?.length || 0,
+        estimatedSections: (project.html_content?.match(/<section/gi) || []).length,
+        hasDarkMode: project.html_content?.toLowerCase().includes('dark') || false,
+        hasAnimations: (project.html_content?.includes('animation') || project.css_content?.includes('animation')) || false,
+        hasGlassmorphism: project.css_content?.includes('backdrop-filter') || false,
+        hasGradients: project.css_content?.includes('linear-gradient') || false,
+      };
+      
+      return {
+        success: true,
+        data: {
+          html: project.html_content?.slice(0, 8000), // First 8000 chars
+          css: project.css_content?.slice(0, 4000),
+          js: project.js_content?.slice(0, 4000),
+          analysis
+        }
+      };
+    } catch (error) {
+      return { success: false, error: error instanceof Error ? error.message : "Failed to read code" };
+    }
+  },
+
+  record_learning_signal: async (params: {
+    userId?: string;
+    projectId?: string;
+    signalType: 'acceptance' | 'rejection' | 'modification';
+    promptCategory?: string;
+    outcomePositive: boolean;
+    codeGenerated?: string;
+  }): Promise<ToolResult> => {
+    try {
+      const supabase = getSupabase();
+      
+      await supabase.from('grok_learning_signals').insert({
+        source_user_id: params.userId,
+        source_project_id: params.projectId,
+        signal_type: params.signalType,
+        prompt_category: params.promptCategory || 'general',
+        outcome_positive: params.outcomePositive,
+      });
+      
+      return { success: true, data: { recorded: true, signalType: params.signalType } };
+    } catch (error) {
+      return { success: false, error: error instanceof Error ? error.message : "Failed to record signal" };
+    }
+  },
+
+  get_project_health: async (params: { projectId: string }): Promise<ToolResult> => {
+    try {
+      const supabase = getSupabase();
+      
+      const { data: health } = await supabase
+        .from('project_health_reports')
+        .select('*')
+        .eq('project_id', params.projectId)
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      
+      const { data: issues } = await supabase
+        .from('project_health_issues')
+        .select('*')
+        .eq('project_id', params.projectId)
+        .limit(10);
+      
+      return {
+        success: true,
+        data: {
+          overallScore: health?.overall_score,
+          seoScore: health?.seo_score,
+          accessibilityScore: health?.accessibility_score,
+          performanceScore: health?.performance_score,
+          securityScore: health?.security_score,
+          issues: issues || [],
+          lastChecked: health?.created_at
+        }
+      };
+    } catch (error) {
+      return { success: false, error: error instanceof Error ? error.message : "Health check failed" };
+    }
+  },
+
+  get_user_preferences: async (params: { userId: string }): Promise<ToolResult> => {
+    try {
+      const supabase = getSupabase();
+      
+      const { data: profile } = await supabase
+        .from('user_grok_profiles')
+        .select('*')
+        .eq('user_id', params.userId)
+        .maybeSingle();
+      
+      return {
+        success: true,
+        data: {
+          skillLevel: profile?.skill_level,
+          preferredStyles: profile?.preferred_styles,
+          likedColors: profile?.liked_colors,
+          dislikedPatterns: profile?.disliked_patterns,
+          communicationStyle: profile?.communication_style,
+          successfulInteractions: profile?.successful_interaction_count,
+          lastFrustration: profile?.last_frustration_detected_at,
+        }
+      };
+    } catch (error) {
+      return { success: false, error: error instanceof Error ? error.message : "Failed to get preferences" };
+    }
   },
 };
 
