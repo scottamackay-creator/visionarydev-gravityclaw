@@ -114,25 +114,26 @@ export function AutoBuildModal({ open, onOpenChange, onComplete }: AutoBuildModa
   };
 
   const buildSection = async (section: Section, masterPrompt: string): Promise<{ html: string; css: string }> => {
-    const response = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
+    // Route through our own edge function instead of Lovable gateway
+    const response = await fetch('https://didqlskmpdqtjhlghwir.supabase.co/functions/v1/grok-chat', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'google/gemini-2.5-flash',
         messages: [
           { role: 'system', content: masterPrompt },
           { role: 'user', content: section.prompt }
         ],
-        max_tokens: 2000,
+        persona: 'control-room',
+        context: { mode: 'create', section: section.name }
       }),
     });
 
     if (!response.ok) throw new Error(`Failed to build ${section.name}`);
 
     const data = await response.json();
-    const content = data.choices?.[0]?.message?.content || '';
+    const content = data.response || '';
 
     // Extract HTML and CSS from response
     const htmlMatch = content.match(/```html([\s\S]*?)```/);

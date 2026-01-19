@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { checkRateLimit, getUserTier, getClientIP, rateLimitResponse } from "../_shared/rate-limiter.ts";
 import { logAudit } from "../_shared/audit-logger.ts";
+import { callXAI } from "../_shared/xai-client.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -94,23 +95,14 @@ async function checkIfOwnSite(url: string, userId: string | undefined): Promise<
   }
 }
 
-// Analyze design with Vision AI
+// Analyze design with Vision AI (using xAI Grok)
 async function analyzeDesignWithVision(screenshot: string): Promise<any> {
-  const lovableApiKey = Deno.env.get('LOVABLE_API_KEY');
-  if (!lovableApiKey) throw new Error('LOVABLE_API_KEY not configured');
-  
-  const response = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      'Authorization': `Bearer ${lovableApiKey}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      model: 'google/gemini-2.5-flash',
-      messages: [
-        {
-          role: 'system',
-          content: `You are an expert UI/UX analyzer. Analyze the website screenshot and extract:
+  const response = await callXAI({
+    model: 'grok-vision-preview',
+    messages: [
+      {
+        role: 'system',
+        content: `You are an expert UI/UX analyzer. Analyze the website screenshot and extract:
 1. LAYOUT: Grid structure, sections, positioning (be specific about flexbox/grid usage)
 2. COLORS: Extract exact hex colors for primary, secondary, accent, background, text
 3. TYPOGRAPHY: Font families, sizes, weights, line heights
@@ -127,23 +119,19 @@ Return your analysis as valid JSON with this structure:
   "spacing": "spacing patterns",
   "visualEffects": "effects description"
 }`
-        },
-        {
-          role: 'user',
-          content: [
-            { type: 'text', text: 'Analyze this website design in detail for recreation.' },
-            { type: 'image_url', image_url: { url: screenshot } }
-          ]
-        }
-      ],
-      max_tokens: 2000,
-    }),
+      },
+      {
+        role: 'user',
+        content: [
+          { type: 'text', text: 'Analyze this website design in detail for recreation.' },
+          { type: 'image_url', image_url: { url: screenshot } }
+        ]
+      }
+    ],
+    maxTokens: 2000,
   });
   
-  if (!response.ok) throw new Error('Vision API failed');
-  
-  const data = await response.json();
-  const content = data.choices?.[0]?.message?.content || '';
+  const content = response.choices?.[0]?.message?.content || '';
   
   // Parse JSON from response
   try {
@@ -160,30 +148,21 @@ Return your analysis as valid JSON with this structure:
 
 // Generate code from design analysis
 async function generateCodeFromDesign(analysis: any, url: string): Promise<string> {
-  const lovableApiKey = Deno.env.get('LOVABLE_API_KEY');
-  if (!lovableApiKey) throw new Error('LOVABLE_API_KEY not configured');
-  
-  const response = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      'Authorization': `Bearer ${lovableApiKey}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      model: 'google/gemini-2.5-flash',
-      messages: [
-        {
-          role: 'system',
-          content: `You are an expert web developer. Generate clean, modern HTML with inline Tailwind CSS classes based on the design analysis.
-          
+  const response = await callXAI({
+    model: 'grok-4-fast',
+    messages: [
+      {
+        role: 'system',
+        content: `You are an expert web developer. Generate clean, modern HTML with inline Tailwind CSS classes based on the design analysis.
+        
 IMPORTANT: Generate production-ready code that closely matches the analyzed design.
 Use semantic HTML5 elements and proper accessibility attributes.
 Include responsive design with Tailwind breakpoints.
 Use the exact colors extracted from the analysis.`
-        },
-        {
-          role: 'user',
-          content: `Generate HTML/Tailwind code for a website that matches this design analysis:
+      },
+      {
+        role: 'user',
+        content: `Generate HTML/Tailwind code for a website that matches this design analysis:
 
 URL being cloned: ${url}
 
@@ -191,16 +170,12 @@ Design Analysis:
 ${JSON.stringify(analysis, null, 2)}
 
 Create a complete, functional page with all the identified components.`
-        }
-      ],
-      max_tokens: 4000,
-    }),
+      }
+    ],
+    maxTokens: 4000,
   });
   
-  if (!response.ok) throw new Error('Code generation failed');
-  
-  const data = await response.json();
-  return data.choices?.[0]?.message?.content || '';
+  return response.choices?.[0]?.message?.content || '';
 }
 
 // Calculate originality score and suggest changes
@@ -327,7 +302,7 @@ serve(async (req) => {
       throw new Error('No screenshot returned from website capture');
     }
     
-    console.log('Analyzing design with Vision AI...');
+    console.log('Analyzing design with xAI Vision...');
     const designAnalysis = await analyzeDesignWithVision(screenshot);
     
     console.log('Generating code from design...');
