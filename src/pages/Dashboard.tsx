@@ -4,7 +4,6 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useSkillLevel } from "@/hooks/useSkillLevel";
 import { toast } from "sonner";
-import { AppLayout } from "@/layouts/AppLayout";
 import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
 import { ProjectGrid } from "@/components/dashboard/ProjectGrid";
 import { EmptyDashboard } from "@/components/dashboard/EmptyDashboard";
@@ -147,7 +146,7 @@ const Dashboard = () => {
   }
 
   return (
-    <AppLayout>
+    <>
       <div className="container mx-auto px-4 py-6 pb-24 md:pb-6">
         {/* Dashboard Header */}
         <DashboardHeader 
@@ -222,7 +221,7 @@ const Dashboard = () => {
         open={showGamification}
         onOpenChange={setShowGamification}
       />
-    </AppLayout>
+    </>
   );
 };
 
