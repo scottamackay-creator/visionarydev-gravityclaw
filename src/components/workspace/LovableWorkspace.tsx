@@ -63,6 +63,7 @@ interface LovableWorkspaceProps {
   showSettings?: boolean;
   onSettingsClick?: () => void;
   children?: React.ReactNode;
+  onPreviewLoad?: () => void;
   
   // Learning context
   projectId?: string;
@@ -124,6 +125,7 @@ export function LovableWorkspace({
   showSettings,
   onSettingsClick,
   children,
+  onPreviewLoad,
   projectId,
   sessionId,
 }: LovableWorkspaceProps) {
@@ -459,6 +461,7 @@ export function LovableWorkspace({
                     title="Preview"
                     className="w-full h-full border-0 bg-white"
                     sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+                    onLoad={onPreviewLoad}
                   />
                 </DeviceFrame>
               ) : (
