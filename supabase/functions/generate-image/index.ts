@@ -41,10 +41,9 @@ serve(async (req) => {
       return rateLimitResponse(rateCheck);
     }
 
-    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-    if (!LOVABLE_API_KEY) {
-      throw new Error("LOVABLE_API_KEY not configured");
-    }
+    // Try Cloudflare Workers AI first
+    const CF_ACCOUNT_ID = Deno.env.get("CF_ACCOUNT_ID");
+    const CF_API_TOKEN = Deno.env.get("CF_API_TOKEN");
 
     const { prompt, style = 'illustration', aspectRatio = '16:9' }: ImageGenerationRequest = await req.json();
 
@@ -94,52 +93,51 @@ serve(async (req) => {
 
     console.log("Generating image with prompt:", enhancedPrompt);
 
-    const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${LOVABLE_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: "google/gemini-2.5-flash-image-preview",
-        messages: [
-          {
-            role: "user",
-            content: enhancedPrompt,
+    // Use Cloudflare Workers AI for image generation
+    if (CF_ACCOUNT_ID && CF_API_TOKEN) {
+      console.log("Using Cloudflare Workers AI for image generation");
+      
+      const cfResponse = await fetch(
+        `https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT_ID}/ai/run/@cf/stabilityai/stable-diffusion-xl-base-1.0`,
+        {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${CF_API_TOKEN}`,
+            'Content-Type': 'application/json',
           },
-        ],
-        modalities: ["image", "text"],
-      }),
-    });
+          body: JSON.stringify({
+            prompt: enhancedPrompt,
+            num_steps: 20,
+          }),
+        }
+      );
 
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error("AI Gateway error:", errorText);
-      throw new Error(`AI Gateway error: ${response.status}`);
-    }
+      if (cfResponse.ok) {
+        // Convert the binary response to base64
+        const imageBuffer = await cfResponse.arrayBuffer();
+        const base64Image = btoa(String.fromCharCode(...new Uint8Array(imageBuffer)));
+        const imageUrl = `data:image/png;base64,${base64Image}`;
 
-    const data = await response.json();
-    console.log("AI Gateway response received");
-
-    // Extract the generated image
-    const imageUrl = data.choices?.[0]?.message?.images?.[0]?.image_url?.url;
-    const textContent = data.choices?.[0]?.message?.content || "";
-
-    if (!imageUrl) {
-      throw new Error("No image was generated");
-    }
-
-    return new Response(
-      JSON.stringify({
-        success: true,
-        imageUrl,
-        description: textContent,
-        prompt: enhancedPrompt,
-      }),
-      {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        return new Response(
+          JSON.stringify({
+            success: true,
+            imageUrl,
+            description: `Generated ${style} image`,
+            prompt: enhancedPrompt,
+            provider: 'cloudflare',
+          }),
+          {
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          }
+        );
+      } else {
+        console.error("Cloudflare AI error:", await cfResponse.text());
       }
-    );
+    }
+
+    // Fallback error if no provider is available
+    throw new Error("No image generation provider configured. Please add CF_ACCOUNT_ID and CF_API_TOKEN to secrets.");
+
   } catch (error: unknown) {
     const errorMessage = error instanceof Error ? error.message : "Failed to generate image";
     console.error("Image generation error:", errorMessage);

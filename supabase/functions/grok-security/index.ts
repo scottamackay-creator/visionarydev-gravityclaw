@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { callXAI } from "../_shared/xai-client.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -81,18 +82,12 @@ async function scanCode(code: string): Promise<Response> {
     );
   }
 
-  const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "X-Lovable-Project-Id": Deno.env.get("PROJECT_ID") || Deno.env.get("SUPABASE_PROJECT_ID") || "",
-    },
-    body: JSON.stringify({
-      model: "google/gemini-2.5-flash",
-      messages: [
-        {
-          role: "system",
-          content: `You are Grok, security expert. Perform a thorough security analysis.
+  const response = await callXAI({
+    model: 'grok-4-fast',
+    messages: [
+      {
+        role: "system",
+        content: `You are Grok, security expert. Perform a thorough security analysis.
 
 Output JSON:
 {
@@ -124,26 +119,20 @@ Check for:
 - Security misconfigurations
 - Injection flaws
 - Hardcoded secrets/credentials`,
-        },
-        {
-          role: "user",
-          content: `Perform security analysis on this code:\n\n\`\`\`\n${code}\n\`\`\``,
-        },
-      ],
-      max_tokens: 4000,
-      response_format: { type: "json_object" },
-    }),
+      },
+      {
+        role: "user",
+        content: `Perform security analysis on this code:\n\n\`\`\`\n${code}\n\`\`\``,
+      },
+    ],
+    maxTokens: 4000,
+    responseFormat: { type: "json_object" },
   });
 
-  if (!response.ok) {
-    throw new Error(`AI security scan failed: ${response.status}`);
-  }
-
-  const data = await response.json();
   let report: SecurityReport;
 
   try {
-    report = JSON.parse(data.choices?.[0]?.message?.content || "{}");
+    report = JSON.parse(response.choices?.[0]?.message?.content || "{}");
   } catch {
     report = {
       score: 100,

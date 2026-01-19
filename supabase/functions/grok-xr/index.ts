@@ -1,4 +1,4 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { callXAI } from "../_shared/xai-client.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -48,37 +48,25 @@ async function generateXRScene(
     ? getAFrameSystemPrompt(isAR)
     : getThreeJSSystemPrompt(isAR);
 
-  const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "X-Lovable-Project-Id": Deno.env.get("PROJECT_ID") || "",
-    },
-    body: JSON.stringify({
-      model: "google/gemini-2.5-flash",
-      messages: [{
-        role: "system",
-        content: systemPrompt,
-      }, {
-        role: "user",
-        content: `Create a ${isAR ? "AR" : "VR"} scene: ${description}. Style: ${style}.
-        
+  const response = await callXAI({
+    model: 'grok-4-fast',
+    messages: [{
+      role: "system",
+      content: systemPrompt,
+    }, {
+      role: "user",
+      content: `Create a ${isAR ? "AR" : "VR"} scene: ${description}. Style: ${style}.
+      
 Make it immersive, interactive, and visually stunning. Include:
 - Proper lighting and shadows
 - Interactive elements where appropriate
 - Ambient atmosphere
 - Smooth animations`
-      }],
-      max_tokens: 6000,
-    }),
+    }],
+    maxTokens: 6000,
   });
 
-  if (!response.ok) {
-    throw new Error(`AI generation failed: ${response.status}`);
-  }
-
-  const data = await response.json();
-  let htmlContent = data.choices?.[0]?.message?.content || "";
+  let htmlContent = response.choices?.[0]?.message?.content || "";
 
   // Extract HTML from response
   const htmlMatch = htmlContent.match(/```html\n?([\s\S]*?)\n?```/);

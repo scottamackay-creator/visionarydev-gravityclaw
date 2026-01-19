@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { callXAI } from "../_shared/xai-client.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -50,12 +51,7 @@ serve(async (req) => {
   }
 
   try {
-    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     const FIRECRAWL_API_KEY = Deno.env.get("FIRECRAWL_API_KEY");
-    
-    if (!LOVABLE_API_KEY) {
-      throw new Error("LOVABLE_API_KEY not configured");
-    }
 
     const supabase = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
@@ -179,29 +175,17 @@ For voice/audio, infer from the overall brand personality and tone of the conten
 
 Return ONLY the JSON object, no markdown or explanation.`;
 
-    // Call AI to analyze
-    const aiResponse = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${LOVABLE_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
-        messages: [
-          { role: "system", content: "You are a brand analyst expert. Extract brand DNA from websites and design assets. Always respond with valid JSON only." },
-          { role: "user", content: analysisPrompt }
-        ],
-        temperature: 0.3,
-      }),
+    // Call xAI to analyze
+    const aiResponse = await callXAI({
+      model: 'grok-4-fast',
+      messages: [
+        { role: "system", content: "You are a brand analyst expert. Extract brand DNA from websites and design assets. Always respond with valid JSON only." },
+        { role: "user", content: analysisPrompt }
+      ],
+      temperature: 0.3,
     });
 
-    if (!aiResponse.ok) {
-      throw new Error(`AI analysis failed: ${aiResponse.status}`);
-    }
-
-    const aiData = await aiResponse.json();
-    const content = aiData.choices?.[0]?.message?.content || "";
+    const content = aiResponse.choices?.[0]?.message?.content || "";
 
     // Parse the JSON response
     let extractedBrand: ExtractedBrand;
