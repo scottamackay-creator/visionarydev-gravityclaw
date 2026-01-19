@@ -41,8 +41,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { useState } from "react";
 
 const mainNavItems = [
-  { title: "Home", url: "/", icon: Home },
-  { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
+  { title: "Dashboard", url: "/dashboard", icon: Home },
   { title: "Sites", url: "/sites", icon: Globe },
   { title: "AI Team", url: "/agents", icon: Bot },
   { title: "Protection", url: "/protection", icon: ShieldCheck },
@@ -70,7 +69,7 @@ export function AppSidebar() {
   const collapsed = state === "collapsed";
 
   const isActive = (path: string) => {
-    if (path === "/") return location.pathname === "/";
+    if (path === "/dashboard") return location.pathname === "/" || location.pathname === "/dashboard";
     return location.pathname.startsWith(path);
   };
 
@@ -78,7 +77,7 @@ export function AppSidebar() {
     <Sidebar collapsible="icon" className="border-r border-sidebar-border">
       {/* Logo */}
       <SidebarHeader className="p-4">
-        <Link to="/" className="flex items-center gap-3">
+        <Link to="/dashboard" className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center shrink-0 shadow-lg">
             <span className="text-primary-foreground font-bold text-lg">V</span>
           </div>

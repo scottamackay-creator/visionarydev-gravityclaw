@@ -66,8 +66,8 @@ export function AppHeader({ children }: AppHeaderProps) {
         
         {/* Breadcrumb */}
         <nav className="hidden sm:flex items-center gap-1.5 text-sm text-muted-foreground">
-          <Link to="/" className="hover:text-foreground transition-colors">
-            Home
+          <Link to="/dashboard" className="hover:text-foreground transition-colors">
+            Dashboard
           </Link>
           {breadcrumbs.map((crumb, i) => (
             <div key={crumb.path} className="flex items-center gap-1.5">

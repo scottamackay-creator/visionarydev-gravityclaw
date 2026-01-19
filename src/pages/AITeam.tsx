@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -169,6 +170,8 @@ const staggerContainer = {
 };
 
 export default function AITeam() {
+  const { user } = useAuth();
+  
   return (
     <div className="min-h-screen bg-background">
       {/* Navigation */}
@@ -190,12 +193,21 @@ export default function AITeam() {
               </Link>
               <LanguageSwitcher />
               <ThemeToggle />
-              <Link to="/auth">
-                <Button size="sm" className="bg-primary hover:bg-primary/90">
-                  Get Started
-                  <ArrowRight className="w-4 h-4 ml-1" />
-                </Button>
-              </Link>
+              {user ? (
+                <Link to="/dashboard">
+                  <Button size="sm" className="bg-primary hover:bg-primary/90">
+                    Dashboard
+                    <ArrowRight className="w-4 h-4 ml-1" />
+                  </Button>
+                </Link>
+              ) : (
+                <Link to="/auth">
+                  <Button size="sm" className="bg-primary hover:bg-primary/90">
+                    Get Started
+                    <ArrowRight className="w-4 h-4 ml-1" />
+                  </Button>
+                </Link>
+              )}
             </div>
           </div>
         </div>
@@ -242,10 +254,10 @@ export default function AITeam() {
           </motion.p>
 
           <motion.div variants={fadeUpVariant} className="flex flex-wrap items-center justify-center gap-4">
-            <Link to="/">
+            <Link to={user ? "/dashboard" : "/"}>
               <Button variant="outline" size="lg" className="gap-2">
                 <ArrowRight className="w-5 h-5 rotate-180" />
-                Back to Home
+                {user ? "Go to Dashboard" : "Back to Home"}
               </Button>
             </Link>
             <Link to="/auth">
