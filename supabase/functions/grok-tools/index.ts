@@ -17,7 +17,9 @@ interface ToolResult {
 }
 
 // Tool definitions for Grok Ultra
-const TOOLS = {
+const TOOLS: Record<string, (params: any) => Promise<ToolResult> | ToolResult> = {
+  // ========== SEARCH & WEB ==========
+  
   // Search the web for information
   search_web: async (params: { query: string }): Promise<ToolResult> => {
     try {
@@ -54,6 +56,76 @@ const TOOLS = {
     }
   },
 
+  // AI-powered search using Perplexity
+  perplexity_search: async (params: { query: string; focus?: string }): Promise<ToolResult> => {
+    try {
+      const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Lovable-Project-Id": Deno.env.get("PROJECT_ID") || "",
+        },
+        body: JSON.stringify({
+          model: "perplexity/sonar-pro",
+          messages: [{ role: "user", content: params.query }],
+          max_tokens: 4000,
+        }),
+      });
+
+      if (!response.ok) throw new Error(`Perplexity search failed: ${response.status}`);
+      const data = await response.json();
+      
+      return {
+        success: true,
+        data: {
+          answer: data.choices?.[0]?.message?.content,
+          citations: data.citations || [],
+          focus: params.focus || 'general',
+        },
+      };
+    } catch (error) {
+      return { success: false, error: error instanceof Error ? error.message : "Search failed" };
+    }
+  },
+
+  // Firecrawl web scraping
+  firecrawl_scrape: async (params: { url: string; format?: string }): Promise<ToolResult> => {
+    try {
+      const firecrawlKey = Deno.env.get("FIRECRAWL_API_KEY");
+      if (!firecrawlKey) {
+        return { success: false, error: "Firecrawl API key not configured" };
+      }
+
+      const response = await fetch("https://api.firecrawl.dev/v1/scrape", {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${firecrawlKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          url: params.url,
+          formats: [params.format || "markdown"],
+        }),
+      });
+
+      if (!response.ok) throw new Error(`Firecrawl failed: ${response.status}`);
+      const data = await response.json();
+      
+      return {
+        success: true,
+        data: {
+          content: data.data?.markdown || data.data?.html,
+          metadata: data.data?.metadata,
+          url: params.url,
+        },
+      };
+    } catch (error) {
+      return { success: false, error: error instanceof Error ? error.message : "Scrape failed" };
+    }
+  },
+
+  // ========== IMAGE GENERATION ==========
+
   // Generate image using Lovable AI
   generate_image: async (params: { prompt: string; style?: string }): Promise<ToolResult> => {
     try {
@@ -82,10 +154,12 @@ const TOOLS = {
       }
 
       const data = await response.json();
+      const imageUrl = data.choices?.[0]?.message?.images?.[0]?.image_url?.url;
+      
       return {
         success: true,
         data: {
-          imageUrl: data.choices?.[0]?.message?.content || null,
+          imageUrl: imageUrl || null,
           description: enhancedPrompt,
         },
       };
@@ -97,10 +171,334 @@ const TOOLS = {
     }
   },
 
+  // Edit an existing image
+  edit_image: async (params: { imageUrl: string; instruction: string }): Promise<ToolResult> => {
+    try {
+      const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Lovable-Project-Id": Deno.env.get("PROJECT_ID") || "",
+        },
+        body: JSON.stringify({
+          model: "google/gemini-3-pro-image-preview",
+          messages: [{
+            role: "user",
+            content: [
+              { type: "text", text: params.instruction },
+              { type: "image_url", image_url: { url: params.imageUrl } }
+            ]
+          }],
+          modalities: ["image", "text"],
+        }),
+      });
+
+      if (!response.ok) throw new Error(`Image edit failed: ${response.status}`);
+      const data = await response.json();
+      const editedUrl = data.choices?.[0]?.message?.images?.[0]?.image_url?.url;
+      
+      return {
+        success: true,
+        data: { imageUrl: editedUrl, instruction: params.instruction },
+      };
+    } catch (error) {
+      return { success: false, error: error instanceof Error ? error.message : "Edit failed" };
+    }
+  },
+
+  // ========== PAYMENT PROCESSING (STRIPE) ==========
+
+  // Create a Stripe checkout session
+  create_checkout: async (params: { priceId: string; mode?: string; successUrl?: string; cancelUrl?: string }): Promise<ToolResult> => {
+    try {
+      const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+      const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+      const supabase = createClient(supabaseUrl, supabaseKey);
+
+      const { data, error } = await supabase.functions.invoke('create-checkout', {
+        body: {
+          priceId: params.priceId,
+          mode: params.mode || 'payment',
+          successUrl: params.successUrl,
+          cancelUrl: params.cancelUrl,
+        },
+      });
+
+      if (error) throw error;
+      return { success: true, data };
+    } catch (error) {
+      return { success: false, error: error instanceof Error ? error.message : "Checkout failed" };
+    }
+  },
+
+  // List Stripe products
+  list_products: async (): Promise<ToolResult> => {
+    try {
+      const stripeKey = Deno.env.get("STRIPE_SECRET_KEY");
+      if (!stripeKey) return { success: false, error: "Stripe not configured" };
+
+      const response = await fetch("https://api.stripe.com/v1/products?active=true&limit=100", {
+        headers: { Authorization: `Bearer ${stripeKey}` },
+      });
+
+      if (!response.ok) throw new Error(`Stripe API failed: ${response.status}`);
+      const data = await response.json();
+      
+      return {
+        success: true,
+        data: {
+          products: data.data.map((p: any) => ({
+            id: p.id,
+            name: p.name,
+            description: p.description,
+            images: p.images,
+          })),
+        },
+      };
+    } catch (error) {
+      return { success: false, error: error instanceof Error ? error.message : "Failed to list products" };
+    }
+  },
+
+  // Verify payment status
+  verify_payment: async (params: { sessionId: string }): Promise<ToolResult> => {
+    try {
+      const stripeKey = Deno.env.get("STRIPE_SECRET_KEY");
+      if (!stripeKey) return { success: false, error: "Stripe not configured" };
+
+      const response = await fetch(`https://api.stripe.com/v1/checkout/sessions/${params.sessionId}`, {
+        headers: { Authorization: `Bearer ${stripeKey}` },
+      });
+
+      if (!response.ok) throw new Error(`Stripe API failed: ${response.status}`);
+      const session = await response.json();
+      
+      return {
+        success: true,
+        data: {
+          paymentStatus: session.payment_status,
+          status: session.status,
+          customerId: session.customer,
+          amountTotal: session.amount_total,
+          currency: session.currency,
+        },
+      };
+    } catch (error) {
+      return { success: false, error: error instanceof Error ? error.message : "Verification failed" };
+    }
+  },
+
+  // ========== EMAIL SENDING (RESEND) ==========
+
+  // Send an email
+  send_email: async (params: { to: string; subject: string; html: string; from?: string }): Promise<ToolResult> => {
+    try {
+      const resendKey = Deno.env.get("RESEND_API_KEY");
+      if (!resendKey) return { success: false, error: "Resend API key not configured" };
+
+      const response = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${resendKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          from: params.from || "VisionaryDev <noreply@visionarydev.io>",
+          to: [params.to],
+          subject: params.subject,
+          html: params.html,
+        }),
+      });
+
+      if (!response.ok) throw new Error(`Email failed: ${response.status}`);
+      const data = await response.json();
+      
+      return { success: true, data: { emailId: data.id, to: params.to } };
+    } catch (error) {
+      return { success: false, error: error instanceof Error ? error.message : "Email failed" };
+    }
+  },
+
+  // Send branded email via edge function
+  send_branded_email: async (params: { type: string; to: string; data?: Record<string, any> }): Promise<ToolResult> => {
+    try {
+      const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+      const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+      const supabase = createClient(supabaseUrl, supabaseKey);
+
+      const { data, error } = await supabase.functions.invoke('send-branded-email', {
+        body: { type: params.type, to: params.to, data: params.data },
+      });
+
+      if (error) throw error;
+      return { success: true, data };
+    } catch (error) {
+      return { success: false, error: error instanceof Error ? error.message : "Email failed" };
+    }
+  },
+
+  // ========== DATABASE ACCESS ==========
+
+  // Query database (read-only)
+  query_database: async (params: { table: string; select?: string; filters?: Record<string, any>; limit?: number }): Promise<ToolResult> => {
+    try {
+      const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+      const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+      const supabase = createClient(supabaseUrl, supabaseKey);
+
+      let query = supabase.from(params.table).select(params.select || '*');
+      
+      if (params.filters) {
+        Object.entries(params.filters).forEach(([key, value]) => {
+          query = query.eq(key, value);
+        });
+      }
+      
+      if (params.limit) query = query.limit(params.limit);
+
+      const { data, error } = await query;
+      if (error) throw error;
+
+      return { success: true, data: { rows: data, count: data?.length || 0 } };
+    } catch (error) {
+      return { success: false, error: error instanceof Error ? error.message : "Query failed" };
+    }
+  },
+
+  // Insert record
+  insert_record: async (params: { table: string; data: Record<string, any> }): Promise<ToolResult> => {
+    try {
+      const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+      const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+      const supabase = createClient(supabaseUrl, supabaseKey);
+
+      const { data, error } = await supabase.from(params.table).insert(params.data).select();
+      if (error) throw error;
+
+      return { success: true, data: { inserted: data } };
+    } catch (error) {
+      return { success: false, error: error instanceof Error ? error.message : "Insert failed" };
+    }
+  },
+
+  // Update record
+  update_record: async (params: { table: string; id: string; data: Record<string, any> }): Promise<ToolResult> => {
+    try {
+      const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+      const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+      const supabase = createClient(supabaseUrl, supabaseKey);
+
+      const { data, error } = await supabase.from(params.table).update(params.data).eq('id', params.id).select();
+      if (error) throw error;
+
+      return { success: true, data: { updated: data } };
+    } catch (error) {
+      return { success: false, error: error instanceof Error ? error.message : "Update failed" };
+    }
+  },
+
+  // Delete record
+  delete_record: async (params: { table: string; id: string }): Promise<ToolResult> => {
+    try {
+      const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+      const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+      const supabase = createClient(supabaseUrl, supabaseKey);
+
+      const { error } = await supabase.from(params.table).delete().eq('id', params.id);
+      if (error) throw error;
+
+      return { success: true, data: { deleted: params.id } };
+    } catch (error) {
+      return { success: false, error: error instanceof Error ? error.message : "Delete failed" };
+    }
+  },
+
+  // ========== EXTERNAL API GATEWAY ==========
+
+  // Call external API through gateway
+  call_external_api: async (params: { service: string; endpoint: string; method?: string; body?: any }): Promise<ToolResult> => {
+    try {
+      const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+      const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+      const supabase = createClient(supabaseUrl, supabaseKey);
+
+      const { data, error } = await supabase.functions.invoke('api-gateway', {
+        body: {
+          service: params.service,
+          endpoint: params.endpoint,
+          method: params.method || 'GET',
+          body: params.body,
+        },
+      });
+
+      if (error) throw error;
+      return { success: true, data };
+    } catch (error) {
+      return { success: false, error: error instanceof Error ? error.message : "API call failed" };
+    }
+  },
+
+  // ========== AURA VOICE INTEGRATION ==========
+
+  // Text to speech
+  speak_response: async (params: { text: string; voiceId?: string }): Promise<ToolResult> => {
+    try {
+      const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+      const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+      const supabase = createClient(supabaseUrl, supabaseKey);
+
+      const { data, error } = await supabase.functions.invoke('aura-voice', {
+        body: { text: params.text, voiceId: params.voiceId, action: 'synthesize' },
+      });
+
+      if (error) throw error;
+      return { success: true, data };
+    } catch (error) {
+      return { success: false, error: error instanceof Error ? error.message : "Voice synthesis failed" };
+    }
+  },
+
+  // Generate sound effect
+  generate_sound_effect: async (params: { prompt: string; duration?: number }): Promise<ToolResult> => {
+    try {
+      const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+      const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+      const supabase = createClient(supabaseUrl, supabaseKey);
+
+      const { data, error } = await supabase.functions.invoke('aura-sfx', {
+        body: { prompt: params.prompt, duration: params.duration || 5 },
+      });
+
+      if (error) throw error;
+      return { success: true, data };
+    } catch (error) {
+      return { success: false, error: error instanceof Error ? error.message : "SFX generation failed" };
+    }
+  },
+
+  // Generate mood music
+  generate_music: async (params: { mood: string; duration?: number }): Promise<ToolResult> => {
+    try {
+      const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+      const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+      const supabase = createClient(supabaseUrl, supabaseKey);
+
+      const { data, error } = await supabase.functions.invoke('aura-music', {
+        body: { mood: params.mood, duration: params.duration || 30 },
+      });
+
+      if (error) throw error;
+      return { success: true, data };
+    } catch (error) {
+      return { success: false, error: error instanceof Error ? error.message : "Music generation failed" };
+    }
+  },
+
+  // ========== ANALYSIS TOOLS ==========
+
   // Analyze competitor website
   analyze_competitor: async (params: { url: string }): Promise<ToolResult> => {
     try {
-      // Use Firecrawl-style analysis
       const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
         method: "POST",
         headers: {
@@ -151,7 +549,6 @@ Provide:
       const issues: string[] = [];
       const html = params.html;
 
-      // Check for alt text on images
       const imgMatches = html.match(/<img[^>]*>/gi) || [];
       imgMatches.forEach((img) => {
         if (!img.includes('alt=') || img.includes('alt=""') || img.includes("alt=''")) {
@@ -159,48 +556,16 @@ Provide:
         }
       });
 
-      // Check for lang attribute
-      if (!html.includes('lang=')) {
-        issues.push("Missing lang attribute on <html>");
-      }
+      if (!html.includes('lang=')) issues.push("Missing lang attribute on <html>");
+      if (!html.includes('viewport')) issues.push("Missing viewport meta tag");
 
-      // Check for viewport meta
-      if (!html.includes('viewport')) {
-        issues.push("Missing viewport meta tag");
-      }
-
-      // Check for heading hierarchy
       const h1Count = (html.match(/<h1/gi) || []).length;
-      if (h1Count === 0) {
-        issues.push("Missing <h1> heading");
-      } else if (h1Count > 1) {
-        issues.push("Multiple <h1> headings found - should only have one");
-      }
+      if (h1Count === 0) issues.push("Missing <h1> heading");
+      else if (h1Count > 1) issues.push("Multiple <h1> headings found");
 
-      // Check for form labels
       const inputs = html.match(/<input[^>]*>/gi) || [];
       const labels = html.match(/<label/gi) || [];
-      if (inputs.length > labels.length) {
-        issues.push("Some form inputs may be missing labels");
-      }
-
-      // Check for color contrast indicators
-      if (html.includes('color: #fff') && html.includes('background: #fff')) {
-        issues.push("Potential color contrast issue detected");
-      }
-
-      // Check for keyboard accessibility
-      if (html.includes('tabindex="-1"')) {
-        issues.push("Elements with negative tabindex may not be keyboard accessible");
-      }
-
-      // Check for ARIA usage
-      const hasAriaLabels = html.includes('aria-label') || html.includes('aria-labelledby');
-      const hasButtons = html.includes('<button') || html.includes('role="button"');
-      
-      if (hasButtons && !hasAriaLabels) {
-        issues.push("Consider adding aria-labels to interactive elements");
-      }
+      if (inputs.length > labels.length) issues.push("Some form inputs may be missing labels");
 
       return {
         success: true,
@@ -209,17 +574,11 @@ Provide:
           issueCount: issues.length,
           issues,
           score: Math.max(0, 100 - (issues.length * 10)),
-          recommendations: issues.map(issue => ({
-            issue,
-            fix: getA11yFix(issue),
-          })),
+          recommendations: issues.map(issue => ({ issue, fix: getA11yFix(issue) })),
         },
       };
     } catch (error) {
-      return {
-        success: false,
-        error: error instanceof Error ? error.message : "Accessibility check failed",
-      };
+      return { success: false, error: error instanceof Error ? error.message : "Accessibility check failed" };
     }
   },
 
@@ -230,54 +589,17 @@ Provide:
       const warnings: string[] = [];
       const html = params.html;
 
-      // Check for doctype
       if (!html.includes('<!DOCTYPE html>') && !html.includes('<!doctype html>')) {
         errors.push("Missing DOCTYPE declaration");
       }
 
-      // Check for html, head, body structure
       if (!html.includes('<html')) errors.push("Missing <html> tag");
       if (!html.includes('<head')) errors.push("Missing <head> tag");
       if (!html.includes('<body')) errors.push("Missing <body> tag");
       if (!html.includes('<title')) warnings.push("Missing <title> tag");
+      if (!html.includes('charset=')) warnings.push("Missing charset meta tag");
 
-      // Check for charset
-      if (!html.includes('charset=')) {
-        warnings.push("Missing charset meta tag");
-      }
-
-      // Check for unclosed tags (basic check)
-      const selfClosingTags = ['img', 'br', 'hr', 'input', 'meta', 'link', 'area', 'base', 'col', 'embed', 'param', 'source', 'track', 'wbr'];
-      const openTags = html.match(/<([a-z0-9]+)[^>]*>/gi) || [];
-      const closeTags = html.match(/<\/([a-z0-9]+)>/gi) || [];
-
-      const openCount: Record<string, number> = {};
-      const closeCount: Record<string, number> = {};
-
-      openTags.forEach(tag => {
-        const tagName = tag.match(/<([a-z0-9]+)/i)?.[1]?.toLowerCase();
-        if (tagName && !selfClosingTags.includes(tagName)) {
-          openCount[tagName] = (openCount[tagName] || 0) + 1;
-        }
-      });
-
-      closeTags.forEach(tag => {
-        const tagName = tag.match(/<\/([a-z0-9]+)/i)?.[1]?.toLowerCase();
-        if (tagName) {
-          closeCount[tagName] = (closeCount[tagName] || 0) + 1;
-        }
-      });
-
-      Object.keys(openCount).forEach(tag => {
-        const open = openCount[tag] || 0;
-        const close = closeCount[tag] || 0;
-        if (open > close) {
-          errors.push(`Unclosed <${tag}> tag (${open - close} unclosed)`);
-        }
-      });
-
-      // Check for deprecated tags
-      const deprecatedTags = ['font', 'center', 'marquee', 'blink', 'strike', 'big', 'tt'];
+      const deprecatedTags = ['font', 'center', 'marquee', 'blink'];
       deprecatedTags.forEach(tag => {
         if (html.toLowerCase().includes(`<${tag}`)) {
           warnings.push(`Deprecated <${tag}> tag found`);
@@ -296,14 +618,11 @@ Provide:
         },
       };
     } catch (error) {
-      return {
-        success: false,
-        error: error instanceof Error ? error.message : "HTML validation failed",
-      };
+      return { success: false, error: error instanceof Error ? error.message : "HTML validation failed" };
     }
   },
 
-  // Optimize images (placeholder - would need actual image processing)
+  // Image optimization recommendations
   optimize_images: (params: { imageUrls: string[] }): ToolResult => {
     try {
       const recommendations = params.imageUrls.map(url => ({
@@ -325,20 +644,16 @@ Provide:
             "Use next-gen formats (WebP, AVIF) when possible",
             "Compress images to reduce file size",
             "Serve appropriately sized images for each device",
-            "Consider using a CDN for image delivery",
           ],
         },
       };
     } catch (error) {
-      return {
-        success: false,
-        error: error instanceof Error ? error.message : "Image optimization failed",
-      };
+      return { success: false, error: error instanceof Error ? error.message : "Image optimization failed" };
     }
   },
 
   // Search solution knowledge base
-  search_solutions: async (params: { query: string; projectId?: string }): Promise<ToolResult> => {
+  search_solutions: async (params: { query: string }): Promise<ToolResult> => {
     try {
       const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
       const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -367,28 +682,47 @@ Provide:
         },
       };
     } catch (error) {
-      return {
-        success: false,
-        error: error instanceof Error ? error.message : "Solution search failed",
-      };
+      return { success: false, error: error instanceof Error ? error.message : "Solution search failed" };
     }
+  },
+
+  // Get list of available tools
+  list_tools: (): ToolResult => {
+    return {
+      success: true,
+      data: {
+        tools: Object.keys(TOOLS).map(name => ({
+          name,
+          category: getToolCategory(name),
+        })),
+        categories: ['search', 'image', 'payment', 'email', 'database', 'api', 'voice', 'analysis'],
+      },
+    };
   },
 };
 
-// Helper function for accessibility fixes
+// Helper functions
 function getA11yFix(issue: string): string {
   const fixes: Record<string, string> = {
-    "Image missing alt text": "Add descriptive alt text: <img alt='Description of image'>",
-    "Missing lang attribute on <html>": "Add lang='en' to the <html> tag",
+    "Image missing alt text": "Add descriptive alt text: <img alt='Description'>",
+    "Missing lang attribute on <html>": "Add lang='en' to <html>",
     "Missing viewport meta tag": "Add <meta name='viewport' content='width=device-width, initial-scale=1.0'>",
-    "Missing <h1> heading": "Add a single <h1> tag for the main page heading",
-    "Multiple <h1> headings found - should only have one": "Keep only one <h1> and use <h2>-<h6> for subheadings",
+    "Missing <h1> heading": "Add a single <h1> tag for the main heading",
+    "Multiple <h1> headings found": "Keep only one <h1>, use <h2>-<h6> for subheadings",
     "Some form inputs may be missing labels": "Add <label for='inputId'> for each input",
-    "Potential color contrast issue detected": "Ensure text has at least 4.5:1 contrast ratio with background",
-    "Elements with negative tabindex may not be keyboard accessible": "Use tabindex='0' for focusable elements",
-    "Consider adding aria-labels to interactive elements": "Add aria-label='description' to buttons and links",
   };
   return fixes[issue] || "Review and fix this accessibility issue";
+}
+
+function getToolCategory(name: string): string {
+  if (name.includes('search') || name.includes('firecrawl') || name.includes('perplexity')) return 'search';
+  if (name.includes('image') || name.includes('generate_image') || name.includes('edit_image')) return 'image';
+  if (name.includes('checkout') || name.includes('payment') || name.includes('product')) return 'payment';
+  if (name.includes('email')) return 'email';
+  if (name.includes('database') || name.includes('record') || name.includes('query')) return 'database';
+  if (name.includes('api') || name.includes('external')) return 'api';
+  if (name.includes('voice') || name.includes('speak') || name.includes('sound') || name.includes('music')) return 'voice';
+  return 'analysis';
 }
 
 Deno.serve(async (req: Request) => {
@@ -399,7 +733,7 @@ Deno.serve(async (req: Request) => {
   try {
     const { tool, params }: ToolRequest = await req.json();
 
-    if (!tool || !TOOLS[tool as keyof typeof TOOLS]) {
+    if (!tool || !TOOLS[tool]) {
       return new Response(
         JSON.stringify({ 
           error: `Unknown tool: ${tool}`,
@@ -409,8 +743,8 @@ Deno.serve(async (req: Request) => {
       );
     }
 
-    const toolFn = TOOLS[tool as keyof typeof TOOLS];
-    const result = await toolFn(params as never);
+    const toolFn = TOOLS[tool];
+    const result = await toolFn(params);
 
     return new Response(
       JSON.stringify(result),

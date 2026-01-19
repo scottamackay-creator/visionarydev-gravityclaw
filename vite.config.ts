@@ -15,24 +15,51 @@ export default defineConfig(({ mode }) => ({
       "@": path.resolve(__dirname, "./src"),
     },
   },
+  esbuild: {
+    target: 'esnext',
+  },
   build: {
+    target: 'esnext',
+    minify: 'esbuild',
+    sourcemap: false,
     rollupOptions: {
       output: {
-        manualChunks: {
-          'monaco': ['@monaco-editor/react'],
-          'charts': ['recharts'],
-          'motion': ['framer-motion'],
-          'vendor': ['react', 'react-dom', 'react-router-dom'],
-          'supabase': ['@supabase/supabase-js'],
-          'ui': [
-            '@radix-ui/react-dialog',
-            '@radix-ui/react-dropdown-menu',
-            '@radix-ui/react-tabs',
-            '@radix-ui/react-tooltip',
-          ],
+        manualChunks: (id) => {
+          // Monaco editor - very large
+          if (id.includes('@monaco-editor') || id.includes('monaco-editor')) {
+            return 'monaco';
+          }
+          // Charts
+          if (id.includes('recharts') || id.includes('d3-')) {
+            return 'charts';
+          }
+          // Animation
+          if (id.includes('framer-motion')) {
+            return 'motion';
+          }
+          // Supabase
+          if (id.includes('@supabase')) {
+            return 'supabase';
+          }
+          // Radix UI components
+          if (id.includes('@radix-ui')) {
+            return 'radix';
+          }
+          // React core
+          if (id.includes('react-dom') || id.includes('react-router')) {
+            return 'react-vendor';
+          }
+          // Admin pages - separate chunk for lazy loading
+          if (id.includes('/pages/admin/')) {
+            return 'admin';
+          }
+          // Other vendor libraries
+          if (id.includes('node_modules')) {
+            return 'vendor';
+          }
         },
       },
     },
-    chunkSizeWarningLimit: 1000,
+    chunkSizeWarningLimit: 2000,
   },
 }));
