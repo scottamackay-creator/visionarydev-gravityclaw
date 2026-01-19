@@ -371,7 +371,7 @@ export function GrokChatInput({
           </div>
         )}
 
-        <div className="flex items-end gap-2">
+        <div className="flex items-end gap-2 w-full">
           {/* Slash command suggestions */}
           <SlashCommandSuggestions
             input={input}
@@ -443,7 +443,7 @@ export function GrokChatInput({
           </DropdownMenu>
 
           {/* Textarea - larger and auto-scaling */}
-          <div className="flex-1 relative min-w-0">
+          <div className="flex-1 relative min-w-0 overflow-hidden">
             <Textarea
               ref={textareaRef}
               value={input}
@@ -452,7 +452,7 @@ export function GrokChatInput({
               placeholder={uploadedImage ? "Describe what you want from this design..." : placeholder}
               disabled={isLoading || isAnalyzingImage}
               className={cn(
-                "min-h-[60px] max-h-[200px] resize-none text-sm leading-relaxed",
+                "w-full min-h-[60px] max-h-[200px] resize-none text-sm leading-relaxed",
                 "bg-background/80 border-border/50 focus:border-primary/50",
                 "transition-all duration-200 touch-manipulation py-3 px-3"
               )}
