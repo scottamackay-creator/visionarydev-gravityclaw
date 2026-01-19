@@ -9,10 +9,16 @@ export function HeroSection() {
   const [demoModalOpen, setDemoModalOpen] = useState(false);
   return (
     <section className="relative min-h-screen pt-24 pb-20 px-4 overflow-hidden bg-landing-gradient">
-      {/* Background gradient orbs */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/20 rounded-full blur-3xl animate-gentle-pulse" />
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-secondary/20 rounded-full blur-3xl animate-gentle-float" />
+      {/* Background gradient orbs - GPU accelerated */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
+        <div 
+          className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/20 rounded-full blur-3xl animate-gentle-pulse" 
+          style={{ willChange: 'transform, opacity', backfaceVisibility: 'hidden' }}
+        />
+        <div 
+          className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-secondary/20 rounded-full blur-3xl animate-gentle-float"
+          style={{ willChange: 'transform', backfaceVisibility: 'hidden' }}
+        />
       </div>
       
       <div className="relative z-10 max-w-6xl mx-auto">
@@ -142,11 +148,12 @@ export function HeroSection() {
         </div>
       </div>
 
-      {/* Scroll indicator */}
+      {/* Scroll indicator - GPU accelerated */}
       <motion.div 
         className="absolute bottom-8 left-1/2 -translate-x-1/2"
         animate={{ y: [0, 10, 0] }}
-        transition={{ repeat: Infinity, duration: 2 }}
+        transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
+        style={{ willChange: 'transform', backfaceVisibility: 'hidden' }}
       >
         <ChevronDown className="w-6 h-6 text-muted-foreground" />
       </motion.div>
