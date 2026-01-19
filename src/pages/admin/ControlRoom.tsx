@@ -5,8 +5,14 @@ import { useGrokChat } from "@/hooks/useGrokChat";
 import { Terminal, Shield, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
-// The main site URL to load in the preview
-const SITE_URL = "https://visionarydev.lovable.app";
+// The published site URL (for external link)
+const PUBLISHED_URL = "https://visionarydev.lovable.app";
+
+// Get same-origin preview URL to avoid iframe security restrictions
+const getPreviewUrl = (key: number) => {
+  const origin = typeof window !== 'undefined' ? window.location.origin : '';
+  return `${origin}/?v=${key}`;
+};
 
 export default function ControlRoom() {
   const [previewKey, setPreviewKey] = useState(0);
@@ -45,9 +51,9 @@ export default function ControlRoom() {
     return () => clearTimeout(timeout);
   }, [previewKey, siteLoaded]);
 
-  // Open the site in a new tab
+  // Open the published site in a new tab
   const handleOpenExternal = useCallback(() => {
-    window.open(SITE_URL, "_blank");
+    window.open(PUBLISHED_URL, "_blank");
   }, []);
 
   // Handle chat messages - these will instruct Gabriel to make site changes
@@ -91,12 +97,12 @@ Please provide the code changes needed. Remember:
         "Add a new section",
         "Improve the footer",
       ]}
-      previewUrl={`${SITE_URL}?v=${previewKey}`}
+      previewUrl={getPreviewUrl(previewKey)}
       onRefreshPreview={handleRefreshPreview}
       onOpenExternal={handleOpenExternal}
       onPreviewLoad={handlePreviewLoad}
       isPublished={true}
-      publishedUrl={SITE_URL}
+      publishedUrl={PUBLISHED_URL}
       statusIndicator={isLoading ? "loading" : isStreaming ? "loading" : siteLoaded ? "success" : "idle"}
       statusLabel={
         isStreaming
