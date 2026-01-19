@@ -35,7 +35,6 @@ export function useGrokTools(projectId: string) {
     }
   }, [projectId]);
 
-  // Helper to invoke grok-tools
   const invokeTool = useCallback(async <T = any>(tool: string, params: Record<string, any>): Promise<ToolCallResult<T>> => {
     setLoading(true);
     setError(null);
@@ -290,89 +289,50 @@ export function useGrokTools(projectId: string) {
     }
   }, [invokeFunction]);
 
-  // ========== NEW: SEARCH & WEB ==========
+  // ========== SEARCH & WEB ==========
   
-  const searchWeb = useCallback(async (query: string) => {
-    return invokeTool('search_web', { query });
-  }, [invokeTool]);
+  const searchWeb = useCallback(async (query: string) => invokeTool('search_web', { query }), [invokeTool]);
+  const perplexitySearch = useCallback(async (query: string, focus?: string) => invokeTool('perplexity_search', { query, focus }), [invokeTool]);
+  const scrapeWebsite = useCallback(async (url: string, format?: string) => invokeTool('firecrawl_scrape', { url, format }), [invokeTool]);
 
-  const perplexitySearch = useCallback(async (query: string, focus?: string) => {
-    return invokeTool('perplexity_search', { query, focus });
-  }, [invokeTool]);
-
-  const scrapeWebsite = useCallback(async (url: string, format?: string) => {
-    return invokeTool('firecrawl_scrape', { url, format });
-  }, [invokeTool]);
-
-  // ========== NEW: IMAGE GENERATION ==========
+  // ========== IMAGE GENERATION ==========
   
-  const generateImage = useCallback(async (prompt: string, style?: string) => {
-    return invokeTool('generate_image', { prompt, style });
-  }, [invokeTool]);
+  const generateImage = useCallback(async (prompt: string, style?: string) => invokeTool('generate_image', { prompt, style }), [invokeTool]);
+  const editImage = useCallback(async (imageUrl: string, instruction: string) => invokeTool('edit_image', { imageUrl, instruction }), [invokeTool]);
 
-  const editImage = useCallback(async (imageUrl: string, instruction: string) => {
-    return invokeTool('edit_image', { imageUrl, instruction });
-  }, [invokeTool]);
-
-  // ========== NEW: PAYMENT PROCESSING ==========
+  // ========== PAYMENT PROCESSING ==========
   
-  const createCheckout = useCallback(async (priceId: string, mode?: 'payment' | 'subscription', successUrl?: string, cancelUrl?: string) => {
-    return invokeTool('create_checkout', { priceId, mode, successUrl, cancelUrl });
-  }, [invokeTool]);
+  const createCheckout = useCallback(async (priceId: string, mode?: 'payment' | 'subscription', successUrl?: string, cancelUrl?: string) => 
+    invokeTool('create_checkout', { priceId, mode, successUrl, cancelUrl }), [invokeTool]);
+  const listProducts = useCallback(async () => invokeTool('list_products', {}), [invokeTool]);
+  const verifyPayment = useCallback(async (sessionId: string) => invokeTool('verify_payment', { sessionId }), [invokeTool]);
 
-  const listProducts = useCallback(async () => {
-    return invokeTool('list_products', {});
-  }, [invokeTool]);
-
-  const verifyPayment = useCallback(async (sessionId: string) => {
-    return invokeTool('verify_payment', { sessionId });
-  }, [invokeTool]);
-
-  // ========== NEW: EMAIL SENDING ==========
+  // ========== EMAIL SENDING ==========
   
-  const sendEmail = useCallback(async (to: string, subject: string, html: string, from?: string) => {
-    return invokeTool('send_email', { to, subject, html, from });
-  }, [invokeTool]);
+  const sendEmail = useCallback(async (to: string, subject: string, html: string, from?: string) => 
+    invokeTool('send_email', { to, subject, html, from }), [invokeTool]);
+  const sendBrandedEmail = useCallback(async (type: string, to: string, data?: Record<string, any>) => 
+    invokeTool('send_branded_email', { type, to, data }), [invokeTool]);
+  const sendWelcomeEmail = useCallback(async (email: string, name: string) => 
+    sendBrandedEmail('welcome', email, { name }), [sendBrandedEmail]);
 
-  const sendBrandedEmail = useCallback(async (type: string, to: string, data?: Record<string, any>) => {
-    return invokeTool('send_branded_email', { type, to, data });
-  }, [invokeTool]);
-
-  const sendWelcomeEmail = useCallback(async (email: string, name: string) => {
-    return sendBrandedEmail('welcome', email, { name });
-  }, [sendBrandedEmail]);
-
-  // ========== NEW: DATABASE ACCESS ==========
+  // ========== DATABASE ACCESS ==========
   
-  const queryDatabase = useCallback(async (table: string, select?: string, filters?: Record<string, any>, limit?: number) => {
-    return invokeTool('query_database', { table, select, filters, limit });
-  }, [invokeTool]);
+  const queryDatabase = useCallback(async (table: string, select?: string, filters?: Record<string, any>, limit?: number) => 
+    invokeTool('query_database', { table, select, filters, limit }), [invokeTool]);
+  const insertRecord = useCallback(async (table: string, data: Record<string, any>) => 
+    invokeTool('insert_record', { table, data }), [invokeTool]);
+  const updateRecord = useCallback(async (table: string, id: string, data: Record<string, any>) => 
+    invokeTool('update_record', { table, id, data }), [invokeTool]);
+  const deleteRecord = useCallback(async (table: string, id: string) => 
+    invokeTool('delete_record', { table, id }), [invokeTool]);
 
-  const insertRecord = useCallback(async (table: string, data: Record<string, any>) => {
-    return invokeTool('insert_record', { table, data });
-  }, [invokeTool]);
-
-  const updateRecord = useCallback(async (table: string, id: string, data: Record<string, any>) => {
-    return invokeTool('update_record', { table, id, data });
-  }, [invokeTool]);
-
-  const deleteRecord = useCallback(async (table: string, id: string) => {
-    return invokeTool('delete_record', { table, id });
-  }, [invokeTool]);
-
-  // Realtime subscription (client-side)
   const subscribeToTable = useCallback((table: string, callback: (payload: any) => void) => {
     const channelName = `grok-${table}`;
-    
-    if (realtimeChannels.current[channelName]) {
-      return realtimeChannels.current[channelName];
-    }
-
-    const channel = supabase
-      .channel(channelName)
+    if (realtimeChannels.current[channelName]) return realtimeChannels.current[channelName];
+    const channel = supabase.channel(channelName)
       .on('postgres_changes', { event: '*', schema: 'public', table }, callback)
       .subscribe();
-
     realtimeChannels.current[channelName] = channel;
     return channel;
   }, []);
@@ -385,51 +345,99 @@ export function useGrokTools(projectId: string) {
     }
   }, []);
 
-  // ========== NEW: EXTERNAL API ==========
+  // ========== EXTERNAL API ==========
   
-  const callExternalApi = useCallback(async (service: string, endpoint: string, method?: string, body?: any) => {
-    return invokeTool('call_external_api', { service, endpoint, method, body });
-  }, [invokeTool]);
+  const callExternalApi = useCallback(async (service: string, endpoint: string, method?: string, body?: any) => 
+    invokeTool('call_external_api', { service, endpoint, method, body }), [invokeTool]);
 
-  // ========== NEW: AURA VOICE INTEGRATION ==========
+  // ========== AURA VOICE INTEGRATION ==========
   
-  const speakResponse = useCallback(async (text: string, voiceId?: string) => {
-    return invokeTool('speak_response', { text, voiceId });
-  }, [invokeTool]);
+  const speakResponse = useCallback(async (text: string, voiceId?: string) => 
+    invokeTool('speak_response', { text, voiceId }), [invokeTool]);
+  const generateSoundEffect = useCallback(async (prompt: string, duration?: number) => 
+    invokeTool('generate_sound_effect', { prompt, duration }), [invokeTool]);
+  const generateMusic = useCallback(async (mood: string, duration?: number) => 
+    invokeTool('generate_music', { mood, duration }), [invokeTool]);
 
-  const generateSoundEffect = useCallback(async (prompt: string, duration?: number) => {
-    return invokeTool('generate_sound_effect', { prompt, duration });
-  }, [invokeTool]);
+  // ========== SEO TOOLKIT ==========
+  
+  const analyzeSeo = useCallback(async (html: string) => invokeTool('analyze_seo', { html }), [invokeTool]);
+  const generateSitemap = useCallback(async (pages: { slug: string; title: string }[], baseUrl: string) => 
+    invokeTool('generate_sitemap', { pages, baseUrl }), [invokeTool]);
+  const generateRobotsTxt = useCallback(async (baseUrl: string, disallowPaths?: string[]) => 
+    invokeTool('generate_robots_txt', { baseUrl, disallowPaths }), [invokeTool]);
+  const generateSchemaMarkup = useCallback(async (type: string, data: Record<string, any>) => 
+    invokeTool('generate_schema_markup', { type, data }), [invokeTool]);
 
-  const generateMusic = useCallback(async (mood: string, duration?: number) => {
-    return invokeTool('generate_music', { mood, duration });
-  }, [invokeTool]);
+  // ========== ACCESSIBILITY (WCAG) ==========
+  
+  const fullAccessibilityAudit = useCallback(async (html: string, css?: string, autoFix?: boolean) => 
+    invokeTool('full_accessibility_audit', { html, css, autoFix }), [invokeTool]);
+  const checkColorContrast = useCallback(async (foreground: string, background: string) => 
+    invokeTool('check_color_contrast', { foreground, background }), [invokeTool]);
+  const generateAriaLabels = useCallback(async (html: string) => 
+    invokeTool('generate_aria_labels', { html }), [invokeTool]);
+
+  // ========== PERFORMANCE ==========
+  
+  const analyzePerformance = useCallback(async (html: string, css?: string, js?: string) => 
+    invokeTool('analyze_performance', { html, css, js }), [invokeTool]);
+  const analyzeBundle = useCallback(async (dependencies: string[]) => 
+    invokeTool('analyze_bundle', { dependencies }), [invokeTool]);
+
+  // ========== A/B TESTING ==========
+  
+  const createAbVariant = useCallback(async (html: string, variantType: string) => 
+    invokeTool('create_ab_variant', { html, variantType }), [invokeTool]);
+
+  // ========== LEGAL & COMPLIANCE ==========
+  
+  const generateLegalDocs = useCallback(async (type: string, companyName?: string, websiteUrl?: string, email?: string) => 
+    invokeTool('generate_legal_docs', { type, companyName, websiteUrl, email }), [invokeTool]);
+  const generatePrivacyPolicy = useCallback(async (features: string[], companyName?: string) => 
+    invokeTool('generate_privacy_policy', { features, companyName }), [invokeTool]);
+  const generateCookieBanner = useCallback(async (companyName?: string) => 
+    invokeTool('generate_cookie_banner', { companyName }), [invokeTool]);
+
+  // ========== SCAFFOLDING & TEMPLATES ==========
+  
+  const scaffoldFeature = useCallback(async (featureType: string, name: string, options?: Record<string, any>) => 
+    invokeTool('scaffold_feature', { featureType, name, options }), [invokeTool]);
+  const applyTemplate = useCallback(async (template: string, config?: Record<string, any>) => 
+    invokeTool('apply_template', { template, config }), [invokeTool]);
+
+  // ========== DEPLOYMENT ==========
+  
+  const deployPreview = useCallback(async () => invokeTool('deploy_preview', {}), [invokeTool]);
+  const deployProduction = useCallback(async () => invokeTool('deploy_production', {}), [invokeTool]);
+
+  // ========== MULTI-AGENT ORCHESTRATION ==========
+  
+  const delegateToAgent = useCallback(async (agent: string, task: string, context?: Record<string, any>) => 
+    invokeTool('delegate_to_agent', { agent, task, context }), [invokeTool]);
+  const runQualityPipeline = useCallback(async (html: string, css?: string, js?: string, checks?: string[]) => 
+    invokeTool('run_quality_pipeline', { html, css, js, checks }), [invokeTool]);
+
+  // ========== DESIGN SYSTEM ==========
+  
+  const validateDesignTokens = useCallback(async (css: string) => 
+    invokeTool('validate_design_tokens', { css }), [invokeTool]);
+
+  // ========== VERSIONING ==========
+  
+  const suggestVersionBump = useCallback(async (changes: string[]) => 
+    invokeTool('suggest_version_bump', { changes }), [invokeTool]);
+  const createChangelog = useCallback(async (changes: { type: string; message: string }[], version: string) => 
+    invokeTool('create_changelog', { changes, version }), [invokeTool]);
 
   // ========== ANALYSIS TOOLS ==========
   
-  const analyzeCompetitor = useCallback(async (url: string) => {
-    return invokeTool('analyze_competitor', { url });
-  }, [invokeTool]);
-
-  const checkAccessibility = useCallback(async (html: string) => {
-    return invokeTool('check_accessibility', { html });
-  }, [invokeTool]);
-
-  const validateHtml = useCallback(async (html: string) => {
-    return invokeTool('validate_html', { html });
-  }, [invokeTool]);
-
-  const optimizeImages = useCallback(async (imageUrls: string[]) => {
-    return invokeTool('optimize_images', { imageUrls });
-  }, [invokeTool]);
-
-  const searchSolutions = useCallback(async (query: string) => {
-    return invokeTool('search_solutions', { query });
-  }, [invokeTool]);
-
-  const listTools = useCallback(async () => {
-    return invokeTool('list_tools', {});
-  }, [invokeTool]);
+  const analyzeCompetitor = useCallback(async (url: string) => invokeTool('analyze_competitor', { url }), [invokeTool]);
+  const checkAccessibility = useCallback(async (html: string) => invokeTool('check_accessibility', { html }), [invokeTool]);
+  const validateHtml = useCallback(async (html: string) => invokeTool('validate_html', { html }), [invokeTool]);
+  const optimizeImages = useCallback(async (imageUrls: string[]) => invokeTool('optimize_images', { imageUrls }), [invokeTool]);
+  const searchSolutions = useCallback(async (query: string) => invokeTool('search_solutions', { query }), [invokeTool]);
+  const listTools = useCallback(async () => invokeTool('list_tools', {}), [invokeTool]);
 
   return {
     // Context
@@ -453,26 +461,26 @@ export function useGrokTools(projectId: string) {
     analyzeError,
     suggestFix,
     
-    // NEW: Search & Web
+    // Search & Web
     searchWeb,
     perplexitySearch,
     scrapeWebsite,
     
-    // NEW: Image Generation
+    // Image Generation
     generateImage,
     editImage,
     
-    // NEW: Payment Processing
+    // Payment Processing
     createCheckout,
     listProducts,
     verifyPayment,
     
-    // NEW: Email Sending
+    // Email Sending
     sendEmail,
     sendBrandedEmail,
     sendWelcomeEmail,
     
-    // NEW: Database Access
+    // Database Access
     queryDatabase,
     insertRecord,
     updateRecord,
@@ -480,13 +488,55 @@ export function useGrokTools(projectId: string) {
     subscribeToTable,
     unsubscribeFromTable,
     
-    // NEW: External API
+    // External API
     callExternalApi,
     
-    // NEW: Aura Voice Integration
+    // Aura Voice Integration
     speakResponse,
     generateSoundEffect,
     generateMusic,
+    
+    // SEO Toolkit
+    analyzeSeo,
+    generateSitemap,
+    generateRobotsTxt,
+    generateSchemaMarkup,
+    
+    // Accessibility (WCAG)
+    fullAccessibilityAudit,
+    checkColorContrast,
+    generateAriaLabels,
+    
+    // Performance
+    analyzePerformance,
+    analyzeBundle,
+    
+    // A/B Testing
+    createAbVariant,
+    
+    // Legal & Compliance
+    generateLegalDocs,
+    generatePrivacyPolicy,
+    generateCookieBanner,
+    
+    // Scaffolding & Templates
+    scaffoldFeature,
+    applyTemplate,
+    
+    // Deployment
+    deployPreview,
+    deployProduction,
+    
+    // Multi-Agent Orchestration
+    delegateToAgent,
+    runQualityPipeline,
+    
+    // Design System
+    validateDesignTokens,
+    
+    // Versioning
+    suggestVersionBump,
+    createChangelog,
     
     // Analysis Tools
     analyzeCompetitor,
