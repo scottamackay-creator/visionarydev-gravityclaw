@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { LovableWorkspace } from "@/components/workspace/LovableWorkspace";
 import { PanicButton } from "@/components/admin/PanicButton";
 import { useGrokChat } from "@/hooks/useGrokChat";
@@ -33,6 +33,17 @@ export default function ControlRoom() {
   const handlePreviewLoad = useCallback(() => {
     setSiteLoaded(true);
   }, []);
+
+  // Fallback timeout in case onLoad doesn't fire for cross-origin iframe
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      if (!siteLoaded) {
+        setSiteLoaded(true);
+      }
+    }, 5000);
+    
+    return () => clearTimeout(timeout);
+  }, [previewKey, siteLoaded]);
 
   // Open the site in a new tab
   const handleOpenExternal = useCallback(() => {
