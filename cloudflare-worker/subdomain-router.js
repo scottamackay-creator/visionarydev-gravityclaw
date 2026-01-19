@@ -28,16 +28,14 @@ export default {
     
     const subdomain = hostname.replace(`.${baseDomain}`, "").replace(baseDomain, "");
     
-    // Handle root domain or www
+    // Handle root domain or www - redirect to Lovable app
     if (!subdomain || subdomain === "www") {
-      // Redirect to main app or marketing site
-      return Response.redirect("https://app.visionarydev.pro", 302);
+      return Response.redirect("https://visionarydev.lovable.app", 302);
     }
     
-    // Handle app subdomain separately (your main Lovable app)
+    // Handle app subdomain - redirect to Lovable app
     if (subdomain === "app") {
-      // This should be handled by your main app deployment
-      return fetch(request);
+      return Response.redirect("https://visionarydev.lovable.app", 302);
     }
     
     try {
@@ -173,7 +171,7 @@ function notFoundPage(subdomain) {
   <div class="container">
     <h1>404</h1>
     <p>The site <code>${subdomain}</code> doesn't exist or hasn't been published yet.</p>
-    <a href="https://app.visionarydev.pro">Create your own site →</a>
+    <a href="https://visionarydev.lovable.app">Create your own site →</a>
   </div>
 </body>
 </html>`;
