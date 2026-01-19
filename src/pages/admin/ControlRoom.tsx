@@ -29,6 +29,11 @@ export default function ControlRoom() {
     toast.info("Refreshing preview...");
   }, []);
 
+  // Handle preview load complete
+  const handlePreviewLoad = useCallback(() => {
+    setSiteLoaded(true);
+  }, []);
+
   // Open the site in a new tab
   const handleOpenExternal = useCallback(() => {
     window.open(SITE_URL, "_blank");
@@ -78,6 +83,7 @@ Please provide the code changes needed. Remember:
       previewUrl={`${SITE_URL}?v=${previewKey}`}
       onRefreshPreview={handleRefreshPreview}
       onOpenExternal={handleOpenExternal}
+      onPreviewLoad={handlePreviewLoad}
       isPublished={true}
       publishedUrl={SITE_URL}
       statusIndicator={isLoading ? "loading" : isStreaming ? "loading" : siteLoaded ? "success" : "idle"}
