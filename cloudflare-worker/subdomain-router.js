@@ -10,9 +10,18 @@
  * 4. Add environment variables:
  *    - SUPABASE_URL: Your Supabase project URL
  *    - SUPABASE_ANON_KEY: Your Supabase anon key
+ *    - SUPABASE_SERVICE_KEY: Your Supabase service role key
  *    - R2_BUCKET: Your R2 bucket binding (bind in Worker settings)
- * 5. Add custom domain route: *.visionarydev.pro/*
+ * 5. Add custom domain routes: 
+ *    - visionarydev.pro/* (for apex domain)
+ *    - *.visionarydev.pro/*
  * 6. Set up wildcard DNS: *.visionarydev.pro → Cloudflare (proxied)
+ * 
+ * ARCHITECTURE:
+ * - visionarydev.pro (apex): Proxies to visionarydev.lovable.app (canonical domain)
+ * - www.visionarydev.pro: 301 redirects to visionarydev.pro
+ * - app.visionarydev.pro: 301 redirects to visionarydev.pro
+ * - *.visionarydev.pro: Serves published user sites from R2
  */
 
 export default {
@@ -20,33 +29,120 @@ export default {
     const url = new URL(request.url);
     const hostname = url.hostname.toLowerCase();
     
-    // Debug logging (temporary - remove after fixing)
+    // Debug logging
     console.log("Request received:", { hostname, pathname: url.pathname });
     
-    // EXPLICIT REDIRECT HOSTS - These always redirect to the main app
-    // This must come BEFORE any other logic to prevent serving R2 content
-    const redirectHosts = [
-      "visionarydev.pro",
+    // ============================================================
+    // APEX DOMAIN HANDLING - Proxy to Lovable origin
+    // ============================================================
+    if (hostname === "visionarydev.pro") {
+      console.log("Proxying apex domain to Lovable origin");
+      
+      // Build the origin URL
+      const originUrl = new URL("https://visionarydev.lovable.app");
+      originUrl.pathname = url.pathname;
+      originUrl.search = url.search;
+      
+      try {
+        // Fetch from Lovable origin
+        const originRequest = new Request(originUrl.toString(), {
+          method: request.method,
+          headers: request.headers,
+          body: request.method !== "GET" && request.method !== "HEAD" ? request.body : null,
+          redirect: "manual", // Don't follow redirects - we handle them
+        });
+        
+        const originResponse = await fetch(originRequest);
+        
+        // Check if origin is trying to redirect back to visionarydev.pro (loop prevention)
+        const locationHeader = originResponse.headers.get("Location");
+        if (locationHeader) {
+          const redirectUrl = new URL(locationHeader, originUrl);
+          if (redirectUrl.hostname === "visionarydev.pro" || 
+              redirectUrl.hostname.endsWith(".visionarydev.pro")) {
+            // Origin is trying to redirect back - ignore the redirect and fetch actual content
+            console.log("Loop detected - origin trying to redirect back, fetching with no-redirect");
+            const finalResponse = await fetch(originUrl.toString(), {
+              method: request.method,
+              headers: {
+                ...Object.fromEntries(request.headers),
+                "Host": "visionarydev.lovable.app",
+              },
+              body: request.method !== "GET" && request.method !== "HEAD" ? request.body : null,
+              redirect: "follow",
+            });
+            
+            // Clone response with modified headers
+            const responseHeaders = new Headers(finalResponse.headers);
+            responseHeaders.set("X-Proxied-By", "visionarydev-worker");
+            responseHeaders.delete("Location"); // Remove any redirect headers
+            
+            return new Response(finalResponse.body, {
+              status: finalResponse.status,
+              statusText: finalResponse.statusText,
+              headers: responseHeaders,
+            });
+          }
+        }
+        
+        // Clone response with modified headers
+        const responseHeaders = new Headers(originResponse.headers);
+        responseHeaders.set("X-Proxied-By", "visionarydev-worker");
+        
+        // Rewrite any Location headers that point to lovable.app to use visionarydev.pro
+        if (locationHeader && locationHeader.includes("visionarydev.lovable.app")) {
+          const rewrittenLocation = locationHeader.replace(
+            "visionarydev.lovable.app",
+            "visionarydev.pro"
+          );
+          responseHeaders.set("Location", rewrittenLocation);
+        }
+        
+        return new Response(originResponse.body, {
+          status: originResponse.status,
+          statusText: originResponse.statusText,
+          headers: responseHeaders,
+        });
+        
+      } catch (error) {
+        console.error("Proxy error:", error);
+        return new Response(errorPage(), {
+          status: 502,
+          headers: { "Content-Type": "text/html" },
+        });
+      }
+    }
+    
+    // ============================================================
+    // REDIRECT HOSTS - These redirect to the canonical apex domain
+    // ============================================================
+    const redirectToApexHosts = [
       "www.visionarydev.pro", 
       "app.visionarydev.pro"
     ];
     
-    if (redirectHosts.includes(hostname)) {
-      // Preserve path for deep links
-      const redirectUrl = new URL("https://visionarydev.lovable.app");
+    if (redirectToApexHosts.includes(hostname)) {
+      const redirectUrl = new URL("https://visionarydev.pro");
       redirectUrl.pathname = url.pathname;
       redirectUrl.search = url.search;
-      console.log("Redirecting to:", redirectUrl.toString());
-      return Response.redirect(redirectUrl.toString(), 302);
+      console.log("Redirecting to apex:", redirectUrl.toString());
+      return Response.redirect(redirectUrl.toString(), 301);
     }
     
-    // Extract subdomain for custom site routing
+    // ============================================================
+    // SUBDOMAIN ROUTING - Serve published sites from R2
+    // ============================================================
     const baseDomain = "visionarydev.pro";
     if (!hostname.endsWith(baseDomain)) {
       return new Response("Invalid domain", { status: 400 });
     }
     
     const subdomain = hostname.replace(`.${baseDomain}`, "");
+    
+    // Safety check - don't process empty subdomain (shouldn't happen due to apex handling above)
+    if (!subdomain || subdomain === "") {
+      return Response.redirect("https://visionarydev.pro" + url.pathname + url.search, 301);
+    }
     
     try {
       // Look up site in Supabase
@@ -125,7 +221,7 @@ export default {
         }
       }
       
-      // Fallback: redirect to published_url or show error
+      // Fallback: show not found
       return new Response(notFoundPage(subdomain), {
         status: 404,
         headers: { "Content-Type": "text/html" },
@@ -181,7 +277,7 @@ function notFoundPage(subdomain) {
   <div class="container">
     <h1>404</h1>
     <p>The site <code>${subdomain}</code> doesn't exist or hasn't been published yet.</p>
-    <a href="https://visionarydev.lovable.app">Create your own site →</a>
+    <a href="https://visionarydev.pro">Create your own site →</a>
   </div>
 </body>
 </html>`;
