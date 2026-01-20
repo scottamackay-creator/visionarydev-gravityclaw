@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Check, ChevronDown, ChevronUp, Copy } from "lucide-react";
 import { cn } from "@/lib/utils";
-
+import DOMPurify from "dompurify";
 import hljs from "highlight.js/lib/core";
 import javascript from "highlight.js/lib/languages/javascript";
 import typescript from "highlight.js/lib/languages/typescript";
@@ -71,12 +71,24 @@ export function CodeBlock({ code, language, maxCollapsedLines = 15 }: CodeBlockP
   const hiddenLines = lineCount - maxCollapsedLines;
   const normalizedLanguage = normalizeLanguage(language);
 
+  // Sanitize highlighted code output for safety - only allow span tags with class attributes
+  const sanitizeHighlightedCode = (html: string): string => {
+    return DOMPurify.sanitize(html, {
+      ALLOWED_TAGS: ['span'],
+      ALLOWED_ATTR: ['class'],
+    });
+  };
+
   const highlightedHtml = useMemo(() => {
     try {
+      let html: string;
       if (normalizedLanguage && hljs.getLanguage(normalizedLanguage)) {
-        return hljs.highlight(displayCode, { language: normalizedLanguage }).value;
+        html = hljs.highlight(displayCode, { language: normalizedLanguage }).value;
+      } else {
+        html = hljs.highlightAuto(displayCode).value;
       }
-      return hljs.highlightAuto(displayCode).value;
+      // Apply DOMPurify sanitization as a secondary safety layer
+      return sanitizeHighlightedCode(html);
     } catch {
       // Fallback: render plain text (escaped by React)
       return undefined;

@@ -20,30 +20,27 @@ export function LiveEditAuth({ projectId, onAuthenticated, onCancel }: LiveEditA
   const [isLoading, setIsLoading] = useState(false);
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
 
-  // Check if already authenticated
+  // Check if already authenticated using server-side verification
   useEffect(() => {
     const checkAuth = async () => {
       const { data: { session } } = await supabase.auth.getSession();
       if (session) {
-        // Verify user has access to this project
-        const { data: project } = await supabase
-          .from("projects")
-          .select("user_id")
-          .eq("id", projectId)
-          .single();
+        // Use server-side edge function to verify access
+        // This prevents client-side authorization bypass
+        try {
+          const { data, error } = await supabase.functions.invoke("live-edit-auth", {
+            body: {
+              projectId,
+              action: "create", // This will verify access and create a session
+            },
+          });
 
-        const { data: profile } = await supabase
-          .from("profiles")
-          .select("subscription_tier")
-          .eq("id", session.user.id)
-          .single();
-
-        const isOwner = project?.user_id === session.user.id;
-        const isAdmin = profile?.subscription_tier === "enterprise";
-
-        if (isOwner || isAdmin) {
-          onAuthenticated();
-          return;
+          if (!error && data?.success) {
+            onAuthenticated();
+            return;
+          }
+        } catch (err) {
+          console.error("Server-side auth verification failed:", err);
         }
       }
       setIsCheckingAuth(false);
@@ -64,28 +61,18 @@ export function LiveEditAuth({ projectId, onAuthenticated, onCancel }: LiveEditA
 
       if (error) throw error;
 
-      // Verify project access
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error("Authentication failed");
+      // Use server-side edge function to verify access
+      // This ensures authorization is done server-side, not client-side
+      const { data, error: authError } = await supabase.functions.invoke("live-edit-auth", {
+        body: {
+          projectId,
+          action: "create",
+        },
+      });
 
-      const { data: project } = await supabase
-        .from("projects")
-        .select("user_id")
-        .eq("id", projectId)
-        .single();
-
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("subscription_tier")
-        .eq("id", user.id)
-        .single();
-
-      const isOwner = project?.user_id === user.id;
-      const isAdmin = profile?.subscription_tier === "enterprise";
-
-      if (!isOwner && !isAdmin) {
+      if (authError || !data?.success) {
         await supabase.auth.signOut();
-        throw new Error("You don't have permission to edit this project");
+        throw new Error(data?.error || "You don't have permission to edit this project");
       }
 
       toast.success("Authentication successful");
