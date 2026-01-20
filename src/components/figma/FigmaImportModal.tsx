@@ -49,17 +49,16 @@ export function FigmaImportModal({ open, onOpenChange, onImport }: FigmaImportMo
   const handleSaveToken = async () => {
     if (!user || !accessToken) return;
     
-    const { error } = await supabase
-      .from("user_integrations")
-      .upsert({
-        user_id: user.id,
-        integration_type: "figma",
-        encrypted_token: accessToken,
-        connected_at: new Date().toISOString(),
-        is_active: true,
-      }, { onConflict: "user_id,integration_type" });
+    // Use the secure edge function to encrypt and store the token
+    const { data, error } = await supabase.functions.invoke("manage-integration-token", {
+      body: {
+        action: "store",
+        integrationType: "figma",
+        token: accessToken,
+      },
+    });
     
-    if (error) {
+    if (error || !data?.success) {
       toast.error("Failed to save token");
     } else {
       toast.success("Figma token saved securely");
@@ -80,14 +79,20 @@ export function FigmaImportModal({ open, onOpenChange, onImport }: FigmaImportMo
 
     setLoading(true);
     try {
-      // Use the provided token, or if there's a stored one, fetch it via RPC
+      // Use the provided token, or if there's a stored one, fetch it via edge function
       let tokenToUse = accessToken;
       
       if (!tokenToUse && hasStoredToken) {
-        const { data: storedToken } = await supabase.rpc("get_integration_token", {
-          p_integration_type: "figma"
+        const { data: tokenData, error: tokenError } = await supabase.functions.invoke("manage-integration-token", {
+          body: {
+            action: "retrieve",
+            integrationType: "figma",
+          },
         });
-        tokenToUse = storedToken || undefined;
+        
+        if (!tokenError && tokenData?.token) {
+          tokenToUse = tokenData.token;
+        }
       }
 
       const { data, error } = await supabase.functions.invoke("figma-analyze", {
