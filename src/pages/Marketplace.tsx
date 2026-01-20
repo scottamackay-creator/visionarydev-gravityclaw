@@ -29,7 +29,7 @@ interface MarketplaceTemplate {
   downloads_count: number;
   rating: number;
   reviews_count: number;
-  creator_id: string;
+  // creator_id is excluded from public view for privacy
 }
 
 const categories = [
@@ -59,10 +59,10 @@ export default function Marketplace() {
   
   const fetchTemplates = async () => {
     try {
+      // Use public view to avoid exposing creator_id
       const { data, error } = await supabase
-        .from('marketplace_listings')
+        .from('marketplace_listings_public')
         .select('*')
-        .eq('is_approved', true)
         .order('is_featured', { ascending: false })
         .order('downloads_count', { ascending: false });
       
@@ -149,7 +149,6 @@ export default function Marketplace() {
       downloads_count: 1234,
       rating: 4.8,
       reviews_count: 89,
-      creator_id: '',
     },
     {
       id: '2',
@@ -164,7 +163,6 @@ export default function Marketplace() {
       downloads_count: 567,
       rating: 4.9,
       reviews_count: 45,
-      creator_id: '',
     },
     {
       id: '3',
@@ -179,7 +177,6 @@ export default function Marketplace() {
       downloads_count: 890,
       rating: 4.7,
       reviews_count: 112,
-      creator_id: '',
     },
     {
       id: '4',
@@ -194,7 +191,6 @@ export default function Marketplace() {
       downloads_count: 432,
       rating: 4.6,
       reviews_count: 67,
-      creator_id: '',
     },
   ];
   
