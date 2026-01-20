@@ -9,6 +9,7 @@ import hljs from 'highlight.js/lib/core';
 import javascript from 'highlight.js/lib/languages/javascript';
 import xml from 'highlight.js/lib/languages/xml';
 import css from 'highlight.js/lib/languages/css';
+import DOMPurify from 'dompurify';
 import type { CodeLanguage } from '@/hooks/useStreamingCodePreview';
 
 // Register languages
@@ -92,12 +93,22 @@ export function LiveCodePreview({
     }
   };
 
+  // Sanitize highlighted code output for safety - only allow span tags with class attributes
+  const sanitizeHighlightedCode = (html: string): string => {
+    return DOMPurify.sanitize(html, {
+      ALLOWED_TAGS: ['span'],
+      ALLOWED_ATTR: ['class'],
+    });
+  };
+
   const highlightCode = (code: string, tab: TabType): string => {
     if (!code) return '';
     try {
-      return hljs.highlight(code, { language: getHljsLang(tab) }).value;
+      const highlighted = hljs.highlight(code, { language: getHljsLang(tab) }).value;
+      // Apply DOMPurify sanitization as a secondary safety layer
+      return sanitizeHighlightedCode(highlighted);
     } catch {
-      return code;
+      return DOMPurify.sanitize(code);
     }
   };
 
