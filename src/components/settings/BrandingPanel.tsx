@@ -9,6 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Save, Crown, Eye, EyeOff } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { getPublishedUrl } from "@/lib/canonicalUrl";
 
 interface BrandingPanelProps {
   projectId: string | null;
@@ -164,7 +165,7 @@ export function BrandingPanel({ projectId }: BrandingPanelProps) {
             <div className="text-right text-[10px] text-muted-foreground/60">
               <div>© {currentYear} {siteName || "Your Site"}</div>
               {!hideBranding && (
-                <a href="https://visionarydev.lovable.app" target="_blank" rel="noopener noreferrer" className="text-muted-foreground/60 hover:underline">
+                <a href={getPublishedUrl()} target="_blank" rel="noopener noreferrer" className="text-muted-foreground/60 hover:underline">
                   Built with VisionaryDev.Pro
                 </a>
               )}

@@ -7,8 +7,11 @@
 (function() {
   'use strict';
 
-  // Configuration
-  const EDITOR_URL = 'https://visionarydev.lovable.app';
+  // Configuration - use current origin to be domain-agnostic
+  const getEditorUrl = () => {
+    // In production, use the same origin as the current page
+    return window.location.origin;
+  };
   const KEYBOARD_SHORTCUT = { ctrlKey: true, shiftKey: true, key: 'E' };
 
   // Check if we're in an iframe (preview mode)
@@ -112,6 +115,7 @@
 
   // Open the editor
   function openEditor() {
+    const EDITOR_URL = getEditorUrl();
     // Use URL path params instead of query params for cleaner routing
     const editorPath = `/editor/${projectId}`;
     const editorUrl = new URL(editorPath, EDITOR_URL);
@@ -159,7 +163,8 @@
 
     // Listen for messages from editor popup
     window.addEventListener('message', (event) => {
-      if (event.origin !== EDITOR_URL) return;
+      // Accept messages from same origin
+      if (event.origin !== window.location.origin) return;
       
       if (event.data.type === 'LIVE_EDIT_AUTHENTICATED') {
         if (!document.getElementById('live-edit-button')) {

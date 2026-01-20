@@ -18,11 +18,15 @@
  * 6. Set up wildcard DNS: *.visionarydev.pro → Cloudflare (proxied)
  * 
  * ARCHITECTURE:
- * - visionarydev.pro (apex): Proxies to visionarydev.lovable.app (canonical domain)
+ * - visionarydev.pro (apex): Proxies to visionarydev.lovable.app with HTML rewriting
  * - www.visionarydev.pro: 301 redirects to visionarydev.pro
  * - app.visionarydev.pro: 301 redirects to visionarydev.pro
  * - *.visionarydev.pro: Serves published user sites from R2
  */
+
+// Domain mapping
+const CANONICAL_DOMAIN = "visionarydev.pro";
+const ORIGIN_DOMAIN = "visionarydev.lovable.app";
 
 export default {
   async fetch(request, env, ctx) {
@@ -33,96 +37,22 @@ export default {
     console.log("Request received:", { hostname, pathname: url.pathname });
     
     // ============================================================
-    // APEX DOMAIN HANDLING - Proxy to Lovable origin
+    // APEX DOMAIN HANDLING - Proxy to Lovable origin with HTML rewriting
     // ============================================================
-    if (hostname === "visionarydev.pro") {
-      console.log("Proxying apex domain to Lovable origin");
-      
-      // Build the origin URL
-      const originUrl = new URL("https://visionarydev.lovable.app");
-      originUrl.pathname = url.pathname;
-      originUrl.search = url.search;
-      
-      try {
-        // Fetch from Lovable origin
-        const originRequest = new Request(originUrl.toString(), {
-          method: request.method,
-          headers: request.headers,
-          body: request.method !== "GET" && request.method !== "HEAD" ? request.body : null,
-          redirect: "manual", // Don't follow redirects - we handle them
-        });
-        
-        const originResponse = await fetch(originRequest);
-        
-        // Check if origin is trying to redirect back to visionarydev.pro (loop prevention)
-        const locationHeader = originResponse.headers.get("Location");
-        if (locationHeader) {
-          const redirectUrl = new URL(locationHeader, originUrl);
-          if (redirectUrl.hostname === "visionarydev.pro" || 
-              redirectUrl.hostname.endsWith(".visionarydev.pro")) {
-            // Origin is trying to redirect back - ignore the redirect and fetch actual content
-            console.log("Loop detected - origin trying to redirect back, fetching with no-redirect");
-            const finalResponse = await fetch(originUrl.toString(), {
-              method: request.method,
-              headers: {
-                ...Object.fromEntries(request.headers),
-                "Host": "visionarydev.lovable.app",
-              },
-              body: request.method !== "GET" && request.method !== "HEAD" ? request.body : null,
-              redirect: "follow",
-            });
-            
-            // Clone response with modified headers
-            const responseHeaders = new Headers(finalResponse.headers);
-            responseHeaders.set("X-Proxied-By", "visionarydev-worker");
-            responseHeaders.delete("Location"); // Remove any redirect headers
-            
-            return new Response(finalResponse.body, {
-              status: finalResponse.status,
-              statusText: finalResponse.statusText,
-              headers: responseHeaders,
-            });
-          }
-        }
-        
-        // Clone response with modified headers
-        const responseHeaders = new Headers(originResponse.headers);
-        responseHeaders.set("X-Proxied-By", "visionarydev-worker");
-        
-        // Rewrite any Location headers that point to lovable.app to use visionarydev.pro
-        if (locationHeader && locationHeader.includes("visionarydev.lovable.app")) {
-          const rewrittenLocation = locationHeader.replace(
-            "visionarydev.lovable.app",
-            "visionarydev.pro"
-          );
-          responseHeaders.set("Location", rewrittenLocation);
-        }
-        
-        return new Response(originResponse.body, {
-          status: originResponse.status,
-          statusText: originResponse.statusText,
-          headers: responseHeaders,
-        });
-        
-      } catch (error) {
-        console.error("Proxy error:", error);
-        return new Response(errorPage(), {
-          status: 502,
-          headers: { "Content-Type": "text/html" },
-        });
-      }
+    if (hostname === CANONICAL_DOMAIN) {
+      return await handleApexProxy(request, url, env);
     }
     
     // ============================================================
     // REDIRECT HOSTS - These redirect to the canonical apex domain
     // ============================================================
     const redirectToApexHosts = [
-      "www.visionarydev.pro", 
-      "app.visionarydev.pro"
+      `www.${CANONICAL_DOMAIN}`, 
+      `app.${CANONICAL_DOMAIN}`
     ];
     
     if (redirectToApexHosts.includes(hostname)) {
-      const redirectUrl = new URL("https://visionarydev.pro");
+      const redirectUrl = new URL(`https://${CANONICAL_DOMAIN}`);
       redirectUrl.pathname = url.pathname;
       redirectUrl.search = url.search;
       console.log("Redirecting to apex:", redirectUrl.toString());
@@ -132,7 +62,7 @@ export default {
     // ============================================================
     // SUBDOMAIN ROUTING - Serve published sites from R2
     // ============================================================
-    const baseDomain = "visionarydev.pro";
+    const baseDomain = CANONICAL_DOMAIN;
     if (!hostname.endsWith(baseDomain)) {
       return new Response("Invalid domain", { status: 400 });
     }
@@ -141,7 +71,7 @@ export default {
     
     // Safety check - don't process empty subdomain (shouldn't happen due to apex handling above)
     if (!subdomain || subdomain === "") {
-      return Response.redirect("https://visionarydev.pro" + url.pathname + url.search, 301);
+      return Response.redirect(`https://${CANONICAL_DOMAIN}${url.pathname}${url.search}`, 301);
     }
     
     try {
@@ -237,6 +167,145 @@ export default {
   },
 };
 
+/**
+ * Handle apex domain proxying with HTML rewriting
+ * This rewrites all lovable.app references to visionarydev.pro
+ */
+async function handleApexProxy(request, url, env) {
+  console.log("Proxying apex domain to Lovable origin with HTML rewriting");
+  
+  // Build the origin URL
+  const originUrl = new URL(`https://${ORIGIN_DOMAIN}`);
+  originUrl.pathname = url.pathname;
+  originUrl.search = url.search;
+  
+  try {
+    // Build headers for the origin request
+    const originHeaders = new Headers(request.headers);
+    originHeaders.set("Host", ORIGIN_DOMAIN);
+    originHeaders.set("X-Forwarded-Host", CANONICAL_DOMAIN);
+    originHeaders.set("X-Forwarded-Proto", "https");
+    
+    // Request uncompressed content for HTML to enable rewriting
+    // We'll check content-type after and only decompress if needed
+    originHeaders.set("Accept-Encoding", "identity");
+    
+    // Fetch from Lovable origin
+    const originRequest = new Request(originUrl.toString(), {
+      method: request.method,
+      headers: originHeaders,
+      body: request.method !== "GET" && request.method !== "HEAD" ? request.body : null,
+      redirect: "manual", // Don't follow redirects - we handle them
+    });
+    
+    const originResponse = await fetch(originRequest);
+    
+    // Build response headers
+    const responseHeaders = new Headers();
+    
+    // Copy headers, filtering out problematic ones
+    for (const [key, value] of originResponse.headers.entries()) {
+      const lowerKey = key.toLowerCase();
+      
+      // Skip these headers - we'll handle them specially
+      if (lowerKey === "content-length") continue; // Will be recalculated if we modify body
+      if (lowerKey === "content-encoding") continue; // We requested identity encoding
+      if (lowerKey === "transfer-encoding") continue; // Let Cloudflare handle this
+      
+      // Filter out cookies with Domain=lovable.app (they won't work on visionarydev.pro)
+      if (lowerKey === "set-cookie") {
+        if (value.toLowerCase().includes("domain=lovable.app") || 
+            value.toLowerCase().includes("domain=.lovable.app")) {
+          console.log("Filtered out lovable.app cookie:", value.substring(0, 50));
+          continue;
+        }
+      }
+      
+      // Rewrite Location headers
+      if (lowerKey === "location") {
+        const rewrittenLocation = rewriteUrl(value);
+        responseHeaders.set(key, rewrittenLocation);
+        continue;
+      }
+      
+      responseHeaders.set(key, value);
+    }
+    
+    // Add our marker header
+    responseHeaders.set("X-Proxied-By", "visionarydev-worker");
+    
+    // Check if this is HTML that needs rewriting
+    const contentType = originResponse.headers.get("content-type") || "";
+    const isHtml = contentType.includes("text/html");
+    
+    if (isHtml && originResponse.body) {
+      // Read and rewrite the HTML
+      const originalHtml = await originResponse.text();
+      const rewrittenHtml = rewriteHtml(originalHtml);
+      
+      console.log(`HTML rewritten: ${originalHtml.length} -> ${rewrittenHtml.length} bytes`);
+      
+      return new Response(rewrittenHtml, {
+        status: originResponse.status,
+        statusText: originResponse.statusText,
+        headers: responseHeaders,
+      });
+    }
+    
+    // For non-HTML, pass through as-is
+    return new Response(originResponse.body, {
+      status: originResponse.status,
+      statusText: originResponse.statusText,
+      headers: responseHeaders,
+    });
+    
+  } catch (error) {
+    console.error("Apex proxy error:", error);
+    return new Response(errorPage(), {
+      status: 502,
+      headers: { "Content-Type": "text/html" },
+    });
+  }
+}
+
+/**
+ * Rewrite HTML content to replace all lovable.app references with visionarydev.pro
+ */
+function rewriteHtml(html) {
+  // Replace all variations of the origin domain with the canonical domain
+  let rewritten = html;
+  
+  // Full HTTPS URLs
+  rewritten = rewritten.replace(
+    /https:\/\/visionarydev\.lovable\.app/g, 
+    `https://${CANONICAL_DOMAIN}`
+  );
+  
+  // Protocol-relative URLs
+  rewritten = rewritten.replace(
+    /\/\/visionarydev\.lovable\.app/g, 
+    `//${CANONICAL_DOMAIN}`
+  );
+  
+  // Just the domain (in case it appears in data attributes, etc.)
+  rewritten = rewritten.replace(
+    /visionarydev\.lovable\.app/g, 
+    CANONICAL_DOMAIN
+  );
+  
+  return rewritten;
+}
+
+/**
+ * Rewrite a URL to use the canonical domain
+ */
+function rewriteUrl(url) {
+  return url
+    .replace(/https:\/\/visionarydev\.lovable\.app/g, `https://${CANONICAL_DOMAIN}`)
+    .replace(/\/\/visionarydev\.lovable\.app/g, `//${CANONICAL_DOMAIN}`)
+    .replace(/visionarydev\.lovable\.app/g, CANONICAL_DOMAIN);
+}
+
 function notFoundPage(subdomain) {
   return `<!DOCTYPE html>
 <html lang="en">
@@ -277,7 +346,7 @@ function notFoundPage(subdomain) {
   <div class="container">
     <h1>404</h1>
     <p>The site <code>${subdomain}</code> doesn't exist or hasn't been published yet.</p>
-    <a href="https://visionarydev.pro">Create your own site →</a>
+    <a href="https://${CANONICAL_DOMAIN}">Create your own site →</a>
   </div>
 </body>
 </html>`;

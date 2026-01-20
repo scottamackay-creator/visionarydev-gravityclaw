@@ -369,7 +369,7 @@ async function sendComplianceAlert(supabase: any, schedule: any, score: number, 
       <p>Your score is below your alert threshold of ${schedule.alert_threshold}. We recommend reviewing the findings in your dashboard.</p>
       
       <p style="text-align: center;">
-        <a href="https://visionarydev.lovable.app/admin/legal" class="cta">View Full Report</a>
+        <a href="https://visionarydev.pro/admin/legal" class="cta">View Full Report</a>
       </p>
     </div>
     <div class="footer">
