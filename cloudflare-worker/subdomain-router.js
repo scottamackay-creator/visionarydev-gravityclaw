@@ -245,6 +245,10 @@ async function handleApexProxy(request, url, env) {
       
       console.log(`HTML rewritten: ${originalHtml.length} -> ${rewrittenHtml.length} bytes`);
       
+      // Force no-cache for HTML to prevent stale content issues
+      responseHeaders.set("Cache-Control", "no-cache, no-store, must-revalidate");
+      responseHeaders.set("Pragma", "no-cache");
+      
       return new Response(rewrittenHtml, {
         status: originResponse.status,
         statusText: originResponse.statusText,
@@ -270,11 +274,25 @@ async function handleApexProxy(request, url, env) {
 
 /**
  * Rewrite HTML content to replace all lovable.app references with visionarydev.pro
+ * Also removes problematic scripts that cause CORS errors on custom domains
  */
 function rewriteHtml(html) {
-  // Replace all variations of the origin domain with the canonical domain
   let rewritten = html;
   
+  // 1. REMOVE ~flock.js and _flock.js scripts entirely (Lovable analytics - breaks CORS on custom domains)
+  // Match script tags that load flock.js from any origin
+  rewritten = rewritten.replace(
+    /<script[^>]*src=["'][^"']*[~_]flock\.js["'][^>]*><\/script>/gi,
+    '<!-- flock removed for custom domain -->'
+  );
+  
+  // Also catch inline script references to flock
+  rewritten = rewritten.replace(
+    /<script[^>]*src=["'][^"']*flock[^"']*\.js["'][^>]*><\/script>/gi,
+    '<!-- flock script removed -->'
+  );
+  
+  // 2. Replace all variations of the origin domain with the canonical domain
   // Full HTTPS URLs
   rewritten = rewritten.replace(
     /https:\/\/visionarydev\.lovable\.app/g, 
@@ -291,6 +309,18 @@ function rewriteHtml(html) {
   rewritten = rewritten.replace(
     /visionarydev\.lovable\.app/g, 
     CANONICAL_DOMAIN
+  );
+  
+  // 3. Catch any generic *.lovable.app references (safety net for any other subdomains)
+  rewritten = rewritten.replace(
+    /https:\/\/[a-zA-Z0-9-]+\.lovable\.app/g,
+    `https://${CANONICAL_DOMAIN}`
+  );
+  
+  // 4. Also catch protocol-relative generic lovable.app references
+  rewritten = rewritten.replace(
+    /\/\/[a-zA-Z0-9-]+\.lovable\.app/g,
+    `//${CANONICAL_DOMAIN}`
   );
   
   return rewritten;
