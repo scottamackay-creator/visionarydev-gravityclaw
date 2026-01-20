@@ -261,10 +261,10 @@ async function getTemplates(supabase: any, req: Request) {
   const limit = Math.min(100, Math.max(1, parseInt(url.searchParams.get("limit") || "20")));
   const offset = Math.max(0, parseInt(url.searchParams.get("offset") || "0"));
 
+  // Use public view to avoid exposing creator_id
   let query = supabase
-    .from("marketplace_listings")
+    .from("marketplace_listings_public")
     .select("id, name, description, category, thumbnail_url, downloads_count, rating, is_free, price_cents")
-    .eq("is_approved", true)
     .order("downloads_count", { ascending: false })
     .range(offset, offset + limit - 1);
 

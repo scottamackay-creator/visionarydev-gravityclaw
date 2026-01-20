@@ -2751,6 +2751,13 @@ export type Database = {
             referencedRelation: "marketplace_listings"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "creator_earnings_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "marketplace_listings_public"
+            referencedColumns: ["id"]
+          },
         ]
       }
       credit_packs: {
@@ -10100,6 +10107,13 @@ export type Database = {
             referencedRelation: "marketplace_listings"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "template_purchases_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "marketplace_listings_public"
+            referencedColumns: ["id"]
+          },
         ]
       }
       template_remixes: {
@@ -10185,6 +10199,13 @@ export type Database = {
             columns: ["template_id"]
             isOneToOne: false
             referencedRelation: "marketplace_listings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "template_reviews_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "marketplace_listings_public"
             referencedColumns: ["id"]
           },
         ]
@@ -11153,6 +11174,75 @@ export type Database = {
           total_upvotes: number | null
           total_views: number | null
           user_id: string | null
+        }
+        Relationships: []
+      }
+      marketplace_listings_public: {
+        Row: {
+          category: string | null
+          created_at: string | null
+          css_content: string | null
+          description: string | null
+          downloads_count: number | null
+          html_content: string | null
+          id: string | null
+          is_approved: boolean | null
+          is_featured: boolean | null
+          is_free: boolean | null
+          js_content: string | null
+          long_description: string | null
+          name: string | null
+          preview_images: string[] | null
+          price_cents: number | null
+          rating: number | null
+          reviews_count: number | null
+          tags: string[] | null
+          thumbnail_url: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          category?: string | null
+          created_at?: string | null
+          css_content?: string | null
+          description?: string | null
+          downloads_count?: number | null
+          html_content?: string | null
+          id?: string | null
+          is_approved?: boolean | null
+          is_featured?: boolean | null
+          is_free?: boolean | null
+          js_content?: string | null
+          long_description?: string | null
+          name?: string | null
+          preview_images?: string[] | null
+          price_cents?: number | null
+          rating?: number | null
+          reviews_count?: number | null
+          tags?: string[] | null
+          thumbnail_url?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          category?: string | null
+          created_at?: string | null
+          css_content?: string | null
+          description?: string | null
+          downloads_count?: number | null
+          html_content?: string | null
+          id?: string | null
+          is_approved?: boolean | null
+          is_featured?: boolean | null
+          is_free?: boolean | null
+          js_content?: string | null
+          long_description?: string | null
+          name?: string | null
+          preview_images?: string[] | null
+          price_cents?: number | null
+          rating?: number | null
+          reviews_count?: number | null
+          tags?: string[] | null
+          thumbnail_url?: string | null
+          updated_at?: string | null
         }
         Relationships: []
       }
