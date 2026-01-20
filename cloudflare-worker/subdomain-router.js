@@ -18,25 +18,35 @@
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    const hostname = url.hostname;
+    const hostname = url.hostname.toLowerCase();
     
-    // Extract subdomain
+    // Debug logging (temporary - remove after fixing)
+    console.log("Request received:", { hostname, pathname: url.pathname });
+    
+    // EXPLICIT REDIRECT HOSTS - These always redirect to the main app
+    // This must come BEFORE any other logic to prevent serving R2 content
+    const redirectHosts = [
+      "visionarydev.pro",
+      "www.visionarydev.pro", 
+      "app.visionarydev.pro"
+    ];
+    
+    if (redirectHosts.includes(hostname)) {
+      // Preserve path for deep links
+      const redirectUrl = new URL("https://visionarydev.lovable.app");
+      redirectUrl.pathname = url.pathname;
+      redirectUrl.search = url.search;
+      console.log("Redirecting to:", redirectUrl.toString());
+      return Response.redirect(redirectUrl.toString(), 302);
+    }
+    
+    // Extract subdomain for custom site routing
     const baseDomain = "visionarydev.pro";
     if (!hostname.endsWith(baseDomain)) {
       return new Response("Invalid domain", { status: 400 });
     }
     
-    const subdomain = hostname.replace(`.${baseDomain}`, "").replace(baseDomain, "");
-    
-    // Handle root domain or www - redirect to Lovable app
-    if (!subdomain || subdomain === "www") {
-      return Response.redirect("https://visionarydev.lovable.app", 302);
-    }
-    
-    // Handle app subdomain - redirect to Lovable app
-    if (subdomain === "app") {
-      return Response.redirect("https://visionarydev.lovable.app", 302);
-    }
+    const subdomain = hostname.replace(`.${baseDomain}`, "");
     
     try {
       // Look up site in Supabase
