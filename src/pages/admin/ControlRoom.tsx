@@ -4,9 +4,10 @@ import { PanicButton } from "@/components/admin/PanicButton";
 import { useGrokChat } from "@/hooks/useGrokChat";
 import { Terminal, Shield, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { getPublishedUrl } from "@/lib/canonicalUrl";
 
 // The published site URL (for external link)
-const PUBLISHED_URL = "https://visionarydev.lovable.app";
+const PUBLISHED_URL = getPublishedUrl();
 
 // Get same-origin preview URL to avoid iframe security restrictions
 const getPreviewUrl = (key: number) => {

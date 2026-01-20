@@ -35,8 +35,8 @@ const getEmailTemplate = (type: EmailType, data: Record<string, string>): { subj
     <div style="${footerStyle}">
       <p style="margin: 0 0 10px;">© ${new Date().getFullYear()} VisionaryDev.Pro. All rights reserved.</p>
       <p style="margin: 0; font-size: 12px; color: #999;">
-        <a href="https://visionarydev.lovable.app/terms" style="color: #666; text-decoration: none;">Terms</a> · 
-        <a href="https://visionarydev.lovable.app/privacy" style="color: #666; text-decoration: none;">Privacy</a> · 
+        <a href="https://visionarydev.pro/terms" style="color: #666; text-decoration: none;">Terms</a> · 
+        <a href="https://visionarydev.pro/privacy" style="color: #666; text-decoration: none;">Privacy</a> · 
         <a href="mailto:support@visionarydev.pro?subject=Unsubscribe" style="color: #666; text-decoration: none;">Unsubscribe</a>
       </p>
     </div>
