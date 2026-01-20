@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ShowcaseBadge } from "./ShowcaseBadge";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { ExternalLink, Eye, ThumbsUp, Sparkles } from "lucide-react";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { ExternalLink, Eye, ThumbsUp, Sparkles, Play } from "lucide-react";
 import { motion } from "framer-motion";
 import { useShowcase, ShowcaseProject } from "@/hooks/useShowcase";
 import { cn } from "@/lib/utils";
@@ -14,10 +14,30 @@ interface ShowcaseCardProps {
   onView?: () => void;
 }
 
+// Lightweight placeholder for iframe content
+const IframePlaceholder = ({ 
+  onClick, 
+  title 
+}: { 
+  onClick: () => void; 
+  title?: string;
+}) => (
+  <div 
+    className="w-full h-full flex flex-col items-center justify-center bg-muted/50 cursor-pointer group/preview"
+    onClick={onClick}
+  >
+    <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-2 group-hover/preview:bg-primary/20 transition-colors">
+      <Play className="w-6 h-6 text-primary ml-0.5" />
+    </div>
+    <span className="text-xs text-muted-foreground">Click to preview</span>
+  </div>
+);
+
 export const ShowcaseCard = ({ showcase, variant = 'default', onView }: ShowcaseCardProps) => {
   const { upvoteShowcase, incrementViewCount } = useShowcase();
   const [upvotes, setUpvotes] = useState(showcase.upvotes);
   const [hasUpvoted, setHasUpvoted] = useState(false);
+  const [showIframe, setShowIframe] = useState(false);
 
   const handleUpvote = async (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -30,36 +50,68 @@ export const ShowcaseCard = ({ showcase, variant = 'default', onView }: Showcase
     }
   };
 
-  const handleViewLive = () => {
+  const handleViewLive = useCallback(() => {
     incrementViewCount(showcase.id);
     onView?.();
     if (showcase.project?.published_url) {
       window.open(showcase.project.published_url, '_blank');
     }
+  }, [showcase.id, showcase.project?.published_url, incrementViewCount, onView]);
+
+  const handleLoadIframe = useCallback(() => {
+    setShowIframe(true);
+  }, []);
+
+  // Render preview content - image, placeholder, or iframe
+  const renderPreview = (isCompact: boolean = false) => {
+    const iconSize = isCompact ? "w-8 h-8" : "w-12 h-12";
+    
+    if (showcase.preview_image_url) {
+      return (
+        <img
+          src={showcase.preview_image_url}
+          alt={showcase.project?.title || 'Project preview'}
+          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+          loading="lazy"
+        />
+      );
+    }
+    
+    if (showcase.project?.html_content) {
+      // Only render iframe if user has clicked to load it
+      if (showIframe) {
+        return (
+          <iframe
+            srcDoc={showcase.project.html_content}
+            className="w-full h-full pointer-events-none scale-[0.5] origin-top-left"
+            style={{ width: "200%", height: "200%" }}
+            title={showcase.project?.title}
+            loading="lazy"
+          />
+        );
+      }
+      
+      // Show placeholder with click-to-load
+      return (
+        <IframePlaceholder 
+          onClick={handleLoadIframe} 
+          title={showcase.project?.title} 
+        />
+      );
+    }
+    
+    return (
+      <div className="w-full h-full flex items-center justify-center">
+        <Sparkles className={cn(iconSize, "text-muted-foreground/30")} />
+      </div>
+    );
   };
 
   if (variant === 'compact') {
     return (
       <Card className="overflow-hidden hover:border-primary/50 transition-colors group cursor-pointer" onClick={handleViewLive}>
         <div className="aspect-video bg-muted relative overflow-hidden">
-          {showcase.preview_image_url ? (
-            <img
-              src={showcase.preview_image_url}
-              alt={showcase.project?.title || 'Project preview'}
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-            />
-          ) : showcase.project?.html_content ? (
-            <iframe
-              srcDoc={showcase.project.html_content}
-              className="w-full h-full pointer-events-none scale-[0.5] origin-top-left"
-              style={{ width: "200%", height: "200%" }}
-              title={showcase.project?.title}
-            />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center">
-              <Sparkles className="w-8 h-8 text-muted-foreground/30" />
-            </div>
-          )}
+          {renderPreview(true)}
           <div className="absolute top-2 right-2">
             <ShowcaseBadge tier={showcase.tier} size="sm" showLabel={false} animate={false} />
           </div>
@@ -98,24 +150,7 @@ export const ShowcaseCard = ({ showcase, variant = 'default', onView }: Showcase
           "bg-muted relative overflow-hidden",
           variant === 'featured' ? 'aspect-[16/10]' : 'aspect-video'
         )}>
-          {showcase.preview_image_url ? (
-            <img
-              src={showcase.preview_image_url}
-              alt={showcase.project?.title || 'Project preview'}
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-            />
-          ) : showcase.project?.html_content ? (
-            <iframe
-              srcDoc={showcase.project.html_content}
-              className="w-full h-full pointer-events-none scale-[0.5] origin-top-left"
-              style={{ width: "200%", height: "200%" }}
-              title={showcase.project?.title}
-            />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center">
-              <Sparkles className="w-12 h-12 text-muted-foreground/30" />
-            </div>
-          )}
+          {renderPreview(false)}
           
           {/* Overlay on hover */}
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
