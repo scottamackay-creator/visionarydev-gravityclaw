@@ -8395,7 +8395,7 @@ export type Database = {
           metadata: Json | null
           network_requests: Json | null
           project_id: string | null
-          user_id: string | null
+          user_id: string
         }
         Insert: {
           console_logs?: Json | null
@@ -8408,7 +8408,7 @@ export type Database = {
           metadata?: Json | null
           network_requests?: Json | null
           project_id?: string | null
-          user_id?: string | null
+          user_id: string
         }
         Update: {
           console_logs?: Json | null
@@ -8421,7 +8421,7 @@ export type Database = {
           metadata?: Json | null
           network_requests?: Json | null
           project_id?: string | null
-          user_id?: string | null
+          user_id?: string
         }
         Relationships: [
           {
