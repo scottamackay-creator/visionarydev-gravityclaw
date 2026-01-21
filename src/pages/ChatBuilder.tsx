@@ -51,6 +51,7 @@ export default function ChatBuilder() {
     isStreaming,
     isLoading,
     initialCode: project?.html_content || undefined,
+    projectId: project?.id || projectId, // Pass projectId for localStorage persistence
     onRepromptNeeded: handleRepromptNeeded,
     onApiKeyNeeded: handleApiKeyNeeded,
   });
