@@ -12,6 +12,7 @@ interface UsePreviewCodeOptions {
   isStreaming: boolean;
   isLoading: boolean;
   initialCode?: string;
+  projectId?: string; // Added for localStorage persistence
   onRepromptNeeded?: () => void;
   onApiKeyNeeded?: (service?: string) => void;
 }
@@ -33,15 +34,47 @@ interface UsePreviewCodeReturn {
  * Custom hook to manage preview code extraction and streaming transitions
  * Handles smooth transitions between streaming and final code states
  */
+const STORAGE_PREFIX = "lovable_preview_";
+
+function getStorageKey(projectId?: string): string | null {
+  return projectId ? `${STORAGE_PREFIX}${projectId}` : null;
+}
+
+function loadPersistedCode(projectId?: string): string | undefined {
+  const key = getStorageKey(projectId);
+  if (!key) return undefined;
+  try {
+    const stored = localStorage.getItem(key);
+    return stored || undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function persistCode(projectId: string | undefined, code: string | undefined): void {
+  const key = getStorageKey(projectId);
+  if (!key || !code) return;
+  try {
+    localStorage.setItem(key, code);
+  } catch {
+    // localStorage full or unavailable
+  }
+}
+
 export function usePreviewCode({
   messages,
   isStreaming,
   isLoading,
   initialCode,
+  projectId,
   onRepromptNeeded,
   onApiKeyNeeded,
 }: UsePreviewCodeOptions): UsePreviewCodeReturn {
-  const [previewCode, setPreviewCode] = useState<string | undefined>(initialCode);
+  // Try to restore from localStorage if no initialCode
+  const fallbackCode = useMemo(() => loadPersistedCode(projectId), [projectId]);
+  const effectiveInitialCode = initialCode || fallbackCode;
+
+  const [previewCode, setPreviewCode] = useState<string | undefined>(effectiveInitialCode);
   const [streamingCode, setStreamingCode] = useState<string | undefined>();
   const [showRepromptBanner, setShowRepromptBanner] = useState(false);
   const [apiKeyNeeded, setApiKeyNeeded] = useState<{ needed: boolean; service?: string }>({ needed: false });
@@ -50,15 +83,26 @@ export function usePreviewCode({
   // Track last processed message to avoid duplicate processing
   const lastProcessedMessageId = useRef<string | null>(null);
   // Keep previous valid code during streaming to prevent flashes
-  const previousValidCode = useRef<string | undefined>(initialCode);
+  const previousValidCode = useRef<string | undefined>(effectiveInitialCode);
 
   // Update initial code when it changes (e.g., project loaded)
   useEffect(() => {
     if (initialCode && !previewCode) {
       setPreviewCode(initialCode);
       previousValidCode.current = initialCode;
+    } else if (!initialCode && !previewCode && fallbackCode) {
+      // Restore from localStorage fallback
+      setPreviewCode(fallbackCode);
+      previousValidCode.current = fallbackCode;
     }
-  }, [initialCode, previewCode]);
+  }, [initialCode, previewCode, fallbackCode]);
+
+  // Persist valid preview code to localStorage
+  useEffect(() => {
+    if (previewCode && previewCode.length > 100 && projectId) {
+      persistCode(projectId, previewCode);
+    }
+  }, [previewCode, projectId]);
 
   // Handle streaming code extraction with smooth transitions
   useEffect(() => {
