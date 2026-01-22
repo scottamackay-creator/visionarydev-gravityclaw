@@ -1,3 +1,4 @@
+// Build refresh: 2026-01-22
 import { lazy, Suspense } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import Showcase from "@/pages/Showcase";
