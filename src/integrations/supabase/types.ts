@@ -5405,6 +5405,13 @@ export type Database = {
             referencedRelation: "profiles"
             referencedColumns: ["user_id"]
           },
+          {
+            foreignKeyName: "lex_learning_signals_source_user_id_fkey"
+            columns: ["source_user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles_public"
+            referencedColumns: ["user_id"]
+          },
         ]
       }
       lex_memory: {
@@ -8250,6 +8257,13 @@ export type Database = {
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "scheduled_audits_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles_public"
             referencedColumns: ["user_id"]
           },
         ]
@@ -11246,6 +11260,39 @@ export type Database = {
         }
         Relationships: []
       }
+      profiles_public: {
+        Row: {
+          avatar_url: string | null
+          badges: string[] | null
+          display_name: string | null
+          id: string | null
+          level: number | null
+          skill_level: string | null
+          user_id: string | null
+          xp_points: number | null
+        }
+        Insert: {
+          avatar_url?: string | null
+          badges?: string[] | null
+          display_name?: string | null
+          id?: string | null
+          level?: number | null
+          skill_level?: string | null
+          user_id?: string | null
+          xp_points?: number | null
+        }
+        Update: {
+          avatar_url?: string | null
+          badges?: string[] | null
+          display_name?: string | null
+          id?: string | null
+          level?: number | null
+          skill_level?: string | null
+          user_id?: string | null
+          xp_points?: number | null
+        }
+        Relationships: []
+      }
       projects_public: {
         Row: {
           created_at: string | null
@@ -11290,6 +11337,36 @@ export type Database = {
           published_url?: string | null
           site_name?: string | null
           title?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      store_orders_customer: {
+        Row: {
+          created_at: string | null
+          currency: string | null
+          id: string | null
+          items: Json | null
+          status: string | null
+          total_cents: number | null
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          currency?: string | null
+          id?: string | null
+          items?: Json | null
+          status?: string | null
+          total_cents?: number | null
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          currency?: string | null
+          id?: string | null
+          items?: Json | null
+          status?: string | null
+          total_cents?: number | null
           updated_at?: string | null
         }
         Relationships: []
