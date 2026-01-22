@@ -10,7 +10,6 @@
  * 4. Add environment variables:
  *    - SUPABASE_URL: Your Supabase project URL
  *    - SUPABASE_ANON_KEY: Your Supabase anon key
- *    - SUPABASE_SERVICE_ROLE_KEY: Your Supabase service role key (elevated privileges - never expose client-side)
  *    - R2_BUCKET: Your R2 bucket binding (bind in Worker settings)
  * 5. Add custom domain routes: 
  *    - visionarydev.pro/* (for apex domain)
@@ -133,26 +132,6 @@ export default {
         
         if (object) {
           const html = await object.text();
-          const bytesServed = html.length;
-          
-          // Track the visit asynchronously (non-blocking)
-          // NOTE: Update Cloudflare Worker env var from SUPABASE_SERVICE_KEY to SUPABASE_SERVICE_ROLE_KEY
-          ctx.waitUntil(
-            fetch(`${env.SUPABASE_URL}/functions/v1/track-site-visit`, {
-              method: 'POST',
-              headers: {
-                'Authorization': `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
-                'Content-Type': 'application/json'
-              },
-              body: JSON.stringify({
-                siteName: subdomain,
-                bytesServed,
-                country: request.cf?.country || 'unknown',
-                userAgent: request.headers.get('User-Agent'),
-                timestamp: new Date().toISOString()
-              })
-            }).catch(() => {}) // Ignore errors, don't block response
-          );
           
           // Determine cache control based on content/path
           let cacheControl = "public, max-age=300"; // Default 5 min for HTML
@@ -173,7 +152,6 @@ export default {
               "Content-Type": "text/html; charset=utf-8",
               "Cache-Control": cacheControl,
               "X-Site-Name": subdomain,
-              "X-Bytes-Served": String(bytesServed),
               "X-Content-Type-Options": "nosniff",
               "X-Frame-Options": "SAMEORIGIN",
             },
