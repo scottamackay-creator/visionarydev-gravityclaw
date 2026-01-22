@@ -10,7 +10,7 @@
  * 4. Add environment variables:
  *    - SUPABASE_URL: Your Supabase project URL
  *    - SUPABASE_ANON_KEY: Your Supabase anon key
- *    - SUPABASE_SERVICE_KEY: Your Supabase service role key
+ *    - SUPABASE_SERVICE_ROLE_KEY: Your Supabase service role key (elevated privileges - never expose client-side)
  *    - R2_BUCKET: Your R2 bucket binding (bind in Worker settings)
  * 5. Add custom domain routes: 
  *    - visionarydev.pro/* (for apex domain)
@@ -27,6 +27,23 @@
 // Domain mapping
 const CANONICAL_DOMAIN = "visionarydev.pro";
 const ORIGIN_DOMAIN = "visionarydev.lovable.app";
+
+/**
+ * Escape HTML special characters to prevent XSS attacks
+ * @param {string} unsafe - The unsafe string to escape
+ * @returns {string} - HTML-safe string
+ */
+function escapeHtml(unsafe) {
+  if (typeof unsafe !== 'string') {
+    return '';
+  }
+  return unsafe
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
 
 export default {
   async fetch(request, env, ctx) {
@@ -78,6 +95,14 @@ export default {
       return Response.redirect(`https://${ORIGIN_DOMAIN}${url.pathname}${url.search}`, 302);
     }
     
+    // Validate subdomain format (alphanumeric, hyphens only, max 63 chars per DNS spec)
+    if (!/^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/i.test(subdomain)) {
+      return new Response(notFoundPage("invalid-subdomain"), {
+        status: 400,
+        headers: { "Content-Type": "text/html" },
+      });
+    }
+    
     try {
       // Look up site in Supabase
       const lookupUrl = `${env.SUPABASE_URL}/functions/v1/lookup-site?name=${encodeURIComponent(subdomain)}`;
@@ -111,11 +136,12 @@ export default {
           const bytesServed = html.length;
           
           // Track the visit asynchronously (non-blocking)
+          // NOTE: Update Cloudflare Worker env var from SUPABASE_SERVICE_KEY to SUPABASE_SERVICE_ROLE_KEY
           ctx.waitUntil(
             fetch(`${env.SUPABASE_URL}/functions/v1/track-site-visit`, {
               method: 'POST',
               headers: {
-                'Authorization': `Bearer ${env.SUPABASE_SERVICE_KEY}`,
+                'Authorization': `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
                 'Content-Type': 'application/json'
               },
               body: JSON.stringify({
@@ -172,6 +198,9 @@ export default {
 };
 
 function notFoundPage(subdomain) {
+  // Escape subdomain to prevent XSS attacks via malicious subdomain values
+  const safeSubdomain = escapeHtml(subdomain);
+  
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -210,7 +239,7 @@ function notFoundPage(subdomain) {
 <body>
   <div class="container">
     <h1>404</h1>
-    <p>The site <code>${subdomain}</code> doesn't exist or hasn't been published yet.</p>
+    <p>The site <code>${safeSubdomain}</code> doesn't exist or hasn't been published yet.</p>
     <a href="https://${ORIGIN_DOMAIN}">Create your own site →</a>
   </div>
 </body>
