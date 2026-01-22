@@ -45,8 +45,14 @@ export default defineConfig(({ mode }) => ({
           if (id.includes('@radix-ui')) {
             return 'radix';
           }
-          // React core
-          if (id.includes('react-dom') || id.includes('react-router')) {
+          // React core (keep React + ReactDOM + scheduler together to avoid init-order issues)
+          if (
+            id.includes('/node_modules/react/') ||
+            id.includes('/node_modules/react-dom/') ||
+            id.includes('/node_modules/scheduler/') ||
+            id.includes('react-dom') ||
+            id.includes('react-router')
+          ) {
             return 'react-vendor';
           }
           // Admin pages - separate chunk for lazy loading
