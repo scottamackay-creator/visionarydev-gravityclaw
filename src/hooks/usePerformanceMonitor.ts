@@ -53,12 +53,19 @@ export function usePerformanceMonitor(componentName?: string) {
     return renderTime;
   }, [componentName]);
 
-  // Track FPS
+  // Track FPS - only when tab is visible
   useEffect(() => {
     let frameId: number;
     let lastTime = performance.now();
+    let isRunning = false;
     
     const measureFps = () => {
+      // Stop if tab is hidden
+      if (document.visibilityState !== 'visible') {
+        isRunning = false;
+        return;
+      }
+      
       const now = performance.now();
       const delta = now - lastTime;
       lastTime = now;
@@ -76,13 +83,35 @@ export function usePerformanceMonitor(componentName?: string) {
       frameId = requestAnimationFrame(measureFps);
     };
     
-    frameId = requestAnimationFrame(measureFps);
-    return () => cancelAnimationFrame(frameId);
+    const startMeasuring = () => {
+      if (!isRunning && document.visibilityState === 'visible') {
+        isRunning = true;
+        lastTime = performance.now();
+        frameId = requestAnimationFrame(measureFps);
+      }
+    };
+    
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        startMeasuring();
+      }
+    };
+    
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    startMeasuring();
+    
+    return () => {
+      cancelAnimationFrame(frameId);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
   }, []);
 
-  // Track memory usage
+  // Track memory usage - only when tab is visible, reduced frequency
   useEffect(() => {
     const updateMemory = () => {
+      // Skip if tab is hidden
+      if (document.visibilityState !== 'visible') return;
+      
       // @ts-expect-error - memory API is non-standard
       const memory = performance.memory;
       if (memory) {
@@ -94,7 +123,8 @@ export function usePerformanceMonitor(componentName?: string) {
     };
     
     updateMemory();
-    const interval = setInterval(updateMemory, 5000);
+    // Reduced from 5s to 30s
+    const interval = setInterval(updateMemory, 30000);
     return () => clearInterval(interval);
   }, []);
 
