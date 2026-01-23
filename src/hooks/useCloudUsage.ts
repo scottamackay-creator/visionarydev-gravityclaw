@@ -83,7 +83,8 @@ export function useCloudUsage(): CloudUsage {
       };
     },
     enabled: !!user?.id,
-    refetchInterval: 60000,
+    // Only refetch when tab is visible - reduces cloud token consumption
+    refetchInterval: typeof document !== 'undefined' && document.visibilityState === 'visible' ? 300000 : false,
   });
 
   const createMetric = (

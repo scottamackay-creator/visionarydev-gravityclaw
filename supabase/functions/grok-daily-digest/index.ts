@@ -16,6 +16,21 @@ Deno.serve(async (req) => {
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
+    // Check AI kill switch before processing
+    const { data: killSwitch } = await supabase
+      .from("platform_config")
+      .select("value")
+      .eq("key", "ai_functions_enabled")
+      .single();
+    
+    if (killSwitch?.value === "false" || killSwitch?.value === false) {
+      console.log("[grok-daily-digest] AI functions disabled via kill switch");
+      return new Response(
+        JSON.stringify({ success: false, error: "AI functions are disabled", disabled: true }),
+        { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
     const today = new Date().toISOString().split('T')[0];
     const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString().split('T')[0];
 
