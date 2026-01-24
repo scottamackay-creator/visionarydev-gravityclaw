@@ -366,12 +366,8 @@ export function useSessionTracker(): UseSessionTrackerReturn {
     fetchSessionLimit();
     registerSession();
 
-    // Set up heartbeat (every 120 seconds) - only when tab is visible
-    heartbeatRef.current = setInterval(() => {
-      if (document.visibilityState === 'visible') {
-        updateActivity();
-      }
-    }, 120000);
+    // Set up heartbeat (every 30 seconds)
+    heartbeatRef.current = setInterval(updateActivity, 30000);
 
     // Subscribe to realtime changes - only for INSERT and DELETE events
     // Ignore UPDATE events since those are mostly heartbeats

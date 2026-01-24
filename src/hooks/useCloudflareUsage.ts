@@ -89,9 +89,8 @@ export function useCloudflareUsage() {
 
       return data as CloudflareUsageData;
     },
-    staleTime: 1000 * 60 * 15, // 15 minutes
-    // Only refetch when tab is visible - reduces cloud token consumption
-    refetchInterval: typeof document !== 'undefined' && document.visibilityState === 'visible' ? 1000 * 60 * 15 : false,
+    staleTime: 1000 * 60 * 5, // 5 minutes
+    refetchInterval: 1000 * 60 * 5, // Refresh every 5 minutes
   });
 }
 

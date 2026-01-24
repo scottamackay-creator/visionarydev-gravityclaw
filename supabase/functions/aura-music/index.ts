@@ -75,26 +75,6 @@ serve(async (req) => {
   }
 
   try {
-    // Check AI kill switch before processing
-    const supabaseCheck = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-    );
-    
-    const { data: killSwitch } = await supabaseCheck
-      .from("platform_config")
-      .select("value")
-      .eq("key", "ai_functions_enabled")
-      .single();
-    
-    if (killSwitch?.value === "false" || killSwitch?.value === false) {
-      console.log("[aura-music] AI functions disabled via kill switch");
-      return new Response(
-        JSON.stringify({ success: false, error: "AI functions are disabled", disabled: true }),
-        { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
-
     const ELEVENLABS_API_KEY = Deno.env.get("ELEVENLABS_API_KEY");
     if (!ELEVENLABS_API_KEY) {
       return new Response(

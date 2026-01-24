@@ -38,21 +38,6 @@ Deno.serve(async (req) => {
     // deno-lint-ignore no-explicit-any
     const supabase: any = createClient(supabaseUrl, supabaseServiceKey);
 
-    // Check AI kill switch before processing
-    const { data: killSwitch } = await supabase
-      .from("platform_config")
-      .select("value")
-      .eq("key", "ai_functions_enabled")
-      .single();
-    
-    if (killSwitch?.value === "false" || killSwitch?.value === false) {
-      console.log("[grok-evolve] AI functions disabled via kill switch");
-      return new Response(
-        JSON.stringify({ success: false, error: "AI functions are disabled", disabled: true }),
-        { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
-
     const body: EvolutionRequest = await req.json();
     const { action, data } = body;
 
